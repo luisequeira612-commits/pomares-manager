@@ -220,7 +220,7 @@ function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingStat
  return decisionState;
 }
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
- let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[];
+ let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[],tagUpEvents=[];
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
  const pitcher=selectPitcher(defense,inning,lead,target.pitchingState);
  const pitcherId=pitcher?.id;
@@ -317,19 +317,11 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     // Fly de sacrificio: tercera anota; segunda puede avanzar tras el tag-up.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
     bases[0]=runnerFirst;bases[1]=null;bases[2]=null;
-    // La defensa puede apelar por salida anticipada. Si el corredor aún no cruzó home,
-    // queda out antes de anotar; si ya cruzó, la carrera se conserva.
-    const appealed=Math.random()<.05;
-    if(appealed){
-     // La apelación es una jugada de tiempo: si el corredor ya cruzó home,
-     // la carrera cuenta; si aún no lo había hecho, el tercer out la anula.
-     const crossedBeforeAppeal=Math.random()<.5;
-     const thirdOut=outs===2;
-     appealEvent={type:"early_departure",runnerId:runnerThird.id,thirdOut,crossedBeforeAppeal};
-     if(crossedBeforeAppeal&&!thirdOut){score(runnerThird,batter,true);tracePath(runnerThird,3,[4],true);}
-     recordOut(false,{runner:runnerThird,cause:"appeal_early_departure"});
-    }else{score(runnerThird,batter,true);tracePath(runnerThird,3,[4],true);}
-    if(runnerSecond&&Math.random()<.35){bases[2]=runnerSecond;tracePath(runnerSecond,2,[3],false);}
+    // El corredor de tercera espera a que la pelota sea atrapada y retoca
+    // la almohadilla antes de avanzar; no se inventa una apelación aleatoria.
+    tagUpEvents.push({runnerId:runnerThird.id,base:3,retouched:true,advancedTo:4});
+    score(runnerThird,batter,true);tracePath(runnerThird,3,[4],true);
+    if(runnerSecond&&Math.random()<.35){bases[2]=runnerSecond;tracePath(runnerSecond,2,[3],false);tagUpEvents.push({runnerId:runnerSecond.id,base:2,retouched:true,advancedTo:3});}
    }else if(outcome==="OUT"&&outs<3&&bases.some(Boolean)&&Math.random()<.12){
     if(outEvents.length)outEvents[outEvents.length-1].cause="sacrifice_bunt";
     // Toque de sacrificio: el bateador es out; los corredores avanzan una base.
@@ -392,7 +384,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   const basesAfter=bases.map(runner=>runner?.id||null),scoredIds=scoredRunnerIds.splice(0);
   const runnerIds=[...new Set([...basesBefore,...basesAfter,...scoredIds].filter(Boolean))];
   const runnerEvents=runnerIds.map(runnerId=>{const from=basesBefore.indexOf(runnerId),to=basesAfter.indexOf(runnerId);return {runnerId,fromBase:from<0?null:from+1,toBase:to<0?null:to+1,scored:scoredIds.includes(runnerId),status:scoredIds.includes(runnerId)?"scored":to<0?"removed":from<0?"reached":to>from?"advanced":to<from?"retreated":"held"};});
-  playEvent={batterId:batter?.id||null,outcome,basesBefore,basesAfter,outsBefore,outsAfter:outs,runsScored:runs-runsBefore,scoredRunnerIds:scoredIds,runnerEvents,runnerPathEvents:runnerPathEvents.splice(0),outEvents:outEvents.splice(0),fieldingEvents:fieldingEvents.splice(0)};
+  playEvent={batterId:batter?.id||null,outcome,basesBefore,basesAfter,outsBefore,outsAfter:outs,runsScored:runs-runsBefore,scoredRunnerIds:scoredIds,runnerEvents,runnerPathEvents:runnerPathEvents.splice(0),tagUpEvents:tagUpEvents.splice(0),outEvents:outEvents.splice(0),fieldingEvents:fieldingEvents.splice(0)};
   if(walkOffAllowed&&half==="B"&&target.homeRuns+runs>target.awayRuns){walkOff=true;break;}
  }
  if(target.stepMode)return {runs,outs,bases,unearnedRunners:Array.from(unearnedRunners),battersProcessed,walkOff,appealEvent,playEvent,completed:outs>=3||walkOff};
