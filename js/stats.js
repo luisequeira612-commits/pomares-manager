@@ -1,0 +1,63 @@
+/* Cálculos y consultas estadísticas de la liga.
+   IP se almacena como outs (IPouts) para evitar errores con tercios de entrada. */
+(() => {
+ const battingMetrics=["AVG","H","HR","2B","3B","SB","RBI","R","BB","SO"];
+ const pitchingMetrics=["ERA","W","L","SV","SO_pitch","IPouts","ER","HA","HR_allowed","BB_allowed"];
+ const battingAverage=s=>s&&s.AB>0?s.H/s.AB:0;
+ const innings=s=>Math.floor((s?.IPouts||0)/3)+"."+(Math.max(0,s?.IPouts||0)%3);
+ const earnedRunAverage=s=>s&&s.IPouts>0?(s.ER*27)/s.IPouts:0;
+ const sum=(stats,key)=>stats.reduce((n,s)=>n+(Number(s?.[key])||0),0);
+ function playerRows(teams){
+  return teams.flatMap(team=>team.players.map(player=>({player,team,stats:team.playerStats?.[player.id]||{}})));
+ }
+ function teamTotals(team){
+  const rows=team.players.map(p=>team.playerStats?.[p.id]||{});
+  const totals={};
+  for(const key of ["PA","AB","H","HR","2B","3B","SB","RBI","R","BB","SO","IPouts","ER","W","L","SV","SO_pitch","HA","HR_allowed","BB_allowed"])totals[key]=sum(rows,key);
+  totals.AVG=battingAverage(totals);
+  totals.ERA=earnedRunAverage(totals);
+  totals.IP=innings(totals);
+  totals.games=team.wins+team.losses;
+  return totals;
+ }
+ function leaderboard(teams,metric){
+  const pitching=pitchingMetrics.includes(metric);
+  const rows=playerRows(teams).filter(x=>pitching?x.player.role==="pitcher":x.player.role==="position");
+  const eligible=rows.filter(({team,stats})=>{
+   const games=team.wins+team.losses;
+   if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1);
+   if(metric==="ERA")return stats.IPouts>0&&stats.IPouts>=games*3;
+   return true;
+  }).map(({player,team,stats})=>({...player,teamName:team.name,value:metric==="AVG"?battingAverage(stats):metric==="ERA"?earnedRunAverage(stats):Number(stats[metric])||0,rawStats:stats}));
+  const lower=metric==="ERA";
+  return eligible.sort((a,b)=>lower?a.value-b.value:b.value-a.value||a.name.localeCompare(b.name));
+ }
+ function teamLeaderboard(teams,metric){
+  return teams.map(team=>({teamId:team.id,teamName:team.name,value:teamTotals(team)[metric]||0,stats:teamTotals(team)}))
+   .sort((a,b)=>metric==="ERA"?a.value-b.value:b.value-a.value||a.teamName.localeCompare(b.teamName));
+ }
+ const recordMetrics=[
+  ["AVG","Mejor average de bateo","batting"],["H","Más hits","batting"],["HR","Más cuadrangulares","batting"],
+  ["2B","Más dobles","batting"],["3B","Más triples","batting"],["SB","Más bases robadas","batting"],
+  ["RBI","Más carreras impulsadas","batting"],["SO_pitch","Más ponches de un lanzador","pitching"],
+  ["W","Más victorias de un lanzador","pitching"],["SV","Más salvamentos","pitching"],["ERA","Mejor ERA","pitching"]
+ ];
+ const teamRecordMetrics=[["H","Más hits de un equipo"],["HR","Más cuadrangulares de un equipo"],["2B","Más dobles de un equipo"],["3B","Más triples de un equipo"],["SB","Más bases robadas de un equipo"],["R","Más carreras anotadas por un equipo"],["W","Más victorias de un equipo"],["AVG","Mejor average colectivo"],["ERA","Mejor ERA colectivo"]];
+ function updateRecords(book,teams,season){
+  const next=book||{players:{},teams:{}};
+  next.players=next.players||{};next.teams=next.teams||{};
+  for(const [metric,label,kind] of recordMetrics){
+   const rows=leaderboard(teams,metric);if(!rows.length)continue;
+   const row=rows[0];if(metric==="AVG"&&row.rawStats.AB===0)continue;if(metric==="ERA"&&row.rawStats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&row.value<=0)continue;
+   const old=next.players[metric],better=!old||(metric==="ERA"?row.value<old.value:row.value>old.value);
+   if(better)next.players[metric]={metric,label,value:row.value,playerId:row.id,playerName:row.name,teamName:row.teamName,season};
+  }
+  for(const [metric,label] of teamRecordMetrics){
+   const rows=teamLeaderboard(teams,metric);if(!rows.length)continue;
+   const row=rows[0],old=next.teams[metric];if(metric==="AVG"&&row.stats.AB===0)continue;if(metric==="ERA"&&row.stats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&row.value<=0)continue;const better=!old||(metric==="ERA"?row.value<old.value:row.value>old.value);
+   if(better)next.teams[metric]={metric,label,value:row.value,teamId:row.teamId,teamName:row.teamName,season};
+  }
+  return next;
+ }
+ window.PM_STATS={battingAverage,earnedRunAverage,innings,teamTotals,leaderboard,teamLeaderboard,updateRecords,battingMetrics,pitchingMetrics};
+})();
