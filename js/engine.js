@@ -1,6 +1,7 @@
 (() => {
 const KEY="pomares-manager-v1";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const formatCordobas=value=>"C$ "+Math.round(Number(value)||0).toLocaleString("es-NI");
 function schedule(teams){
   const ids=teams.map(t=>t.id),matchupRounds=[],n=ids.length;
   if(n!==20)throw new Error("El campeonato requiere exactamente 20 equipos");
@@ -426,7 +427,7 @@ function facilityUpgrade(state,facility){
  if(!config)throw new Error("Mejora no válida");
  const level=e[config.level];if(level>=5)throw new Error(config.label+" ya alcanzó el nivel máximo");
  const cost=Math.round(config.base*Math.pow(1.65,level));
- if(e.cash<cost)throw new Error("Fondos insuficientes. Necesitas "+cost.toLocaleString("es-NI")+" monedas.");
+ if(e.cash<cost)throw new Error("Fondos insuficientes. Necesitas "+formatCordobas(cost)+".);
  e.cash-=cost;e.lifetimeExpenses+=cost;e[config.level]++;
  if(facility==="stadium")e.capacity=3000+e.stadiumLevel*1200;
  state.news.unshift(config.label+" mejorado al nivel "+e[config.level]+". Inversión: "+cost.toLocaleString("es-NI")+" monedas.");
@@ -448,7 +449,7 @@ function marketListings(state,limit=12){
 function buyPlayer(state,playerId){
  const e=economyReady(state),listing=marketListings(state,1000).find(x=>x.playerId===playerId);
  if(!listing)throw new Error("Ese jugador ya no está disponible en el mercado");
- if(e.cash<listing.price)throw new Error("Fondos insuficientes. El traspaso cuesta "+listing.price.toLocaleString("es-NI")+" monedas.");
+ if(e.cash<listing.price)throw new Error("Fondos insuficientes. El traspaso cuesta "+formatCordobas(listing.price)+".);
  const buyer=state.teams.find(t=>t.id===state.userTeamId),seller=listing.teamId?state.teams.find(t=>t.id===listing.teamId):null;
  const incoming=seller?seller.players.find(p=>p.id===playerId):(state.freeAgents||[]).find(p=>p.id===playerId);
  const buyerReserve=listing.role==="position"?buyer.bench:buyer.bullpen;
@@ -471,7 +472,7 @@ function buyPlayer(state,playerId){
 }
 function setTicketPrice(state,price){
  const e=economyReady(state),value=Math.round(Number(price));
- if(!Number.isFinite(value)||value<60||value>250)throw new Error("El precio de entrada debe estar entre 60 y 250 monedas");
+ if(!Number.isFinite(value)||value<60||value>250)throw new Error("El precio de entrada debe estar entre C$ 60 y C$ 250");
  e.ticketPrice=value;save(state);return value;
 }
 function offerContract(state,playerId,annualSalary,years){
@@ -479,10 +480,10 @@ function offerContract(state,playerId,annualSalary,years){
  if(!player)throw new Error("Jugador no encontrado en tu plantilla");
  const salary=Math.round(Number(annualSalary)),duration=Math.round(Number(years));
  const minimum=Math.round((Number(player.overall)||50)*700),maximum=Math.round((Number(player.overall)||50)*6000+100000);
- if(!Number.isFinite(salary)||salary<minimum||salary>maximum)throw new Error("El salario debe estar entre "+minimum.toLocaleString("es-NI")+" y "+maximum.toLocaleString("es-NI")+" monedas por temporada");
+ if(!Number.isFinite(salary)||salary<minimum||salary>maximum)throw new Error("El salario debe estar entre "+formatCordobas(minimum)+" y "+formatCordobas(maximum)+" por temporada");
  if(!Number.isInteger(duration)||duration<1||duration>5)throw new Error("El contrato debe durar entre 1 y 5 temporadas");
  player.salary=salary;player.contractYears=duration;
- state.news.unshift("Nuevo contrato: "+player.name+" · "+salary.toLocaleString("es-NI")+" monedas por temporada durante "+duration+" temporadas.");
+ state.news.unshift("Nuevo contrato: "+player.name+" · "+formatCordobas(salary)+" por temporada durante "+duration+" temporadas.");
  save(state);return {player:player.name,salary,years:duration};
 }
 function applyHomeGameFinance(state,home,away,result){
@@ -823,5 +824,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={newState,newSeason,economyReady,facilityUpgrade,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
+window.PM_ENGINE={formatCordobas,newState,newSeason,economyReady,facilityUpgrade,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
 })();
