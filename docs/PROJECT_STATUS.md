@@ -70,3 +70,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El archivo usa `retiredPlayers` y las estadísticas de carrera de cada ID; no se eliminan leyendas al regenerar plantillas ni al comenzar nuevas temporadas.
 
 - CI posterior al Salón de la Fama: GitHub Actions #301, **63/63 pruebas aprobadas**; sintaxis de la interfaz y controles HTML validados. PR #1 continúa en borrador y sin fusionar.
+
+### Desarrollo individual por potencial y edad — 2026-12-11
+- Se sustituye el incremento uniforme de atributos por progresión individual basada en edad, potencial y tasa de desarrollo estable por jugador (0.7–1.3).
+- Desarrollo más activo entre 18–23 años, más lento hasta 26; etapa de máximo rendimiento/mantenimiento entre 27–30; declive gradual desde 31 y más marcado desde 35. Cada atributo cambia de forma independiente y acotada.
+- El potencial limita el crecimiento durante la juventud; la valoración global se recalcula tras los cambios. Los jugadores veteranos pueden conservar parte de sus atributos temporada a temporada, evitando una caída idéntica y automática.
+- La tasa individual se inicializa también al cargar jugadores antiguos, sin exigir reiniciar partidas guardadas.
+- Se añadieron pruebas para desarrollo de jóvenes, declive veterano, límites de atributos y persistencia de la tasa individual. CI pendiente para esta revisión.
