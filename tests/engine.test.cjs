@@ -1015,3 +1015,19 @@ test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
  s.economy.cash=0;assert.throws(()=>e.buyPlayer(s,listing.playerId),/Fondos insuficientes/);
  assert.deepEqual(s.teams.map(t=>t.players.length),counts);
 });
+
+test("la academia produce prospectos adicionales cada temporada según su nivel",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=4;e.newSeason(s);
+ assert.equal(s.freeAgents.length,4);
+ assert.ok(s.freeAgents.every(p=>p.bornAs==="academy"&&p.age>=18&&p.age<=20));
+ assert.ok(s.freeAgents.every(p=>p.potential>=p.overall));
+});
+test("se puede fichar un prospecto de academia y enviar un suplente al mercado libre",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=2;e.newSeason(s);
+ const prospect=s.freeAgents[0],buyer=s.teams.find(t=>t.id===s.userTeamId),before=buyer.players.length;
+ s.economy.cash=100000000;
+ const result=e.buyPlayer(s,prospect.id);
+ assert.equal(buyer.players.length,before);assert.ok(buyer.players.some(p=>p.id===prospect.id));
+ assert.ok(s.freeAgents.some(p=>p.name===result.replaced));
+ assert.equal(s.freeAgents.some(p=>p.id===prospect.id),false);
+});
