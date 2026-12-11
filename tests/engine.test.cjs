@@ -1090,12 +1090,12 @@ test("formatea importes en córdobas nicaragüenses",()=>{
 
 test("apelación por base omitida: rechaza eventos sin omisión verificada",()=>{
  const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[2,3],missedBases:[]}]};
- assert.deepEqual(e.validateBaseAppeal(play,"r1",2,1),{valid:false,reason:"base_not_verified_missed",thirdOut:false});
+ assert.equal(JSON.stringify(e.validateBaseAppeal(play,"r1",2,1)),JSON.stringify({valid:false,reason:"base_not_verified_missed",thirdOut:false}));
 });
 test("apelación por base omitida: solo valida una base requerida y realmente omitida",()=>{
  const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
- assert.deepEqual(e.validateBaseAppeal(play,"r1",2,1),{valid:true,reason:null,thirdOut:false,runnerId:"r1",base:2});
- assert.deepEqual(e.validateBaseAppeal(play,"r1",2,2),{valid:true,reason:null,thirdOut:true,runnerId:"r1",base:2});
+ assert.equal(JSON.stringify(e.validateBaseAppeal(play,"r1",2,1)),JSON.stringify({valid:true,reason:null,thirdOut:false,runnerId:"r1",base:2}));
+ assert.equal(JSON.stringify(e.validateBaseAppeal(play,"r1",2,2)),JSON.stringify({valid:true,reason:null,thirdOut:true,runnerId:"r1",base:2}));
  assert.equal(e.validateBaseAppeal(play,"r1",3,1).reason,"base_not_verified_missed");
  assert.equal(e.validateBaseAppeal(play,"unknown",2,1).reason,"runner_not_in_play");
 });
@@ -1113,14 +1113,14 @@ test("apelaciones: lista solo las bases omitidas verificadas y elegibles",()=>{
   {runnerId:"r2",expectedBases:[2],basesTouched:[2],missedBases:[2]},
   {runnerId:"r3",expectedBases:[2],basesTouched:[],missedBases:[2]}
  ]};
- assert.deepEqual(e.getBaseAppealCandidates(play,1),[
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),JSON.stringify([
   {runnerId:"r1",base:2,thirdOut:false},
   {runnerId:"r3",base:2,thirdOut:false}
- ]);
- assert.deepEqual(e.getBaseAppealCandidates(play,2),[
+ ]));
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,2)),JSON.stringify([
   {runnerId:"r1",base:2,thirdOut:true},
   {runnerId:"r3",base:2,thirdOut:true}
- ]);
+ ]));
  assert.deepEqual(e.getBaseAppealCandidates(play,3),[]);
 });
 test("apelaciones: no expone candidatos con rutas incompletas o bases tocadas",()=>{
@@ -1129,6 +1129,6 @@ test("apelaciones: no expone candidatos con rutas incompletas o bases tocadas",(
   {runnerId:"r2",expectedBases:[2],missedBases:[2]},
   {runnerId:"r3",expectedBases:[2],basesTouched:[],missedBases:[3]}
  ]};
- assert.deepEqual(e.getBaseAppealCandidates(play,0),[]);
- assert.deepEqual(e.getBaseAppealCandidates(play,1),[]);
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,0)),"[]");
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
 });
