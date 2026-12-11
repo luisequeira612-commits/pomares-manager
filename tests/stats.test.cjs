@@ -39,12 +39,12 @@ test("líderes de bateo y pitcheo filtran roles y aplican mínimo de elegibilida
  const s=stats();
  const clubs=[
   team("a","Boaco",[
-   {id:"a1",name:"Bateador A",role:"position",stats:{PA:20,AB:18,H:9,HR:2,SO:4}},
+   {id:"a1",name:"Bateador A",role:"position",stats:{PA:40,AB:18,H:9,HR:2,SO:4}},
    {id:"a2",name:"Bateador B",role:"position",stats:{PA:4,AB:4,H:4,HR:4}},
    {id:"ap",name:"Pitcher A",role:"pitcher",stats:{IPouts:30,ER:3,SO_pitch:10}}
   ],5,5),
   team("b","León",[
-   {id:"b1",name:"Bateador C",role:"position",stats:{PA:20,AB:18,H:8,HR:3}},
+   {id:"b1",name:"Bateador C",role:"position",stats:{PA:40,AB:18,H:8,HR:3}},
    {id:"bp",name:"Pitcher B",role:"pitcher",stats:{IPouts:30,ER:6,SO_pitch:12}}
   ],5,5)
  ];
