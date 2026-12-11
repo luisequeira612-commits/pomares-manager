@@ -1213,12 +1213,17 @@ test("la academia genera su cupo de prospectos en cada temporada consecutiva",()
  club.players.forEach(player=>{player.age=25;player.retirementAge=99;});
  const original=Math.random;Math.random=()=>.99;
  try{
+  let previousIds=[];
   for(let season=1;season<=4;season++){
    e.newSeason(s);
    const prospects=s.freeAgents.filter(player=>player.bornAs==="academy");
+   const ids=prospects.map(player=>player.id);
    assert.equal(prospects.length,season*2,"cada temporada debe añadir dos prospectos nuevos sin perder los anteriores");
+   assert.equal(new Set(ids).size,ids.length,"cada prospecto debe tener un ID único");
+   assert.ok(previousIds.every(id=>ids.includes(id)),"los prospectos anteriores deben conservarse disponibles");
    assert.ok(prospects.every(player=>player.age>=17&&player.age<=22));
    assert.ok(prospects.every(player=>player.potential>=player.overall&&player.potential<=100));
+   previousIds=ids;
   }
  }finally{Math.random=original;}
 });
