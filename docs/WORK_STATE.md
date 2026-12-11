@@ -30,7 +30,9 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Corrección del relevo manual: la IA ya no reemplaza automáticamente al relevista que el usuario eligió (por ejemplo, no fuerza al cerrador al iniciar la novena si se seleccionó otro relevista). Se añadió prueba específica; CI #162 aprobó 33/33.
 - Validación defensiva adicional: el motor rechaza jugadores de posición usados como lanzadores y evita asignar un suplente que ya figura en otra posición defensiva. Se añadió cobertura automatizada para ambos casos.
 - Se añadió selector de abridor: permite escoger cualquiera de los cinco integrantes de la rotación para la próxima apertura, intercambiándolo con el turno que correspondía. No permite seleccionar relevistas como abridores.
-- El partido administrado ahora avanza por medias entradas; el marcador, inning, lado, líneas de anotación, lanzadores usados y jugadores que ya aparecieron se conservan en la sesión guardada.
+- El partido administrado ahora avanza jugada a jugada: cada avance resuelve como máximo una aparición al plato, mantiene outs, corredores y corredores no limpios entre eventos, y actualiza el marcador por carrera sin duplicar las líneas de anotación. Al llegar a tres outs se completa la media entrada y se reinicia el estado de bases.
+- La pantalla muestra outs, ocupación y nombres de corredores, marcador y lanzador activo. El control principal ahora dice «Siguiente jugada».
+- Los cambios de lanzador y sustituciones defensivas pueden realizarse entre apariciones al plato; las elecciones manuales de relevista conservan prioridad sobre la automatización.
 - Entre medias entradas se puede introducir manualmente un relevista del bullpen del equipo controlado por el usuario; solo se permite cuando ese equipo está defendiendo y el relevista no ha participado.
 - Se pueden hacer sustituciones defensivas en C, 1B, 2B, 3B, SS y los tres jardines usando jugadores elegibles de la banca. El sustituto ocupa el mismo puesto al bate; el jugador retirado no puede reingresar.
 - La alineación y el equipo controlado quedan bloqueados mientras hay un partido administrado en curso; las partidas guardadas antiguas reciben una alineación defensiva inicial al cargar/iniciar partido.
@@ -49,7 +51,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Commits recientes de esta mejora: `05bc8b4`, `042899d`, `059e52a`.
 
 ## Pendientes prioritarios
-1. Refactorizar el turno al plato en eventos guardables para habilitar sustituciones entre bateadores y eventos, sin perder estado de corredores/outs.
+1. Probar más escenarios de jugada a jugada: robo/caught stealing, tercer out en bases, walk-off y fin de entrada; validar visualmente en Android.
 2. Ampliar escenarios de decisiones W/L/SV y validar el candidato a salvamento en múltiples cambios de ventaja.
 3. Refinar la atribución oficial de carreras limpias/no limpias: la versión actual usa una aproximación explícita para carreras relacionadas con errores, no reconstruye todavía si la entrada habría terminado sin el error.
 4. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
