@@ -41,9 +41,6 @@ test("cada equipo juega un partido por fecha y 4 contra cada rival",()=>{
 });
 test("cada serie alterna localía y visitante dos juegos por equipo",()=>{
   const s=engine().newState();
-  for(let i=0;i<76;i+=4)for(const game of s.schedule.slice(i,i+4)){
-    for(const g of game){const homeCount=s.schedule.slice(i,i+4).filter(d=>d.some(x=>x.home===g.home&&x.away===g.away)).length;assert.equal(homeCount,4);}
-  }
   for(let i=0;i<76;i+=4)for(let g=0;g<10;g++){
     const series=s.schedule.slice(i,i+4).map(d=>d[g]);assert.equal(series.filter(x=>x.home===series[0].home).length,2);
   }
