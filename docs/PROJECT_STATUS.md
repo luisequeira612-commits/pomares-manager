@@ -5,7 +5,7 @@
 ## Objetivo
 Juego de simulación y gestión del Campeonato Germán Pomares de Nicaragua, diseñado para navegador móvil.
 
-## Fase actual: 3 — plantillas ficticias y base de gestión de jugadores
+## Fase actual: 4 — estructura de gestión deportiva y alineaciones
 
 ### Implementado en `feat/playable-foundation`
 - Plantillas ficticias de 25 jugadores para cada uno de los 20 clubes (500 jugadores).
@@ -92,3 +92,20 @@ Mantener la PR #1 abierta como borrador hasta completar pruebas funcionales, pla
 2. Crear rotación de abridores y bullpen, con fatiga y disponibilidad.
 3. Registrar estadísticas individuales de bateo y pitcheo por partido.
 4. Revisar equilibrio de ratings y hacer prueba funcional en navegador Android.
+
+
+## Fase 4 — estructura de gestión deportiva (primera entrega)
+- Cada club recibe una alineación titular de nueve puestos con orden al bate inicial.
+- Cinco jugadores de posición quedan como banca.
+- Se genera una rotación de cinco abridores y un bullpen de seis (cinco relevistas y un cerrador).
+- Se inicializa una ficha estadística individual para cada jugador.
+- La interfaz muestra alineación, banca, rotación y bullpen.
+- Las partidas guardadas se migran al cargar si no tienen esta estructura.
+- Importante: esta entrega establece la configuración y visualización; el motor de partidos todavía no consume el orden al bate ni acredita estadísticas individuales. Eso queda para la siguiente integración, junto con fatiga y disponibilidad.
+
+## Próximos pasos actualizados
+1. Permitir editar el orden al bate y sustituir titulares desde la banca.
+2. Hacer que cada aparición ofensiva use atributos del bateador y del lanzador.
+3. Aplicar rotación, fatiga y uso de bullpen en el motor.
+4. Registrar estadísticas reales de cada simulación individualmente.
+5. Pruebas de balance y prueba funcional en Android.
