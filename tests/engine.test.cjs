@@ -15,6 +15,17 @@ function engine(){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("estrategias: cada equipo inicia equilibrado y los tres perfiles cambian decisiones reales",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ assert.equal(club.strategy,"balanced");
+ assert.deepEqual(JSON.parse(JSON.stringify(e.strategyProfile("aggressive"))),{stealAttempt:.07,stealSuccess:.02,doubleAdvance:.68,buntChance:.04});
+ assert.deepEqual(JSON.parse(JSON.stringify(e.strategyProfile("balanced"))),{stealAttempt:.035,stealSuccess:0,doubleAdvance:.55,buntChance:.12});
+ assert.deepEqual(JSON.parse(JSON.stringify(e.strategyProfile("conservative"))),{stealAttempt:.012,stealSuccess:-.015,doubleAdvance:.4,buntChance:.2});
+ assert.equal(e.setTeamStrategy(club,"aggressive"),"aggressive");
+ assert.equal(club.strategy,"aggressive");
+ assert.throws(()=>e.setTeamStrategy(club,"ultra"),/Estrategia inválida/);
+});
+
 test("define 20 franquicias y dos grupos de diez",()=>{
   const s=engine().newState();
   assert.equal(s.teams.length,20);
