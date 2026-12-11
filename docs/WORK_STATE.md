@@ -477,4 +477,4 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Los prospectos que no ascienden permanecen disponibles, envejecen y pueden desarrollarse entre temporadas.
 - Al iniciar la siguiente temporada, si se retira un jugador del club controlado, el sistema busca primero un prospecto de academia del mismo rol, prioriza la misma posición y elige el de mayor OVR (desempate por potencial). Si no hay uno compatible, se genera el regen habitual. El ascenso mantiene el roster en 25 jugadores.
 - Los prospectos de academia siguen apareciendo en el mercado de jugadores; si son fichados antes de un retiro, dejan de estar disponibles para ascender automáticamente.
-- Se añadieron pruebas deterministas para el rango juvenil, el talento excepcional del nivel máximo, el ascenso del mejor candidato compatible y el desarrollo de los prospectos que esperan.
+- Se añadieron pruebas deterministas para el rango juvenil, el talento excepcional del nivel máximo, el ascenso del mejor candidato compatible y el desarrollo de los prospectos que esperan. GitHub Actions #570 aprobó **104/104 pruebas**.
