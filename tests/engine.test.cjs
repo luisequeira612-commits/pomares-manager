@@ -1048,7 +1048,7 @@ test("la política de precios limita las entradas y afecta la asistencia",()=>{
  assert.equal(e.setTicketPrice(cheap,60),60);assert.equal(e.setTicketPrice(expensive,250),250);
  const low=e.play(cheap,game).finance,high=e.play(expensive,game).finance;
  assert.ok(low.attendance>high.attendance);assert.ok(low.gate>0&&high.gate>0);
- assert.throws(()=>e.setTicketPrice(base,20),/entre C\\$ 60 y C\\$ 250/);
+ assert.throws(()=>e.setTicketPrice(base,20),/entre C\$ 60 y C\$ 250/);
 });
 test("los contratos controlan salario anual y duración y se renuevan al expirar",()=>{
  const e=engine(),s=e.newState(),player=s.teams.find(t=>t.id===s.userTeamId).players[0];
