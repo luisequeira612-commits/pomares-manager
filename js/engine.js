@@ -108,13 +108,14 @@ function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingStat
  return decisionState;
 }
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
- let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null;
+ let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null,scoredRunnerIds=[];
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
  const pitcher=selectPitcher(defense,inning,lead,target.pitchingState);
  const pitcherId=pitcher?.id;
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
  const score=(runner,batter,rbi=true,earned=true)=>{
   runs++;
+  if(runner?.id)scoredRunnerIds.push(runner.id);
   if(target.decisionState)updatePitchingDecisionOnRun(offense.id,defense.id,target.homeTeamId,target.pitchingState,target.decisionState);
   if(target.track&&runner)stat(offense,runner.id,"R");
   if(target.track&&batter&&rbi)stat(offense,batter.id,"RBI");
@@ -254,7 +255,10 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   }
   if(outcome!=="BB"&&outcome!=="SO"&&outcome!=="OUT"&&target.track&&outcome==="HR")stat(offense,batter.id,"RBI",0);
   if(target.track&&outcome==="BB"&&batter)stat(offense,batter.id,"TB",0);
-  playEvent={batterId:batter?.id||null,outcome,basesBefore,basesAfter:bases.map(runner=>runner?.id||null),outsBefore,outsAfter:outs,runsScored:runs-runsBefore};
+  const basesAfter=bases.map(runner=>runner?.id||null),scoredIds=scoredRunnerIds.splice(0);
+  const runnerIds=[...new Set([...basesBefore,...basesAfter,...scoredIds].filter(Boolean))];
+  const runnerEvents=runnerIds.map(runnerId=>{const from=basesBefore.indexOf(runnerId),to=basesAfter.indexOf(runnerId);return {runnerId,fromBase:from<0?null:from+1,toBase:to<0?null:to+1,scored:scoredIds.includes(runnerId),status:scoredIds.includes(runnerId)?"scored":to<0?"removed":from<0?"reached":to>from?"advanced":to<from?"retreated":"held"};});
+  playEvent={batterId:batter?.id||null,outcome,basesBefore,basesAfter,outsBefore,outsAfter:outs,runsScored:runs-runsBefore,scoredRunnerIds:scoredIds,runnerEvents};
   if(walkOffAllowed&&half==="B"&&target.homeRuns+runs>target.awayRuns){walkOff=true;break;}
  }
  if(target.stepMode)return {runs,outs,bases,unearnedRunners:Array.from(unearnedRunners),battersProcessed,walkOff,appealEvent,playEvent,completed:outs>=3||walkOff};
