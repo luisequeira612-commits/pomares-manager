@@ -341,6 +341,22 @@ test("jornada simultánea: no permite simular otra fecha mientras hay partidos a
  assert.throws(()=>e.simulateRound(s),/Termina la jornada en curso/);
 });
 
+test("sustitución de bateador: reemplaza al próximo bateador y conserva su posición defensiva",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.away;e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.away),slot=(club.battingCursor||0)%club.lineup.length,outgoing=club.lineup[slot];
+ const position=Object.entries(club.fielding).find(([,id])=>id===outgoing)[0];
+ const compatible=position==="LF"||position==="CF"||position==="RF"?"OF":position;
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position===compatible);
+ assert.ok(incoming);
+ const change=e.changeGameBatter(s,club.id,incoming);
+ assert.equal(change.outgoing,club.players.find(p=>p.id===outgoing).name);
+ assert.equal(club.lineup[slot],incoming);
+ assert.equal(club.fielding[position],incoming);
+ assert.ok(club.removedPlayers.includes(outgoing));
+ assert.ok(!club.bench.includes(incoming));
+ assert.throws(()=>e.changeGameBatter(s,club.id,outgoing));
+});
 test("partido interactivo: avanza por medias entradas y permite relevo manual",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);s.userTeamId=g.away;
  const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home),away=s.teams.find(t=>t.id===g.away);
@@ -381,7 +397,7 @@ test("la interfaz interactiva tiene sintaxis válida y sus controles existen en 
  new vm.Script(ui,{filename:"js/ui.js"});
  assert.match(ui,/Atributos \(0–100\)/);assert.match(ui,/Velocidad de lanzamiento/);assert.match(ui,/Contacto/);assert.match(ui,/Control/);
  const html=fs.readFileSync("index.html","utf8");
- for(const id of ["play-game","advance-half","game-session-status","game-pitcher-select","relieve-pitcher","game-defense-position","game-defense-player","substitute-defender"])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const id of ["play-game","autoplay-status","game-commentary","game-session-status","game-pitcher-select","relieve-pitcher","game-batter-select","substitute-batter","game-defense-position","game-defense-player","substitute-defender"])assert.match(html,new RegExp('id="'+id+'"'));
 });
 
 test("sustitución defensiva: cambia posición y puesto al bate sin permitir reingreso",()=>{
