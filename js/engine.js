@@ -73,7 +73,7 @@ function developPlayer(player,season,trainingBonus=0){
  keys.forEach(key=>{
   const value=Number.isFinite(Number(attrs[key]))?clamp(Number(attrs[key]),0,100):20,roll=stableRoll(player.id+":"+season+":"+key);
   let change=0;
-  if(age<=23&&before<potential){const gap=potential-before;change=roll<.18*rate?2:roll<.72*rate?1:0;if(gap<=2)change=Math.min(change,1);}
+  if(age<=23&&before<potential){const gap=potential-before,doubleChance=Math.min(.18*rate,.35),growthChance=Math.min(.72*rate,.95);change=roll<doubleChance?2:roll<growthChance?1:0;if(gap<=2)change=Math.min(change,1);}
   else if(age<=26&&before<potential){change=roll<.12*rate?1:0;}
   else if(age>=35){change=key===declineKey?-(age>=37?2:1):(roll<.72?-(age>=37?2:1):0);}
   else if(age>=31){change=roll<.42? -1:0;}
