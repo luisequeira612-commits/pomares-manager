@@ -128,7 +128,7 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Entradas malformadas en el buscador de apelaciones — 2026-12-11
 - El buscador de candidatos rechaza colecciones de recorridos ausentes, no iterables o con elementos de tipo incorrecto sin provocar una excepción.
 - Se añadió cobertura automatizada para entradas malformadas. No cambia el resultado de los partidos ni genera omisiones ficticias.
-- La acción defensiva y las omisiones reales continúan pendientes; CI de esta revisión pendiente.
+- La acción defensiva y las omisiones reales continúan pendientes; GitHub Actions **#756** aprobó **135/135 pruebas y 0 fallos** en el commit de implementación `dec506b4d193f1b55f785386448c54100a0ae72a`; la actualización posterior de documentación no cambia el código probado.
 
 ### Normalización de recorrido para apelaciones — 2026-12-11
 - La traza de recorrido separa las bases apelables (1.ª, 2.ª y 3.ª) del cruce de home. El estado `scored` conserva si el corredor anotó.
