@@ -1106,3 +1106,29 @@ test("apelación por base omitida: valida entradas y outs sin modificar la jugad
  assert.equal(e.validateBaseAppeal(play,"r1",2,3).reason,"invalid_out_count");
  assert.equal(JSON.stringify(play),before);
 });
+
+test("apelaciones: lista solo las bases omitidas verificadas y elegibles",()=>{
+ const e=engine(),play={runnerPathEvents:[
+  {runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2,2,4]},
+  {runnerId:"r2",expectedBases:[2],basesTouched:[2],missedBases:[2]},
+  {runnerId:"r3",expectedBases:[2],basesTouched:[],missedBases:[2]}
+ ]};
+ assert.deepEqual(e.getBaseAppealCandidates(play,1),[
+  {runnerId:"r1",base:2,thirdOut:false},
+  {runnerId:"r3",base:2,thirdOut:false}
+ ]);
+ assert.deepEqual(e.getBaseAppealCandidates(play,2),[
+  {runnerId:"r1",base:2,thirdOut:true},
+  {runnerId:"r3",base:2,thirdOut:true}
+ ]);
+ assert.deepEqual(e.getBaseAppealCandidates(play,3),[]);
+});
+test("apelaciones: no expone candidatos con rutas incompletas o bases tocadas",()=>{
+ const e=engine(),play={runnerPathEvents:[
+  {runnerId:"r1",expectedBases:[2],basesTouched:[2],missedBases:[2]},
+  {runnerId:"r2",expectedBases:[2],missedBases:[2]},
+  {runnerId:"r3",expectedBases:[2],basesTouched:[],missedBases:[3]}
+ ]};
+ assert.deepEqual(e.getBaseAppealCandidates(play,0),[]);
+ assert.deepEqual(e.getBaseAppealCandidates(play,1),[]);
+});
