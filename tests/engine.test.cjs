@@ -144,6 +144,19 @@ function statsModule(){
  vm.runInNewContext(fs.readFileSync("js/stats.js","utf8"),context);
  return context.window.PM_STATS;
 }
+test("edición de alineación: cambia titular por suplente y reordena titulares sin duplicados",()=>{
+ const e=engine(),club=e.newState().teams[0],original=club.lineup[0],bench=club.bench[0],second=club.lineup[1];
+ e.setLineupSlot(club,0,bench);
+ assert.equal(club.lineup[0],bench);
+ assert.ok(club.bench.includes(original));
+ assert.ok(!club.bench.includes(bench));
+ e.setLineupSlot(club,0,second);
+ assert.equal(club.lineup[0],second);
+ assert.equal(club.lineup[1],bench);
+ assert.equal(new Set(club.lineup).size,9);
+ assert.equal(club.bench.length,5);
+ assert.throws(()=>e.setLineupSlot(club,0,club.rotation[0]));
+});
 test("estadísticas: AVG, ERA e innings se calculan con precisión de tercios",()=>{
  const s=statsModule();
  assert.equal(s.battingAverage({H:42,AB:120}),0.35);
