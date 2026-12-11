@@ -867,9 +867,8 @@ test("ratings: atributos, OVR y potencial respetan los extremos 0 y 100",()=>{
 });
 
 test("el entrenamiento máximo no garantiza que todos los atributos juveniles mejoren cada temporada",()=>{
- const e=engine(),s=e.newState(),p=s.teams[0].players[0];
- p.id="player-8";p.age=20;p.retirementAge=39;p.overall=60;p.potential=100;p.developmentRate=1.3;
- Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+ const e=engine(),s=e.newState(),p=s.teams[0].players.find(player=>player.role==="position");
+ p.id="player-8";p.attributes={contact:60,power:60,speed:60,defense:60};p.age=20;p.retirementAge=39;p.overall=60;p.potential=100;p.developmentRate=1.3;
  s.economy.trainingLevel=5;
  e.newSeason(s);
  assert.ok(Object.values(p.attributes).some(value=>value===60),"debe existir variación: no todos los atributos pueden mejorar automáticamente");
