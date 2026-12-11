@@ -241,7 +241,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     if(runnerSecond)score(runnerSecond,batter);
     if(runnerFirst){
      if(Math.random()<.55){
-      if(Math.random()<.08)recordOut();
+      if(Math.random()<.08)recordOut(false,{runner:runnerFirst,cause:"out_at_home"});
       else score(runnerFirst,batter);
      }else bases[2]=runnerFirst;
     }
