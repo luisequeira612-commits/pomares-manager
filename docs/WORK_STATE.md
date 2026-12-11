@@ -152,3 +152,13 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La ficha del jugador muestra el recuento acumulado de cada premio, incluidos los Guantes de Oro ganados en cualquier posición, y conserva el historial anual.
 - Se preparan contadores para convocatorias/MVP del Juego de Estrellas y títulos del Festival de Cuadrangulares.
 - Se añadió una función del motor para resumir el palmarés y una prueba de conteo.
+
+
+### Pausa de mitad de temporada: Festival y Juego de Estrellas — reglas aprobadas por el usuario (2026-12-11)
+- El Festival de Cuadrangulares tendrá 8 participantes: los ocho bateadores que lideren la liga en HR cuando se alcance la pausa de mitad de temporada. La clasificación se calcula exclusivamente con estadísticas oficiales acumuladas hasta ese momento; no se eligen por OVR ni por fama.
+- Formato: cuartos de final, semifinales y final. Cada bateador dispone de 10 outs por turno; puede dejar pasar lanzamientos sin penalización. Un swing que no termina en cuadrangular suma un out; un cuadrangular no consume outs. Al llegar a 10 outs termina el turno. Avanza quien conecte más HR; los empates se resuelven con ronda extra bajo las mismas reglas. Las estadísticas del festival se guardan separadas de las estadísticas oficiales.
+- Calendario de eventos consecutivos: día 1, Festival de Cuadrangulares; día 2, Juego de Estrellas; después se reanuda el calendario regular desde el siguiente partido pendiente.
+- La pausa se ubicará tras 36 partidos de temporada por equipo (nueve series completas de cuatro partidos), en lugar de partir una serie en dos. Es el punto medio operativo más cercano que respeta el formato de series de cuatro: 36 de 76 juegos.
+- El Juego de Estrellas mantiene dos selecciones (Grupo A y Grupo B), partido de nueve entradas, selección de 25 jugadores por equipo y MVP del encuentro. La selección propuesta sigue ponderando rendimiento (70%) y voto de aficionados (30%).
+- El historial individual contará convocatorias al Juego de Estrellas, MVP de ese partido y títulos del Festival, además de los premios anuales.
+- Implementación pendiente: pausa/reanudación de calendario y flujo de eventos, selección de líderes de HR al checkpoint, mecánica de 10 outs, persistencia histórica y pruebas de empate/desempate. No marcar como implementado hasta completar UI, motor y CI.
