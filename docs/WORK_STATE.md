@@ -544,3 +544,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La primera prueba de variación falló porque utilizaba el primer jugador del roster, que podía ser lanzador, y la secuencia determinista elegida no garantizaba una habilidad sin mejora.
 - Se corrigió el fixture para usar un bateador y atributos explícitos (contacto, poder, velocidad y defensa), con ID estable que produce al menos un atributo sin incremento en esa temporada.
 - El motor pasó su CI inicial (#606); las pruebas y documentación requieren revalidación tras corregir el fixture.
+
+
+### Ajuste final de identidad determinista — 2026-12-11
+- La primera corrección de fixture seguía fallando porque el ID estable elegido generaba mejoras para los cuatro atributos en la temporada 2028 con el entrenamiento máximo.
+- Se sustituyó por el ID de prueba `growth-3`, cuya secuencia determinista deja contacto sin incremento y permite comprobar el límite probabilístico sin depender de azar externo.
+- El fallo pertenecía al supuesto determinista de la prueba, no a la lógica del motor; el motor mantiene límites de 35 % para +2 y 95 % para cualquier mejora individual.
+- Revalidación CI pendiente.
