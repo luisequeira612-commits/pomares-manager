@@ -92,3 +92,5 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El caught stealing que constituye el tercer out antes de la aparición al plato ahora genera `lastPlay` independiente: `batterId:null`, resultado `CS`, bases/outs antes y después, corredor eliminado y causa `caught_stealing`. La interfaz lo etiqueta como jugada sin aparición al plato. La prueba determinista confirma que el cursor de bateo no avanza y que el out se acredita al lanzador.
 
 - El corredor de primera eliminado en home al intentar anotar en un doble ahora queda registrado como evento `out_at_home`, con su ID y causa; la interfaz lo identifica como eliminado en home. La prueba del tercer out verifica que no se anote carrera y que el lanzador reciba el out. Esto mejora la trazabilidad, sin modelar todavía asistencias defensivas ni decisión del anotador.
+
+- La traza de outs distingue el out del bateador en fly de sacrificio (`sacrifice_fly`) y toque de sacrificio (`sacrifice_bunt`), en lugar de etiquetarlos como outs genéricos. La interfaz los explica y hay pruebas deterministas para ambos casos. No cambia el conteo de outs ni las estadísticas del lanzador.
