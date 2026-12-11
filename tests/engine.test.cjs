@@ -312,6 +312,24 @@ test("AVG: excluye jugadores sin turnos oficiales aunque alcancen PA por boletos
  assert.equal(s.leaderboard(teams,"AVG").length,0);
 });
 
+test("jornada simulada: conserva los diez marcadores finales en el panel",()=>{
+ const e=engine(),s=e.newState();
+ const results=e.simulateRound(s);
+ assert.equal(results.length,10);
+ assert.equal(s.round,1);
+ assert.equal(s.played[0].length,10);
+ assert.equal(s.roundSessions.length,10);
+ assert.ok(s.roundSessions.every(item=>item.result));
+ assert.deepEqual(s.roundSessions.map(item=>item.result),results);
+});
+
+test("jornada simultánea: no permite simular otra fecha mientras hay partidos activos",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId);
+ e.startGameSession(s,g);
+ assert.equal(s.roundSessions.length,10);
+ assert.throws(()=>e.simulateRound(s),/Termina la jornada en curso/);
+});
+
 test("partido interactivo: avanza por medias entradas y permite relevo manual",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);s.userTeamId=g.away;
  const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home),away=s.teams.find(t=>t.id===g.away);
