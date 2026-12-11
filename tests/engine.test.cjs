@@ -1155,3 +1155,11 @@ test("apelaciones: rechaza IDs de corredor con más de una ruta ambigua",()=>{
  assert.equal(e.validateBaseAppeal(play,"r1",2,1).reason,"ambiguous_runner_path");
  assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
 });
+
+
+test("apelaciones: descarta colecciones de recorridos malformadas sin lanzar errores",()=>{
+ const e=engine();
+ for(const play of [null,{}, {runnerPathEvents:null}, {runnerPathEvents:{}}, {runnerPathEvents:"ruta"}, {runnerPathEvents:[null,undefined,4,"ruta"]}]){
+  assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
+ }
+});
