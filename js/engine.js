@@ -56,18 +56,18 @@ function management(players){
 }
 function newState(){
   const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady);return {...t,wins:0,losses:0,runsFor:0,runsAgainst:0,players,...management(players)};});
-  return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},records:{players:{},teams:{}},userTeamId:teams[0].id,midseasonBreak:null,news:["¡Comienza la temporada!"]};
+  return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},records:{players:{},teams:{}},userTeamId:teams[0].id,economy:{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0},midseasonBreak:null,derbyHistory:[],allStarHistory:[],news:["¡Comienza la temporada!"]};
 }
 
 const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
 function emptyCareerStats(){return Object.fromEntries(STAT_KEYS.map(k=>[k,0]));}
 function stableRoll(text){let h=2166136261;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
 function careerReady(player){player.careerStats=player.careerStats||emptyCareerStats();player.seasonHistory=Array.isArray(player.seasonHistory)?player.seasonHistory:[];player.retirementAge=player.retirementAge||36+(String(player.id).split("").reduce((n,c)=>n+c.charCodeAt(0),0)%4);player.potential=Math.max(Number(player.overall)||20,Math.min(99,Number(player.potential)||Number(player.overall)||60));player.developmentRate=Number.isFinite(player.developmentRate)?clamp(player.developmentRate,.7,1.3):.8+stableRoll(player.id+":development")*.5;return player;}
-function developPlayer(player,season){
+function developPlayer(player,season,trainingBonus=0){
  const age=Number(player.age)||18,attrs=player.attributes||{},keys=Object.keys(attrs);
  if(!keys.length)return;
  const before=Number(player.overall)||Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length);
- const potential=Number(player.potential)||before,rate=Number(player.developmentRate)||1;
+ const potential=Number(player.potential)||before,rate=(Number(player.developmentRate)||1)*(1+trainingBonus);
  const declineKey=age>=35?keys[Math.floor(stableRoll(player.id+":"+season+":aging")*keys.length)]:null;
  keys.forEach(key=>{
   const value=Number(attrs[key])||20,roll=stableRoll(player.id+":"+season+":"+key);
@@ -118,6 +118,8 @@ function newSeason(state){
  if(state.gameSession&&!state.gameSession.result)throw new Error("Termina el partido en curso antes de iniciar otra temporada");
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
  const awards=calculateSeasonAwards(state);
+ const economy=state.economy||{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0};
+ state.economy=economy;
  const nextSeason=Number(state.season)+1,retired=[];
  state.teams.forEach((club,clubIndex)=>{
   const generated=PM_ROSTERS.build(club,clubIndex+nextSeason*17),players=[];
@@ -133,11 +135,12 @@ function newSeason(state){
     let replacement=generated.find((candidate,i)=>i===index&&candidate.role===player.role&&candidate.position===player.position);
     if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role&&candidate.position===player.position);
     if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role);
-    replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen"};
+    const academyBonus=(club.id===state.userTeamId?economy.academyLevel:0);
+    replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen",potential:clamp((Number(replacement.potential)||replacement.overall)+academyBonus*2+Math.floor(Math.random()*(academyBonus+1)),Number(replacement.overall)||20,99),developmentRate:clamp((Number(replacement.developmentRate)||1)+academyBonus*.025,.7,1.6)};
     players.push(replacement);
    }else{
     player.status="active";
-    developPlayer(player,nextSeason);
+    developPlayer(player,nextSeason,club.id===state.userTeamId?economy.trainingLevel*.12:0);
     players.push(player);
    }
   });
