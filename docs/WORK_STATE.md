@@ -22,7 +22,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Alineación de nueve, banca de cinco, rotación de cinco abridores y bullpen de seis.
 - Calendario, tabla, playoffs y guardado local.
 - Simulación de partidos con entradas extras y walk-off.
-- Estadísticas individuales y colectivas: AVG, hits, dobles, triples, HR, robos, RBI, carreras, BB, SO, TB, IP, ERA, ER, hits permitidos, HR permitidos, BB permitidos, ponches de lanzador, W/L y SV.
+- Estadísticas individuales y colectivas: AVG, hits, dobles, triples, HR, robos, RBI, carreras, BB, SO, TB, IP, ERA, carreras limpias/no limpias (ER/UER), errores defensivos, hits permitidos, HR permitidos, BB permitidos, ponches de lanzador, W/L y SV.
 - Líderes de liga, estadísticas por club y libro de récords históricos.
 - Estadísticas de postemporada aisladas de temporada regular.
 
@@ -31,15 +31,19 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - El cerrador puede entrar en novena con ventaja de tres carreras o menos.
 - Se registran apariciones de relevistas, aperturas, decisiones W/L y salvamentos cuando se conserva la ventaja.
 - Se añadieron pruebas para verificar la selección de relevista y cerrador.
+- Se incorporaron errores defensivos: una jugada puede permitir que el bateador llegue a primera sin hit; se acredita E al defensor, no H al bateador.
+- Las carreras anotadas directamente por el error y las anotadas posteriormente por un corredor que llegó por error se registran como no limpias (UER), separadas de ER para calcular la ERA.
+- La tabla colectiva muestra errores y el libro de récords conserva la marca de más errores defensivos por equipo.
+- Se añadieron pruebas para confirmar errores durante una temporada y que UER no infla la ERA.
 - Commits recientes de esta mejora: `05bc8b4`, `042899d`, `059e52a`.
 
 ## Pendientes prioritarios
-1. Revisar decisiones de pitcher, salvamentos y situaciones de ventaja perdida/recuperada para evitar acreditaciones incorrectas.
-2. Incorporar errores defensivos y separar carreras limpias/no limpias.
-3. Afinar probabilidades y equilibrio estadístico con muestras grandes y pruebas reproducibles.
+1. Revisar decisiones de pitcher y salvamentos cuando se pierde y recupera la ventaja.
+2. Refinar la atribución oficial de carreras limpias/no limpias: la versión actual usa una aproximación explícita para carreras relacionadas con errores, no reconstruye todavía si la entrada habría terminado sin el error.
+3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
 4. Completar edición del orden al bate y cambios entre titulares y banca.
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
-6. Verificar que las pruebas de CI se ejecuten desde la rama base y validar el flujo visual en Android.
+6. Verificar CI y validar el flujo visual en Android.
 7. Revisar desempates y playoffs con escenarios límite.
 
 ## Criterio de calidad
