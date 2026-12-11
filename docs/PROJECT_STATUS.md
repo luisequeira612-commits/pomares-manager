@@ -285,3 +285,7 @@ La ficha del jugador ahora presenta sus atributos específicos en escala 0–100
 
 ### Academia juvenil y ascensos al primer equipo — 2026-12-11
 La academia genera de 1 a 5 prospectos por temporada según su nivel. Los prospectos ordinarios tienen OVR 20–39; la probabilidad de generar un talento de 60–65 aumenta con el nivel y alcanza 4.6 % por prospecto en el nivel máximo, sin garantía. Los mejores prospectos compatibles ascienden cuando hay una vacante por retiro en el club del usuario, priorizando rol, posición, OVR y potencial. Los demás permanecen en el mercado, envejecen y se desarrollan. Se añadieron pruebas deterministas para generación y ascensos. GitHub Actions #570 aprobó **104/104 pruebas**.
+
+
+### Potencial de los prospectos de academia — 2026-12-11
+Cada joven recibe un potencial propio, separado del OVR inicial. La distribución incluye prospectos normales (50–70), prometedores (75–89) y talentos excepcionales (90–100); los niveles superiores de academia aumentan las probabilidades de encontrar potencial alto. El potencial limita el desarrollo, pero no garantiza alcanzarlo. Se añadieron pruebas para comprobar que nunca queda por debajo del OVR ni supera 100. CI pendiente.
