@@ -70,11 +70,12 @@ function selectPitcher(team,inning,lead,pitchingState){
  const current=team.players.find(p=>p.id===ps.pitcherId);
  const starter=current?.position==="SP";
  let next=null;
- if(inning>=9&&lead>0&&lead<=3){
+ // Una elección manual del usuario prevalece sobre la automatización de relevos.
+ if(!ps.manual&&inning>=9&&lead>0&&lead<=3){
   next=team.players.find(p=>p.position==="CP"&&team.bullpen?.includes(p.id));
- }else if((inning>=7||(inning>=6&&ps.pitches>=85))&&starter){
+ }else if(!ps.manual&&(inning>=7||(inning>=6&&ps.pitches>=85))&&starter){
   next=team.players.find(p=>p.id===team.bullpen?.find(id=>team.players.find(x=>x.id===id)?.position==="RP"));
- }else if(inning>=8&&ps.pitches>=30&&current?.position==="RP"){
+ }else if(!ps.manual&&inning>=8&&ps.pitches>=30&&current?.position==="RP"){
   next=team.players.find(p=>p.id===team.bullpen?.find(id=>team.players.find(x=>x.id===id)?.position==="RP"&&!ps.used.includes(id)));
  }
  if(next&&next.id!==ps.pitcherId){
@@ -285,7 +286,7 @@ function changeGamePitcher(state,teamId,playerId){
  const club=state.teams.find(t=>t.id===teamId),ps=s.pitchingState[teamId],candidate=club?.players.find(p=>p.id===playerId);
  if(!club||!club.bullpen.includes(playerId)||candidate?.role!=="pitcher")throw new Error("El lanzador debe pertenecer al bullpen");
  if(ps.used.includes(playerId)||ps.pitcherId===playerId)throw new Error("Ese relevista ya participó o está en el montículo");
- ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;
+ ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.manual=true;ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;
  const lead=teamId===s.homeId?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
  ps.saveCandidate=club.players.find(p=>p.id===playerId)?.position==="CP"&&s.inning>=9&&lead>0&&lead<=3?playerId:null;
  return true;
