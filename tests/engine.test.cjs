@@ -547,7 +547,7 @@ test("partido administrado: robo exitoso conserva corredor y luego resuelve un s
  assert.equal(session.halfState.bases[1].id,runner.id);
  assert.equal(away.playerStats[runner.id].SB,1);
  const path=session.lastPlay.runnerPathEvents.find(x=>x.runnerId===runner.id);
- assert.deepEqual(path,{runnerId:runner.id,fromBase:1,expectedBases:[2],basesTouched:[2],missedBases:[],toBase:2,scored:false});
+ assert.equal(JSON.stringify(path),JSON.stringify({runnerId:runner.id,fromBase:1,expectedBases:[2],basesTouched:[2],missedBases:[],toBase:2,scored:false}));
 });
 
 test("partido administrado: sencillo conserva al corredor de segunda en tercera y mueve primera a segunda",()=>{
