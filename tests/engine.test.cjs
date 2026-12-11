@@ -674,7 +674,7 @@ test("partido administrado: apelación como tercer out anula la carrera aunque h
  assert.equal(result.halfCompleted,true);
  assert.equal(result.runs,0);
  assert.equal(offense.playerStats[runner.id].R||0,0);
- assert.deepEqual(session.lastPlay,{type:"early_departure",runnerId:runner.id,thirdOut:true,crossedBeforeAppeal:true,inning:1,half:"T"});
+ assert.equal(JSON.stringify(session.lastPlay),JSON.stringify({type:"early_departure",runnerId:runner.id,thirdOut:true,crossedBeforeAppeal:true,inning:1,half:"T"}));
  assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],2);
  assert.equal(state.teams.find(t=>t.id===g.home).playerStats[pitcherId].IPouts,2);
 });
