@@ -357,3 +357,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se revisó de nuevo `halfInning`: `fieldingEvents` registra créditos de anotación (`putout`, `assist`, `error`), no acciones físicas con posesión de pelota y toque de base.
 - Esos créditos no deben reutilizarse ni renombrarse como `ball_control` o `base_touch`: no prueban que el defensor controló la pelota antes de tocar la base.
 - No se añadió un registro cronológico artificial. El siguiente requisito de motor es modelar la secuencia física de fildeo/captura y contactos con bases en las jugadas donde realmente ocurran; solo entonces podrá evaluarse una apelación a partir de eventos propios del motor.
+
+### Protección contra apelaciones inferidas — 2026-12-11
+- Se añadió una prueba de regresión que combina créditos de putout/asistencia/error y un evento de tag-up, pero sin una omisión explícita en `missedBases`.
+- El motor debe seguir devolviendo cero candidatos y rechazar la reclamación: esos eventos describen otras acciones y no demuestran que un corredor omitió una base.
+- La prueba nueva queda pendiente de CI; no se cambió la simulación ni se habilitaron apelaciones en pantalla.
