@@ -35,6 +35,10 @@ La suite ahora comprueba:
 - 76 partidos por club y balance global de victorias/derrotas.
 - Consistencia de carreras por entrada y balance de carreras anotadas/permitidas.
 
+## Referencias de equipos participantes
+- Lista de franquicias Pomares 2026: https://srpsports.com/pomares/equipos
+- Convocatoria oficial Pomares 2026 y distribución regional histórica: https://beisbolgpo.net/convocatoria-oficial-campeonato-german-pomares-2026/
+
 ## Formato de postemporada acordado, aún no implementado
 - Clasifican seis equipos: los tres primeros de cada grupo.
 - Wild Card: segundo contra tercero de cada grupo, al mejor de tres.
