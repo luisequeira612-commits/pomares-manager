@@ -882,6 +882,17 @@ test("desarrollo: el entrenamiento acelera el progreso, pero no permite superar 
  assert.ok(p.overall<=65);
  assert.ok(Object.values(p.attributes).every(v=>v<=65));
 });
+test("desarrollo: el potencial se respeta durante varias temporadas consecutivas",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=18;p.retirementAge=39;p.overall=35;p.potential=70;p.developmentRate=1.3;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=35);
+ for(let season=0;season<10;season++){
+  e.newSeason(s);
+  assert.ok(p.overall<=70,"el OVR no debe superar el potencial");
+  assert.ok(Object.values(p.attributes).every(v=>v<=70),"ningún atributo debe superar el potencial");
+  assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
+ }
+});
 test("desarrollo: los veteranos declinan gradualmente y no bajan de la valoración mínima",()=>{
  const e=engine(),s=e.newState(),p=s.teams[0].players[0];
  p.age=35;p.retirementAge=39;p.overall=80;p.potential=90;
