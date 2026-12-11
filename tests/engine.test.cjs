@@ -342,3 +342,25 @@ test("decisiones de pitcheo: abridor sin cinco entradas cede la victoria al prim
  const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true);
  assert.equal(result.win,firstReliever);
 });
+
+test("salvamento: un empate invalida el candidato y el siguiente cambio de ventaja redefine W/L",()=>{
+ const e=engine(),s=e.newState(),home=s.teams[0],away=s.teams[1];
+ const pitchingState={
+  [home.id]:{pitcherId:home.rotation[0],saveCandidate:home.bullpen[5]},
+  [away.id]:{pitcherId:away.rotation[0],saveCandidate:away.bullpen[5]}
+ };
+ const decision={homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null};
+ e.updatePitchingDecisionOnRun(away.id,home.id,home.id,pitchingState,decision);
+ assert.equal(decision.leadTeamId,away.id);
+ assert.equal(decision.winningPitcherId,away.rotation[0]);
+ assert.equal(decision.losingPitcherId,home.rotation[0]);
+ assert.equal(pitchingState[home.id].saveCandidate,null);
+ e.updatePitchingDecisionOnRun(home.id,away.id,home.id,pitchingState,decision);
+ assert.equal(decision.homeRuns,1);assert.equal(decision.awayRuns,1);
+ assert.equal(decision.leadTeamId,null);
+ assert.equal(pitchingState[away.id].saveCandidate,null);
+ e.updatePitchingDecisionOnRun(home.id,away.id,home.id,pitchingState,decision);
+ assert.equal(decision.leadTeamId,home.id);
+ assert.equal(decision.winningPitcherId,home.rotation[0]);
+ assert.equal(decision.losingPitcherId,away.rotation[0]);
+});
