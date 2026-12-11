@@ -782,6 +782,11 @@ test("partido administrado: error defensivo identifica al fildeador y su posiciÃ
  assert.ok(event);
  assert.equal(event.fielderId,fielderId);
  assert.ok(event.position);
+ const action=session.lastPlay.defensiveActionEvents.find(item=>item.type==="fielding_error");
+ assert.ok(action);
+ assert.equal(action.fielderId,fielderId);
+ assert.equal(action.position,event.position);
+ assert.equal(action.sequence,1);
  assert.equal(defense.playerStats[fielderId].E,1);
 });
 
