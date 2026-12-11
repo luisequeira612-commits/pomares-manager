@@ -117,3 +117,21 @@ test("Las Minas tiene nombres regionales diversos sin etiquetas étnicas",()=>{
  assert.ok(c.players.some(p=>["Bennett","Bowie","Campbell","Hodgson","McLean","Sambola","Watson"].some(n=>p.name.includes(n))));
  assert.ok(c.players.every(p=>!Object.hasOwn(p,"ethnicity")));
 });
+
+test("cada club inicia con alineación, banca, rotación y bullpen coherentes",()=>{
+ const s=engine().newState();
+ for(const club of s.teams){
+  const ids=club.players.map(p=>p.id);
+  assert.equal(club.lineup.length,9,club.name);
+  assert.equal(new Set(club.lineup).size,9);
+  assert.ok(club.lineup.every(id=>ids.includes(id)&&club.players.find(p=>p.id===id).role==="position"));
+  assert.equal(club.bench.length,5);
+  assert.ok(club.bench.every(id=>ids.includes(id)&&!club.lineup.includes(id)));
+  assert.equal(club.rotation.length,5);
+  assert.ok(club.rotation.every(id=>club.players.find(p=>p.id===id).position==="SP"));
+  assert.equal(club.bullpen.length,6);
+  assert.ok(club.bullpen.every(id=>["RP","CP"].includes(club.players.find(p=>p.id===id).position)));
+  assert.equal(Object.keys(club.playerStats).length,25);
+  assert.ok(club.players.every(p=>club.playerStats[p.id].G===0));
+ }
+});
