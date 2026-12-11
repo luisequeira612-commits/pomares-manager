@@ -13,7 +13,7 @@
  function teamTotals(team){
   const rows=team.players.map(p=>team.playerStats?.[p.id]||{});
   const totals={};
-  for(const key of ["AB","H","HR","2B","3B","SB","RBI","R","BB","SO","IPouts","ER","W","L","SV","SO_pitch","HA","HR_allowed","BB_allowed"])totals[key]=sum(rows,key);
+  for(const key of ["PA","AB","H","HR","2B","3B","SB","RBI","R","BB","SO","IPouts","ER","W","L","SV","SO_pitch","HA","HR_allowed","BB_allowed"])totals[key]=sum(rows,key);
   totals.AVG=battingAverage(totals);
   totals.ERA=earnedRunAverage(totals);
   totals.IP=innings(totals);
@@ -25,7 +25,7 @@
   const rows=playerRows(teams).filter(x=>pitching?x.player.role==="pitcher":x.player.role==="position");
   const eligible=rows.filter(({team,stats})=>{
    const games=team.wins+team.losses;
-   if(metric==="AVG")return stats.AB>=Math.ceil(games*3.1);
+   if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1);
    if(metric==="ERA")return stats.IPouts>=games*3;
    return true;
   }).map(({player,team,stats})=>({...player,teamName:team.name,value:metric==="AVG"?battingAverage(stats):metric==="ERA"?earnedRunAverage(stats):Number(stats[metric])||0,rawStats:stats}));
