@@ -313,3 +313,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El sistema de apelaciones sigue siendo deliberadamente de solo validación: consulta rutas con `missedBases` ya verificadas, pero el simulador todavía inicializa esa lista vacía y no detecta omisiones reales.
 - Próxima tarea segura: diseñar y registrar una acción defensiva verificable (quién reclama, corredor, base, jugada y momento), sin cambiar marcador, carreras ni outs hasta implementar y probar la resolución reglamentaria completa.
 - No habilitar botones de apelación mientras no exista una omisión real registrada.
+
+
+### Segunda corrección de comparación cross-realm — 2026-12-11
+- La ejecución #460 detectó una aserción adicional con `assert.deepEqual` sobre `missedBases`, un arreglo procedente del contexto VM. El resultado real era `[]`, pero la comparación estricta de realms distintos falló.
+- Se normalizó esa comprobación mediante `JSON.stringify` en el test, sin cambiar el motor ni el contrato de las rutas.
+- Commit de prueba: `0e703fb`. La nueva ejecución de CI queda pendiente; no se considera validada hasta que termine.
