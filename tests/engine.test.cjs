@@ -780,7 +780,7 @@ test("partido administrado: error defensivo identifica al fildeador y su posiciÃ
  const homer=clamp(.025+(power-65)*.0012-(movement-65)*.00025,.012,.065),triple=clamp(.012+((batter.attributes.speed||60)-65)*.00035,.004,.03),double=clamp(.065+(power-65)*.00065,.035,.11),single=clamp(.17+(contact-65)*.001,.12,.23);
  const edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012),singleEnd=walk+strike+homer+triple+double+single+edge;
  const errorChance=clamp(.012+(65-quality)*.00035,.004,.035),x=singleEnd+errorChance/2;
- const fielderId=defense.fielding[Object.keys(defense.fielding)[0]],original=Math.random;Math.random=()=>x;
+ const chosenFielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean),fielderId=chosenFielders[Math.floor(x*chosenFielders.length)]?.id,original=Math.random;Math.random=()=>x;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.battersProcessed,1);
  const event=session.lastPlay.fieldingEvents.find(item=>item.cause==="error");
