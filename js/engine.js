@@ -50,7 +50,7 @@ function halfInning(offense,defense,homeRuns,awayRuns,inning,half,walkOffAllowed
       runs+=1+(bases[0]!==null?1:0)+(bases[1]!==null?1:0)+(bases[2]!==null?1:0);
       bases[0]=null;bases[1]=null;bases[2]=null;
     }
-    if(walkOffAllowed && homeRuns+awayRuns+runs>awayRuns+homeRuns && half==="B")break;
+    if(walkOffAllowed && half==="B" && homeRuns+runs>awayRuns)break;
   }
   return runs;
 }
