@@ -823,11 +823,24 @@ function validateBaseAppeal(play,runnerId,base,outs){
  const path=(play?.runnerPathEvents||[]).find(item=>item.runnerId===runnerId);
  if(!path)return {valid:false,reason:"runner_not_in_play",thirdOut:false};
  if(!Number.isInteger(base)||base<1||base>3)return {valid:false,reason:"invalid_base",thirdOut:false};
- if(!Array.isArray(path.expectedBases)||!path.expectedBases.includes(base))return {valid:false,reason:"base_not_required",thirdOut:false};
- if(!Array.isArray(path.missedBases)||!path.missedBases.includes(base))return {valid:false,reason:"base_not_verified_missed",thirdOut:false};
- if((path.basesTouched||[]).includes(base))return {valid:false,reason:"base_was_touched",thirdOut:false};
  if(!Number.isInteger(outs)||outs<0||outs>2)return {valid:false,reason:"invalid_out_count",thirdOut:false};
+ if(!Array.isArray(path.expectedBases)||!path.expectedBases.includes(base))return {valid:false,reason:"base_not_required",thirdOut:false};
+ if(!Array.isArray(path.basesTouched)||!Array.isArray(path.missedBases))return {valid:false,reason:"incomplete_path_data",thirdOut:false};
+ if(path.basesTouched.includes(base))return {valid:false,reason:"base_was_touched",thirdOut:false};
+ if(!path.missedBases.includes(base))return {valid:false,reason:"base_not_verified_missed",thirdOut:false};
  return {valid:true,reason:null,thirdOut:outs===2,runnerId,base};
+}
+function getBaseAppealCandidates(play,outs){
+ if(!Number.isInteger(outs)||outs<0||outs>2)return [];
+ const candidates=[];
+ for(const path of play?.runnerPathEvents||[]){
+  if(!path||!Array.isArray(path.missedBases))continue;
+  for(const base of new Set(path.missedBases)){
+   const result=validateBaseAppeal(play,path.runnerId,base,outs);
+   if(result.valid)candidates.push({runnerId:path.runnerId,base,thirdOut:result.thirdOut});
+  }
+ }
+ return candidates;
 }
 function summarizePlayerAwards(player){
  const awards=Array.isArray(player?.awards)?player.awards:[];
@@ -835,5 +848,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={validateBaseAppeal,formatCordobas,newState,newSeason,economyReady,facilityUpgrade,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
+window.PM_ENGINE={validateBaseAppeal,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,facilityUpgrade,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
 })();
