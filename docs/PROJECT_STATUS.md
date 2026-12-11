@@ -491,14 +491,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La interfaz del partido muestra la fatiga del lanzador activo. Los guardados antiguos reciben fatiga 0 y conservan compatibilidad.
 - Se añadieron pruebas de acumulación individual, límite máximo y recuperación idempotente por fecha. La implementación de fatiga quedó cubierta por GitHub Actions #691, que aprobó **127/127 pruebas** en el conjunto completo. Pendiente: calibrar el ritmo de recuperación/carga con simulaciones de temporadas completas.
 
-## Jornada simultánea: diez marcadores sincronizados — 2026-12-11
+## Simulación automática tipo Football Manager Mobile — 2026-12-11
 
-- Al iniciar el partido del equipo del usuario, el motor crea diez sesiones independientes, una por cada encuentro de la fecha. Cada una conserva su marcador, entrada/mitad, bases, outs, líneas por entrada, apariciones y estado de lanzadores.
-- Cada pulsación de «Siguiente jugada» procesa una aparición al plato en cada encuentro que siga activo. Los juegos terminados se congelan y permanecen visibles como FINAL; los demás continúan.
-- Si el partido del usuario termina antes, el botón cambia a «Avanzar otros partidos». Se puede continuar la fecha sin jugar un segundo encuentro.
-- La jornada solo incrementa el contador de fechas cuando los diez partidos tienen resultado final. En ese momento los resultados se ordenan según el calendario y se conservan en el historial.
-- La interfaz muestra los diez marcadores, carreras de visitante/local, entrada y mitad en curso o FINAL, y destaca el partido administrado.
-- Los estados de las diez sesiones se guardan dentro de la partida. Al cargar, se vuelve a enlazar la sesión del usuario con su correspondiente objeto de la jornada; las partidas antiguas con un único partido activo se migran al crear las otras nueve sesiones.
-- Simular una fecha completa sigue disponible; ahora deja los diez resultados visibles en el mismo panel.
-- Se actualizaron las pruebas del partido interactivo para exigir diez sesiones, cierre de los diez encuentros, diez resultados en la fecha, marcadores tras simular la jornada y bloqueo de fechas superpuestas. También se añadió una regresión para que la visita juegue la alta de novena aunque el local vaya ganando. GitHub Actions #691 aprobó **127/127 pruebas** con los cambios finales.
-- Pendiente de calibración: el paso sincronizado equivale a una aparición al plato por juego, no a un mismo minuto real de reloj. Es deliberado para que el ritmo de simulación sea predecible y ligero en móvil.
+- Se eliminó el control manual «Siguiente jugada». Al iniciar el partido del usuario, la jornada completa avanza automáticamente mediante un temporizador ligero; cada ciclo resuelve una aparición al plato en cada encuentro que siga activo.
+- Los diez partidos conservan sesiones independientes, marcadores, entradas, bases, outs, líneas por entrada y estado de lanzadores. Los encuentros terminados quedan congelados y visibles como FINAL.
+- El partido del usuario genera un relato en directo con el nombre del bateador y el resultado de la aparición (base por bolas, ponche, sencillo, doble, triple, jonrón, error, out o robo). También se narran los cambios de entrada y el resultado final. Los otros nueve partidos aparecen en el marcador simultáneo.
+- La simulación se detiene brevemente al ejecutar un cambio manual de lanzador, bateador emergente o sustitución defensiva; tras aplicar el cambio, continúa automáticamente. No existe un botón para avanzar jugadas ni es necesario tocar la pantalla para que el partido progrese.
+- Se añadió changeGameBatter para sustituir al próximo bateador de la alineación, reemplazándolo también en su posición defensiva y evitando reingresos.
+- La partida se guarda tras cada ciclo automático y reanuda la simulación al volver a abrir la app si la jornada sigue incompleta.
+- La jornada solo incrementa el contador de fechas cuando los diez partidos tienen resultado final; simular una fecha completa también deja sus diez marcadores visibles.
+- Pruebas nuevas verifican la sustitución del bateador emergente y la interfaz de simulación automática. La validación CI de estos últimos cambios está pendiente.
+- Ritmo inicial: 1.5 segundos por ciclo automático (cada ciclo equivale a una aparición al plato en cada partido activo); se podrá calibrar tras probarlo en Android.
