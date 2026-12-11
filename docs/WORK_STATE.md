@@ -268,3 +268,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - En las jugadas actuales, `missedBases` permanece vacío porque el simulador todavía no genera omisiones; no se ofrecen apelaciones ficticias ni se altera el marcador.
 - La prueba de recorrido comprueba que las bases esperadas están dentro de las tocadas y que no se inventan omisiones. Este es el contrato de datos previo a habilitar una apelación defensiva válida.
 - Pendiente: incorporar la decisión defensiva explícita, validar ventana y corredor/base elegibles, y resolver el tercer out, carreras y estadísticas en una sola transacción comprobable.
+
+
+### Validador puro de apelación por base omitida — 2026-12-11
+- Se añadió `validateBaseAppeal(play, runnerId, base, outs)` como contrato de validación sin efectos secundarios.
+- Solo acepta una base obligatoria registrada como omitida en `missedBases`; rechaza corredores ajenos a la jugada, bases no requeridas, bases ya tocadas y conteos de outs inválidos.
+- Devuelve si una apelación válida sería el tercer out cuando ya hay dos outs.
+- No modifica outs, marcador, carreras, estadísticas ni estado de bases. La acción defensiva y la resolución reglamentaria siguen pendientes; el motor actual no genera omisiones verificadas.
