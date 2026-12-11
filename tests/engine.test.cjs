@@ -1005,7 +1005,7 @@ test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadÃ
  const result=e.buyPlayer(s,listing.playerId);
  assert.equal(result.player,listing.name);assert.equal(buyer.players.length,beforeBuyer);assert.equal(seller.players.length,beforeSeller);
  assert.ok(buyer.players.some(p=>p.id===listing.playerId));
- assert.ok(seller.players.some(p=>p.id===result.replaced));
+ assert.ok(seller.players.some(p=>p.name===result.replaced));
  assert.equal(buyer.playerStats[listing.playerId].H,17);
  assert.equal(s.economy.cash,100000000-listing.price);
  assert.equal(e.marketListings(s,100).some(p=>p.playerId===listing.playerId),false);
