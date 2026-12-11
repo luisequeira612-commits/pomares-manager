@@ -194,3 +194,14 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Interfaz: panel de finanzas, niveles, aforo, acumulados y acciones de mejora/traspaso; panel histórico de campeones del Festival y resultados/MVP del Juego de Estrellas. La llave economy se inicializa también al cargar partidas v2 anteriores.
 - Validación automatizada añadida para ingresos de taquilla, límites/costos de instalaciones, potencial de regens, desarrollo acelerado, intercambios y preservación de estadísticas.
 - Pendiente: balance económico tras temporadas completas, salarios individuales negociables, patrocinio/merchandising y mercado de agentes libres; revisión visual real en Android.
+
+
+### Economía de club y simulación financiera — 2026-12-11
+- La nómina del club controlado se carga en cada uno de sus 76 partidos, tanto de local como visitante; mantenimiento de instalaciones también se descuenta por partido. Se evita que el club juegue fuera sin pagar salarios.
+- Los ingresos por partido se desglosan en taquilla (solo local), merchandising (proporcional a asistencia) y patrocinio (distribuido a lo largo de la temporada). El patrocinio base es 600,000 monedas por temporada y recibe incrementos modestos por instalaciones y victorias.
+- El precio de entrada es configurable entre 60 y 250 monedas. El motor aplica elasticidad de asistencia: precios mayores reducen asistencia; no se supone que subir el precio aumente ingresos automáticamente.
+- Los salarios se inicializan individualmente según valoración y rol. La nómina se calcula con los contratos de cada jugador, no como cifra fija del equipo.
+- La sección de finanzas permite ajustar contratos de 1 a 5 temporadas y salario anual dentro de un rango vinculado a la valoración. Al expirar un contrato, el modelo renueva automáticamente por dos temporadas con ajuste moderado, evitando que desaparezcan jugadores por un sistema de agencia libre aún no implementado.
+- El panel financiero muestra presupuesto, precio de entrada, desglose de ingresos y gastos de la temporada, acumulados históricos, mercado y contratos individuales. El informe anual archiva taquilla, merchandising, patrocinio, nómina, mantenimiento y beneficio; conserva hasta 20 temporadas.
+- Se añadió simulación automatizada de una temporada completa y dos temporadas consecutivas para verificar que se registran 38 partidos de local y 38 de visitante, que ingresos y gastos cuadran y que el presupuesto permanece numérico. Se comprueba también el efecto de precios y contratos.
+- Pendiente: ejecutar un barrido de escenarios con distintos precios, niveles de instalaciones y contratos, y ajustar las cifras con la experiencia real de juego. No considerar el balance como definitivo hasta revisar esos escenarios y la interfaz en Android.
