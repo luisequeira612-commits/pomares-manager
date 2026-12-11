@@ -706,7 +706,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Al comenzar una nueva fecha, los lanzadores recuperan 8 puntos de fatiga. La preparación de la fecha queda marcada para evitar aplicar la recuperación varias veces cuando se simulan los diez partidos o se administra uno y se simulan los otros nueve.
 - Un abridor con fatiga de 70/100 o más puede ser sustituido automáticamente por un relevista disponible si el manager no ha fijado manualmente el lanzador.
 - La interfaz del partido muestra la fatiga del lanzador activo. Los guardados antiguos reciben fatiga 0 y conservan compatibilidad.
-- Se añadieron pruebas de acumulación individual, límite máximo y recuperación idempotente por fecha. Pendiente: verificar CI y calibrar el ritmo de recuperación/carga con simulaciones de temporadas completas.
+- Se añadieron pruebas de acumulación individual, límite máximo y recuperación idempotente por fecha. GitHub Actions #672 aprobó **124/124 pruebas**. La ejecución cubrió el código de fatiga y sus pruebas; después solo se movió la preparación de fecha detrás de las validaciones de inicio y se aclaró el nombre de una prueba. Pendiente: calibrar el ritmo de recuperación/carga con simulaciones de temporadas completas.
 
 ## Marcadores de los otros partidos durante el encuentro — siguiente mejora
 
