@@ -281,3 +281,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se añadió `getBaseAppealCandidates(play, outs)`, que reúne únicamente bases omitidas explícitamente registradas y aceptadas por el validador.
 - Omite registros incompletos, bases no obligatorias, bases ya tocadas, omisiones duplicadas y conteos de outs inválidos.
 - La función es de solo lectura: no ejecuta una apelación ni modifica el partido. Como el simulador aún registra `missedBases: []`, la lista permanece vacía en partidas normales.
+
+
+### Validación estricta de rutas para apelaciones — 2026-12-11
+- Se endureció `validateBaseAppeal`: además de exigir una omisión verificada, comprueba que las bases esperadas, tocadas y omitidas sean números válidos, no estén duplicadas y no se contradigan entre sí.
+- Una base tocada no puede figurar simultáneamente como omitida; las bases tocadas u omitidas deben pertenecer al recorrido esperado. Si un ID de corredor aparece en más de una ruta, la apelación se rechaza por ambigua.
+- `getBaseAppealCandidates` hereda estos controles y no expone candidatos procedentes de rutas malformadas. No se genera ninguna omisión nueva ni se modifica el estado del partido.
+- Se añadieron pruebas para duplicados, bases fuera de rango, contradicciones y rutas ambiguas. Ejecución local/CI pendiente; no declarar las pruebas aprobadas hasta obtener un resultado.
