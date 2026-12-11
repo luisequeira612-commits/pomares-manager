@@ -388,3 +388,20 @@ test("sustituciones en vivo: rechaza jugadores de posición como lanzadores y du
  club.fielding.C=benchPosition;
  assert.throws(()=>e.changeGameDefender(s,club.id,"LF",benchPosition),/otra posición/);
 });
+
+test("partido administrado: respeta el relevista elegido manualmente aunque la IA quiera usar al cerrador",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;
+ e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.home);
+ const manualRP=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="RP");
+ const closer=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="CP");
+ s.gameSession.inning=9;s.gameSession.half="T";
+ s.gameSession.homeRuns=2;s.gameSession.awayRuns=1;
+ s.gameSession.decisionState.homeRuns=2;s.gameSession.decisionState.awayRuns=1;
+ e.changeGamePitcher(s,club.id,manualRP);
+ e.advanceGameSession(s);
+ assert.equal(s.gameSession.pitchingState[club.id].pitcherId,manualRP);
+ assert.notEqual(s.gameSession.pitchingState[club.id].pitcherId,closer);
+ assert.equal(s.gameSession.pitchingState[club.id].manual,true);
+});
