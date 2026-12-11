@@ -5,6 +5,7 @@ const vm = require("node:vm");
 function engine(){
   const context={PM_DATA:null,window:{},localStorage:{getItem(){return null},setItem(){}},console,Math};
   vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
+  context.PM_DATA=context.window.PM_DATA;
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
@@ -27,7 +28,7 @@ test("genera 76 fechas de diez juegos: 19 series de cuatro",()=>{
   for(let i=0;i<76;i+=4){
     const series=s.schedule.slice(i,i+4);
     assert.ok(series.every(date=>date[0].series===i/4+1));
-    for(let j=1;j<4;j++)assert.deepEqual(series[j].map(g=>[g.home,g.away]),series[0].map(g=>[g.home,g.away]));
+    for(let j=1;j<4;j++)assert.equal(series[j].map(g=>g.home+">"+g.away).join("|"),series[0].map(g=>g.home+">"+g.away).join("|"));
   }
 });
 test("cada equipo juega un partido por fecha y 4 contra cada rival",()=>{
