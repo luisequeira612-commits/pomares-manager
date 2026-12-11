@@ -1406,11 +1406,53 @@ test("la sesión conserva asistencia local y estadísticas de bateo por partido"
  const line=Object.values(session.gameBatting)[0];
  assert.ok(line);assert.ok(line.AB+line.BB>0);assert.ok(line.H>=0&&line.HR>=0);
 });
-test("los veinte clubes tienen estadio propio con capacidad inicial de 5,000",()=>{
+test("los 20 equipos usan exactamente los 19 estadios y aforos de referencia",()=>{
  const e=engine(),s=e.newState();
+ const expected={
+ "club-boaco":["Estadio Ernesto Incer Álvarez",5000],
+ "club-boer":["Estadio Nacional Soberanía",15000],
+ "club-carazo":["Estadio Pedro Selva",12000],
+ "club-caribe-norte":["Estadio Jimmy Webster Palmer",5000],
+ "club-caribe-sur":["Estadio Glorias Costeñas",5000],
+ "club-chinandega":["Estadio Efraín Tijerino Mazariego",8000],
+ "club-chontales":["Estadio Carlos Guerra Colindres",5000],
+ "club-dantos":["Estadio Nacional Soberanía",15000],
+ "club-esteli":["Estadio Rufo Marín",5000],
+ "club-granada":["Estadio Roque Tadeo Zavala",6000],
+ "club-jinotega":["Estadio Moisés Palacios Escorcia",5000],
+ "club-las-minas":["Estadio Oncelo Martín Jackson",5000],
+ "club-leon":["Estadio Héroes y Mártires de Septiembre",8000],
+ "club-madriz":["Estadio Santiago",5000],
+ "club-masaya":["Estadio Roberto Clemente",6000],
+ "club-matagalpa":["Estadio Chale Solís",5000],
+ "club-nueva-segovia":["Estadio Glorias del Deporte",5000],
+ "club-rio-san-juan":["Estadio Gabriel Aguirre Marín",5000],
+ "club-rivas":["Estadio Yamil Ríos Ugarte",6000],
+ "club-zelaya-central":["Estadio San Luis",5000]
+ };
  assert.equal(s.teams.length,20);
- for(const club of s.teams){assert.ok(club.stadium?.name);assert.equal(club.stadium.capacity,5000);}
+ assert.equal(new Set(s.teams.map(c=>c.id)).size,20);
+ assert.equal(new Set(s.teams.map(c=>c.stadiumId)).size,19);
+ for(const [id,[name,capacity]] of Object.entries(expected)){
+  const club=s.teams.find(c=>c.id===id);
+  assert.ok(club,`Falta el equipo ${id}`);
+  assert.equal(club.stadium.name,name);
+  assert.equal(club.stadium.capacity,capacity);
+  assert.ok(club.stadium.capacity>=5000);
+ }
+ const boer=s.teams.find(c=>c.id==="club-boer"),dantos=s.teams.find(c=>c.id==="club-dantos");
+ assert.equal(boer.stadiumId,dantos.stadiumId);
+ assert.strictEqual(boer.stadium,dantos.stadium);
  assert.equal(new Set(s.teams.map(c=>c.stadium.name)).size,19);
+ assert.doesNotMatch(JSON.stringify(s.teams),/Jaguar Stadium/i);
+});
+test("la ampliación conserva el aforo base de un estadio superior a 5,000 y el recinto compartido",()=>{
+ const e=engine(),s=e.newState(),boer=s.teams.find(c=>c.id==="club-boer"),dantos=s.teams.find(c=>c.id==="club-dantos");
+ s.userTeamId=boer.id;
+ const upgrade=e.facilityUpgrade(s,"stadium");
+ assert.equal(upgrade.capacity,16000);
+ assert.equal(boer.stadium.capacity,16000);
+ assert.equal(dantos.stadium.capacity,16000);
 });
 test("la sesión muestra la asistencia del estadio anfitrión aunque el usuario sea visitante",()=>{
  const e=engine(),s=e.newState();s.userTeamId=s.schedule[0][0].away;const club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.away===club.id);
