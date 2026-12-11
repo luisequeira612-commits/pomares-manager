@@ -573,3 +573,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La prueba exige que ningún atributo ni el OVR superen 99 y que el jugador no alcance automáticamente 99 de OVR en ese periodo.
 - Refuerza la distinción entre potencial (techo posible) y rendimiento actual; un potencial legendario no equivale a una estrella inmediata ni garantiza llegar al techo.
 - No modifica la fórmula de desarrollo. CI pendiente.
+
+
+### Compatibilidad del potencial con partidas antiguas — 2026-12-11
+- Nueva prueba de normalización al iniciar una temporada: jugadores sin potencial reciben su OVR como techo; potenciales inferiores al OVR se elevan al OVR; valores superiores a 100 se limitan a 100.
+- Se comprueba también el caso límite de un jugador con OVR 100.
+- Protege la compatibilidad de partidas guardadas anteriores a la introducción del potencial individual. No cambia la fórmula de generación ni el desarrollo.
+- CI pendiente.
