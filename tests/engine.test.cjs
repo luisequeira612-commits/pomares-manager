@@ -1125,9 +1125,9 @@ test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>
  assert.equal(fin.academyLevel,0);assert.equal(fin.trainingLevel,0);
 });
 test("las mejoras cuestan dinero, tienen cinco niveles y amplían el estadio",()=>{
- const e=engine(),s=e.newState(),fin=e.economyReady(s);
+ const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
  const first=e.facilityUpgrade(s,"stadium");
- assert.equal(first.level,1);assert.equal(first.capacity,6000);assert.equal(fin.cash,1300000);
+ assert.equal(first.level,1);assert.equal(first.capacity,6000);assert.equal(club.stadium.capacity,6000);assert.equal(fin.cash,1300000);
  assert.throws(()=>{fin.cash=0;e.facilityUpgrade(s,"academy");},/Fondos insuficientes/);
  fin.cash=100000000;
  for(let i=1;i<5;i++)e.facilityUpgrade(s,"stadium");
