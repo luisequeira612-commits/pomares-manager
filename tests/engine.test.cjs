@@ -1249,6 +1249,28 @@ test("la academia asciende al mejor prospecto compatible para cubrir un retiro",
   assert.equal(club.players.length,25);
  }finally{Math.random=original;}
 });
+test("la academia prioriza la misma posición al reemplazar un retiro",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ s.economy.academyLevel=2;
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  club.players.forEach(p=>{p.age=25;p.retirementAge=99;});
+  e.newSeason(s);
+  const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
+  assert.equal(prospects.length,2);
+  const retiring=club.players.find(p=>p.role==="batter"&&p.position!=="C");
+  assert.ok(retiring);
+  const exact=prospects[0],other=prospects[1];
+  exact.role="batter";exact.position=retiring.position;exact.overall=25;exact.potential=65;
+  other.role="batter";other.position=retiring.position==="1B"?"3B":"1B";other.overall=39;other.potential=99;
+  retiring.age=35;retiring.retirementAge=36;
+  e.newSeason(s);
+  assert.ok(club.players.some(p=>p.id===exact.id&&p.promotedFromAcademy===true),"debe ascender el prospecto de la misma posición");
+  assert.ok(s.freeAgents.some(p=>p.id===other.id),"el prospecto de otra posición debe permanecer disponible");
+  assert.equal(club.players.length,25);
+ }finally{Math.random=original;}
+});
+
 test("los prospectos que no ascienden envejecen y se desarrollan en la academia",()=>{
  const e=engine(),s=e.newState();s.economy.academyLevel=1;
  const original=Math.random;Math.random=()=>.99;
