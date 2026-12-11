@@ -49,9 +49,9 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 1. Revisar decisiones de pitcher y salvamentos cuando se pierde y recupera la ventaja.
 2. Refinar la atribución oficial de carreras limpias/no limpias: la versión actual usa una aproximación explícita para carreras relacionadas con errores, no reconstruye todavía si la entrada habría terminado sin el error.
 3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
-4. Permitir sustituciones defensivas entre bateidores/eventos de juego; ahora se realizan entre medias entradas.
+4. Permitir sustituciones defensivas entre bateadores/eventos de juego; actualmente se realizan entre medias entradas.
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
-6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (25/25 pruebas).
+6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (27/27 pruebas; ejecución #145).
 7. Revisar desempates y playoffs con escenarios límite.
 
 ## Criterio de calidad
