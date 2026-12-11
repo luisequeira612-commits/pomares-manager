@@ -562,6 +562,24 @@ test("partido administrado: toque de sacrificio mueve de primera a segunda y reg
  assert.equal(session.halfState.bases[0],null);
  assert.equal(session.halfState.bases[1].id,runner.id);
 });
+test("partido administrado: toque de sacrificio con bases llenas anota desde tercera y mueve los otros corredores",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
+ runners.forEach(p=>p.attributes.speed=60);
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,.99,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.outs,1);
+ assert.equal(result.runs,1);
+ assert.equal(session.halfState.bases[0],null);
+ assert.equal(session.halfState.bases[1].id,runners[0].id);
+ assert.equal(session.halfState.bases[2].id,runners[1].id);
+ assert.equal(offense.playerStats[runners[2].id].R,1);
+ assert.equal(offense.playerStats[offense.lineup[0]].RBI,1);
+});
+
 test("partido administrado: boleto con bases llenas fuerza una carrera y desplaza a los corredores",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
