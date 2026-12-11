@@ -118,3 +118,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Detección de oportunidades de apelación — 2026-12-11
 - Se expone una consulta de solo lectura que devuelve las oportunidades de apelación verificadas, incluyendo si constituirían el tercer out.
 - No se muestran acciones en la interfaz ni se altera el marcador mientras el motor no produzca omisiones reales y no exista una resolución reglamentaria completa.
+
+
+### Validación estricta de recorridos de apelación — 2026-12-11
+- El validador rechaza rutas con bases inválidas o duplicadas, bases tocadas/omitidas contradictorias y referencias a bases que no forman parte del recorrido esperado.
+- También rechaza IDs de corredor duplicados en varias rutas, evitando elegir arbitrariamente una trayectoria.
+- La consulta de candidatos aplica las mismas reglas. El cambio es preventivo y de solo lectura: aún no hay acción defensiva jugable ni omisiones generadas por el simulador.
