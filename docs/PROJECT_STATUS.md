@@ -200,3 +200,4 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Las jugadas con resultado `ERR` ahora registran una acción `fielding_error` con defensor, posición y orden de secuencia.
 - La acción se conserva aunque las estadísticas estén desactivadas; no se confunde con control de pelota, toque de base ni una apelación. Prueba de regresión añadida; CI pendiente.
 - Prueba adicional confirma que el registro de acciones defensivas es independiente de `trackStats`; los créditos estadísticos no se generan cuando la opción está desactivada.
+- Se incorporó `playEvent.battedBall` (`fly`, `ground` o `null`) para distinguir outs de elevado y rodado. Fly de sacrificio solo puede derivar de elevado; toque y doble play quedan limitados a rodados. Las capturas defensivas reales siguen pendientes.
