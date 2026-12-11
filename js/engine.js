@@ -215,39 +215,43 @@ function aiStadiumInvestment(state){
  });
 }
 function aiPlayerMarket(state,rankByClub={}){
- const signed=[];
- state.teams.forEach(club=>{
-  if(club.id===state.userTeamId)return;
-  const finance=clubFinanceReady(club),rank=Number(rankByClub[club.id]??19),success=(19-rank)/19;
-  const available=(state.freeAgents||[]).filter(p=>p&&p.bornAs==="academy"&&p.age<=30);
-  if(!available.length)return;
-  const chance=.07+success*.13;
-  if(stableRoll(state.season+":"+club.id+":ai-market")>=chance)return;
-  const reserves=[...(club.bench||[]),...(club.bullpen||[])];
-  const outgoing=club.players.filter(p=>reserves.includes(p.id)).sort((a,b)=>a.overall-b.overall||a.potential-b.potential);
+ const signed=[],usedClubs=new Set();
+ const clubs=state.teams.filter(club=>club.id!==state.userTeamId);
+ clubs.forEach(buyer=>{
+  if(usedClubs.has(buyer.id))return;
+  const finance=clubFinanceReady(buyer),rank=Number(rankByClub[buyer.id]??19),success=(19-rank)/19;
+  if(stableRoll(state.season+":"+buyer.id+":ai-market")>=.07+success*.13)return;
+  const buyerReserve=[...(buyer.bench||[]),...(buyer.bullpen||[])];
+  const outgoing=buyer.players.filter(p=>buyerReserve.includes(p.id)).sort((a,b)=>a.overall-b.overall||a.potential-b.potential);
   const options=[];
   outgoing.forEach(old=>{
-   const candidate=available.filter(p=>p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8))
-    .sort((a,b)=>b.overall-a.overall||b.potential-a.potential);
-   if(candidate.length)options.push({old,incoming:candidate[0]});
+   clubs.filter(seller=>seller.id!==buyer.id&&!usedClubs.has(seller.id)).forEach(seller=>{
+    const sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
+    seller.players.filter(p=>sellerReserve.includes(p.id)&&p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8)).forEach(incoming=>{
+     const price=Math.round(((Number(incoming.overall)||50)*18000+(Number(incoming.potential)||incoming.overall)*7000+Math.max(0,27-(Number(incoming.age)||25))*12000)*Math.max(.65,1-(Number(incoming.age)||25)*.006));
+     if(finance.cash>=price*1.5)options.push({seller,old,incoming,price});
+    });
+   });
   });
-  options.sort((a,b)=>(b.incoming.overall-a.incoming.overall)-(b.old.overall-a.old.overall));
+  options.sort((a,b)=>(b.incoming.overall-b.old.overall)-(a.incoming.overall-a.old.overall)||b.incoming.potential-a.incoming.potential||a.price-b.price);
   const choice=options[0];if(!choice)return;
-  const {old,incoming}=choice;
-  const price=Math.round(((Number(incoming.overall)||30)*18000+(Number(incoming.potential)||incoming.overall)*7000+Math.max(0,27-(Number(incoming.age)||25))*12000)*Math.max(.65,1-(Number(incoming.age)||25)*.006));
-  if(finance.cash<price*1.5)return;
-  const index=club.players.findIndex(p=>p.id===old.id);if(index<0)return;
-  incoming.status="active";incoming.contractYears=2+Math.floor(stableRoll(state.season+":"+incoming.id+":contract")*2);
-  incoming.salary=Math.round(18000+(Number(incoming.overall)||30)*1250+(incoming.role==="pitcher"?4000:0));
-  club.players[index]=incoming;
-  const stats={...(club.playerStats?.[old.id]||{})};club.playerStats=club.playerStats||{};delete club.playerStats[old.id];club.playerStats[incoming.id]={};
-  Object.assign(club,management(club.players));
-  state.freeAgents=state.freeAgents.filter(p=>p.id!==incoming.id);
-  finance.cash-=price;finance.lifetimeExpenses+=price;
-  finance.transferHistory=Array.isArray(finance.transferHistory)?finance.transferHistory:[];
-  finance.transferHistory.push({season:state.season,playerId:incoming.id,playerName:incoming.name,price,outgoingPlayerId:old.id,outgoingPlayerName:old.name});
-  finance.transferHistory=finance.transferHistory.slice(-30);
-  signed.push({club:club.name,player:incoming.name,price});
+  const {seller,old,incoming,price}=choice,sellerFinance=clubFinanceReady(seller);
+  const buyerIndex=buyer.players.findIndex(p=>p.id===old.id),sellerIndex=seller.players.findIndex(p=>p.id===incoming.id);
+  if(buyerIndex<0||sellerIndex<0||sellerFinance.cash<0)return;
+  const buyerStats={...(buyer.playerStats?.[old.id]||{})},sellerStats={...(seller.playerStats?.[incoming.id]||{})};
+  buyer.players[buyerIndex]=incoming;seller.players[sellerIndex]=old;
+  buyer.playerStats=buyer.playerStats||{};seller.playerStats=seller.playerStats||{};
+  delete buyer.playerStats[old.id];delete seller.playerStats[incoming.id];
+  buyer.playerStats[incoming.id]=sellerStats;seller.playerStats[old.id]=buyerStats;
+  incoming.contractYears=Math.max(1,Number(incoming.contractYears)||2);old.contractYears=Math.max(1,Number(old.contractYears)||2);
+  Object.assign(buyer,management(buyer.players));Object.assign(seller,management(seller.players));
+  finance.cash-=price;finance.lifetimeExpenses+=price;sellerFinance.cash+=price;sellerFinance.lifetimeRevenue+=price;
+  [finance,sellerFinance].forEach(f=>{f.transferHistory=Array.isArray(f.transferHistory)?f.transferHistory:[];});
+  finance.transferHistory.push({season:state.season,type:"purchase",playerId:incoming.id,playerName:incoming.name,price,fromClubId:seller.id,fromClub:seller.name,outgoingPlayerId:old.id,outgoingPlayerName:old.name});
+  sellerFinance.transferHistory.push({season:state.season,type:"sale",playerId:incoming.id,playerName:incoming.name,price,toClubId:buyer.id,toClub:buyer.name,replacementPlayerId:old.id,replacementPlayerName:old.name});
+  finance.transferHistory=finance.transferHistory.slice(-30);sellerFinance.transferHistory=sellerFinance.transferHistory.slice(-30);
+  usedClubs.add(buyer.id);usedClubs.add(seller.id);
+  signed.push({club:buyer.name,player:incoming.name,from:seller.name,price});
  });
  return signed;
 }
