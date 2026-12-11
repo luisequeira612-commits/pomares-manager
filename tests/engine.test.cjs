@@ -918,3 +918,28 @@ test("el palmarés individual cuenta Guantes de Oro por separado y conserva los 
  const h=e.summarizePlayerAwards(player);
  assert.equal(h.goldGlove,3);assert.equal(h.mvp,1);assert.equal(h.battingChampion,1);assert.equal(h.allStarSelections,2);assert.equal(h.allStarMvp,1);assert.equal(h.derbyTitles,1);assert.equal(h.total,5);
 });
+
+
+test("la pausa de mitad de temporada aparece tras 36 fechas y convoca a los ocho líderes de HR",()=>{
+ const e=engine(),s=e.newState();
+ for(let i=0;i<36;i++)e.simulateRound(s);
+ assert.equal(s.round,36);assert.equal(s.midseasonBreak.phase,"derby");
+ assert.equal(s.midseasonBreak.derby.rounds[0].matchups.length,4);
+ const ids=s.midseasonBreak.derby.rounds[0].matchups.flatMap(m=>m.players);
+ assert.equal(new Set(ids).size,8);
+ const expected=e.homeRunLeaders(s,8).map(x=>x.playerId).sort();
+ assert.deepEqual(ids.slice().sort(),expected);
+ assert.equal(e.simulateRound(s),null);
+});
+test("festival: dejar pasar no consume out y un swing sin HR suma uno",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const current=e.currentDerbyTurn(s),before=current.turn.outs;
+ const take=e.derbyAction(s,"take");assert.equal(take.taken,true);assert.equal(e.currentDerbyTurn(s).turn.outs,before);
+ const original=Math.random;Math.random=()=>0.999;
+ try{const swing=e.derbyAction(s,"swing");assert.equal(swing.homerun,false);assert.equal(e.currentDerbyTurn(s).turn.outs,before+1);}finally{Math.random=original;}
+});
+test("festival: cada bateador dispone de diez outs y el turno pasa al rival",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const original=Math.random;Math.random=()=>0.999;
+ try{for(let i=0;i<10;i++)e.derbyAction(s,"swing");assert.equal(e.currentDerbyTurn(s).match.active,1);assert.equal(e.currentDerbyTurn(s).turn.outs,0);}finally{Math.random=original;}
+});
