@@ -46,6 +46,8 @@ function management(players){
  return {
   lineup:starters.map(p=>p.id),
   bench:positionPlayers.filter(p=>!starters.includes(p)).map(p=>p.id),
+  fielding:{C:starters[0]?.id,"1B":starters[1]?.id,"2B":starters[2]?.id,"3B":starters[3]?.id,SS:starters[4]?.id,LF:starters[5]?.id,CF:starters[6]?.id,RF:starters[7]?.id},
+  removedPlayers:[],
   rotation:rotation.map(p=>p.id),
   bullpen:bullpen.map(p=>p.id),
   nextStarter:0,
@@ -125,8 +127,9 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   const triple=clamp(.012+((bs.speed||60)-65)*.00035,.004,.03);
   const double=clamp(.065+(power-65)*.00065,.035,.11);
   const single=clamp(.17+(contact-65)*.001,.12,.23);
-  const fielders=defense.players.filter(p=>p.role==="position");
-  const defenseQuality=fielders.length?fielders.reduce((n,p)=>n+(p.attributes?.defense||60),0)/fielders.length:60;
+  const fielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean);
+  const activeDefenders=[...fielders,pitcher].filter(Boolean);
+  const defenseQuality=activeDefenders.length?activeDefenders.reduce((n,p)=>n+(p.attributes?.defense||60),0)/activeDefenders.length:60;
   const errorChance=clamp(.012+(65-defenseQuality)*.00035,.004,.035);
   const x=Math.random(),edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012);
   const singleEnd=walk+strike+homer+triple+double+single+edge;
@@ -253,6 +256,28 @@ function changeGamePitcher(state,teamId,playerId){
  if(ps.used.includes(playerId)||ps.pitcherId===playerId)throw new Error("Ese relevista ya participó o está en el montículo");
  ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.saveCandidate=null;
  return true;
+}
+function changeGameDefender(state,teamId,position,playerId){
+ const s=state.gameSession;if(!s||s.result)throw new Error("No hay un partido activo");
+ const defending=s.half==="T"?s.homeId:s.awayId;
+ if(teamId!==state.userTeamId)throw new Error("Solo puedes gestionar tu propio equipo");
+ if(teamId!==defending)throw new Error("Tu equipo debe estar defendiendo para hacer una sustitución");
+ const allowed=["C","1B","2B","3B","SS","LF","CF","RF"];
+ if(!allowed.includes(position))throw new Error("Posición defensiva inválida");
+ const club=state.teams.find(t=>t.id===teamId),incoming=club?.players.find(p=>p.id===playerId);
+ if(!club||!incoming||incoming.role!=="position"||!club.bench.includes(playerId))throw new Error("El jugador debe estar disponible en la banca");
+ const compatible=position==="LF"||position==="CF"||position==="RF"?incoming.position==="OF":incoming.position===position;
+ if(!compatible)throw new Error("El jugador no puede cubrir esa posición");
+ const outgoingId=club.fielding?.[position],outgoing=club.players.find(p=>p.id===outgoingId);
+ if(!outgoing||outgoingId===playerId)throw new Error("No hay un titular sustituible en esa posición");
+ const battingSlot=club.lineup.indexOf(outgoingId);
+ if(battingSlot<0)throw new Error("No se encontró el puesto al bate del jugador sustituido");
+ club.fielding[position]=playerId;
+ club.lineup[battingSlot]=playerId;
+ club.bench=club.bench.filter(id=>id!==playerId);
+ club.removedPlayers=club.removedPlayers||[];
+ club.removedPlayers.push(outgoingId);
+ return {position,incoming:incoming.name,outgoing:outgoing.name,battingSlot};
 }
 function finishSession(state,s){
  const h=state.teams.find(t=>t.id===s.homeId),a=state.teams.find(t=>t.id===s.awayId),hr=s.homeRuns,ar=s.awayRuns;
@@ -385,5 +410,5 @@ function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));});s.records=s.records||{players:{},teams:{}};return s;}}catch(e){}
   return null;
 }
-window.PM_ENGINE={newState,play,startGameSession,advanceGameSession,changeGamePitcher,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
+window.PM_ENGINE={newState,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
 })();
