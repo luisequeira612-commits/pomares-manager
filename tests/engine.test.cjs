@@ -313,7 +313,7 @@ test("partido interactivo: no permite avanzar sin sesión ni cambiar lanzador de
 test("la interfaz interactiva tiene sintaxis válida y sus controles existen en el HTML",()=>{
  const ui=fs.readFileSync("js/ui.js","utf8");
  new vm.Script(ui,{filename:"js/ui.js"});
- assert.match(ui,/Atributos \\(0–100\\)/);assert.match(ui,/Velocidad de lanzamiento/);assert.match(ui,/Contacto/);assert.match(ui,/Control/);
+ assert.match(ui,/Atributos \(0–100\)/);assert.match(ui,/Velocidad de lanzamiento/);assert.match(ui,/Contacto/);assert.match(ui,/Control/);
  const html=fs.readFileSync("index.html","utf8");
  for(const id of ["play-game","advance-half","game-session-status","game-pitcher-select","relieve-pitcher","game-defense-position","game-defense-player","substitute-defender"])assert.match(html,new RegExp('id="'+id+'"'));
 });
