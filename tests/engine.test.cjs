@@ -1289,7 +1289,9 @@ test("se puede fichar un prospecto de academia y enviar un suplente al mercado l
  const e=engine(),s=e.newState();s.economy.academyLevel=2;e.newSeason(s);
  const prospect=s.freeAgents[0],buyer=s.teams.find(t=>t.id===s.userTeamId),before=buyer.players.length,freeBefore=s.freeAgents.length;
  const position=prospect.position;
- const outgoing=buyer.players.filter(p=>p.role===prospect.role&&p.position===position).sort((a,b)=>a.overall-b.overall)[0];
+ const reserveIds=prospect.role==="position"?buyer.bench:buyer.bullpen;
+ const reserveMatch=(reserveIds||[]).map(id=>buyer.players.find(p=>p.id===id)).filter(p=>p&&p.role===prospect.role&&p.position===position).sort((a,b)=>a.overall-b.overall)[0];
+ const outgoing=reserveMatch||buyer.players.filter(p=>p.role===prospect.role&&p.position===position).sort((a,b)=>a.overall-b.overall)[0];
  assert.ok(outgoing,"debe existir un jugador de la misma posición para sustituir");
  s.economy.cash=100000000;
  const result=e.buyPlayer(s,prospect.id);
