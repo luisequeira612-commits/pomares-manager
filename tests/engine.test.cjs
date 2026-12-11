@@ -53,6 +53,8 @@ test("simula 76 partidos por club y equilibra victorias y derrotas",()=>{
   assert.equal(e.simulateRound(s),null);
   for(const club of s.teams)assert.equal(club.wins+club.losses,76);
   assert.equal(s.teams.reduce((n,t)=>n+t.wins,0),760);assert.equal(s.teams.reduce((n,t)=>n+t.losses,0),760);
+  const fieldingErrors=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].E||0),0),0);
+  assert.ok(fieldingErrors>0,"la temporada debe registrar errores defensivos");
 });
 test("el marcador coincide con las carreras y la clasificación conserva balance",()=>{
   const e=engine(),s=e.newState();for(let i=0;i<76;i++)e.simulateRound(s);
@@ -133,7 +135,7 @@ test("cada club inicia con alineación, banca, rotación y bullpen coherentes",(
   assert.ok(club.bullpen.every(id=>["RP","CP"].includes(club.players.find(p=>p.id===id).position)));
   assert.equal(Object.keys(club.playerStats).length,25);
   assert.ok(club.players.every(p=>club.playerStats[p.id].G===0));
-  assert.ok(club.players.every(p=>["PA","AB","H","2B","3B","HR","R","RBI","SB","BB","SO","IPouts","ER","SO_pitch"].every(k=>club.playerStats[p.id][k]===0)));
+  assert.ok(club.players.every(p=>["PA","AB","H","2B","3B","HR","R","RBI","SB","BB","SO","E","IPouts","ER","UER","SO_pitch"].every(k=>club.playerStats[p.id][k]===0)));
  }
 });
 
@@ -146,7 +148,8 @@ test("estadísticas: AVG, ERA e innings se calculan con precisión de tercios",(
  const s=statsModule();
  assert.equal(s.battingAverage({H:42,AB:120}),0.35);
  assert.equal(s.battingAverage({H:0,AB:0}),0);
- assert.equal(s.earnedRunAverage({ER:7,IPouts:63}),3);
+ assert.equal(s.earnedRunAverage({ER:7,UER:12,IPouts:63}),3);
+ assert.equal(s.teamTotals({wins:0,losses:0,players:[{id:"p"}],playerStats:{p:{ER:7,UER:12,IPouts:63,E:2}}}).UER,12);
  assert.equal(s.innings({IPouts:29}),"9.2");
 });
 test("estadísticas: suma producción colectiva y ordena líderes",()=>{
@@ -161,13 +164,16 @@ test("estadísticas: suma producción colectiva y ordena líderes",()=>{
  assert.equal(s.leaderboard(teams,"SO_pitch")[0].name,"Pitcher B");
  assert.equal(s.leaderboard(teams,"ERA")[0].name,"Pitcher B");
  assert.equal(s.teamLeaderboard(teams,"HR")[0].teamName,"Club A");
+ assert.equal(s.teamTotals(teams[0]).E,0);
 });
 test("récords: conserva marcas individuales y colectivas de temporada",()=>{
  const s=statsModule(),teams=[{id:"x",name:"X",wins:5,losses:1,players:[{id:"x1",name:"Jugador X",role:"position"},{id:"x2",name:"Lanzador X",role:"pitcher"}],playerStats:{x1:{AB:20,H:10,HR:4},x2:{IPouts:18,ER:2,SO_pitch:15,W:5}}}];
+ teams[0].playerStats.x1.E=3;
  const book=s.updateRecords(null,teams,2027);
  assert.equal(book.players.HR.value,4);
  assert.equal(book.players.SO_pitch.value,15);
  assert.equal(book.teams.HR.value,4);
+ assert.equal(book.teams.E.value,3);
  assert.equal(book.teams.W.value,5);
  const updated=s.updateRecords(book,teams,2028);
  assert.equal(updated.players.HR.season,2027);
