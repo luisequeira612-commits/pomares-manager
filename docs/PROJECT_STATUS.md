@@ -206,3 +206,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Los tests de partido se ajustaron a la clasificación determinista: los fixtures de doble play y toque de sacrificio fuerzan un rodado; los fixtures de fly conservan el valor de elevado. La prueba general acepta acciones defensivas auténticas y verifica que tengan tipo, defensor y secuencia.
 - Los fixtures aleatorios se corrigieron individualmente por escenario después de revisar los logs de CI #508: el elevado de sacrificio queda en el rango `fly`, mientras que el doble play y el toque quedan en el rango `ground`; también se fijan las llamadas posteriores que activan cada jugada.
 - El fixture del toque con bases llenas se alineó con el nuevo flujo de control: al clasificar primero como rodado, la semilla activa directamente la resolución del toque, sin una llamada aleatoria de fly previa.
+
+
+### Fixtures de rodados — 2026-12-11
+- CI #516 registró tres fallos porque los valores `.7` de los fixtures todavía podían caer en el rango de hit según los atributos de los jugadores. Se actualizaron los escenarios para usar `.85` como resultado de rodado y secuencias separadas para toque y doble play.
+- En doble play, la prueba evita primero la probabilidad de toque y después activa el out del corredor de primera. En los toques de sacrificio se activa directamente la probabilidad de toque.
+- Cambio limitado a pruebas deterministas; la lógica del motor permanece intacta. Pendiente de nueva ejecución de CI.
