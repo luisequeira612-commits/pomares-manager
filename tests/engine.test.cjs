@@ -849,6 +849,20 @@ test("desarrollo: un joven con potencial alto mejora gradualmente y respeta su t
  assert.ok(p.overall<=100);
  assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
 });
+test("ratings: atributos, OVR y potencial respetan los extremos 0 y 100",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=20;p.retirementAge=39;p.overall=0;p.potential=100;p.developmentRate=1.3;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=0);
+ e.newSeason(s);
+ assert.ok(p.overall>=0&&p.overall<=100);
+ assert.ok(p.potential>=p.overall&&p.potential<=100);
+ assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=100);
+ p.overall=100;p.potential=100;
+ e.newSeason(s);
+ assert.ok(p.overall<=100);
+ assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
+});
 test("desarrollo: los veteranos declinan gradualmente y no bajan de la valoración mínima",()=>{
  const e=engine(),s=e.newState(),p=s.teams[0].players[0];
  p.age=35;p.retirementAge=39;p.overall=80;p.potential=90;
