@@ -482,12 +482,13 @@ test("partido administrado: sencillo conserva al corredor de segunda en tercera 
  state.userTeamId=g.home;e.startGameSession(state,g);
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const first=offense.players.find(p=>p.id===offense.lineup[1]),second=offense.players.find(p=>p.id===offense.lineup[2]);
+ const batterId=offense.lineup[(offense.battingCursor||0)%offense.lineup.length];
  first.attributes.speed=60;second.attributes.speed=60;
  session.halfState={outs:0,bases:[first,second,null],unearnedRunners:[]};
- const original=Math.random;let values=[0,.99,.45];Math.random=()=>values.shift()??.99;
+ const original=Math.random;let values=[0,.45,.99];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.battersProcessed,1);
- assert.equal(session.halfState.bases[0].id,offense.lineup[0]);
+ assert.equal(session.halfState.bases[0].id,batterId);
  assert.equal(session.halfState.bases[1].id,first.id);
  assert.equal(session.halfState.bases[2].id,second.id);
 });
