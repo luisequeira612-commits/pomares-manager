@@ -273,7 +273,7 @@ function finishSession(state,s){
 function advanceGameSession(state){
  const s=state.gameSession;if(!s||s.result)throw new Error("No hay un partido activo");
  const h=state.teams.find(t=>t.id===s.homeId),a=state.teams.find(t=>t.id===s.awayId);
- if(s.half==="T"&&s.inning>=9&&s.homeRuns>s.awayRuns)return finishSession(state,s);
+ if(s.half==="T"&&s.inning>=9&&s.homeRuns>s.awayRuns)return {result:finishSession(state,s),completed:true};
  const offense=s.half==="T"?a:h,defense=s.half==="T"?h:a;
  const appeared=new Set(s.appeared);
  const runs=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
@@ -287,10 +287,10 @@ function advanceGameSession(state){
  if(s.half==="T"){s.linescore.push({inning:s.inning,away:runs,home:0});}
  else if(line&&line.inning===s.inning)line.home=runs;
  if(s.half==="T"){
-  if(s.inning>=9&&s.homeRuns>s.awayRuns)return finishSession(state,s);
+  if(s.inning>=9&&s.homeRuns>s.awayRuns)return {result:finishSession(state,s),completed:true};
   s.half="B";
  }else{
-  if(s.inning>=9&&s.homeRuns!==s.awayRuns)return finishSession(state,s);
+  if(s.inning>=9&&s.homeRuns!==s.awayRuns)return {result:finishSession(state,s),completed:true};
   s.inning++;s.half="T";
  }
  return {inning:s.inning,half:s.half,homeRuns:s.homeRuns,awayRuns:s.awayRuns,completed:false};
