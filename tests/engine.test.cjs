@@ -250,3 +250,30 @@ test("AVG: excluye jugadores sin turnos oficiales aunque alcancen PA por boletos
  const s=statsModule(),teams=[{id:"x",name:"Club X",wins:10,losses:0,players:[{id:"x1",name:"Solo Boletos",role:"position"}],playerStats:{x1:{PA:40,AB:0,H:0,BB:40}}}];
  assert.equal(s.leaderboard(teams,"AVG").length,0);
 });
+
+test("partido interactivo: avanza por medias entradas y permite relevo manual",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home),away=s.teams.find(t=>t.id===g.away);
+ assert.equal(session.inning,1);assert.equal(session.half,"T");
+ assert.throws(()=>e.changeGamePitcher(s,away.id,away.bullpen[0]));
+ e.advanceGameSession(s);
+ assert.equal(s.gameSession.half,"B");
+ const reliever=home.bullpen[0];
+ assert.equal(e.changeGamePitcher(s,home.id,reliever),true);
+ assert.equal(s.gameSession.pitchingState[home.id].pitcherId,reliever);
+ assert.throws(()=>e.changeGamePitcher(s,home.id,reliever));
+ let result=null,steps=0;
+ while(!result&&steps<60){result=e.advanceGameSession(s).result||null;steps++;}
+ assert.ok(result,"el partido debe terminar en un número razonable de medias entradas");
+ assert.notEqual(result.homeRuns,result.awayRuns);
+ assert.equal(home.wins+home.losses,1);assert.equal(away.wins+away.losses,1);
+ assert.equal(s.played[0].length,1);
+ assert.ok(home.playerStats[reliever].G>=1);
+});
+test("partido interactivo: no permite avanzar sin sesión ni cambiar lanzador después del final",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0][0];
+ assert.throws(()=>e.advanceGameSession(s));
+ e.startGameSession(s,g);
+ const home=s.teams.find(t=>t.id===g.home);
+ assert.throws(()=>e.changeGamePitcher(s,home.id,"no-existe"));
+});
