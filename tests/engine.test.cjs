@@ -956,3 +956,42 @@ test("el Juego de Estrellas convoca 25 por grupo y archiva participaciones y MVP
  const original=Math.random;let roll=0;Math.random=()=> (++roll%2?.1:.9);
  try{const a=e.selectAllStarRoster(s,"A"),b=e.selectAllStarRoster(s,"B");assert.equal(a.length,25);assert.equal(b.length,25);finishDerby(e,s);const result=e.simulateAllStarGame(s);assert.ok(["A","B"].includes(result.winner));assert.equal(result.innings,9);assert.equal(s.midseasonBreak.completed,true);assert.equal(s.allStarHistory.length,1);const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);assert.equal(after,before);const selected=s.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0);assert.equal(selected.length,50);assert.equal(s.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);}finally{Math.random=original;}
 });
+
+
+test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>{
+ const e=engine(),s=e.newState(),fin=e.economyReady(s);
+ assert.equal(fin.cash,2500000);assert.equal(fin.capacity,3000);assert.equal(fin.stadiumLevel,0);
+ assert.equal(fin.academyLevel,0);assert.equal(fin.trainingLevel,0);
+});
+test("las mejoras cuestan dinero, tienen cinco niveles y amplían el estadio",()=>{
+ const e=engine(),s=e.newState(),fin=e.economyReady(s);
+ const first=e.facilityUpgrade(s,"stadium");
+ assert.equal(first.level,1);assert.equal(first.capacity,4200);assert.equal(fin.cash,1300000);
+ assert.throws(()=>{fin.cash=0;e.facilityUpgrade(s,"academy");},/Fondos insuficientes/);
+ fin.cash=100000000;
+ for(let i=1;i<5;i++)e.facilityUpgrade(s,"stadium");
+ assert.equal(fin.stadiumLevel,5);assert.equal(fin.capacity,9000);
+ assert.throws(()=>e.facilityUpgrade(s,"stadium"),/nivel máximo/);
+});
+test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),game=s.schedule[0].find(g=>g.home===club.id);
+ const before=e.economyReady(s).cash,result=e.play(s,game);
+ assert.ok(result.finance);assert.ok(result.finance.attendance>0);assert.ok(result.finance.gate>0);
+ assert.equal(s.economy.cash,before+result.finance.net);
+ assert.equal(s.economy.lifetimeRevenue,result.finance.gate);
+});
+test("la academia mejora el potencial de los nuevos regens del club",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],veteran=club.players[0];
+ s.economy.academyLevel=3;veteran.age=35;veteran.retirementAge=36;
+ e.newSeason(s);
+ const regen=club.players.find(p=>p.bornAs==="regen");
+ assert.ok(regen);assert.ok(regen.potential>=regen.overall+5);
+});
+test("el campo de entrenamiento acelera el desarrollo sin exceder el potencial",()=>{
+ const e=engine(),normal=e.newState(),upgraded=e.newState();
+ for(const s of [normal,upgraded]){const p=s.teams[0].players[0];p.age=20;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);}
+ upgraded.economy.trainingLevel=5;
+ e.newSeason(normal);e.newSeason(upgraded);
+ const a=normal.teams[0].players[0],b=upgraded.teams[0].players[0];
+ assert.ok(b.overall>=a.overall);assert.ok(b.overall<=99);
+});
