@@ -89,7 +89,7 @@ function render(){
  $("postseason-title").textContent=ps?(ps.champion?"Campeón nacional":ps.round):"Playoffs pendientes";
  if(ps){if(ps.champion){$("postseason").innerHTML="<strong>Campeón: "+esc(team(ps.champion).name)+"</strong>";}else{$("postseason").innerHTML=ps.series.map(s=>'<div class="playoff-series"><b>'+esc(s.round)+' · '+esc(s.group)+'</b><p>'+esc(team(s.highSeed).name)+' '+s.highWins+' – '+s.lowWins+' '+esc(team(s.lowSeed).name)+'</p><small>'+(s.winner?"Ganador: "+esc(team(s.winner).name):"Al mejor de "+s.bestOf+" · "+s.games.length+" partidos")+'</small><button data-series="'+s.id+'" '+(s.winner?"disabled":"")+'>'+(s.winner?"Serie terminada":"Simular serie completa")+'</button></div>').join("");}}else{$("postseason").innerHTML="Sin clasificados todavía";}
  $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':(state.midseasonBreak&&!state.midseasonBreak.completed?'Eventos especiales en curso':'Temporada completada');
- const session=state.gameSession&&!state.gameSession.result?state.gameSession:null,roundActive=!!state.roundSessions?.some(item=>!item.result);
+ const session=state.gameSession&&!state.gameSession.result?state.gameSession:null,roundActive=!!(state.roundSessions?.some(item=>!item.result)||(state.gameSession&&!state.gameSession.result));
  $("team-strategy").value=m.strategy||"balanced";$("team-strategy").disabled=roundActive;
  $("team-select").disabled=roundActive;$("set-starter").disabled=roundActive;
  $("play-game").disabled=!g||roundActive;$("play-game").textContent=roundActive?"Jornada en curso":"Iniciar partido";
