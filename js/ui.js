@@ -32,7 +32,8 @@ function render(){
  $("advance-half").disabled=!session;
  if(session){const defending=session.half==="T"?team(session.homeId):team(session.awayId);const ps=session.pitchingState[defending.id];
   const hs=session.halfState||{outs:0,bases:[null,null,null]};const batting=session.half==="T"?team(session.awayId):team(session.homeId);const occupied=(hs.bases||[]).map((id,i)=>id?(i+1)+"B: "+(batting.players.find(p=>p.id===id)?.name||"corredor"):"").filter(Boolean).join(" · ")||"Bases vacías";
-  $("game-session-status").textContent="Entrada "+session.inning+" · "+(session.half==="T"?"Alta":"Baja")+" · "+session.awayRuns+" – "+session.homeRuns+" · Outs: "+hs.outs+" · "+occupied+" · Lanzador: "+(defending.players.find(p=>p.id===ps.pitcherId)?.name||"—");
+  const lastPlay=session.lastPlay;const lastPlayText=lastPlay?.type==="early_departure"?" · Última jugada: apelación por salida anticipada de "+(batting.players.find(p=>p.id===lastPlay.runnerId)?.name||"corredor")+(lastPlay.thirdOut?" (tercer out; carrera anulada)":lastPlay.crossedBeforeAppeal?" (home cruzado antes; carrera válida)":" (apelación antes de home; carrera anulada)"):"";
+  $("game-session-status").textContent="Entrada "+session.inning+" · "+(session.half==="T"?"Alta":"Baja")+" · "+session.awayRuns+" – "+session.homeRuns+" · Outs: "+hs.outs+" · "+occupied+" · Lanzador: "+(defending.players.find(p=>p.id===ps.pitcherId)?.name||"—")+lastPlayText;
   $("game-pitcher-select").innerHTML=defending.bullpen.filter(id=>!ps.used.includes(id)).map(id=>{const p=defending.players.find(x=>x.id===id);return p?'<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.position+'</option>':"";}).join("");
   $("relieve-pitcher").disabled=defending.id!==state.userTeamId||!defending.bullpen.some(id=>!ps.used.includes(id));
   const fieldPositions=["C","1B","2B","3B","SS","LF","CF","RF"],posSelect=$("game-defense-position"),playerSelect=$("game-defense-player");
