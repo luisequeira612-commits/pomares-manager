@@ -261,3 +261,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Visualización del avance tras atrapar un elevado — 2026-12-11
 - El panel de partido en curso muestra en el resumen de la última jugada qué corredores esperaron en su base hasta la atrapada y hacia dónde avanzaron.
 - La información proviene directamente de `lastPlay.tagUpEvents`; no se infiere a partir de las bases finales ni altera las estadísticas.
+
+
+### Preparación de apelaciones por base omitida — 2026-12-11
+- Cada recorrido de corredor distingue ahora `expectedBases` (bases que debía tocar), `basesTouched` (bases registradas como tocadas) y `missedBases` (omisiones verificadas). El esquema se aplica también a robos exitosos.
+- En las jugadas actuales, `missedBases` permanece vacío porque el simulador todavía no genera omisiones; no se ofrecen apelaciones ficticias ni se altera el marcador.
+- La prueba de recorrido comprueba que las bases esperadas están dentro de las tocadas y que no se inventan omisiones. Este es el contrato de datos previo a habilitar una apelación defensiva válida.
+- Pendiente: incorporar la decisión defensiva explícita, validar ventana y corredor/base elegibles, y resolver el tercer out, carreras y estadísticas en una sola transacción comprobable.
