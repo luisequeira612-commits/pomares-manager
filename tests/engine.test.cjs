@@ -6,6 +6,8 @@ function engine(){
   const context={PM_DATA:null,window:{},localStorage:{getItem(){return null},setItem(){}},console,Math};
   vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
   context.PM_DATA=context.window.PM_DATA;
+  vm.runInNewContext(fs.readFileSync("js/rosters.js","utf8"),context);
+  context.PM_ROSTERS=context.window.PM_ROSTERS;
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
@@ -87,4 +89,31 @@ test("playoffs: seis clasificados, series 3/5/7 y campeón",()=>{
 });
 test("no permite iniciar playoffs antes de completar temporada",()=>{
   const e=engine(),s=e.newState();assert.throws(()=>e.startPlayoffs(s));
+});
+
+test("cada franquicia recibe una plantilla completa y válida de 25 jugadores",()=>{
+ const s=engine().newState(),all=[];
+ for(const club of s.teams){
+  assert.equal(club.players.length,25,club.name);
+  assert.equal(club.players.filter(p=>p.role==="position").length,14,club.name);
+  assert.equal(club.players.filter(p=>p.role==="pitcher").length,11,club.name);
+  assert.equal(new Set(club.players.map(p=>p.id)).size,25);
+  assert.equal(new Set(club.players.map(p=>p.name)).size,25);
+  for(const p of club.players){
+   assert.ok(p.age>=18&&p.age<=36);assert.ok(p.overall>=20&&p.overall<=99);
+   assert.ok(p.potential>=p.overall&&p.potential<=99);
+   assert.ok(["D","Z"].includes(p.bats)&&["D","Z"].includes(p.throws));
+   for(const rating of Object.values(p.attributes))assert.ok(rating>=20&&rating<=99);
+   if(p.role==="pitcher")assert.ok(["SP","RP","CP"].includes(p.position));
+   else assert.ok(["C","1B","2B","3B","SS","OF"].includes(p.position));
+  }
+  all.push(...club.players);
+ }
+ assert.equal(all.length,500);assert.equal(new Set(all.map(p=>p.id)).size,500);
+});
+test("Las Minas tiene nombres regionales diversos sin etiquetas étnicas",()=>{
+ const c=engine().newState().teams.find(t=>t.id==="club-las-minas");
+ assert.equal(c.players.length,25);
+ assert.ok(c.players.some(p=>["Bennett","Bowie","Campbell","Hodgson","McLean","Sambola","Watson"].some(n=>p.name.includes(n))));
+ assert.ok(c.players.every(p=>!Object.hasOwn(p,"ethnicity")));
 });
