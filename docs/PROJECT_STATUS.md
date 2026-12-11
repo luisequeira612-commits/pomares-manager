@@ -191,3 +191,7 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Corrección de prueba de regresión — 2026-12-11
 - CI #479 detectó un fixture contradictorio: declaraba la base como tocada y esperaba el motivo de rechazo por falta de omisión. La respuesta del motor (`base_was_touched`) fue correcta.
 - Se corrigió el fixture para que la base no aparezca entre las tocadas. El validador permanece estricto; nueva CI pendiente.
+
+### Registro de acciones defensivas — 2026-12-11
+- `playEvent.defensiveActionEvents` existe como colección explícita en todos los tipos de jugada paso a paso, pero permanece vacía hasta que el motor simule acciones físicas verificables.
+- Se evita convertir créditos de fildeo, outs o tag-up en evidencia ficticia. Prueba de contrato añadida; CI pendiente.
