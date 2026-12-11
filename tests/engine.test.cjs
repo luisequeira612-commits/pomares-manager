@@ -398,6 +398,10 @@ test("la interfaz interactiva tiene sintaxis válida y sus controles existen en 
  assert.match(ui,/Atributos \(0–100\)/);assert.match(ui,/Velocidad de lanzamiento/);assert.match(ui,/Contacto/);assert.match(ui,/Control/);
  const html=fs.readFileSync("index.html","utf8");
  for(const id of ["play-game","autoplay-status","game-commentary","game-session-status","game-pitcher-select","relieve-pitcher","game-batter-select","substitute-batter","game-defense-position","game-defense-player","substitute-defender"])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(ui,/function relieve\(\)\{try\{stopAutoplay\(\)/,"el relevo debe pausar la simulación");
+ assert.match(ui,/function substituteBatter\(\)\{try\{stopAutoplay\(\)/,"el cambio de bateador debe pausar la simulación");
+ assert.match(ui,/function substituteDefender\(\)\{try\{const s=state\.gameSession/,"la sustitución defensiva no debe pausar la simulación");
+ assert.match(ui,/carreras anotadas/,"la narración debe describir el resultado y las carreras");
 });
 
 test("sustitución defensiva: cambia posición y puesto al bate sin permitir reingreso",()=>{
