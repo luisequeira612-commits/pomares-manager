@@ -225,7 +225,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const pitcher=selectPitcher(defense,inning,lead,target.pitchingState);
  const pitcherId=pitcher?.id;
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
- const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id){const destination=scored?4:(basesTouched.at(-1)||fromBase);const expectedBases=Array.from({length:Math.max(0,destination-fromBase)},(_,i)=>fromBase+i+1);runnerPathEvents.push({runnerId:runner.id,fromBase,expectedBases,basesTouched:[...basesTouched],missedBases:[],toBase:scored?null:destination,scored});}};
+ const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id){const destination=scored?4:(basesTouched.at(-1)||fromBase);const expectedBases=Array.from({length:Math.max(0,Math.min(3,destination)-fromBase)},(_,i)=>fromBase+i+1);const touched=[...new Set(basesTouched.filter(base=>Number.isInteger(base)&&base>=1&&base<=3))];runnerPathEvents.push({runnerId:runner.id,fromBase,expectedBases,basesTouched:touched,missedBases:[],toBase:scored?null:destination,scored});}};
  const score=(runner,batter,rbi=true,earned=true)=>{
   runs++;
   if(runner?.id)scoredRunnerIds.push(runner.id);
