@@ -415,3 +415,6 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El mismo defensor que figura en `ground_ball_fielded` ahora se pasa a `recordOut` como `fielderId` y `position`, por lo que el registro estadístico de `putout` coincide con la acción defensiva registrada.
 - La prueba de clasificación de batazos ahora comprueba esa coincidencia para rodados, igual que ya lo hacía para elevados.
 - No se agregan asistencias ficticias ni se altera el número de outs. Validación CI pendiente.
+
+- Ajuste de la prueba de doble play: ahora suma los créditos `PO` de los dos outs, sin exigir que ambos correspondan al mismo defensor. Con el fildeador del rodado registrado explícitamente, los dos outs pueden acreditarse a defensores distintos; la prueba sigue exigiendo dos putouts y una asistencia.
+- La primera CI de este ajuste detectó esa expectativa antigua (99/100 pruebas); no fue un fallo del simulador sino una aserción que asumía un único fildeador para ambos outs. Corrección y validación CI pendientes.
