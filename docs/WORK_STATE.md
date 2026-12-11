@@ -729,3 +729,15 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El panel muestra la asistencia del estadio cuando el club del usuario es local, AVG de temporada, línea H-AB del partido y ERA del lanzador activo.
 - Pruebas añadidas para asistencia local y líneas individuales de bateo por partido. Pendiente ejecutar CI para el último head.
 - Pendiente principal solicitado: refactorizar la resolución del turno para que el motor procese y narre cada lanzamiento (bola, strike, foul, contacto y resultado) en lugar de resolver directamente una aparición al plato por ciclo. No se debe presentar todavía el modo actual como lanzamiento por lanzamiento: actualmente el avance del motor sigue resolviendo una aparición al plato cada vez.
+
+
+## Estadios por franquicia y simulación lanzamiento por lanzamiento — 2026-12-11
+
+- Cada uno de los 20 clubes tiene un estadio asociado, con nombre persistente y capacidad inicial uniforme de **5,000 espectadores**. Las franquicias Bóer y Dantos comparten el Estadio Nacional Soberanía; por eso hay 19 nombres de recinto para 20 clubes.
+- La capacidad del estadio del club del usuario aumenta con las mejoras ya existentes: 5,000 plazas iniciales y +1,000 por nivel, hasta 10,000 en nivel 5. Las partidas antiguas reciben una migración de estadio y capacidad; el resto de los clubes conserva 5,000.
+- Cada sesión calcula la asistencia del estadio local, incluso cuando el club del usuario juega como visitante. El panel en directo muestra nombre del estadio, equipo anfitrión, asistentes y capacidad. La asistencia se conserva en el resultado del encuentro; taquilla y merchandising siguen correspondiendo exclusivamente al club local.
+- El modo administrado ahora conserva un turno al bate pendiente con bateador, lanzador, resultado subyacente, secuencia de pitcheos y cuenta de bolas/strikes. Cada ciclo automático procesa un solo lanzamiento en cada partido activo. Se muestran bola, strike, foul o contacto y la cuenta actual.
+- Cuatro bolas producen BB; tres strikes producen ponche; un foul con dos strikes mantiene la cuenta en dos. El resultado ofensivo/defensivo y las estadísticas de la aparición se aplican una sola vez al terminar el turno.
+- Los pitcheos se acumulan individualmente por lanzador y alimentan la fatiga al finalizar el partido; se evita sumar además la antigua estimación de 3–6 lanzamientos por aparición en sesiones lanzamiento por lanzamiento.
+- La secuencia pendiente se guarda dentro de la sesión, por lo que puede persistir con el guardado de la partida. Los partidos completos simulados mantienen su resolución anterior.
+- Se añadieron pruebas para estadios, asistencia visitante, cuatro bolas, foul con dos strikes y resolución de hit al contacto. La validación de CI de este nuevo head está pendiente; todavía no se ha hecho una prueba visual en Android ni una calibración estadística multitemporada.
