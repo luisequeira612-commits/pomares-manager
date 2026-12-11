@@ -192,7 +192,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
      if(crossedBeforeAppeal)score(runnerThird,batter,true);
      recordOut();
     }else score(runnerThird,batter,true);
-    if(runnerSecond&&!appealed&&Math.random()<.35)bases[2]=runnerSecond;
+    if(runnerSecond&&Math.random()<.35)bases[2]=runnerSecond;
    }else if(outcome==="OUT"&&outs<3&&bases.some(Boolean)&&Math.random()<.12){
     // Toque de sacrificio: el bateador es out; los corredores avanzan una base.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
