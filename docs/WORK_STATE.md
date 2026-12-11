@@ -621,27 +621,31 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - **Prioridad de implementación:** modelo persistente y migración; registro exacto de W/L y campeonatos; evaluación infrecuente de despidos y reemplazos; retiro/regens; líderes históricos y Salón de la Fama; interfaz y pruebas multitemporada.
 - El sistema de managers es independiente del mercado de jugadores: despedir o contratar un manager no abre ni amplía la ventana de fichajes de jugadores.
 
-## Propuestas adicionales aprobadas y descartadas — 2026-12-11
+## Propuestas adicionales: alcance actualizado por decisión del usuario — 2026-12-11
 
-**Aprobadas para el plan, todavía no implementadas:**
+**Aprobadas para completar o ampliar (sin duplicar lo que ya funciona):**
 1. Estrategias de juego: enfoques agresivo, equilibrado y conservador con efectos verificables en las decisiones de partido.
-2. Rotación de lanzadores: gestión de abridores, relevistas, cerrador y descanso/fatiga.
-3. Alineaciones y orden al bate: selección de titulares, suplentes y secuencia ofensiva.
+2. Rotación de lanzadores: completar la gestión de abridores, relevistas, cerrador y descanso/fatiga; conservar la selección y gestión que ya existe.
+3. Alineaciones y orden al bate: ampliar la personalización y validación sobre el editor y las alineaciones existentes.
 4. Lesiones: gravedad, riesgo, rehabilitación y recuperación.
-5. Premios individuales: MVP, mejor lanzador, novato del año, mejor bateador, guante de oro y otros reconocimientos con historial.
-6. Asistencia y popularidad: afluencia vinculada a resultados, rivalidades, estrellas, capacidad y precios.
-7. Ingresos adicionales: camisetas, comida, publicidad, patrocinios y acuerdos comerciales, en córdobas.
-8. Mejoras del estadio: instalaciones, iluminación, marcador, graderías y comodidad, con costos y beneficios.
-9. Expectativas de la directiva: objetivos por club y consecuencias deportivas/económicas de cumplirlos o incumplirlos.
-10. Rivalidades históricas: enfrentamientos y estadísticas acumuladas entre clubes.
-11. Récords históricos dinámicos: marcas de temporada y carrera para jugadores, equipos y managers, derivadas de eventos reales del simulador.
-12. Prensa y noticias: noticias generadas únicamente a partir de acontecimientos registrados en la partida.
-13. Juego de Estrellas: selección de los mejores jugadores y evento de exhibición con estadísticas separadas de la competición oficial.
-14. Retiro de números: posibilidad de retirar números de jugadores legendarios por club.
-15. Museo del equipo: archivo de leyendas, títulos, managers y temporadas memorables.
-16. Scouting avanzado: informes de prospectos con distintos niveles de precisión, sin revelar siempre el potencial exacto.
+5. Asistencia y popularidad: afluencia vinculada a resultados, rivalidades, estrellas, capacidad y precios.
+6. Ingresos adicionales: camisetas, comida, publicidad, patrocinios y acuerdos comerciales, en córdobas.
+7. Mejoras del estadio: ampliar el sistema de nivel/instalaciones ya existente con iluminación, marcador, graderías y comodidad, con costos y beneficios.
+8. Expectativas de la directiva: objetivos por club y consecuencias deportivas/económicas de cumplirlos o incumplirlos.
+9. Rivalidades históricas: enfrentamientos y estadísticas acumuladas entre clubes.
+10. Récords históricos dinámicos: ampliar las marcas de temporada y carrera para jugadores, equipos y managers a partir de eventos reales del simulador.
+11. Prensa y noticias: ampliar las noticias generadas únicamente a partir de acontecimientos registrados en la partida.
+12. Museo del equipo: archivo de leyendas, títulos, managers y temporadas memorables.
 
-**Descartadas por decisión del usuario:**
+**Ya implementados; no reconstruir desde cero:**
+- Premios individuales: el motor ya calcula y conserva premios individuales; auditar cobertura y presentación, y completar solo las carencias verificadas.
+- Juego de Estrellas: ya existen selección/evento e historial; auditar el flujo de temporada y estadísticas separadas, y completar solo lo que falte.
+
+**Retiradas por decisión expresa del usuario; no desarrollar ni reintroducir:**
+- Retiro de números.
+- Scouting avanzado.
+
+**También descartadas anteriormente:**
 - Roles y especialidades adicionales para jugadores.
 - Personalidad de jugadores con efectos en el vestuario.
 - Mentoría entre jugadores.
@@ -649,4 +653,4 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 
 **Sin decidir:** ninguna.
 
-**Regla de alcance:** estas decisiones autorizan incluir las propuestas aprobadas en el plan de diseño, no su implementación inmediata. No implementar ninguna sin aprobación explícita posterior y no reintroducir las propuestas descartadas salvo que el usuario cambie expresamente su decisión. Desarrollar los sistemas aprobados por etapas, con pruebas y documentación, sin agruparlos en un cambio masivo.
+**Regla de alcance:** el usuario autoriza completar/ampliar las propuestas aprobadas de esta lista. Antes de programar cada sistema, auditar el código existente para distinguir lo ya implementado de lo parcial y lo pendiente; no duplicar funciones. Los sistemas ya implementados (premios y Juego de Estrellas) requieren auditoría y mejoras solo si se detectan carencias concretas. Desarrollar por etapas pequeñas, con pruebas y documentación. No implementar las dos propuestas retiradas ni las cuatro descartadas salvo que el usuario cambie expresamente su decisión.
