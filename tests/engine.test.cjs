@@ -312,6 +312,17 @@ test("AVG: excluye jugadores sin turnos oficiales aunque alcancen PA por boletos
  assert.equal(s.leaderboard(teams,"AVG").length,0);
 });
 
+test("partido interactivo: el visitante batea la alta de novena aunque el local vaya ganando",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId);
+ const session=e.startGameSession(s,g);
+ session.inning=9;session.half="T";session.homeRuns=1;session.awayRuns=0;
+ const result=e.advanceGameSession(s);
+ assert.equal(session.result,null);
+ assert.equal(session.inning,9);
+ assert.equal(session.half,"T");
+ assert.equal(result.roundCompleted,false);
+});
+
 test("jornada simulada: conserva los diez marcadores finales en el panel",()=>{
  const e=engine(),s=e.newState();
  const results=e.simulateRound(s);
