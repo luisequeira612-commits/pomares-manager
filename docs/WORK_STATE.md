@@ -708,7 +708,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La interfaz del partido muestra la fatiga del lanzador activo. Los guardados antiguos reciben fatiga 0 y conservan compatibilidad.
 - Se añadieron pruebas de acumulación individual, límite máximo y recuperación idempotente por fecha. GitHub Actions #672 aprobó **124/124 pruebas**. La ejecución cubrió el código de fatiga y sus pruebas; después solo se movió la preparación de fecha detrás de las validaciones de inicio y se aclaró el nombre de una prueba. Pendiente: calibrar el ritmo de recuperación/carga con simulaciones de temporadas completas.
 
-## Marcadores de los otros partidos durante el encuentro — siguiente mejora
+## Jornada simultánea: diez marcadores sincronizados — 2026-12-11
 
-- El motor actual simula los otros nueve juegos de la fecha al terminar el partido administrado. Todavía no existe avance sincronizado ni un panel de marcadores en directo.
-- Diseño propuesto: conservar una sesión por cada juego de la fecha, avanzar una jugada en cada uno al pulsar «Siguiente jugada», mantener los encuentros finalizados visibles y cerrar la fecha solo cuando los diez hayan terminado. Implementar después de validar la fatiga para no mezclar dos cambios grandes del motor.
+- Al iniciar el partido del equipo del usuario, el motor crea diez sesiones independientes, una por cada encuentro de la fecha. Cada una conserva su marcador, entrada/mitad, bases, outs, líneas por entrada, apariciones y estado de lanzadores.
+- Cada pulsación de «Siguiente jugada» procesa una aparición al plato en cada encuentro que siga activo. Los juegos terminados se congelan y permanecen visibles como FINAL; los demás continúan.
+- Si el partido del usuario termina antes, el botón cambia a «Avanzar otros partidos». Se puede continuar la fecha sin jugar un segundo encuentro.
+- La jornada solo incrementa el contador de fechas cuando los diez partidos tienen resultado final. En ese momento los resultados se ordenan según el calendario y se conservan en el historial.
+- La interfaz muestra los diez marcadores, carreras de visitante/local, entrada y mitad en curso o FINAL, y destaca el partido administrado.
+- Los estados de las diez sesiones se guardan dentro de la partida. Al cargar, se vuelve a enlazar la sesión del usuario con su correspondiente objeto de la jornada; las partidas antiguas con un único partido activo se migran al crear las otras nueve sesiones.
+- Simular una fecha completa sigue disponible; ahora deja los diez resultados visibles en el mismo panel.
+- Se actualizaron las pruebas del partido interactivo para exigir diez sesiones, cierre de los diez encuentros y diez resultados en la fecha. GitHub Actions #682 aprobó 124/124 pruebas en el commit de pruebas; los últimos ajustes de persistencia, interfaz y resultados de fechas simuladas requieren una ejecución final independiente.
+- Pendiente de calibración: el paso sincronizado equivale a una aparición al plato por juego, no a un mismo minuto real de reloj. Es deliberado para que el ritmo de simulación sea predecible y ligero en móvil.
