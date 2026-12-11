@@ -740,7 +740,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Cuatro bolas producen BB; tres strikes producen ponche; un foul con dos strikes mantiene la cuenta en dos. El resultado ofensivo/defensivo y las estadísticas de la aparición se aplican una sola vez al terminar el turno.
 - Los pitcheos se acumulan individualmente por lanzador y alimentan la fatiga al finalizar el partido; se evita sumar además la antigua estimación de 3–6 lanzamientos por aparición en sesiones lanzamiento por lanzamiento.
 - La secuencia pendiente se guarda dentro de la sesión, por lo que puede persistir con el guardado de la partida. Los partidos completos simulados mantienen su resolución anterior.
-- Se añadieron pruebas para estadios, asistencia visitante, cuatro bolas, foul con dos strikes y resolución de hit al contacto. La validación de CI de este nuevo head está pendiente; todavía no se ha hecho una prueba visual en Android ni una calibración estadística multitemporada.
+- Se añadieron pruebas para estadios, asistencia visitante, cuatro bolas, foul con dos strikes y resolución de hit al contacto. GitHub Actions #743, en el commit `6ec1c83fc83261c10869ebd3d5cb774ff230aeb1`, aprobó **133/133 pruebas**. Todavía no se ha hecho una prueba visual en Android ni una calibración estadística multitemporada.
 
 - La narración en directo también registra cada pitcheo con el nombre del bateador, el tipo de lanzamiento y la cuenta; el resultado completo de la aparición se narra al concluirla.
 - La interfaz usa explícitamente el modo de un lanzamiento por ciclo. Se conserva el modo anterior de una aparición por llamada para compatibilidad con los demás consumidores del motor y las pruebas históricas.
