@@ -489,6 +489,8 @@ test("partido administrado: tercer out por caught stealing cierra la entrada sin
  assert.equal(session.lastPlay.outsAfter,3);
  assert.equal(session.lastPlay.outEvents[0].runnerId,runner.id);
  assert.equal(session.lastPlay.outEvents[0].cause,"caught_stealing");
+ assert.equal(session.lastPlay.outEvents[0].outNumber,3);
+ assert.equal(session.lastPlay.outEvents[0].pitcherId,pitcherId);
  assert.equal(session.lastPlay.runnerEvents[0].status,"removed");
 });
 
@@ -535,6 +537,8 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  assert.ok(Array.isArray(session.lastPlay.outEvents));
  assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="double_play"&&event.runnerId===runner.id&&!event.isBatter));
  assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="batter_out"&&event.isBatter));
+ assert.deepEqual(session.lastPlay.outEvents.map(event=>event.outNumber),[1,2]);
+ assert.ok(session.lastPlay.outEvents.every(event=>event.pitcherId===session.pitchingState[g.home].pitcherId));
 });
 test("partido administrado: doble limpia las bases y anota a los corredores de segunda y tercera",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
