@@ -183,3 +183,7 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - CI #474: éxito; 97 pruebas pasan.
 - La revisión de `halfInning` confirma que los eventos defensivos actuales son créditos estadísticos de putout/asistencia/error, no evidencia de control de pelota ni de toque de base.
 - Se mantiene bloqueada la integración de apelaciones en el partido y en la interfaz hasta que el simulador modele esas acciones físicas con orden verificable. No se inferirán a partir de créditos estadísticos.
+
+### Protección contra falsas apelaciones — 2026-12-11
+- Se agregó cobertura para garantizar que eventos estadísticos de fildeo y acciones de tag-up no se conviertan en candidatos de apelación sin una omisión explícita y verificada en la ruta del corredor.
+- La nueva prueba está pendiente de CI. El sistema continúa sin aplicar apelaciones al marcador ni mostrar controles de reclamación.
