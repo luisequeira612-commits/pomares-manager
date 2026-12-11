@@ -53,6 +53,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 
 - GitHub Actions #194 aprobó 48/48 pruebas al añadir tag-up desde segunda a tercera en fly de sacrificio con corredores en primera y tercera; se conserva correctamente al corredor de primera.
 - GitHub Actions #198 aprobó 49/49 pruebas. Se añadió un primer escenario de apelación por salida anticipada en fly de sacrificio: con dos outs tras el out del bateador, la apelación constituye el tercer out y la carrera no se contabiliza. Esta es una primera aproximación probabilística (5 %), no una implementación completa de las reglas de apelación ni de la jugada de tiempo.
+- GitHub Actions #203 aprobó 50/50 pruebas. Se añadieron los dos resultados complementarios con dos outs: sin apelación, el corredor de tercera anota en el fly; con apelación por salida anticipada como tercer out, la carrera queda anulada y los dos outs se acreditan al lanzador. La secuencia aleatoria de la prueba se fijó para forzar realmente un out (la ejecución #202 había detectado que el escenario estaba generando una base por bolas, no un fallo del motor).
 
 ## Pendientes prioritarios
 1. Completar el modelo de apelaciones: distinguir apelación antes/después de que el corredor cruce home, tercer out por apelación de fuerza frente a jugada de tiempo y retocar bases; ampliar escenarios de tag-up y validar visualmente en Android.
