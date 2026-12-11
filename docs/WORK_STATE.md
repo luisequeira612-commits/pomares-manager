@@ -446,3 +446,11 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se comprueba además que `ground_ball_fielded.outNumber` corresponda al evento del bateador (`isBatter`).
 - Esto valida la secuencia de outs ya producida por el motor; no inventa acciones defensivas ni modifica el marcador o las estadísticas.
 - CI de prueba y documentación pendiente.
+
+
+### Escala de atributos y valoración global 0–100 — 2026-12-11
+- Los atributos de bateadores y lanzadores, el `overall` y el potencial se generan y mantienen en escala 0–100.
+- El desarrollo por edad respeta el mínimo 0 y el máximo 100; el potencial nunca queda por debajo del OVR ni supera 100.
+- Se actualizaron las pruebas de plantillas y progresión, incluyendo escenarios en los extremos 0 y 100.
+- La escala no convierte el OVR en sustituto de los atributos: el motor continúa consultando habilidades específicas como velocidad, contacto, poder, control y defensa.
+- CI pendiente; no se afirma validación local.
