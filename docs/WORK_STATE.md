@@ -162,3 +162,11 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El Juego de Estrellas mantiene dos selecciones (Grupo A y Grupo B), partido de nueve entradas, selección de 25 jugadores por equipo y MVP del encuentro. La selección propuesta sigue ponderando rendimiento (70%) y voto de aficionados (30%).
 - El historial individual contará convocatorias al Juego de Estrellas, MVP de ese partido y títulos del Festival, además de los premios anuales.
 - Implementación pendiente: pausa/reanudación de calendario y flujo de eventos, selección de líderes de HR al checkpoint, mecánica de 10 outs, persistencia histórica y pruebas de empate/desempate. No marcar como implementado hasta completar UI, motor y CI.
+
+
+### Primera implementación de la pausa y Festival de Cuadrangulares — 2026-12-11
+- El calendario se detiene automáticamente después de 36 fechas (36 partidos por club) y bloquea la simulación de la siguiente fecha.
+- Los ocho participantes se congelan según HR oficiales acumulados; los desempates se ordenan por AB y nombre.
+- Se implementó el flujo de cuartos, semifinales y final, turnos alternos de 10 outs, lanzamientos dejados pasar sin penalización y swings sin HR que suman un out. Los empates reinician una ronda adicional de 10 outs por bateador.
+- La pantalla del festival muestra marcador y turno actual; los eventos siguen separados de las estadísticas oficiales.
+- Pendiente en esta etapa: completar el Juego de Estrellas del segundo día y reanudar el calendario solo después de ese partido. Las pruebas de motor verifican convocatoria, pausa, toma de lanzamiento y límite de outs.
