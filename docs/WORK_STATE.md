@@ -350,3 +350,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La CI #470 detectó una prueba antigua que aún enviaba los booleanos `ballControlled`/`baseTouched` después de que el validador pasó a exigir registros ordenados `ballControl`/`baseTouch`.
 - La prueba del tercer out se actualizó al nuevo contrato; no se relajó la validación del motor.
 - CI #470 queda registrada como fallida por incompatibilidad del fixture de prueba. CI #471 valida el contrato nuevo, pero la prueba de tercer out requiere este ajuste y se ejecutará otra vez.
+
+
+### CI #474 y revisión del registro defensivo — 2026-12-11
+- CI #474 terminó correctamente: las 97 pruebas pasan después de actualizar el fixture del tercer out al contrato de evidencia ordenada.
+- Se revisó de nuevo `halfInning`: `fieldingEvents` registra créditos de anotación (`putout`, `assist`, `error`), no acciones físicas con posesión de pelota y toque de base.
+- Esos créditos no deben reutilizarse ni renombrarse como `ball_control` o `base_touch`: no prueban que el defensor controló la pelota antes de tocar la base.
+- No se añadió un registro cronológico artificial. El siguiente requisito de motor es modelar la secuencia física de fildeo/captura y contactos con bases en las jugadas donde realmente ocurran; solo entonces podrá evaluarse una apelación a partir de eventos propios del motor.
