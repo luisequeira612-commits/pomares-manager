@@ -108,7 +108,7 @@ function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingStat
  return decisionState;
 }
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
- let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false;
+ let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false,appealEvent=null;
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
  const pitcher=selectPitcher(defense,inning,lead,target.pitchingState);
  const pitcherId=pitcher?.id;
@@ -189,7 +189,9 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
      // La apelación es una jugada de tiempo: si el corredor ya cruzó home,
      // la carrera cuenta; si aún no lo había hecho, el tercer out la anula.
      const crossedBeforeAppeal=Math.random()<.5;
-     if(crossedBeforeAppeal&&outs<2)score(runnerThird,batter,true);
+     const thirdOut=outs===2;
+     appealEvent={type:"early_departure",runnerId:runnerThird.id,thirdOut,crossedBeforeAppeal};
+     if(crossedBeforeAppeal&&!thirdOut)score(runnerThird,batter,true);
      recordOut();
     }else score(runnerThird,batter,true);
     if(runnerSecond&&Math.random()<.35)bases[2]=runnerSecond;
@@ -253,7 +255,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   if(target.track&&outcome==="BB"&&batter)stat(offense,batter.id,"TB",0);
   if(walkOffAllowed&&half==="B"&&target.homeRuns+runs>target.awayRuns){walkOff=true;break;}
  }
- if(target.stepMode)return {runs,outs,bases,unearnedRunners:Array.from(unearnedRunners),battersProcessed,walkOff,completed:outs>=3||walkOff};
+ if(target.stepMode)return {runs,outs,bases,unearnedRunners:Array.from(unearnedRunners),battersProcessed,walkOff,appealEvent,completed:outs>=3||walkOff};
  return runs;
 }
 function awardPitchingDecisions(winner,loser,pitchingState,decisionState,track=true){
@@ -379,6 +381,7 @@ function advanceGameSession(state){
   halfState:s.halfState,stepMode:true
  });
  s.appeared=Array.from(appeared);
+ if(event.appealEvent)s.lastPlay={...event.appealEvent,inning:s.inning,half:s.half};
  if(s.half==="T")s.awayRuns+=event.runs;else s.homeRuns+=event.runs;
  s.halfState={outs:event.outs,bases:event.bases,unearnedRunners:event.unearnedRunners};
  let line=s.linescore[s.linescore.length-1];
