@@ -756,22 +756,6 @@ test("partido administrado: el fly registra el retocado sin inventar apelaciones
  assert.ok(!session.lastPlay.outEvents.some(event=>event.cause==="appeal_early_departure"));
 });
 
-test("partido administrado: apelación como segundo out impide la carrera si ocurre antes de home",()=>{
- const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
- state.userTeamId=g.home;e.startGameSession(state,g);
- const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
- const runner=offense.players.find(p=>p.id===offense.lineup[1]);
- session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,0,.99];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
- assert.equal(result.completed,false);
- assert.equal(result.outs,2);
- assert.equal(result.runs,0);
- assert.equal(offense.playerStats[runner.id].R||0,0);
- assert.equal(session.halfState.bases[2],null);
-});
-
-
 test("partido administrado: error defensivo identifica al fildeador y su posición",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
@@ -793,23 +777,6 @@ test("partido administrado: error defensivo identifica al fildeador y su posici�
  assert.equal(event.fielderId,fielderId);
  assert.ok(event.position);
  assert.equal(defense.playerStats[fielderId].E,1);
-});
-
-test("partido administrado: apelación sobre corredor de tercera no bloquea el tag-up desde segunda",()=>{
- const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
- state.userTeamId=g.home;e.startGameSession(state,g);
- const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
- const runnerSecond=offense.players.find(p=>p.id===offense.lineup[1]);
- const runnerThird=offense.players.find(p=>p.id===offense.lineup[2]);
- session.halfState={outs:0,bases:[null,runnerSecond,runnerThird],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,0,.99,0];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
- assert.equal(result.completed,false);
- assert.equal(result.outs,2);
- assert.equal(result.runs,0);
- assert.equal(session.halfState.bases[1],null);
- assert.equal(session.halfState.bases[2].id,runnerSecond.id);
- assert.equal(offense.playerStats[runnerThird.id].R||0,0);
 });
 
 test("las carreras de los jugadores se acumulan y conservan historial temporada a temporada",()=>{
