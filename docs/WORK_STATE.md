@@ -377,3 +377,4 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - En una jugada `ERR`, el simulador ya elige un defensor real de los jardineros/cuadro activos y registra `defensiveActionEvents` con `type: fielding_error`, `fielderId`, `position` y `sequence`.
 - El evento físico simulado se registra incluso si `trackStats` está desactivado; los créditos estadísticos `E` y `fieldingEvents` siguen dependiendo de `trackStats`.
 - Esto documenta únicamente el error de fildeo. No afirma control de pelota ni contacto con base y no genera omisiones apelables. La secuencia se limita al registro de la jugada actual.
+- Nueva prueba de regresión: con `trackStats=false`, una jugada `ERR` conserva `defensiveActionEvents` y el defensor elegido, mientras `fieldingEvents` queda vacío y no se incrementa `E`.
