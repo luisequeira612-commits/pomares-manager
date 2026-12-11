@@ -669,7 +669,7 @@ test("partido administrado: la carrera cuenta si el corredor cruza home antes de
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);
  const pitcherId=session.pitchingState[g.home].pitcherId;
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,0,.99];Math.random=()=>values.shift()??.99;
+ const original=Math.random;let values=[.99,.99,0,0,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.halfCompleted,true);
  assert.equal(result.runs,1);
