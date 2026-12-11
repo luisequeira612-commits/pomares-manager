@@ -1192,3 +1192,14 @@ test("apelaciones: descarta colecciones de recorridos malformadas sin lanzar err
   assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
  }
 });
+
+test("apelaciones: créditos de fildeo y tag-up no prueban una base omitida",()=>{
+ const e=engine();
+ const play={
+  runnerPathEvents:[{runnerId:"r1",fromBase:1,expectedBases:[2],basesTouched:[2],missedBases:[]}],
+  fieldingEvents:[{fielderId:"f1",cause:"putout",outNumber:1},{fielderId:"f2",cause:"assist",outNumber:1},{fielderId:"f3",cause:"error"}],
+  tagUpEvents:[{runnerId:"r1",base:1,retouched:true,advancedTo:2}]
+ };
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,0)),"[]");
+ assert.equal(e.validateBaseAppeal(play,"r1",2,0).reason,"base_not_verified_missed");
+});
