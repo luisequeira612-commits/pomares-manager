@@ -566,3 +566,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Comprueba que una tirada de 0.02 produce potencial 80–89 en nivel 1 y 90–98 en nivel 5; una tirada de 0.0025 produce 90–98 en nivel 1 y 99–100 en nivel 5.
 - La prueba valida que la mejora de academia eleva las probabilidades de los rangos excepcionales y legendarios, sin hacerlos garantizados en el uso normal.
 - No se modificaron las probabilidades de generación. CI pendiente.
+
+
+### Potencial legendario y progresión real — 2026-12-11
+- Se añadió una prueba de diez temporadas para un joven con OVR inicial 60, potencial 99, tasa individual alta y entrenamiento de nivel 5.
+- La prueba exige que ningún atributo ni el OVR superen 99 y que el jugador no alcance automáticamente 99 de OVR en ese periodo.
+- Refuerza la distinción entre potencial (techo posible) y rendimiento actual; un potencial legendario no equivale a una estrella inmediata ni garantiza llegar al techo.
+- No modifica la fórmula de desarrollo. CI pendiente.
