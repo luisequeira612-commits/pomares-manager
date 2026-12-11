@@ -151,3 +151,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - CI #460 llegó a 93/94: falló una comparación estricta de `missedBases` entre el contexto VM y Node, aunque ambos mostraban `[]`.
 - El test se ajustó a comparación JSON en el commit `0e703fb`; no se modificó el motor. CI de esta corrección pendiente.
 - Las apelaciones siguen sin estar habilitadas: el simulador aún no produce omisiones reales verificadas.
+
+
+### CI #461 y revisión del flujo de apelaciones — 2026-12-11
+- CI #461 terminó correctamente después de normalizar la aserción cross-realm: las pruebas del motor pasan.
+- El registro actual de fildeo no demuestra por sí solo una reclamación defensiva de base omitida. No se añadirá una apelación automática basada en putouts, asistencias o errores.
+- Pendiente: modelar una acción defensiva explícita, con defensor del equipo a la defensiva, corredor/base y momento de la acción. La posesión de pelota y el efecto reglamentario deben verificarse antes de modificar outs o carreras.
+- La PR #1 sigue abierta como borrador y no se ha fusionado.
