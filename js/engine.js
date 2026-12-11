@@ -178,6 +178,11 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    }else bases[0]=batter;
    }else if(outcome==="SO"||outcome==="OUT"){
    recordOut(outcome==="SO");
+   // Aproximación de doble play: roletazo con corredor en primera.
+   if(outcome==="OUT"&&bases[0]&&outs<3&&Math.random()<.32){
+    bases[0]=null;
+    recordOut();
+   }
   }else if(outcome==="ERR"){
    if(target.track){
     const fielder=fielders.length?fielders[Math.floor(Math.random()*fielders.length)]:null;
@@ -203,9 +208,11 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     if(bases[0]){if(Math.random()<.55)score(bases[0],batter);else bases[2]=bases[0];}
     bases[0]=null;bases[1]=batter;
    }else{
-    if(bases[2])score(bases[2],batter);
-    if(bases[1]){if(Math.random()<.55)score(bases[1],batter);else bases[2]=bases[1];}
-    if(bases[0])bases[2]=bases[0];
+    const runnerFirst=bases[0],runnerSecond=bases[1],runnerThird=bases[2];
+    bases[0]=null;bases[1]=null;bases[2]=null;
+    if(runnerThird)score(runnerThird,batter);
+    if(runnerSecond){if(Math.random()<.55)score(runnerSecond,batter);else bases[2]=runnerSecond;}
+    if(runnerFirst)bases[1]=runnerFirst;
     bases[0]=batter;
    }
   }
