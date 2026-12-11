@@ -146,3 +146,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Cada ganador recibe un registro permanente en su ficha (player.awards); state.awardsHistory conserva el palmarés por temporada para consulta histórica, incluso después del retiro.
 - Se agregó una sección visual de premios de temporada y el listado de reconocimientos en el perfil individual. No se usa el nombre Cy Young ni otros premios de MLB.
 - Pruebas añadidas para selección de ganadores y persistencia del palmarés; CI pendiente de esta revisión.
+
+
+### Palmarés individual ampliado — 2026-12-11
+- La ficha del jugador muestra el recuento acumulado de cada premio, incluidos los Guantes de Oro ganados en cualquier posición, y conserva el historial anual.
+- Se preparan contadores para convocatorias/MVP del Juego de Estrellas y títulos del Festival de Cuadrangulares.
+- Se añadió una función del motor para resumir el palmarés y una prueba de conteo.
