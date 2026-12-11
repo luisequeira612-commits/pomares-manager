@@ -30,10 +30,10 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Se añadió selector de abridor: permite escoger cualquiera de los cinco integrantes de la rotación para la próxima apertura, intercambiándolo con el turno que correspondía. No permite seleccionar relevistas como abridores.
 - Se añadió editor del orden al bate directamente en la tabla de alineación: elegir un suplente sustituye al titular y lo envía a la banca; elegir a otro titular intercambia sus puestos. Se valida que no haya duplicados ni lanzadores en la alineación.
 - Prueba automatizada para sustitución, intercambio, tamaño de banca y validación de rol.
-- Se conectó selección de relevistas a partir de entradas avanzadas/fatiga estimada.
+- Se conectó selección de relevistas a partir de entradas avanzadas y carga estimada de pitcheos; la simulación estima 3–6 pitcheos por aparición al plato y usa umbrales de 85 para abridores y 30 para relevistas largos.
 - El cerrador puede entrar en novena con ventaja de tres carreras o menos.
 - Se registran apariciones de relevistas, aperturas, decisiones W/L y salvamentos cuando se conserva la ventaja.
-- Se añadieron pruebas para verificar la selección de relevista y cerrador.
+- Se añadieron pruebas para verificar la selección de relevista/cerrador y el umbral de fatiga del abridor.
 - Se incorporaron errores defensivos: una jugada puede permitir que el bateador llegue a primera sin hit; se acredita E al defensor, no H al bateador.
 - Las carreras anotadas directamente por el error y las anotadas posteriormente por un corredor que llegó por error se registran como no limpias (UER), separadas de ER para calcular la ERA.
 - La tabla colectiva muestra errores y el libro de récords conserva la marca de más errores defensivos por equipo.
