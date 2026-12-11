@@ -305,3 +305,7 @@ El motor ahora trata el potencial como límite de crecimiento de los atributos e
 
 ### Prueba multitemporada del potencial — 2026-12-11
 Se añadió una prueba de diez temporadas consecutivas para comprobar que un jugador joven con potencial 70 no supera ese límite en su OVR ni en ninguno de sus atributos, incluso con una tasa de desarrollo alta. Se comprueba también que los ratings permanezcan dentro de 0–100. CI pendiente.
+
+
+### Entrenamiento a lo largo de varias temporadas — 2026-12-11
+Se incorporó una prueba comparativa de seis temporadas para verificar que el campo de entrenamiento nivel 5 genere una ventaja acumulada frente al nivel 0 en jugadores equivalentes, sin permitir que OVR o atributos superen el potencial. No se modificó el balance de progresión; se valida el efecto ya existente. CI pendiente.
