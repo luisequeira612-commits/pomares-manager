@@ -71,6 +71,29 @@ test("el marcador coincide con las carreras y la clasificación conserva balance
   assert.equal(e.standings(s).length,20);assert.equal(e.standings(s,"A").length,10);assert.equal(e.standings(s,"B").length,10);
 });
 
+test("el palmarés empieza vacío y archiva campeón, subcampeón y marcador final una sola vez",()=>{
+ const e=engine(),s=e.newState();
+ assert.deepEqual(Array.from(s.championsHistory),[]);
+ s.round=76;
+ for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});
+ e.startPlayoffs(s);
+ for(const q of [...s.postseason.series])e.simulatePostseasonSeries(s,q.id);
+ e.advancePostseason(s);
+ for(const q of [...s.postseason.series])e.simulatePostseasonSeries(s,q.id);
+ e.advancePostseason(s);
+ e.simulatePostseasonSeries(s,"final");
+ e.advancePostseason(s);
+ const record=s.championsHistory[0],final=s.postseason.series[0];
+ assert.equal(s.championsHistory.length,1);
+ assert.equal(record.championId,final.winner);
+ assert.ok(record.championName);assert.ok(record.runnerUpName);
+ assert.equal(record.championWins,4);assert.ok(record.runnerUpWins>=0&&record.runnerUpWins<=3);
+ assert.equal(e.advancePostseason(s),false);
+ assert.equal(s.championsHistory.length,1);
+ e.newSeason(s);
+ assert.equal(s.championsHistory.length,1);
+ assert.equal(s.championsHistory[0].season,s.season-1);
+});
 test("playoffs: seis clasificados, series 3/5/7 y campeón",()=>{
   const e=engine(),s=e.newState();s.round=76;
   for(const group of ["A","B"]){
