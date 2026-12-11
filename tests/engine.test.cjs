@@ -861,3 +861,30 @@ test("los jugadores jóvenes mantienen identidad y sus temporadas anteriores tra
  assert.ok(next&&next.active);assert.equal(next.player.seasonHistory[0].stats.H,12);
  assert.equal(next.player.careerStats.H,12);
 });
+
+test("desarrollo: un joven con potencial alto mejora gradualmente y respeta su techo",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=20;p.retirementAge=39;p.potential=99;p.developmentRate=1.3;p.overall=60;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+ const before=p.overall;e.newSeason(s);
+ assert.ok(p.overall>before);
+ assert.ok(p.overall<=99);
+ assert.ok(Object.values(p.attributes).every(v=>v>=20&&v<=99));
+});
+test("desarrollo: los veteranos declinan gradualmente y no bajan de la valoración mínima",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=35;p.retirementAge=39;p.overall=80;p.potential=90;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=80);
+ e.newSeason(s);
+ assert.ok(p.overall<80);
+ assert.ok(Object.values(p.attributes).every(v=>v>=20));
+});
+test("desarrollo: la tasa de progresión es individual, estable y compatible con partidas antiguas",()=>{
+ const e=engine(),s=e.newState(),a=s.teams[0].players[0],b=s.teams[0].players[1];
+ a.developmentRate=undefined;b.developmentRate=undefined;
+ e.newSeason(s);
+ assert.ok(a.developmentRate>=.7&&a.developmentRate<=1.3);
+ assert.ok(b.developmentRate>=.7&&b.developmentRate<=1.3);
+ assert.notEqual(a.developmentRate,b.developmentRate);
+ const saved=a.developmentRate;e.newSeason(s);assert.equal(a.developmentRate,saved);
+});
