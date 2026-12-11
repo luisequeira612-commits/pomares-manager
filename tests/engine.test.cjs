@@ -284,7 +284,7 @@ test("partido interactivo: no permite avanzar sin sesión ni cambiar lanzador de
 test("la interfaz interactiva tiene sintaxis válida y sus controles existen en el HTML",()=>{
  new vm.Script(fs.readFileSync("js/ui.js","utf8"),{filename:"js/ui.js"});
  const html=fs.readFileSync("index.html","utf8");
- for(const id of ["play-game","advance-half","game-session-status","game-pitcher-select","relieve-pitcher"])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const id of ["play-game","advance-half","game-session-status","game-pitcher-select","relieve-pitcher","game-defense-position","game-defense-player","substitute-defender"])assert.match(html,new RegExp('id="'+id+'"'));
 });
 
 test("sustitución defensiva: cambia posición y puesto al bate sin permitir reingreso",()=>{
@@ -305,6 +305,7 @@ test("sustitución defensiva: cambia posición y puesto al bate sin permitir rei
  assert.ok(!club.bench.includes(incoming));
  assert.ok(club.removedPlayers.includes(outgoing));
  assert.throws(()=>e.changeGameDefender(s,club.id,"LF",outgoing));
+ assert.throws(()=>e.setLineupSlot(club,slot,outgoing));
  e.advanceGameSession(s);
  assert.equal(s.gameSession.half,"B");
  assert.throws(()=>e.changeGameDefender(s,club.id,"CF",club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF")));
