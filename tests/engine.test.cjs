@@ -636,7 +636,7 @@ test("partido administrado: con dos outs, el fly sin apelación sí permite anot
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
  const original=Math.random;let values=[.99,0,.99];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
- assert.equal(result.halfCompleted,false);
+ assert.equal(result.completed,false);
  assert.equal(result.outs,2);
  assert.equal(result.runs,1);
  assert.equal(offense.playerStats[runner.id].R,1);
