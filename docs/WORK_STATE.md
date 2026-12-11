@@ -122,3 +122,5 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Al iniciar nueva temporada se archiva una sola vez la campaña anterior, se reinician únicamente las estadísticas de temporada y se conserva el historial. Los jugadores envejecen y reciben una progresión/degradación moderada de atributos.
 - Edad de retiro variable entre 36 y 39 años. Cada retiro se conserva en el archivo histórico y genera un novato de 18–22 años en el mismo rol/posición; el club mantiene 25 jugadores. La edad exacta evita que todos se retiren al mismo tiempo.
 - La renovación de plantilla no se ejecuta dos veces sobre la misma temporada. Se mantiene el historial de los retirados para que sus fichas sigan consultables.
+
+- GitHub Actions #298: **63/63 pruebas aprobadas** en `3e1e28d24df9a982036746c972bdee0f8ec5136c`. Incluye pruebas de archivo de temporadas, acumulación de carrera, ERA histórica, retiro/regeneración y continuidad de identidad; también valida sintaxis de la interfaz.
