@@ -296,7 +296,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   else if(x<singleEnd)outcome="1B";
   else if(x<singleEnd+errorChance)outcome="ERR";
   else outcome="OUT";
-  const battedBall=outcome==="OUT"?(x<singleEnd+errorChance+.45*(1-singleEnd-errorChance)?"fly":"ground"):null;
+  const battedBall=outcome==="OUT"?(x>=singleEnd+errorChance+.55*(1-singleEnd-errorChance)?"fly":"ground"):null;
   if(target.track){
    if(outcome!=="BB")stat(offense,batter.id,"AB");
    if(outcome==="BB")stat(offense,batter.id,"BB");
