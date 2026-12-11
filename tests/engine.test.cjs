@@ -61,3 +61,30 @@ test("el marcador coincide con las carreras y la clasificación conserva balance
   assert.equal(s.teams.reduce((n,t)=>n+t.runsFor,0),s.teams.reduce((n,t)=>n+t.runsAgainst,0));
   assert.equal(e.standings(s).length,20);assert.equal(e.standings(s,"A").length,10);assert.equal(e.standings(s,"B").length,10);
 });
+
+test("playoffs: seis clasificados, series 3/5/7 y campeón",()=>{
+  const e=engine(),s=e.newState();s.round=76;
+  for(const group of ["A","B"]){
+    const clubs=s.teams.filter(t=>t.group===group);
+    clubs.forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});
+  }
+  const p=e.startPlayoffs(s);
+  assert.equal(p.series.length,2);assert.ok(p.series.every(x=>x.bestOf===3));
+  assert.throws(()=>e.startPlayoffs(s));
+  for(const q of [...p.series])e.simulatePostseasonSeries(s,q.id);
+  assert.equal(e.advancePostseason(s),true);
+  assert.equal(s.postseason.round,"Semifinales");
+  assert.ok(s.postseason.series.every(x=>x.bestOf===5));
+  for(const q of [...s.postseason.series])e.simulatePostseasonSeries(s,q.id);
+  assert.equal(e.advancePostseason(s),true);
+  assert.equal(s.postseason.round,"Gran Final");
+  assert.equal(s.postseason.series[0].bestOf,7);
+  e.simulatePostseasonSeries(s,"final");
+  assert.equal(e.advancePostseason(s),true);
+  assert.equal(s.postseason.round,"Campeón");
+  assert.ok(s.postseason.champion);
+  assert.equal(e.advancePostseason(s),false);
+});
+test("no permite iniciar playoffs antes de completar temporada",()=>{
+  const e=engine(),s=e.newState();assert.throws(()=>e.startPlayoffs(s));
+});
