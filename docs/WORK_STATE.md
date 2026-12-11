@@ -600,3 +600,5 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se añadió una prueba de retiro que enfrenta dos prospectos del mismo rol: uno de la misma posición del jugador retirado con OVR menor y otro de distinta posición con OVR y potencial mayores.
 - La prueba exige que ascienda el prospecto de la misma posición, que el otro permanezca disponible y que el roster conserve 25 jugadores.
 - Valida la prioridad posicional ya implementada; no modifica el criterio de selección ni el motor. CI pendiente.
+
+- Corrección del fixture: las plantillas usan `role: "position"` para bateadores de campo, no `"batter"`. La primera ejecución falló porque el test buscaba un rol inexistente; se corrigió el dato de prueba sin cambiar el motor. Nueva CI pendiente.
