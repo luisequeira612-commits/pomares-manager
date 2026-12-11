@@ -49,7 +49,7 @@ function management(players){
   rotation:rotation.map(p=>p.id),
   bullpen:bullpen.map(p=>p.id),
   nextStarter:0,
-  playerStats:Object.fromEntries(players.map(p=>[p.id,{G:0,PA:0,AB:0,H:0,"2B":0,"3B":0,HR:0,R:0,RBI:0,SB:0,CS:0,BB:0,SO:0,TB:0,IPouts:0,ER:0,HA:0,HR_allowed:0,BB_allowed:0,SO_pitch:0,W:0,L:0,SV:0,GS:0}]))
+  playerStats:Object.fromEntries(players.map(p=>[p.id,{G:0,PA:0,AB:0,H:0,"2B":0,"3B":0,HR:0,R:0,RBI:0,SB:0,CS:0,BB:0,SO:0,TB:0,E:0,IPouts:0,ER:0,UER:0,HA:0,HR_allowed:0,BB_allowed:0,SO_pitch:0,W:0,L:0,SV:0,GS:0}]))
  };
 }
 function newState(){
@@ -88,15 +88,17 @@ function batterAt(team){
  return team.players.find(p=>p.id===id)||team.players.find(p=>p.role==="position");
 }
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
- let outs=0,runs=0;const bases=[null,null,null];
+ let outs=0,runs=0;const bases=[null,null,null],unearnedRunners=new Set();
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
  const pitcher=selectPitcher(defense,inning,lead,target.pitchingState);
  const pitcherId=pitcher?.id;
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
- const score=(runner,batter,rbi=true)=>{
+ const score=(runner,batter,rbi=true,earned=true)=>{
   runs++;if(target.track&&runner)stat(offense,runner.id,"R");
   if(target.track&&batter&&rbi)stat(offense,batter.id,"RBI");
-  if(target.track&&pitcherId)stat(defense,pitcherId,"ER");
+  const isEarned=earned&&!unearnedRunners.has(runner?.id);
+  if(target.track&&pitcherId)stat(defense,pitcherId,isEarned?"ER":"UER");
+  if(runner)unearnedRunners.delete(runner.id);
  };
  const recordOut=(isStrikeout=false)=>{
   outs++;if(target.track&&pitcherId)stat(defense,pitcherId,"IPouts");
@@ -123,14 +125,19 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   const triple=clamp(.012+((bs.speed||60)-65)*.00035,.004,.03);
   const double=clamp(.065+(power-65)*.00065,.035,.11);
   const single=clamp(.17+(contact-65)*.001,.12,.23);
+  const fielders=defense.players.filter(p=>p.role==="position");
+  const defenseQuality=fielders.length?fielders.reduce((n,p)=>n+(p.attributes?.defense||60),0)/fielders.length:60;
+  const errorChance=clamp(.012+(65-defenseQuality)*.00035,.004,.035);
   const x=Math.random(),edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012);
+  const singleEnd=walk+strike+homer+triple+double+single+edge;
   let outcome;
   if(x<walk)outcome="BB";
   else if(x<walk+strike)outcome="SO";
   else if(x<walk+strike+homer)outcome="HR";
   else if(x<walk+strike+homer+triple)outcome="3B";
   else if(x<walk+strike+homer+triple+double)outcome="2B";
-  else if(x<walk+strike+homer+triple+double+single+edge)outcome="1B";
+  else if(x<singleEnd)outcome="1B";
+  else if(x<singleEnd+errorChance)outcome="ERR";
   else outcome="OUT";
   if(target.track){
    if(outcome!=="BB")stat(offense,batter.id,"AB");
@@ -146,8 +153,16 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     }
     bases[0]=batter;
    }else bases[0]=batter;
-  }else if(outcome==="SO"||outcome==="OUT"){
+   }else if(outcome==="SO"||outcome==="OUT"){
    recordOut(outcome==="SO");
+  }else if(outcome==="ERR"){
+   if(target.track){
+    const fielder=fielders.length?fielders[Math.floor(Math.random()*fielders.length)]:null;
+    if(fielder)stat(defense,fielder.id,"E");
+   }
+   if(bases[2])score(bases[2],batter,false,false);
+   bases[2]=bases[1];bases[1]=bases[0];bases[0]=batter;
+   unearnedRunners.add(batter.id);
   }else{
    if(target.track){stat(offense,batter.id,"H");stat(defense,pitcherId,"HA");}
    if(outcome==="HR"&&target.track){stat(offense,batter.id,"HR");stat(defense,pitcherId,"HR_allowed");}
@@ -171,7 +186,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     bases[0]=batter;
    }
   }
-  if(outcome!=="BB"&&outcome!=="SO"&&outcome!=="OUT"&&target.track){
+  if(outcome!=="BB"&&outcome!=="SO"&&outcome!=="OUT"&&outcome!=="ERR"&&target.track){
    const total=outcome==="HR"?4:outcome==="3B"?3:outcome==="2B"?2:1;
    stat(offense,batter.id,"TB",total);
   }
