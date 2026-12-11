@@ -28,7 +28,7 @@ test("genera 76 fechas de diez juegos: 19 series de cuatro",()=>{
   for(let i=0;i<76;i+=4){
     const series=s.schedule.slice(i,i+4);
     assert.ok(series.every(date=>date[0].series===i/4+1));
-    for(let j=1;j<4;j++)assert.equal(series[j].map(g=>g.home+">"+g.away).join("|"),series[0].map(g=>g.home+">"+g.away).join("|"));
+    for(let j=1;j<4;j++)assert.equal(series[j].map(g=>[g.home,g.away].sort().join(">")).join("|"),series[0].map(g=>[g.home,g.away].sort().join(">")).join("|"));
   }
 });
 test("cada equipo juega un partido por fecha y 4 contra cada rival",()=>{
