@@ -313,3 +313,7 @@ Se incorporó una prueba comparativa de seis temporadas para verificar que el ca
 
 ### Aislamiento del entrenamiento entre franquicias — 2026-12-11
 Se añadió una prueba multitemporada para comprobar que el bonus de entrenamiento solo beneficia al club controlado: tras seis temporadas, su media de OVR debe superar la del escenario sin mejora, mientras las otras 19 franquicias mantienen la misma media. CI pendiente.
+
+
+### Escalado de los niveles de entrenamiento — 2026-12-11
+Se añadió una prueba para los seis niveles de campo de entrenamiento. En un escenario determinista, el progreso debe ser no decreciente al subir de nivel y el nivel 5 debe superar al nivel 0. No se cambió el balance del motor. CI pendiente.
