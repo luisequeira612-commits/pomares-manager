@@ -293,3 +293,7 @@ Cada joven recibe un potencial propio, separado del OVR inicial. La distribució
 
 ### Distribución definitiva del potencial de academia — 2026-12-11
 La mayoría de prospectos tiene potencial 60–70. El rango 80–89 es menos común (10–18 % según nivel), 90–98 es raro (1.5–5.5 %) y 99–100 extremadamente raro (0.076–0.30 %). En el nivel máximo, aproximadamente 76.2 % de los jóvenes permanece en el rango común. Un potencial 99–100 identifica a un posible futuro miembro del Salón de la Fama y aspirante a récords, sin garantizar que alcance su techo. Se añadieron pruebas deterministas para los cuatro rangos; CI pendiente.
+
+
+### Validación de potencial juvenil — 2026-12-11
+La primera ejecución de las pruebas detectó una colisión de identificador en la variable de probabilidad del potencial; se renombró a `elitePotentialChance` sin cambiar la distribución de talento. GitHub Actions #581 confirmó **108/108 pruebas aprobadas**. La distribución vigente es 60–70 como rango común, 80–89 menos común, 90–98 raro y 99–100 extraordinariamente raro; la descripción anterior de rangos 50–70 y 75–89 queda reemplazada.
