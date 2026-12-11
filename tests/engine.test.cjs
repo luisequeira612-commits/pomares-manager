@@ -995,3 +995,23 @@ test("el campo de entrenamiento acelera el desarrollo sin exceder el potencial",
  const a=normal.teams[0].players[0],b=upgraded.teams[0].players[0];
  assert.ok(b.overall>=a.overall);assert.ok(b.overall<=99);
 });
+
+test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadísticas",()=>{
+ const e=engine(),s=e.newState(),buyer=s.teams[0],listing=e.marketListings(s,100)[0],seller=s.teams.find(t=>t.id===listing.teamId);
+ assert.ok(listing);assert.ok(listing.price>0);
+ const beforeBuyer=buyer.players.length,beforeSeller=seller.players.length;
+ seller.playerStats[listing.playerId].H=17;
+ s.economy.cash=100000000;
+ const result=e.buyPlayer(s,listing.playerId);
+ assert.equal(result.player,listing.name);assert.equal(buyer.players.length,beforeBuyer);assert.equal(seller.players.length,beforeSeller);
+ assert.ok(buyer.players.some(p=>p.id===listing.playerId));
+ assert.ok(seller.players.some(p=>p.id===result.replaced));
+ assert.equal(buyer.playerStats[listing.playerId].H,17);
+ assert.equal(s.economy.cash,100000000-listing.price);
+ assert.equal(e.marketListings(s,100).some(p=>p.playerId===listing.playerId),false);
+});
+test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
+ const e=engine(),s=e.newState(),listing=e.marketListings(s,1)[0],counts=s.teams.map(t=>t.players.length);
+ s.economy.cash=0;assert.throws(()=>e.buyPlayer(s,listing.playerId),/Fondos insuficientes/);
+ assert.deepEqual(s.teams.map(t=>t.players.length),counts);
+});
