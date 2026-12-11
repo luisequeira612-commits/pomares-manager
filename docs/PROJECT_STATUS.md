@@ -266,3 +266,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Las pruebas de rodados verifican que los `outEvents` tengan ordinal entero válido (1–3), sin números duplicados en una misma jugada.
 - El ordinal de `ground_ball_fielded` debe coincidir con el out marcado como `isBatter`.
 - Se valida el resultado registrado sin simular pases o tiros ni alterar estadísticas o marcador. CI pendiente.
+
+
+### Escala de jugadores 0–100 — 2026-12-11
+- Ratings individuales, OVR y potencial utilizan una escala de 0 a 100, tanto al generar plantillas como durante progresión, declive y desarrollo de juveniles/regens.
+- El potencial se mantiene entre el OVR y 100. Las pruebas cubren límites inferiores y superiores.
+- El OVR resume atributos, pero no los reemplaza: el motor sigue usando atributos concretos para resolver acciones.
+- Validación CI pendiente.
