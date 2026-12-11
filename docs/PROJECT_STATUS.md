@@ -378,3 +378,7 @@ Se añadió una prueba para los seis niveles de campo de entrenamiento. En un es
 
 ### Identidad persistente de prospectos de academia — 2026-12-11
 Se reforzó la prueba de producción multitemporada para exigir IDs únicos y confirmar que todos los prospectos anteriores continúen disponibles tras cada nueva temporada. La prueba original de producción sostenida pasó en CI #628–#630; esta ampliación queda pendiente de CI.
+
+
+### Prioridad posicional al ascender prospectos — 2026-12-11
+Se añadió una prueba para confirmar que, ante el retiro de un jugador, la academia elige primero un prospecto de la misma posición aunque otro jugador del mismo rol tenga mejor OVR y potencial. El prospecto no elegido permanece disponible y el roster conserva 25 jugadores. CI pendiente.
