@@ -1824,7 +1824,7 @@ test("la IA no invierte automáticamente en el estadio del club controlado por e
 
 test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensación económica",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
- const clubs=s.teams.filter(t=>t.id!==s.userTeamId),buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-market")<.20&&[...(club.bench||[]),...(club.bullpen||[])].length);
+ const clubs=s.teams.filter(t=>t.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map((club,index)=>[club.id,index])),buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-market")<.07+(19-rankMap[club.id])/19*.13&&[...(club.bench||[]),...(club.bullpen||[])].length);
  assert.ok(buyer,"debe existir un club con prioridad de mercado");
  const buyerReserve=[...(buyer.bench||[]),...(buyer.bullpen||[])],outgoing=buyer.players.find(p=>buyerReserve.includes(p.id));
  assert.ok(outgoing);
