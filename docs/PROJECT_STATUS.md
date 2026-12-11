@@ -217,3 +217,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### CI #520: corrección de fixtures de rodados — 2026-12-11
 - CI #520 terminó con 97/100 pruebas aprobadas. Las tres fallidas se debían a que `x=0.85` clasificaba los batazos como elevados, no como rodados; por ello no se ejecutaban las ramas de toque de sacrificio ni doble play.
 - Se ajustó `x` a `0.75` en los escenarios deterministas y se conservaron las llamadas posteriores para activar la rama específica de cada jugada. Sin cambios al motor; pendiente de CI.
+
+
+### Matriz económica determinista — 2026-12-11
+- El reintento de CI #523 terminó correctamente: el job `test` y `node --test` concluyeron `success`; el fallo previo de la comparación de nómina no se reprodujo.
+- Para evitar que la comparación entre nómina estándar y exigente dependa de temporadas con resultados deportivos distintos, la prueba de matriz ahora simula cada escenario con la misma secuencia pseudoaleatoria reiniciada. Así los resultados de los partidos y los ingresos variables quedan comparables, mientras que la nómina sigue siendo el factor modificado.
+- El helper de prueba restaura `Math.random` en un bloque `finally`; no cambia el motor ni el comportamiento del juego. La validación CI de este ajuste está pendiente.
