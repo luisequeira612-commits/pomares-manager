@@ -28,7 +28,7 @@ function schedule(teams){
   return dates;
 }
 function newState(){
-  const teams=PM_DATA.teams.map(t=>({...t,wins:0,losses:0,runsFor:0,runsAgainst:0}));
+  const teams=PM_DATA.teams.map((t,i)=>({...t,wins:0,losses:0,runsFor:0,runsAgainst:0,players:PM_ROSTERS.build(t,i)}));
   return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},userTeamId:teams[0].id,news:["¡Comienza la temporada!"]};
 }
 function halfInning(offense,defense,homeRuns,awayRuns,inning,half,walkOffAllowed){
