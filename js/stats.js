@@ -26,7 +26,7 @@
   const eligible=rows.filter(({team,stats})=>{
    const games=team.wins+team.losses;
    if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1);
-   if(metric==="ERA")return stats.IPouts>=games*3;
+   if(metric==="ERA")return stats.IPouts>0&&stats.IPouts>=games*3;
    return true;
   }).map(({player,team,stats})=>({...player,teamName:team.name,value:metric==="AVG"?battingAverage(stats):metric==="ERA"?earnedRunAverage(stats):Number(stats[metric])||0,rawStats:stats}));
   const lower=metric==="ERA";
@@ -48,13 +48,13 @@
   next.players=next.players||{};next.teams=next.teams||{};
   for(const [metric,label,kind] of recordMetrics){
    const rows=leaderboard(teams,metric);if(!rows.length)continue;
-   const row=rows[0];if(metric==="AVG"&&row.rawStats.AB===0)continue;
+   const row=rows[0];if(metric==="AVG"&&row.rawStats.AB===0)continue;if(metric==="ERA"&&row.rawStats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&row.value<=0)continue;
    const old=next.players[metric],better=!old||(metric==="ERA"?row.value<old.value:row.value>old.value);
    if(better)next.players[metric]={metric,label,value:row.value,playerId:row.id,playerName:row.name,teamName:row.teamName,season};
   }
   for(const [metric,label] of teamRecordMetrics){
    const rows=teamLeaderboard(teams,metric);if(!rows.length)continue;
-   const row=rows[0],old=next.teams[metric],better=!old||(metric==="ERA"?row.value<old.value:row.value>old.value);
+   const row=rows[0],old=next.teams[metric];if(metric==="AVG"&&row.stats.AB===0)continue;if(metric==="ERA"&&row.stats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&row.value<=0)continue;const better=!old||(metric==="ERA"?row.value<old.value:row.value>old.value);
    if(better)next.teams[metric]={metric,label,value:row.value,teamId:row.teamId,teamName:row.teamName,season};
   }
   return next;
