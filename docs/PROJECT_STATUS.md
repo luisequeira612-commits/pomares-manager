@@ -337,3 +337,11 @@ Se añadió una prueba para los seis niveles de campo de entrenamiento. En un es
 - Se sustituyó por el ID de prueba `growth-3`, cuya secuencia determinista deja contacto sin incremento y permite comprobar el límite probabilístico sin depender de azar externo.
 - El fallo pertenecía al supuesto determinista de la prueba, no a la lógica del motor; el motor mantiene límites de 35 % para +2 y 95 % para cualquier mejora individual.
 - Revalidación CI pendiente.
+
+
+### Curva de desarrollo por edad — 2026-12-11
+- Se añadió una comparación determinista de cinco temporadas para tres carreras equivalentes que comienzan a los 18, 25 y 30 años.
+- La prueba comprueba que el joven progrese más que el jugador en etapa de plenitud y que este termine por encima del veterano que entra en declive.
+- En las tres carreras se verifica que OVR y atributos permanezcan dentro del potencial y del rango 0–100.
+- Esta prueba valida la dirección general de la curva actual; no pretende fijar un OVR universal para cada edad ni garantiza que cada jugador siga una trayectoria idéntica.
+- CI pendiente.
