@@ -537,7 +537,8 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  assert.ok(Array.isArray(session.lastPlay.outEvents));
  assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="double_play"&&event.runnerId===runner.id&&!event.isBatter));
  assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="batter_out"&&event.isBatter));
- assert.deepEqual(session.lastPlay.outEvents.map(event=>event.outNumber),[1,2]);
+ assert.equal(session.lastPlay.outEvents[0].outNumber,1);
+ assert.equal(session.lastPlay.outEvents[1].outNumber,2);
  assert.ok(session.lastPlay.outEvents.every(event=>event.pitcherId===session.pitchingState[g.home].pitcherId));
 });
 test("partido administrado: doble limpia las bases y anota a los corredores de segunda y tercera",()=>{
