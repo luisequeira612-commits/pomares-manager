@@ -275,3 +275,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Solo acepta una base obligatoria registrada como omitida en `missedBases`; rechaza corredores ajenos a la jugada, bases no requeridas, bases ya tocadas y conteos de outs inválidos.
 - Devuelve si una apelación válida sería el tercer out cuando ya hay dos outs.
 - No modifica outs, marcador, carreras, estadísticas ni estado de bases. La acción defensiva y la resolución reglamentaria siguen pendientes; el motor actual no genera omisiones verificadas.
+
+
+### Detección de oportunidades de apelación — 2026-12-11
+- Se añadió `getBaseAppealCandidates(play, outs)`, que reúne únicamente bases omitidas explícitamente registradas y aceptadas por el validador.
+- Omite registros incompletos, bases no obligatorias, bases ya tocadas, omisiones duplicadas y conteos de outs inválidos.
+- La función es de solo lectura: no ejecuta una apelación ni modifica el partido. Como el simulador aún registra `missedBases: []`, la lista permanece vacía en partidas normales.
