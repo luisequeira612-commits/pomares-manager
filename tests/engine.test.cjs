@@ -2,6 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
+function finishMidseason(e,s){const counts={};const original=Math.random;try{Math.random=()=>{const c=e.currentDerbyTurn(s),key=c.player.id,n=counts[key]||0;counts[key]=n+1;return c.match.active===0&&n%2===0?0:.999;};while(s.midseasonBreak?.phase==="derby")e.derbyAction(s,"swing");}finally{Math.random=original;}let call=0;Math.random=()=> (++call%2?0.3:0.8);try{e.simulateAllStarGame(s);}finally{Math.random=original;}}
+function simulateFullSeason(e,s){while(s.round<76){if(s.round===36&&!s.midseasonBreak?.completed)finishMidseason(e,s);const result=e.simulateRound(s);if(!result)throw new Error("La temporada quedó detenida sin evento pendiente");}}
 function engine(){
   const context={PM_DATA:null,window:{},localStorage:{getItem(){return null},setItem(){}},console,Math};
   vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
@@ -49,7 +51,9 @@ test("cada serie alterna localía y visitante dos juegos por equipo",()=>{
 });
 test("simula 76 partidos por club y equilibra victorias y derrotas",()=>{
   const e=engine(),s=e.newState();
-  for(let i=0;i<76;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
+  for(let i=0;i<36;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
+  assert.ok(s.midseasonBreak&&!s.midseasonBreak.completed);finishMidseason(e,s);
+  for(let i=36;i<76;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
   assert.equal(e.simulateRound(s),null);
   for(const club of s.teams)assert.equal(club.wins+club.losses,76);
   assert.equal(s.teams.reduce((n,t)=>n+t.wins,0),760);assert.equal(s.teams.reduce((n,t)=>n+t.losses,0),760);
@@ -57,7 +61,7 @@ test("simula 76 partidos por club y equilibra victorias y derrotas",()=>{
   assert.ok(fieldingErrors>0,"la temporada debe registrar errores defensivos");
 });
 test("el marcador coincide con las carreras y la clasificación conserva balance",()=>{
-  const e=engine(),s=e.newState();for(let i=0;i<76;i++)e.simulateRound(s);
+  const e=engine(),s=e.newState();simulateFullSeason(e,s);
   for(const game of Object.values(s.played).flat()){
     assert.equal(game.linescore.reduce((n,r)=>n+r.away,0),game.awayRuns);
     assert.equal(game.linescore.reduce((n,r)=>n+r.home,0),game.homeRuns);
