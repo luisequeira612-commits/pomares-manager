@@ -677,3 +677,34 @@ test("partido administrado: la carrera cuenta si el corredor cruza home antes de
  assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],2);
  assert.equal(state.teams.find(t=>t.id===g.home).playerStats[pitcherId].IPouts,2);
 });
+
+
+test("partido administrado: apelación como segundo out conserva la carrera si home se cruzó primero",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,0,0,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.halfCompleted,false);
+ assert.equal(result.outs,2);
+ assert.equal(result.runs,1);
+ assert.equal(offense.playerStats[runner.id].R,1);
+ assert.equal(session.halfState.bases[2],null);
+});
+
+test("partido administrado: apelación como segundo out impide la carrera si ocurre antes de home",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,0,0,.99];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.halfCompleted,false);
+ assert.equal(result.outs,2);
+ assert.equal(result.runs,0);
+ assert.equal(offense.playerStats[runner.id].R||0,0);
+ assert.equal(session.halfState.bases[2],null);
+});
