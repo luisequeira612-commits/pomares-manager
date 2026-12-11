@@ -273,3 +273,7 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El potencial se mantiene entre el OVR y 100. Las pruebas cubren límites inferiores y superiores.
 - El OVR resume atributos, pero no los reemplaza: el motor sigue usando atributos concretos para resolver acciones.
 - Validación CI pendiente.
+
+
+### Próxima ampliación prevista de atributos — 2026-12-11
+Se planifican tres atributos adicionales en escala 0–100, para una fase posterior: `stealing` (habilidad de robo de bases, diferenciada de la velocidad física), `plateDiscipline` (criterio en el plato, con efectos en swings, boletos y ponches) y `arm` (brazo defensivo, con efectos en tiros y control del avance de corredores). Todavía no forman parte de las plantillas ni del motor; se incorporarán junto con fórmulas y pruebas específicas, evitando atributos decorativos sin impacto real.
