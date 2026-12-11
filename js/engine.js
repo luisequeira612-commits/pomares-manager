@@ -83,6 +83,16 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   if(isStrikeout&&target.track&&pitcherId)stat(defense,pitcherId,"SO_pitch");
  };
  while(outs<3){
+  const stealFrom=bases[1]&&bases[2]===null?1:(bases[0]&&bases[1]===null?0:-1);
+  if(stealFrom>=0){
+   const runner=bases[stealFrom],speed=runner.attributes?.speed||60;
+   if(speed>=72&&Math.random()<.035){
+    const success=Math.random()<clamp(.68+(speed-72)*.006,.68,.9);
+    if(success){bases[stealFrom]=null;bases[stealFrom+1]=runner;if(target.track)stat(offense,runner.id,"SB");}
+    else{bases[stealFrom]=null;outs++;if(target.track){stat(offense,runner.id,"CS");if(pitcherId)stat(defense,pitcherId,"IPouts");}}
+    if(outs>=3)break;
+   }
+  }
   const batter=batterAt(offense),bs=batter?.attributes||{},ps=pitcher?.attributes||{};
   if(target.track&&batter){stat(offense,batter.id,"PA");if(!target.appeared.has(batter.id)){target.appeared.add(batter.id);stat(offense,batter.id,"G");}}
   const contact=(bs.contact||60),power=(bs.power||60),control=(ps.control||60),velocity=(ps.velocity||60),movement=(ps.movement||60);
@@ -146,12 +156,6 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   }
   if(outcome!=="BB"&&outcome!=="SO"&&outcome!=="OUT"&&target.track&&outcome==="HR")stat(offense,batter.id,"RBI",0);
   if(target.track&&outcome==="BB"&&batter)stat(offense,batter.id,"TB",0);
-  if(target.track&&outcome!=="OUT"&&outcome!=="SO"&&outcome!=="BB"){
-   const runner=bases[0];
-   if(runner&&runner!==batter&&(runner.attributes?.speed||60)>78&&Math.random()<.025){
-    bases[0]=null;bases[1]=runner;stat(offense,runner.id,"SB");
-   }
-  }
   if(walkOffAllowed&&half==="B"&&target.homeRuns+runs>target.awayRuns)break;
  }
  return runs;
