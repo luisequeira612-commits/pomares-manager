@@ -525,3 +525,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se añadió una prueba de seis temporadas que compara dos partidas equivalentes: solo una recibe entrenamiento nivel 5.
 - La prueba exige una media de OVR superior en el club controlado y confirma que las otras 19 franquicias conservan la misma media de OVR que en la partida sin mejora.
 - Para aislar el efecto, los jugadores iniciales reciben edad, potencial, tasa de desarrollo y atributos iguales, y se evita el retiro durante el periodo. CI pendiente.
+
+
+### Progresión por nivel de entrenamiento — 2026-12-11
+- Se añadió una prueba determinista que compara el mismo perfil de jugador con los seis niveles de campo de entrenamiento (0–5).
+- Verifica que ningún nivel superior reduzca el progreso respecto al nivel anterior y que el nivel 5 supere al nivel 0 en el escenario controlado.
+- No modifica la fórmula de desarrollo; valida el escalado existente. CI pendiente.
