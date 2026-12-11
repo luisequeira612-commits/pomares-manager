@@ -556,3 +556,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Añadida una fase de mercado al cierre de temporada: las franquicias rivales pueden negociar traspasos de jugadores de reserva según recursos, rendimiento, probabilidad y mejora deportiva.
 - Se limita a un fichaje por club y temporada, sin desplazar titulares ni comprometer el presupuesto por debajo de una reserva del 50% del costo. El equipo del usuario no participa en esta automatización.
 - Se actualizan ambas plantillas, estadísticas, economía, historial de traspasos y noticias. Pruebas añadidas; CI pendiente.
+
+- GitHub Actions #783 validó la capa de mercado entre clubes: **142/142 pruebas aprobadas**, cero fallos, en `613091682a4a6144842ad3f9dfe9800c1256aaba`.
