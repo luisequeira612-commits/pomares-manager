@@ -255,6 +255,7 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);s.userTeamId=g.away;
  const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home),away=s.teams.find(t=>t.id===g.away);
  assert.equal(session.inning,1);assert.equal(session.half,"T");
+ assert.doesNotThrow(()=>JSON.stringify(s.gameSession));
  assert.throws(()=>e.changeGamePitcher(s,away.id,away.bullpen[0]));
  e.advanceGameSession(s);
  assert.equal(s.gameSession.half,"B");
@@ -266,6 +267,8 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  while(!result&&steps<60){result=e.advanceGameSession(s).result||null;steps++;}
  assert.ok(result,"el partido debe terminar en un número razonable de medias entradas");
  assert.notEqual(result.homeRuns,result.awayRuns);
+ assert.equal(result.linescore.reduce((n,row)=>n+row.away,0),result.awayRuns);
+ assert.equal(result.linescore.reduce((n,row)=>n+row.home,0),result.homeRuns);
  assert.equal(home.wins+home.losses,1);assert.equal(away.wins+away.losses,1);
  assert.equal(s.played[0].length,1);
  assert.ok(away.playerStats[reliever].G>=1);
@@ -276,4 +279,10 @@ test("partido interactivo: no permite avanzar sin sesión ni cambiar lanzador de
  e.startGameSession(s,g);
  const home=s.teams.find(t=>t.id===g.home);
  assert.throws(()=>e.changeGamePitcher(s,home.id,"no-existe"));
+});
+
+test("la interfaz interactiva tiene sintaxis válida y sus controles existen en el HTML",()=>{
+ new vm.Script(fs.readFileSync("js/ui.js","utf8"));
+ const html=fs.readFileSync("index.html","utf8");
+ for(const id of ["play-game","advance-half","game-session-status","game-pitcher-select","relieve-pitcher"])assert.match(html,new RegExp('id="'+id+'"'));
 });
