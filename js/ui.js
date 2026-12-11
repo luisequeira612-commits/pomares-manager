@@ -52,7 +52,7 @@ function renderMidseason(){
  root.hidden=false;
  if(event.phase==="derby"){
   const current=PM_ENGINE.currentDerbyTurn(state),round=event.derby.rounds[event.derby.roundIndex],match=round.matchups[event.derby.matchupIndex];
-  const player=current.player,score=match.turns.map((t,i)=>{const p=state.teams.flatMap(c=>c.players).find(x=>x.id===match.players[i]);return "<div class=derby-score><b>"+esc(p?.name||"Jugador")+"</b><span>"+t.HR+" HR · "+t.outs+"/10 outs</span></div>";}).join("");
+  const player=current.player,bracket=event.derby.rounds.map(r=>"<div class=\"bracket-round\"><b>"+esc(r.label)+"</b>"+r.matchups.map(m=>"<div class=\"bracket-match\">"+m.players.map((id,i)=>{const p=state.teams.flatMap(c=>c.players).find(x=>x.id===id);return "<span>"+esc(p?.name||"Jugador")+" "+(m.turns[i].done?"· "+m.turns[i].HR+" HR":"")+"</span>";}).join("")+(m.winner?"<small>Avanza: "+esc(state.teams.flatMap(c=>c.players).find(p=>p.id===m.winner)?.name||"")+"</small>":"")+"</div>").join("")+"</div>").join(""),score=match.turns.map((t,i)=>{const p=state.teams.flatMap(c=>c.players).find(x=>x.id===match.players[i]);return "<div class=derby-score><b>"+esc(p?.name||"Jugador")+"</b><span>"+t.HR+" HR · "+t.outs+"/10 outs</span></div>";}).join("");
   root.innerHTML="<p class=eyebrow>PAUSA DE MITAD DE TEMPORADA · DÍA 1</p><h2>Festival de Cuadrangulares</h2><p>Avanza quien conecte más jonrones. Dejar pasar un lanzamiento no suma out; un swing sin HR sí.</p><h3>"+esc(round.label)+" · Duelo "+(event.derby.matchupIndex+1)+"</h3>"+score+"<div class=derby-active><b>Turno de "+esc(player?.name||"—")+"</b><small>"+esc(current.team?.name||"")+"</small><p>"+current.turn.HR+" cuadrangulares · "+current.turn.outs+" de 10 outs</p><button id=derby-take class=secondary>Dejar pasar lanzamiento</button> <button id=derby-swing>¡Batear!</button></div><p class=muted>Los ocho participantes fueron seleccionados por HR oficiales al cierre de 36 partidos.</p>";
  }else if(event.phase==="all-star"){
   const groups={A:PM_ENGINE.selectAllStarRoster(state,"A"),B:PM_ENGINE.selectAllStarRoster(state,"B")};
@@ -60,10 +60,19 @@ function renderMidseason(){
   root.innerHTML="<p class=eyebrow>PAUSA DE MITAD DE TEMPORADA · DÍA 2</p><h2>Juego de Estrellas</h2><p>25 jugadores por grupo. Rendimiento estadístico: 70%; apoyo de la afición: 30%.</p><div class=allstar-rosters><div><h3>Grupo A</h3><ol>"+list("A")+"</ol></div><div><h3>Grupo B</h3><ol>"+list("B")+"</ol></div></div><button id=allstar-play>Disputar Juego de Estrellas</button><p class=muted>Partido de nueve entradas con entradas extras si hay empate. Sus estadísticas no alteran las oficiales de liga.</p>";
  }
 }
+function renderClubFinance(){
+ const e=PM_ENGINE.economyReady(state),money=n=>Math.round(n).toLocaleString("es-NI")+" monedas";
+ const levels=[["stadiumLevel","Estadio","stadium"],["academyLevel","Academia juvenil","academy"],["trainingLevel","Campo de entrenamiento","training"]];
+ $("club-finances").innerHTML="<div class=\"finance-balance\"><small>Presupuesto disponible</small><b>"+money(e.cash)+"</b></div><p class=\"muted\">Aforo: "+e.capacity.toLocaleString("es-NI")+" · Entradas: "+money(e.ticketPrice)+" por persona</p><div class=\"facility-list\">"+levels.map(([key,label,id])=>"<div class=\"facility-row\"><div><b>"+label+"</b><small>Nivel "+e[key]+"/5</small></div><button data-upgrade=\""+id+"\" "+(e[key]>=5?"disabled":"")+">Mejorar</button></div>").join("")+"</div><p class=\"muted\">Ingresos acumulados: "+money(e.lifetimeRevenue)+" · Gastos: "+money(e.lifetimeExpenses)+"</p><p class=\"muted\">El estadio aumenta el aforo y los ingresos; la academia mejora el potencial de los nuevos regens; el entrenamiento acelera el desarrollo de los jugadores jóvenes.</p>";
+}
+function renderEventHistory(){
+ const derby=(state.derbyHistory||[]).slice().sort((a,b)=>b.season-a.season),allstar=(state.allStarHistory||[]).slice().sort((a,b)=>(b.result?.season||0)-(a.result?.season||0));
+ $("event-history").innerHTML="<h3>Festival de Cuadrangulares</h3>"+(derby.length?derby.map(x=>"<article class=\"award-card\"><b>Temporada "+x.season+"</b><button class=\"player-link\" data-player-profile=\""+esc(x.champion)+"\">"+esc(x.playerName||"Campeón")+"</button><small>"+esc(x.teamName||"")+"</small></article>").join(""):"<p class=\"muted\">Todavía no hay campeones.</p>")+"<h3>Juegos de Estrellas</h3>"+(allstar.length?allstar.map(x=>{const r=x.result||{};return "<article class=\"award-card\"><b>Temporada "+r.season+"</b><span>Grupo A "+r.score?.A+" – "+r.score?.B+" Grupo B</span><small>MVP: "+esc(r.mvp?.playerName||"—")+" · "+esc(r.mvp?.teamName||"")+"</small></article>";}).join(""):"<p class=\"muted\">Todavía no hay partidos archivados.</p>");
+}
 function render(){
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
  sel.value=state.userTeamId;$("season").textContent=state.season;
- renderMidseason();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
+ renderMidseason();renderClubFinance();renderEventHistory();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
  $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo:(state.midseasonBreak&&!state.midseasonBreak.completed?"Pausa de mitad de temporada":"Temporada regular finalizada");
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
  const ps=state.postseason,finished=state.round===76;
@@ -141,6 +150,8 @@ $("relieve-pitcher").addEventListener("click",relieve);
 $("substitute-defender").addEventListener("click",substituteDefender);
 $("game-defense-position").addEventListener("change",()=>render());
 $("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});
+$("club-finances").addEventListener("click",e=>{const button=e.target.closest("[data-upgrade]");if(!button)return;try{const result=PM_ENGINE.facilityUpgrade(state,button.dataset.upgrade);$("game-result").textContent="Mejora completada: nivel "+result.level+". Costo: "+result.cost.toLocaleString("es-NI")+" monedas.";render();}catch(err){$("game-result").textContent=err.message;}});
+$("event-history").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("midseason-event").addEventListener("click",e=>{
  if(e.target.id==="allstar-play"){try{const r=PM_ENGINE.simulateAllStarGame(state);$("game-result").textContent="Juego de Estrellas finalizado: Grupo "+r.winner+" "+r.score.A+"–"+r.score.B+". MVP: "+r.mvp.playerName;render();}catch(err){$("game-result").textContent=err.message;}return;}
  if(e.target.id!=="derby-take"&&e.target.id!=="derby-swing")return;
