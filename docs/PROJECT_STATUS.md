@@ -345,3 +345,10 @@ Se añadió una prueba para los seis niveles de campo de entrenamiento. En un es
 - En las tres carreras se verifica que OVR y atributos permanezcan dentro del potencial y del rango 0–100.
 - Esta prueba valida la dirección general de la curva actual; no pretende fijar un OVR universal para cada edad ni garantiza que cada jugador siga una trayectoria idéntica.
 - CI pendiente.
+
+
+### Escalado de probabilidades por nivel de academia — 2026-12-11
+- Se añadió una prueba determinista que compara nivel 1 con nivel 5 usando las mismas tiradas de potencial.
+- Comprueba que una tirada de 0.02 produce potencial 80–89 en nivel 1 y 90–98 en nivel 5; una tirada de 0.0025 produce 90–98 en nivel 1 y 99–100 en nivel 5.
+- La prueba valida que la mejora de academia eleva las probabilidades de los rangos excepcionales y legendarios, sin hacerlos garantizados en el uso normal.
+- No se modificaron las probabilidades de generación. CI pendiente.
