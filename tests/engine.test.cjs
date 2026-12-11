@@ -687,7 +687,7 @@ test("partido administrado: apelación como segundo out conserva la carrera si h
  session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
  const original=Math.random;let values=[.99,0,0,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
- assert.equal(result.halfCompleted,false);
+ assert.equal(result.completed,false);
  assert.equal(result.outs,2);
  assert.equal(result.runs,1);
  assert.equal(offense.playerStats[runner.id].R,1);
@@ -702,7 +702,7 @@ test("partido administrado: apelación como segundo out impide la carrera si ocu
  session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
  const original=Math.random;let values=[.99,0,0,.99];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
- assert.equal(result.halfCompleted,false);
+ assert.equal(result.completed,false);
  assert.equal(result.outs,2);
  assert.equal(result.runs,0);
  assert.equal(offense.playerStats[runner.id].R||0,0);
