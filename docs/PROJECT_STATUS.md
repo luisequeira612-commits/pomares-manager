@@ -301,3 +301,7 @@ La primera ejecución de las pruebas detectó una colisión de identificador en 
 
 ### Potencial como techo de progresión — 2026-12-11
 El motor ahora trata el potencial como límite de crecimiento de los atributos en todas las edades. Se eliminó el margen anterior de ocho puntos para jóvenes y se evita que jugadores de otras edades progresen por encima de su potencial. Los atributos que ya superaban ese valor se conservan, sin recortes retroactivos. El campo de entrenamiento y la tasa individual aceleran el progreso dentro del límite, pero no lo sobrepasan. Se añadieron pruebas para el techo y el efecto del entrenamiento. CI pendiente.
+
+
+### Prueba multitemporada del potencial — 2026-12-11
+Se añadió una prueba de diez temporadas consecutivas para comprobar que un jugador joven con potencial 70 no supera ese límite en su OVR ni en ninguno de sus atributos, incluso con una tasa de desarrollo alta. Se comprueba también que los ratings permanezcan dentro de 0–100. CI pendiente.
