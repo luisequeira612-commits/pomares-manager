@@ -130,3 +130,5 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Nueva sección permanente de historia de liga: archivo consultable de todos los jugadores retirados, búsqueda por nombre/último club y acceso a la ficha individual completa.
 - Clasificaciones históricas de carrera: hits, HR, robos, RBI, victorias de lanzador, ponches y salvamentos; AVG con mínimo de 1,000 AB y ERA con mínimo de 300 IP. Se incluyen jugadores activos y retirados, sumando la temporada actual a las campañas archivadas.
 - El archivo usa `retiredPlayers` y las estadísticas de carrera de cada ID; no se eliminan leyendas al regenerar plantillas ni al comenzar nuevas temporadas.
+
+- CI posterior al Salón de la Fama: GitHub Actions #301, **63/63 pruebas aprobadas**; sintaxis de la interfaz y controles HTML validados. PR #1 continúa en borrador y sin fusionar.
