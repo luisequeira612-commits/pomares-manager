@@ -536,3 +536,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La interfaz de finanzas muestra nombre y capacidad del estadio del club, con separador de miles y la unidad «espectadores». El panel del partido muestra lo mismo para el estadio anfitrión, también si el usuario juega de visitante.
 - El catálogo contiene únicamente los 19 recintos solicitados. No se altera el calendario ni la estructura de equipos.
 - Pruebas añadidas: asociación exacta de los 20 clubes, 19 IDs únicos, aforos exactos, referencia compartida Bóer/Dantos, ampliación sobre base de 15,000, migración de partidas antiguas y ausencia de Jaguar Stadium. CI de esta revisión pendiente.
+
+
+## Economía por franquicia y calendario de localías — 2026-12-11
+
+- Se amplió la economía existente a los veinte clubes con presupuestos independientes, flujos financieros por partido y premios escalonados por posición final, con bonos de campeón y subcampeón.
+- La IA rival puede decidir invertir en estadio en función de su presupuesto, rendimiento y necesidad de aforo; las inversiones son probabilísticas, limitadas a una por recinto y temporada y no obligatorias.
+- Capacidad máxima absoluta de todos los estadios: **50,000 espectadores**. El Estadio Nacional Soberanía sigue siendo un recinto compartido por Bóer y Dantos.
+- Calendario: Bóer y Dantos alternan sus días de localía y nunca juegan ambos en casa en una misma fecha; se conserva el balance de 38 juegos locales y 38 visitantes por club.
+- Se añadieron pruebas automatizadas de calendario, economía y límite de aforo. Pendiente confirmar CI y revisar cualquier ajuste de balance que indiquen las simulaciones.
