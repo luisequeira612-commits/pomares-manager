@@ -1081,3 +1081,11 @@ test("la economía y los contratos sobreviven tres temporadas completas",()=>{
  assert.ok(Number.isFinite(s.economy.cash));assert.ok(s.economy.cash>0);assert.ok(s.economy.cash!==starting);
  assert.ok(player.contractYears<=4&&player.contractYears>=1);
 });
+
+
+test("formatea importes en córdobas nicaragüenses",()=>{
+ assert.equal(PM_ENGINE.formatCordobas(2500000),"C$ 2,500,000");
+ assert.equal(PM_ENGINE.formatCordobas(120),"C$ 120");
+ assert.equal(PM_ENGINE.formatCordobas(85000),"C$ 85,000");
+ assert.equal(PM_ENGINE.formatCordobas(-1500),"C$ -1,500");
+});
