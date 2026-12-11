@@ -102,3 +102,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Resumen visual del avance tras la atrapada — 2026-12-11
 - La pantalla de partido en curso explica que el corredor esperó en su base hasta que atraparon el elevado y muestra su destino.
 - La interfaz consume los eventos estructurados del motor y conserva compatibilidad con el resto del resumen de corredores, outs y fildeo.
+
+
+### Esquema de bases esperadas para apelaciones — 2026-12-11
+- Las rutas de corredores incluyen `expectedBases`, `basesTouched` y `missedBases` para separar obligación, registro físico y omisiones verificadas.
+- El motor aún no genera bases omitidas ni permite apelarlas; todas las omisiones actuales son vacías. El cambio prepara validación futura sin alterar resultados.
