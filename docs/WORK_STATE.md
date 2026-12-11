@@ -486,3 +486,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El nivel de academia aumenta las probabilidades de los dos grupos superiores. El potencial alto no garantiza que el jugador alcance esa valoración: el desarrollo sigue dependiendo de edad, potencial y tasa individual.
 - El potencial se conserva al permanecer en la academia y se utiliza como criterio de desempate cuando dos candidatos tienen el mismo OVR para un ascenso.
 - Se actualizaron pruebas deterministas para los rangos de potencial y para el talento excepcional. CI pendiente de esta revisión.
+
+
+### Distribución revisada del potencial juvenil — 2026-12-11
+- La mayoría de prospectos se genera con potencial 60–70; 80–89 es menos común; 90–98 es raro; y 99–100 es extraordinariamente raro.
+- Probabilidades por prospecto según nivel de academia: potencial 80–89 = 10–18 %; 90–98 = 1.5–5.5 %; 99–100 = 0.076–0.30 %. El resto cae en 60–70. En nivel máximo, alrededor del 76.2 % permanece en el rango común.
+- Un potencial 99–100 representa un candidato excepcional a leyenda, Salón de la Fama y récords históricos, pero no garantiza que alcance esa valoración.
+- Se añadieron pruebas deterministas para los cuatro rangos. CI pendiente.
