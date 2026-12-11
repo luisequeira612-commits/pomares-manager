@@ -493,3 +493,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Probabilidades por prospecto según nivel de academia: potencial 80–89 = 10–18 %; 90–98 = 1.5–5.5 %; 99–100 = 0.076–0.30 %. El resto cae en 60–70. En nivel máximo, alrededor del 76.2 % permanece en el rango común.
 - Un potencial 99–100 representa un candidato excepcional a leyenda, Salón de la Fama y récords históricos, pero no garantiza que alcance esa valoración.
 - Se añadieron pruebas deterministas para los cuatro rangos. CI pendiente.
+
+
+### Validación de potencial juvenil y corrección de colisión — 2026-12-11
+- La CI #581 detectó y permitió corregir una colisión de nombres: `eliteChance` ya estaba declarado en el mismo ámbito del motor. Se renombró la variable del tramo de potencial a `elitePotentialChance`, conservando intactas las probabilidades acordadas.
+- GitHub Actions #581 aprobó **108/108 pruebas** después de la corrección, incluida la cobertura determinista de potencial 60–70, 80–89, 90–98 y 99–100.
+- La distribución definitiva descrita en «Distribución revisada del potencial juvenil» prevalece sobre la descripción anterior de rangos 50–70 y 75–89; esta última quedó obsoleta.
