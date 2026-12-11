@@ -68,12 +68,13 @@ function developPlayer(player,season){
  if(!keys.length)return;
  const before=Number(player.overall)||Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length);
  const potential=Number(player.potential)||before,rate=Number(player.developmentRate)||1;
+ const declineKey=age>=35?keys[Math.floor(stableRoll(player.id+":"+season+":aging")*keys.length)]:null;
  keys.forEach(key=>{
   const value=Number(attrs[key])||20,roll=stableRoll(player.id+":"+season+":"+key);
   let change=0;
   if(age<=23&&before<potential){const gap=potential-before;change=roll<.18*rate?2:roll<.72*rate?1:0;if(gap<=2)change=Math.min(change,1);}
   else if(age<=26&&before<potential){change=roll<.12*rate?1:0;}
-  else if(age>=35){change=roll<.72?-(age>=37?2:1):0;}
+  else if(age>=35){change=key===declineKey?-(age>=37?2:1):(roll<.72?-(age>=37?2:1):0);}
   else if(age>=31){change=roll<.42? -1:0;}
   else if(age>=27){change=roll<.12?1:roll>.9?-1:0;}
   const cap=age<=26?Math.min(99,potential+8):99;
