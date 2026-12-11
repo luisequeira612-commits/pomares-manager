@@ -1814,3 +1814,10 @@ test("migración: conserva ampliaciones de estadios de todas las franquicias y e
  assert.equal(loadedLeon.stadium.capacity,10000);
  assert.equal(loaded.economy,loaded.teams.find(t=>t.id===loaded.userTeamId).finance);
 });
+
+test("la IA no invierte automáticamente en el estadio del club controlado por el usuario",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ club.finance.cash=100000000;const capacity=club.stadium.capacity,level=club.stadium.upgradeLevel;
+ e.newSeason(s);
+ assert.equal(club.stadium.capacity,capacity);assert.equal(club.stadium.upgradeLevel,level);
+});
