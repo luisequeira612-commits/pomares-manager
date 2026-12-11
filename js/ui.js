@@ -52,7 +52,9 @@ function render(){
  $("standings").innerHTML=table.map((t,i)=>{const p=t.wins+t.losses;return'<tr><td>'+(i+1)+'</td><td>'+esc(t.name)+' <small>('+t.group+')</small></td><td>'+p+'</td><td>'+t.wins+'</td><td>'+t.losses+'</td><td>'+(p?(t.wins/p).toFixed(3).replace(/^0/,""):".000")+'</td></tr>';}).join("");
  $("news").innerHTML=state.news.map(x=>"<li>"+esc(x)+"</li>").join("");
  $("progress").style.width=(state.round/76*100)+"%";$("progress-label").textContent=state.round+" de 76 partidos · "+Math.floor(state.round/4)+" de 19 series";
- if(state.records&&PM_STATS)state.records=PM_STATS.updateRecords(state.records,state.teams,state.season);\n renderLeagueStats();\n PM_ENGINE.save(state);
+ if(state.records&&PM_STATS)state.records=PM_STATS.updateRecords(state.records,state.teams,state.season);
+ renderLeagueStats();
+ PM_ENGINE.save(state);
 }
 function playGame(){
  const g=next();if(!g||state.gameSession&&!state.gameSession.result)return;
