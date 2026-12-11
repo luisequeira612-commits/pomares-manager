@@ -469,3 +469,15 @@ La auditoría del código actual de `feat/playable-foundation` evita duplicar si
 **Orden técnico recomendado:** 1) terminar la auditoría de managers y sus récords; 2) diseñar e implementar estrategias de juego en un módulo pequeño con pruebas deterministas; 3) carga/fatiga y rotación; 4) lesiones; 5) expectativas de directiva; 6) rivalidades; 7) popularidad y ampliaciones económicas/estadio; 8) prensa ampliada y museo. Premios, Juego de Estrellas, alineaciones, base financiera y mejoras actuales se consideran reutilizables.
 
 **Restricciones vigentes:** no implementar retiro de números ni scouting avanzado; tampoco roles/especialidades, personalidades, mentoría o equipos de desarrollo. No añadir sistemas aprobados que ya funcionan sin identificar primero el hueco concreto. Mantener cambios pequeños, pruebas automatizadas y documentación.
+
+
+## Implementación inicial de estrategias de juego — 2026-12-11
+
+Se incorporó una primera versión funcional de estrategias por equipo, conservada en el estado de la partida:
+- **Agresiva:** eleva la frecuencia de intentos de robo, aumenta la probabilidad de avanzar de primera a home en un doble y reduce los toques de sacrificio espontáneos.
+- **Equilibrada:** conserva los parámetros estándar del motor anterior.
+- **Conservadora:** reduce los intentos de robo, limita la toma de bases extra y aumenta la frecuencia de toques de sacrificio.
+
+La estrategia se selecciona desde la sección de alineación del club y se aplica tanto a partidos simulados como a partidos jugados por medias entradas. Se bloquea el cambio mientras hay un partido en curso. Los equipos nuevos comienzan en equilibrada y las partidas antiguas usan equilibrada como valor predeterminado. Se añadieron pruebas para perfiles, valor inicial y validación de selección.
+
+Esta es una primera capa táctica: no altera atributos, ratings ni resultados por una bonificación global arbitraria; modifica decisiones concretas del juego. Pendiente: comprobar calibración con simulaciones y ampliar más adelante a decisiones defensivas y de bullpen, sin sobrecargar esta primera versión.
