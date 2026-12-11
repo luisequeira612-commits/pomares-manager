@@ -84,3 +84,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Cada ganador recibe un registro permanente en su ficha (player.awards); state.awardsHistory conserva el palmarés por temporada para consulta histórica, incluso después del retiro.
 - Se agregó una sección visual de premios de temporada y el listado de reconocimientos en el perfil individual. No se usa el nombre Cy Young ni otros premios de MLB.
 - Pruebas añadidas para selección de ganadores y persistencia del palmarés; CI pendiente de esta revisión.
+
+
+### Trazabilidad de bases tocadas — 2026-12-11
+- Los eventos ofensivos guardan el recorrido de los corredores y la secuencia de bases tocadas en sencillos, dobles, triples, cuadrangulares y jugadas de sacrificio.
+- La información permite explicar el avance real de cada corredor y prepara la implementación de apelaciones por base omitida y retocado tras elevado.
+- No se considera todavía implementado el sistema completo de apelaciones; requiere lógica reglamentaria y pruebas deterministas adicionales.
+- La nueva cobertura automatizada está pendiente de CI.
