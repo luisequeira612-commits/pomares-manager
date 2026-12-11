@@ -780,3 +780,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Cada club puede hacer como máximo un fichaje de esta capa por temporada; debe poder pagar el traspaso y conservar una reserva económica equivalente al menos al 50% del precio.
 - Los traspasos descuentan el presupuesto del comprador, compensan al vendedor, intercambian jugadores de la misma función y posición, actualizan estadísticas/listas de gestión y registran historial financiero/noticia.
 - El club del usuario queda excluido de las decisiones automáticas; sus fichajes siguen bajo control manual. Pendiente validar la nueva batería de pruebas en CI.
+
+- GitHub Actions #783: **142/142 pruebas aprobadas**, cero fallos. Se validan los traspasos de reservas entre clubes, compensación económica al vendedor, protección del equipo del usuario y límite de una operación por franquicia participante. Commit probado: `613091682a4a6144842ad3f9dfe9800c1256aaba`.
