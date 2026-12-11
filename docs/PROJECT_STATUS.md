@@ -289,3 +289,7 @@ La academia genera de 1 a 5 prospectos por temporada según su nivel. Los prospe
 
 ### Potencial de los prospectos de academia — 2026-12-11
 Cada joven recibe un potencial propio, separado del OVR inicial. La distribución incluye prospectos normales (50–70), prometedores (75–89) y talentos excepcionales (90–100); los niveles superiores de academia aumentan las probabilidades de encontrar potencial alto. El potencial limita el desarrollo, pero no garantiza alcanzarlo. Se añadieron pruebas para comprobar que nunca queda por debajo del OVR ni supera 100. CI pendiente.
+
+
+### Distribución definitiva del potencial de academia — 2026-12-11
+La mayoría de prospectos tiene potencial 60–70. El rango 80–89 es menos común (10–18 % según nivel), 90–98 es raro (1.5–5.5 %) y 99–100 extremadamente raro (0.076–0.30 %). En el nivel máximo, aproximadamente 76.2 % de los jóvenes permanece en el rango común. Un potencial 99–100 identifica a un posible futuro miembro del Salón de la Fama y aspirante a récords, sin garantizar que alcance su techo. Se añadieron pruebas deterministas para los cuatro rangos; CI pendiente.
