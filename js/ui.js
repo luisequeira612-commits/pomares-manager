@@ -115,6 +115,7 @@ function substituteDefender(){try{const s=state.gameSession,teamId=s.half==="T"?
 $("roster").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("retired-players").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("hall-of-fame").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("season-awards").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("retired-search").addEventListener("input",renderLegends);
 $("profile-close").addEventListener("click",()=>$("player-profile").close());
 $("player-profile").addEventListener("click",e=>{if(e.target===$("player-profile"))$("player-profile").close();});
