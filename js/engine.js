@@ -55,7 +55,7 @@ function management(players){
  };
 }
 function newState(){
-  const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i);return {...t,wins:0,losses:0,runsFor:0,runsAgainst:0,players,...management(players)};});
+  const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady);return {...t,wins:0,losses:0,runsFor:0,runsAgainst:0,players,...management(players)};});
   return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},records:{players:{},teams:{}},userTeamId:teams[0].id,news:["¡Comienza la temporada!"]};
 }
 
@@ -68,7 +68,7 @@ function newSeason(state){
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
  const nextSeason=Number(state.season)+1,retired=[];
  state.teams.forEach((club,clubIndex)=>{
-  const generated=PM_ROSTERS.build(club,clubIndex),players=[];
+  const generated=PM_ROSTERS.build(club,clubIndex+nextSeason*17),players=[];
   club.players.forEach((player,index)=>{
    careerReady(player);
    const seasonStats={...(club.playerStats?.[player.id]||{})};
