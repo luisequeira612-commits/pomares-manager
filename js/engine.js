@@ -55,6 +55,7 @@ function management(players){
   playerStats:Object.fromEntries(players.map(p=>[p.id,{G:0,PA:0,AB:0,H:0,"2B":0,"3B":0,HR:0,R:0,RBI:0,SB:0,CS:0,BB:0,SO:0,TB:0,E:0,PO:0,A:0,IPouts:0,ER:0,UER:0,HA:0,HR_allowed:0,BB_allowed:0,SO_pitch:0,W:0,L:0,SV:0,GS:0}]))
  };
 }
+// Capacidades de referencia definidas por el usuario para el universo del juego; no son aforos certificados.
 const STADIUM_CATALOG={
  "stadium-ernesto-incer-alvarez":{id:"stadium-ernesto-incer-alvarez",name:"Estadio Ernesto Incer Álvarez",baseCapacity:5000},
  "stadium-nacional-soberania":{id:"stadium-nacional-soberania",name:"Estadio Nacional Soberanía",baseCapacity:15000},
