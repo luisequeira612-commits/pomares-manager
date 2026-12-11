@@ -161,12 +161,12 @@ function play(state,g){
  if(!h||!a||h.id===a.id)throw new Error("Enfrentamiento inválido");
  const track=state.trackStats!==false,appeared=new Set();
  const hp=activePitcher(h),ap=activePitcher(a);
- if(track){if(hp)stat(h,hp.id,"G");if(ap)stat(a,ap.id,"G");}
+ 
  let hr=0,ar=0,inning=1;const linescore=[];
  while(true){
   const awayInning=halfInning(a,h,inning,"T",false,{track,appeared,homeRuns:hr,awayRuns:ar});ar+=awayInning;
   let homeInning=0;
-  if(!(inning>=9&&hr>ar))homeInning=halfInning(h,a,inning,"B",inning>=9,{track,homeRuns:hr,awayRuns:ar});
+  if(!(inning>=9&&hr>ar))homeInning=halfInning(h,a,inning,"B",inning>=9,{track,appeared,homeRuns:hr,awayRuns:ar});
   hr+=homeInning;linescore.push({inning,away:awayInning,home:homeInning});
   if(inning>=9&&hr!==ar)break;
   inning++;
