@@ -246,7 +246,8 @@ function startGameSession(state,g){
 function changeGamePitcher(state,teamId,playerId){
  const s=state.gameSession;if(!s||s.result)throw new Error("No hay un partido activo");
  const defending=s.half==="T"?s.homeId:s.awayId;
- if(teamId!==defending)throw new Error("Solo puedes cambiar al lanzador del equipo que está defendiendo");
+ if(teamId!==state.userTeamId)throw new Error("Solo puedes gestionar los lanzadores de tu propio equipo");
+ if(teamId!==defending)throw new Error("Tu equipo debe estar defendiendo para hacer el relevo");
  const club=state.teams.find(t=>t.id===teamId),ps=s.pitchingState[teamId];
  if(!club||!club.bullpen.includes(playerId))throw new Error("El lanzador debe pertenecer al bullpen");
  if(ps.used.includes(playerId)||ps.pitcherId===playerId)throw new Error("Ese relevista ya participó o está en el montículo");
