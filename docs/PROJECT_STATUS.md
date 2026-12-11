@@ -317,3 +317,10 @@ Se añadió una prueba multitemporada para comprobar que el bonus de entrenamien
 
 ### Escalado de los niveles de entrenamiento — 2026-12-11
 Se añadió una prueba para los seis niveles de campo de entrenamiento. En un escenario determinista, el progreso debe ser no decreciente al subir de nivel y el nivel 5 debe superar al nivel 0. No se cambió el balance del motor. CI pendiente.
+
+
+### Probabilidades de desarrollo con entrenamiento máximo — 2026-12-11
+- Se limitaron las probabilidades acumuladas de mejora juvenil: la posibilidad de +2 por atributo no supera 35 % y la de obtener alguna mejora no supera 95 % por temporada.
+- Esto evita que una tasa individual alta combinada con entrenamiento máximo convierta la mejora de todos los atributos en algo prácticamente automático. El entrenamiento conserva su ventaja relativa dentro de esos límites.
+- Se añadió una prueba determinista que comprueba que, incluso con nivel 5 y tasa individual 1.3, no todos los atributos de un jugador joven mejoran necesariamente en la misma temporada.
+- Pendiente validar la CI del motor y ambas actualizaciones documentales.
