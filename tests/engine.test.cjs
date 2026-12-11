@@ -1206,6 +1206,23 @@ test("un nivel superior de academia aumenta las probabilidades de potencial exce
  assert.ok(maxAcademyLegendaryRoll.every(p=>p.potential>=99&&p.potential<=100));
 });
 
+
+test("la academia genera su cupo de prospectos en cada temporada consecutiva",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ s.economy.academyLevel=2;
+ club.players.forEach(player=>{player.age=25;player.retirementAge=99;});
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  for(let season=1;season<=4;season++){
+   e.newSeason(s);
+   const prospects=s.freeAgents.filter(player=>player.bornAs==="academy");
+   assert.equal(prospects.length,season*2,"cada temporada debe añadir dos prospectos nuevos sin perder los anteriores");
+   assert.ok(prospects.every(player=>player.age>=17&&player.age<=22));
+   assert.ok(prospects.every(player=>player.potential>=player.overall&&player.potential<=100));
+  }
+ }finally{Math.random=original;}
+});
+
 test("la academia asciende al mejor prospecto compatible para cubrir un retiro",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  s.economy.academyLevel=2;
