@@ -37,7 +37,7 @@
    .sort((a,b)=>metric==="ERA"?a.value-b.value:b.value-a.value||a.teamName.localeCompare(b.teamName));
  }
  const recordMetrics=[
-  ["AVG","Mejor average de bateo","batting"],["H","Más hits","batting"],["HR","Más cuadrangulares","batting"],
+  ["AVG","Mejor average de bateo","batting"],["H","Más hits","batting"],["HR","Más cuadrangulares","batting"],["E","Más errores defensivos de un jugador","fielding"],
   ["2B","Más dobles","batting"],["3B","Más triples","batting"],["SB","Más bases robadas","batting"],
   ["RBI","Más carreras impulsadas","batting"],["SO","Más ponches de un bateador","batting"],["SO_pitch","Más ponches de un lanzador","pitching"],
   ["W","Más victorias de un lanzador","pitching"],["SV","Más salvamentos","pitching"],["ERA","Mejor ERA","pitching"]
