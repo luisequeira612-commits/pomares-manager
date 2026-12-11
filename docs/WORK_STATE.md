@@ -588,3 +588,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Verifica que todos mantienen potencial válido, igual o superior al OVR y nunca mayor de 100.
 - Es una prueba de producción acumulada; no altera las probabilidades de talento ni el motor.
 - CI pendiente.
+
+
+### Retención de identidad de prospectos entre temporadas — 2026-12-11
+- Se reforzó la prueba de producción sostenida: además del cupo por temporada, ahora verifica que cada prospecto tenga un ID único y que todos los prospectos de temporadas anteriores sigan disponibles en las siguientes.
+- Esto detecta reemplazos accidentales, colisiones de identidad o pérdida de prospectos mientras la academia continúa generando nuevas promociones.
+- La validación base de producción sostenida pasó en CI #628–#630; la nueva comprobación de identidad requiere su propia ejecución de CI.
