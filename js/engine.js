@@ -324,7 +324,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     if(candidates.length){[groundPosition,groundFielder]=candidates[Math.floor(x*candidates.length)%candidates.length];}
     if(groundFielder)defensiveActionEvents.push({type:"ground_ball_fielded",fielderId:groundFielder,position:groundPosition,sequence:++defensiveActionSequence});
    }
-   recordOut(outcome==="SO",{cause:outcome==="SO"?"strikeout":battedBall==="fly"?"flyout":"batter_out",fielderId:flyFielder,position:flyPosition});
+   recordOut(outcome==="SO",{cause:outcome==="SO"?"strikeout":battedBall==="fly"?"flyout":"batter_out",fielderId:battedBall==="fly"?flyFielder:groundFielder,position:battedBall==="fly"?flyPosition:groundPosition});
    if(outcome==="OUT"&&battedBall==="fly"&&outs<3&&bases[2]&&Math.random()<.22){
     if(outEvents.length)outEvents[outEvents.length-1].cause="sacrifice_fly";
     // Fly de sacrificio: tercera anota; segunda puede avanzar tras el tag-up.
