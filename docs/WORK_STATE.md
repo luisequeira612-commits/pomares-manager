@@ -245,19 +245,19 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se registra el recorrido para fly de sacrificio, toque de sacrificio, sencillo, doble, triple y cuadrangular. Los recorridos distinguen, por ejemplo, al corredor de primera que avanza a tercera de quien completa el trayecto hasta home.
 - La traza complementa las instantáneas `basesBefore/basesAfter`; no las reemplaza y no modifica AVG, carreras, outs ni decisiones de pitcheo.
 - Se amplió la prueba de trazabilidad para validar IDs, secuencias de bases válidas (1.ª a home), coherencia entre llegada a home y carrera anotada, y base final de corredores que permanecen en circulación.
-- Alcance pendiente: todavía no se modela una apelación por base omitida ni el retocado obligatorio después de un elevado. La nueva traza proporciona la base de datos de jugada necesaria para implementar esas reglas sin inferirlas de las posiciones finales.
+- Alcance pendiente: todavía no se modela una apelación por base omitida ni la espera en la base de origen antes de avanzar tras un elevado. La nueva traza proporciona la base de datos de jugada necesaria para implementar esas reglas sin inferirlas de las posiciones finales.
 - CI pendiente para esta revisión; no declarar aprobada la ampliación hasta que GitHub Actions ejecute la suite.
 
 - Ampliación posterior: los robos exitosos también registran la base alcanzada (primera a segunda o segunda a tercera); un intento fallido no inventa una base tocada. Se añadió una aserción determinista para el robo de primera a segunda.
 
 
-### Retocado en elevados y apelaciones — 2026-12-11
-- El fly de sacrificio registra explícitamente en `tagUpEvents` qué corredor retocó la base de origen y a qué base avanzó. El registro se integra al evento de jugada junto con la ruta de bases.
+### Avance después de atrapar un elevado y apelaciones — 2026-12-11
+- El fly de sacrificio registra explícitamente en `tagUpEvents` qué corredor esperó en su base de origen hasta que atraparon el elevado y a qué base avanzó. El registro se integra al evento de jugada junto con la ruta de bases.
 - Se eliminó la antigua apelación aleatoria: el motor no debe inventar una apelación defensiva ni decidir al azar si el corredor salió antes de tiempo. El comportamiento actual asume un retocado correcto en el fly de sacrificio.
 - La apelación real por salida anticipada o base omitida todavía no está disponible como decisión/jugada defensiva. Requiere una acción explícita y resolver el tercer out y las carreras anuladas conforme al orden de las acciones; no se simula hasta contar con ese flujo.
 - Prueba determinista: el fly de sacrificio registra el retocado de tercera a home, anota la carrera y no genera un out de apelación ficticio.
 
 
-### Visualización del retocado en el partido — 2026-12-11
-- El panel de partido en curso muestra en el resumen de la última jugada qué corredores retocaron su base y hacia dónde avanzaron tras un elevado.
+### Visualización del avance tras atrapar un elevado — 2026-12-11
+- El panel de partido en curso muestra en el resumen de la última jugada qué corredores esperaron en su base hasta la atrapada y hacia dónde avanzaron.
 - La información proviene directamente de `lastPlay.tagUpEvents`; no se infiere a partir de las bases finales ni altera las estadísticas.
