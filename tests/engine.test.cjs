@@ -477,14 +477,16 @@ test("partido administrado: robo exitoso conserva corredor y luego resuelve un s
  assert.equal(away.playerStats[runner.id].SB,1);
 });
 
-test("partido administrado: walk-off termina inmediatamente tras el jonrón decisivo",()=>{
+test("partido administrado: walk-off termina inmediatamente cuando una base por bolas fuerza la carrera decisiva",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
  const session=state.gameSession,home=state.teams.find(t=>t.id===g.home),away=state.teams.find(t=>t.id===g.away);
  session.inning=9;session.half="B";session.homeRuns=0;session.awayRuns=0;
  const batter=home.players.find(p=>p.id===home.lineup[0]),pitcher=away.players.find(p=>p.id===session.pitchingState[away.id].pitcherId);
- batter.attributes.power=99;pitcher.attributes.control=99;pitcher.attributes.velocity=1;pitcher.attributes.movement=1;
- const original=Math.random;let values=[0,.18];Math.random=()=>values.shift()??.99;
+ const runners=home.lineup.slice(1,4).map(id=>home.players.find(p=>p.id===id));
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ pitcher.attributes.control=99;
+ const original=Math.random;let values=[0,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.completed,true);
  assert.ok(result.result);
