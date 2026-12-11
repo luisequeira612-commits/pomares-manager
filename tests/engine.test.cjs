@@ -1128,7 +1128,7 @@ test("matriz económica: precios, instalaciones al máximo y nómina exigente",(
   assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship,config.name+" debe cuadrar ingresos");
   assert.equal(report.profit,report.revenue-report.payroll-report.upkeep,config.name+" debe cuadrar gastos");
   assert.ok(Number.isFinite(s.economy.cash),config.name+" debe mantener saldo numérico");
-  reports[config.name]=report;
+  reports[config.name]={...report,capacity:s.economy.capacity};
  });
  assert.ok(reports["precio bajo"].gate>0);
  assert.ok(reports["precio estándar"].gate>0);
@@ -1138,7 +1138,7 @@ test("matriz económica: precios, instalaciones al máximo y nómina exigente",(
  assert.ok(reports["nómina exigente"].payroll>reports["precio estándar"].payroll);
  assert.ok(reports["nómina exigente"].profit<reports["precio estándar"].profit);
  assert.ok(reports["organización desarrollada"].sponsorship>reports["precio estándar"].sponsorship);
- assert.equal(base.economy.capacity,3000);
+ assert.ok(reports["organización desarrollada"].capacity>reports["precio estándar"].capacity);
  assert.equal(reports["organización desarrollada"].homeGames,38);
 });
 
