@@ -27,6 +27,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Estadísticas de postemporada aisladas de temporada regular.
 
 ## Avance más reciente
+- Validación defensiva adicional: el motor rechaza jugadores de posición usados como lanzadores y evita asignar un suplente que ya figura en otra posición defensiva. Se añadió cobertura automatizada para ambos casos.
 - Se añadió selector de abridor: permite escoger cualquiera de los cinco integrantes de la rotación para la próxima apertura, intercambiándolo con el turno que correspondía. No permite seleccionar relevistas como abridores.
 - El partido administrado ahora avanza por medias entradas; el marcador, inning, lado, líneas de anotación, lanzadores usados y jugadores que ya aparecieron se conservan en la sesión guardada.
 - Entre medias entradas se puede introducir manualmente un relevista del bullpen del equipo controlado por el usuario; solo se permite cuando ese equipo está defendiendo y el relevista no ha participado.
@@ -52,7 +53,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
 4. Permitir sustituciones defensivas entre bateadores/eventos de juego; actualmente se realizan entre medias entradas.
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
-6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (31/31 pruebas; ejecución #156). Las pruebas de atribución W/L, elegibilidad del abridor y sustituciones defensivas están superadas en la ejecución #156 (31/31).
+6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD `435495c7a0fe083b8d19dceac0d3a39882586b1f` (31/31 pruebas; ejecución #158). La ejecución #158 incluye las validaciones defensivas adicionales.
 7. Revisar desempates y playoffs con escenarios límite.
 
 ## Criterio de calidad
