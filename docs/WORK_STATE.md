@@ -706,7 +706,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Al comenzar una nueva fecha, los lanzadores recuperan 8 puntos de fatiga. La preparación de la fecha queda marcada para evitar aplicar la recuperación varias veces cuando se simulan los diez partidos o se administra uno y se simulan los otros nueve.
 - Un abridor con fatiga de 70/100 o más puede ser sustituido automáticamente por un relevista disponible si el manager no ha fijado manualmente el lanzador.
 - La interfaz del partido muestra la fatiga del lanzador activo. Los guardados antiguos reciben fatiga 0 y conservan compatibilidad.
-- Se añadieron pruebas de acumulación individual, límite máximo y recuperación idempotente por fecha. GitHub Actions #672 aprobó **124/124 pruebas**. La ejecución cubrió el código de fatiga y sus pruebas; después solo se movió la preparación de fecha detrás de las validaciones de inicio y se aclaró el nombre de una prueba. Pendiente: calibrar el ritmo de recuperación/carga con simulaciones de temporadas completas.
+- Se añadieron pruebas de acumulación individual, límite máximo y recuperación idempotente por fecha. La implementación de fatiga quedó cubierta por GitHub Actions #691, que aprobó **127/127 pruebas** en el conjunto completo. Pendiente: calibrar el ritmo de recuperación/carga con simulaciones de temporadas completas.
 
 ## Jornada simultánea: diez marcadores sincronizados — 2026-12-11
 
@@ -717,5 +717,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La interfaz muestra los diez marcadores, carreras de visitante/local, entrada y mitad en curso o FINAL, y destaca el partido administrado.
 - Los estados de las diez sesiones se guardan dentro de la partida. Al cargar, se vuelve a enlazar la sesión del usuario con su correspondiente objeto de la jornada; las partidas antiguas con un único partido activo se migran al crear las otras nueve sesiones.
 - Simular una fecha completa sigue disponible; ahora deja los diez resultados visibles en el mismo panel.
-- Se actualizaron las pruebas del partido interactivo para exigir diez sesiones, cierre de los diez encuentros y diez resultados en la fecha. GitHub Actions #682 aprobó 124/124 pruebas en el commit de pruebas; los últimos ajustes de persistencia, interfaz y resultados de fechas simuladas requieren una ejecución final independiente.
+- Se actualizaron las pruebas del partido interactivo para exigir diez sesiones, cierre de los diez encuentros, diez resultados en la fecha, marcadores tras simular la jornada y bloqueo de fechas superpuestas. También se añadió una regresión para que la visita juegue la alta de novena aunque el local vaya ganando. GitHub Actions #691 aprobó **127/127 pruebas** con los cambios finales.
 - Pendiente de calibración: el paso sincronizado equivale a una aparición al plato por juego, no a un mismo minuto real de reloj. Es deliberado para que el ritmo de simulación sea predecible y ligero en móvil.
