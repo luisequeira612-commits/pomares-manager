@@ -364,3 +364,16 @@ test("salvamento: un empate invalida el candidato y el siguiente cambio de venta
  assert.equal(decision.winningPitcherId,home.rotation[0]);
  assert.equal(decision.losingPitcherId,away.rotation[0]);
 });
+
+test("salvamento: el cerrador manual entra como candidato solo con ventaja de tres o menos",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;
+ e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.home),cp=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="CP");
+ s.gameSession.inning=9;s.gameSession.half="T";s.gameSession.homeRuns=2;s.gameSession.awayRuns=1;
+ s.gameSession.decisionState.homeRuns=2;s.gameSession.decisionState.awayRuns=1;
+ e.changeGamePitcher(s,club.id,cp);
+ assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,cp);
+ e.updatePitchingDecisionOnRun(g.away,g.home,g.home,s.gameSession.pitchingState,s.gameSession.decisionState);
+ assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,null);
+});
