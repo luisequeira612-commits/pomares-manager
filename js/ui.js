@@ -15,6 +15,9 @@ function render(){
  $("postseason").innerHTML=ps?(ps.champion?"<strong>Campeón: "+esc(team(ps.champion).name)+"</strong>":ps.series.map(s=>'<div class="playoff-series"><b>'+esc(s.round)+' · '+esc(s.group)+'</b><p>'+esc(team(s.highSeed).name)+' '+s.highWins+' – '+s.lowWins+' '+esc(team(s.lowSeed).name)+'</p><small>'+(s.winner?"Ganador: "+esc(team(s.winner).name):"Al mejor de "+s.bestOf+" · "+s.games.length+" partidos")+'</small><button data-series="'+s.id+'" '+(s.winner?"disabled":"")+'>'+(s.winner?"Serie terminada":"Simular serie completa")+'</button></div>').join(""):"Sin clasificados todavía");
  $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':'Temporada completada';
  const m=me(),table=PM_ENGINE.standings(state),n=m.wins+m.losses;
+ const players=m.players||[];
+ $("roster-summary").textContent=players.length+" jugadores · "+players.filter(p=>p.role==="position").length+" de posición · "+players.filter(p=>p.role==="pitcher").length+" lanzadores";
+ $("roster").innerHTML=players.map(p=>"<tr><td>"+esc(p.name)+"</td><td>"+p.position+"</td><td>"+p.age+"</td><td>"+p.overall+"</td><td>"+p.potential+"</td></tr>").join("");
  $("club-name").textContent=m.name;$("record").textContent=m.wins+"–"+m.losses;
  $("pct").textContent=n?(m.wins/n).toFixed(3).replace(/^0/,""):".000";
  $("place").textContent=(PM_ENGINE.standings(state,m.group).findIndex(t=>t.id===m.id)+1)+"º · Grupo "+m.group;
