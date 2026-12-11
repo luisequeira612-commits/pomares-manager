@@ -216,3 +216,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se aplica el formato a presupuesto, taquilla, contratos/salarios, mercado, fichajes, mejoras, ingresos, gastos, balances y mensajes de confirmación/error; los valores numéricos internos se mantienen sin cambios para no alterar las partidas guardadas ni los cálculos.
 - El precio de entrada se identifica también como C$ 60–250. La moneda no se guarda como texto: el motor conserva números y solo formatea su presentación.
 - Prueba añadida para cantidades pequeñas, grandes y negativas. Pendiente CI y revisión visual en Android.
+
+
+## Palmarés de campeonatos
+- La partida inicia con un palmarés propio vacío: no se atribuyen títulos históricos reales a franquicias ficticias ni se inventan campeones previos.
+- Al concluir la Gran Final se archivan temporada, campeón, subcampeón y resultado de la serie (victorias por club). El archivo evita duplicados y sobrevive al cambio de temporada y a la carga de partidas antiguas.
+- La interfaz muestra cantidad de campeonatos disputados, ranking de títulos por club y tabla de campeones por temporada.
+- Investigación de referencia real: el primer torneo Pomares documentado se jugó en 1980 y Frente Sur-Rivas ganó la final ante León; la etapa reanudada desde 2009 cuenta con campeones documentados año por año hasta 2026. La cronología anterior a 2009 presenta etapas y formatos distintos, por lo que no se mezcla automáticamente con el palmarés ficticio de una partida.
