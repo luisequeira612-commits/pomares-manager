@@ -258,17 +258,17 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  assert.throws(()=>e.changeGamePitcher(s,away.id,away.bullpen[0]));
  e.advanceGameSession(s);
  assert.equal(s.gameSession.half,"B");
- const reliever=home.bullpen[0];
- assert.equal(e.changeGamePitcher(s,home.id,reliever),true);
- assert.equal(s.gameSession.pitchingState[home.id].pitcherId,reliever);
- assert.throws(()=>e.changeGamePitcher(s,home.id,reliever));
+ const reliever=away.bullpen[0];
+ assert.equal(e.changeGamePitcher(s,away.id,reliever),true);
+ assert.equal(s.gameSession.pitchingState[away.id].pitcherId,reliever);
+ assert.throws(()=>e.changeGamePitcher(s,away.id,reliever));
  let result=null,steps=0;
  while(!result&&steps<60){result=e.advanceGameSession(s).result||null;steps++;}
  assert.ok(result,"el partido debe terminar en un número razonable de medias entradas");
  assert.notEqual(result.homeRuns,result.awayRuns);
  assert.equal(home.wins+home.losses,1);assert.equal(away.wins+away.losses,1);
  assert.equal(s.played[0].length,1);
- assert.ok(home.playerStats[reliever].G>=1);
+ assert.ok(away.playerStats[reliever].G>=1);
 });
 test("partido interactivo: no permite avanzar sin sesión ni cambiar lanzador después del final",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0][0];
