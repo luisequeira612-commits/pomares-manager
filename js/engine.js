@@ -117,7 +117,8 @@ function newSeason(state){
  if(!state||!Array.isArray(state.teams)||state.teams.length!==20)throw new Error("Partida inválida");
  if(state.gameSession&&!state.gameSession.result)throw new Error("Termina el partido en curso antes de iniciar otra temporada");
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
- const awards=calculateSeasonAwards(state);\n const nextSeason=Number(state.season)+1,retired=[];
+ const awards=calculateSeasonAwards(state);
+ const nextSeason=Number(state.season)+1,retired=[];
  state.teams.forEach((club,clubIndex)=>{
   const generated=PM_ROSTERS.build(club,clubIndex+nextSeason*17),players=[];
   club.players.forEach((player,index)=>{
