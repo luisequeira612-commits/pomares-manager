@@ -462,3 +462,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - `plateDiscipline` debe influir en decisiones de swing, boletos y ponches, sin garantizar resultados automáticos.
 - `arm` debe influir en tiros defensivos y control del avance de corredores, con aplicación según posición y tipo de jugada.
 - Por ahora es una decisión de diseño/documentación: no añadir estos campos a plantillas ni fórmulas hasta implementar y probar sus efectos en el motor.
+
+
+### Ficha del jugador: atributos visibles — 2026-12-11
+- La ficha individual muestra los cuatro atributos actuales del rol en escala 0–100, junto al OVR expresado sobre 100.
+- Bateadores: contacto, poder, velocidad y defensa. Lanzadores: velocidad de lanzamiento, control, movimiento y resistencia.
+- La presentación usa los valores guardados del jugador y no calcula ratings alternativos. Se añadió una prueba estática de sintaxis y etiquetas de la ficha.
+- Los atributos futuros (robo, disciplina en el plato y brazo) siguen planificados; no aparecen hasta que existan en las plantillas y tengan efectos reales.
