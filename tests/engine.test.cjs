@@ -405,3 +405,42 @@ test("partido administrado: respeta el relevista elegido manualmente aunque la I
  assert.notEqual(s.gameSession.pitchingState[club.id].pitcherId,closer);
  assert.equal(s.gameSession.pitchingState[club.id].manual,true);
 });
+
+
+test("partido administrado: cada avance resuelve una aparición y conserva outs y corredores",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;e.startGameSession(s,g);
+ const first=e.advanceGameSession(s);
+ assert.equal(first.completed,false);
+ assert.equal(first.half,"T");
+ assert.ok(first.battersProcessed<=1);
+ assert.ok(first.outs>=0&&first.outs<=2);
+ assert.equal(s.gameSession.halfState.outs,first.outs);
+ assert.equal(s.gameSession.halfState.bases.length,3);
+ assert.equal(s.gameSession.linescore.length,1);
+ assert.equal(s.gameSession.linescore[0].away,s.gameSession.awayRuns);
+});
+
+test("partido administrado: completa la media entrada tras tres outs sin duplicar el marcador",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;e.startGameSession(s,g);
+ let result,steps=0;
+ do{result=e.advanceGameSession(s);steps++;}while(!result.halfCompleted&& !result.result&&steps<30);
+ assert.ok(steps<30);
+ assert.equal(result.halfCompleted,true);
+ assert.equal(s.gameSession.half,"B");
+ assert.equal(s.gameSession.halfState.outs,0);
+ assert.equal(s.gameSession.linescore.length,1);
+ assert.equal(s.gameSession.linescore[0].away,s.gameSession.awayRuns);
+});
+
+test("partido administrado: permite cambiar el lanzador entre apariciones al plato",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;e.startGameSession(s,g);
+ e.advanceGameSession(s);
+ const club=s.teams.find(t=>t.id===g.home),rp=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="RP");
+ e.changeGamePitcher(s,club.id,rp);
+ e.advanceGameSession(s);
+ assert.equal(s.gameSession.pitchingState[club.id].pitcherId,rp);
+ assert.equal(s.gameSession.pitchingState[club.id].manual,true);
+});
