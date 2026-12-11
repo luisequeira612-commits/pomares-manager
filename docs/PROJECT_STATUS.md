@@ -549,3 +549,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - GitHub Actions #765 aprobó **139/139 pruebas** en `da4f83a9276d2472adafefb3b17b63584a167085`. Se validan también las migraciones de estadios ampliados y el mantenimiento del objeto financiero del club controlado.
 
 - La IA no amplía automáticamente el estadio del equipo controlado por el usuario ni un estadio compartido con ese equipo. La revisión final de esta capa obtuvo **140/140 pruebas aprobadas** en GitHub Actions #769 (`b98044ba5c4a8a8b9962a00a5785a61018f04975`).
+
+
+## Mercado de fichajes de IA — 2026-12-11
+
+- Añadida una fase de mercado al cierre de temporada: las franquicias rivales pueden fichar agentes libres de academia según recursos, rendimiento, probabilidad de inversión y mejora de reserva.
+- Se limita a un fichaje por club y temporada, sin desplazar titulares ni comprometer el presupuesto por debajo de una reserva del 50% del costo. El equipo del usuario no participa en esta automatización.
+- Se actualizan plantilla, contratos, salario, economía, historial y noticias. Pruebas añadidas; CI pendiente.
