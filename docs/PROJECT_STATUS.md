@@ -389,3 +389,13 @@ La primera ejecución detectó un error en el fixture: las plantillas identifica
 Cada fichaje exige un reemplazo de la misma posición y rol. Se prioriza un suplente; si no existe, se permite sustituir a otro jugador de esa posición dentro del roster. En fichajes desde agentes libres, el desplazado pasa a la lista de agentes libres; en traspasos entre clubes, pasa al club vendedor. El roster del equipo comprador conserva sus 25 jugadores. Se añadieron aserciones de posición exacta y continuidad de la lista de agentes libres; CI pendiente.
 
 La prueba de fichaje de academia se ajustó para comprobar la condición funcional (mismo rol y posición, suplente desplazado a agentes libres y tamaño estable de la lista), sin imponer un ID concreto de suplente cuando hay varios candidatos válidos. No se modificó el motor. CI pendiente.
+
+## Carrera de managers — especificación aprobada (2026-12-11)
+- Cada club tendrá un manager con identidad persistente, edad y estadísticas de carrera.
+- Los clubes podrán despedir a su manager durante la temporada por mala racha sostenida o incumplimiento de objetivos y contratar un sustituto inmediatamente. No se activará un despido automático por una derrota aislada.
+- Las ofertas para cambiar voluntariamente de club se resolverán entre temporadas/pretemporada; el despido durante la campaña es un mecanismo separado.
+- Historial vitalicio: partidos dirigidos, JG, JP, porcentaje de victorias y títulos nacionales. Se actualiza al terminar cada partido oficial y al coronar al campeón; exhibiciones no alteran las cifras.
+- Archivo permanente de managers activos, despedidos y retirados; récords de más victorias, derrotas y títulos, con empates y cifras calculadas desde los historiales.
+- Retiro individual entre 65 y 70 años, al cierre de temporada; reemplazo por un manager regen con identidad nueva. La trayectoria del retirado permanece disponible.
+- Salón de la Fama exclusivo para managers retirados que cumplan criterios meritocráticos transparentes basados en su carrera.
+- La implementación debe incluir migración de partidas antiguas, pruebas de despidos, conteo W/L, títulos, retiro, regeneración, empates en récords y conservación de historiales. No altera la ventana de fichajes de jugadores.
