@@ -378,3 +378,4 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El evento físico simulado se registra incluso si `trackStats` está desactivado; los créditos estadísticos `E` y `fieldingEvents` siguen dependiendo de `trackStats`.
 - Esto documenta únicamente el error de fildeo. No afirma control de pelota ni contacto con base y no genera omisiones apelables. La secuencia se limita al registro de la jugada actual.
 - Nueva prueba de regresión: con `trackStats=false`, una jugada `ERR` conserva `defensiveActionEvents` y el defensor elegido, mientras `fieldingEvents` queda vacío y no se incrementa `E`.
+- El resultado `OUT` ahora clasifica la pelota bateada como `fly` o `ground` en `playEvent.battedBall`. Las jugadas no terminadas en out llevan `null`. La clasificación distingue elevados de rodados y condiciona a ella las ramas ya existentes de fly de sacrificio, toque y doble play; todavía no atribuye capturas ni modifica créditos defensivos.
