@@ -1121,7 +1121,7 @@ test("apelaciones: lista solo las bases omitidas verificadas y elegibles",()=>{
   {runnerId:"r1",base:2,thirdOut:true},
   {runnerId:"r3",base:2,thirdOut:true}
  ]));
- assert.deepEqual(e.getBaseAppealCandidates(play,3),[]);
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,3)),"[]");
 });
 test("apelaciones: no expone candidatos con rutas incompletas o bases tocadas",()=>{
  const e=engine(),play={runnerPathEvents:[
