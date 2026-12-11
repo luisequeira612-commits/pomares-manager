@@ -1107,6 +1107,33 @@ test("apelación por base omitida: valida entradas y outs sin modificar la jugad
  assert.equal(JSON.stringify(play),before);
 });
 
+
+test("apelación defensiva: exige defensor, pelota controlada y toque de la base omitida",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
+ const action={type:"touch_missed_base",fielderId:"f1",runnerId:"r1",base:2,ballControlled:true,baseTouched:true};
+ assert.equal(JSON.stringify(e.validateBaseAppealAction(play,action,["f1","f2"],1)),JSON.stringify({valid:true,reason:null,thirdOut:false,runnerId:"r1",base:2,fielderId:"f1"}));
+ assert.equal(e.validateBaseAppealAction(play,action,["other"],1).reason,"fielder_not_on_defense");
+ assert.equal(e.validateBaseAppealAction(play,{...action,ballControlled:false},["f1"],1).reason,"ball_not_controlled");
+ assert.equal(e.validateBaseAppealAction(play,{...action,baseTouched:false},["f1"],1).reason,"base_not_touched");
+ assert.equal(e.validateBaseAppealAction(play,{...action,type:"ordinary_putout"},["f1"],1).reason,"invalid_appeal_action_type");
+});
+test("apelación defensiva: no acepta base tocada ni base que no fue omitida",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
+ const action={type:"touch_missed_base",fielderId:"f1",runnerId:"r1",base:3,ballControlled:true,baseTouched:true};
+ assert.equal(e.validateBaseAppealAction(play,action,["f1"],1).reason,"base_was_touched");
+ assert.equal(e.validateBaseAppealAction(play,{...action,base:1},["f1"],1).reason,"base_not_required");
+ assert.equal(e.validateBaseAppealAction(null,action,["f1"],1).reason,"runner_not_in_play");
+});
+test("apelación defensiva: conserva la jugada y reconoce el tercer out sin aplicarlo",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2],basesTouched:[],missedBases:[2]}]};
+ const action={type:"touch_missed_base",fielderId:"f1",runnerId:"r1",base:2,ballControlled:true,baseTouched:true};
+ const before=JSON.stringify({play,action});
+ const result=e.validateBaseAppealAction(play,action,["f1"],2);
+ assert.equal(result.valid,true);
+ assert.equal(result.thirdOut,true);
+ assert.equal(JSON.stringify({play,action}),before);
+});
+
 test("apelaciones: lista solo las bases omitidas verificadas y elegibles",()=>{
  const e=engine(),play={runnerPathEvents:[
   {runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]},
