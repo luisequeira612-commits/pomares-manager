@@ -1131,7 +1131,9 @@ test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadÃ
  const result=e.buyPlayer(s,listing.playerId);
  assert.equal(result.player,listing.name);assert.equal(buyer.players.length,beforeBuyer);assert.equal(seller.players.length,beforeSeller);
  assert.ok(buyer.players.some(p=>p.id===listing.playerId));
- assert.ok(seller.players.some(p=>p.name===result.replaced));
+ const replaced=seller.players.find(p=>p.name===result.replaced);
+ assert.ok(replaced);assert.equal(replaced.position,listing.position);
+ assert.equal(buyer.players.find(p=>p.id===listing.playerId).position,replaced.position);
  assert.equal(buyer.playerStats[listing.playerId].H,17);
  assert.equal(s.economy.cash,100000000-listing.price);
  assert.equal(e.marketListings(s,100).some(p=>p.playerId===listing.playerId),false);
@@ -1285,11 +1287,17 @@ test("los prospectos que no ascienden envejecen y se desarrollan en la academia"
 });
 test("se puede fichar un prospecto de academia y enviar un suplente al mercado libre",()=>{
  const e=engine(),s=e.newState();s.economy.academyLevel=2;e.newSeason(s);
- const prospect=s.freeAgents[0],buyer=s.teams.find(t=>t.id===s.userTeamId),before=buyer.players.length;
+ const prospect=s.freeAgents[0],buyer=s.teams.find(t=>t.id===s.userTeamId),before=buyer.players.length,freeBefore=s.freeAgents.length;
+ const position=prospect.position;
+ const outgoing=buyer.players.filter(p=>p.role===prospect.role&&p.position===position).sort((a,b)=>a.overall-b.overall)[0];
+ assert.ok(outgoing,"debe existir un jugador de la misma posiciÃ³n para sustituir");
  s.economy.cash=100000000;
  const result=e.buyPlayer(s,prospect.id);
  assert.equal(buyer.players.length,before);assert.ok(buyer.players.some(p=>p.id===prospect.id));
- assert.ok(s.freeAgents.some(p=>p.name===result.replaced));
+ const freeReplacement=s.freeAgents.find(p=>p.name===result.replaced);
+ assert.ok(freeReplacement);assert.equal(freeReplacement.position,position);
+ assert.equal(freeReplacement.id,outgoing.id);
+ assert.equal(s.freeAgents.length,freeBefore);
  assert.equal(s.freeAgents.some(p=>p.id===prospect.id),false);
 });
 
