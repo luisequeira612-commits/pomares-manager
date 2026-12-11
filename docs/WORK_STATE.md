@@ -181,3 +181,16 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 
 
 - GitHub Actions #348: **73/73 pruebas aprobadas** para la pausa tras 36 fechas, selección de ocho líderes de HR, festival de 10 outs, Juego de Estrellas y reanudación de la temporada. La validación visual en Android continúa pendiente.
+
+
+## Gestión económica, mercado e instalaciones — 2026-12-11
+- Cada partida nueva comienza con 2,500,000 monedas, aforo inicial de 3,000 espectadores y entradas de 120 monedas.
+- Los partidos en casa del club del usuario calculan asistencia según aforo, rendimiento y fuerza relativa; se registran taquilla, nómina operativa y mantenimiento. El balance neto se refleja en el presupuesto y en los totales históricos de ingresos/gastos.
+- El estadio admite cinco niveles y aumenta el aforo en 1,200 localidades por nivel; también incrementa el mantenimiento. La ampliación se paga con el presupuesto del club.
+- La academia admite cinco niveles. Al generar un regen para el club del usuario, mejora potencial y tasa individual de desarrollo; no garantiza prospectos élite.
+- El campo de entrenamiento admite cinco niveles y aumenta la velocidad de desarrollo de los jugadores jóvenes del club del usuario, respetando el potencial individual.
+- El mercado muestra hasta diez jugadores de reserva disponibles en otros clubes. El fichaje tiene un costo calculado por valoración, potencial y edad; se completa mediante intercambio por un suplente del mismo rol para mantener plantillas de 25 jugadores. Se conserva el historial estadístico de ambos jugadores.
+- Las mejoras y los fichajes descuentan el presupuesto y se guardan en la partida. Los costos de mejora aumentan por nivel y cada instalación tiene máximo nivel 5.
+- Interfaz: panel de finanzas, niveles, aforo, acumulados y acciones de mejora/traspaso; panel histórico de campeones del Festival y resultados/MVP del Juego de Estrellas. La llave economy se inicializa también al cargar partidas v2 anteriores.
+- Validación automatizada añadida para ingresos de taquilla, límites/costos de instalaciones, potencial de regens, desarrollo acelerado, intercambios y preservación de estadísticas.
+- Pendiente: balance económico tras temporadas completas, salarios individuales negociables, patrocinio/merchandising y mercado de agentes libres; revisión visual real en Android.
