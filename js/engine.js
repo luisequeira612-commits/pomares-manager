@@ -137,7 +137,7 @@ function newSeason(state){
     if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role);
     const academyBonus=(club.id===state.userTeamId?economy.academyLevel:0);
     replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen",potential:clamp((Number(replacement.potential)||replacement.overall)+academyBonus*2+Math.floor(Math.random()*(academyBonus+1)),Number(replacement.overall)||20,99),developmentRate:clamp((Number(replacement.developmentRate)||1)+academyBonus*.025,.7,1.6)};
-    players.push(replacement);
+    careerReady(replacement);players.push(replacement);
    }else{
     player.status="active";
     developPlayer(player,nextSeason,club.id===state.userTeamId?economy.trainingLevel*.12:0);
@@ -498,7 +498,7 @@ function applyHomeGameFinance(state,home,away,result){
  e.currentSeason=e.currentSeason||{season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
  if(e.currentSeason.season!==state.season)e.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
  const current=e.currentSeason;current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current[isHome?"homeGames":"awayGames"]++;
- if(state.round===75&&isHome){e.financialHistory.push({...current});e.financialHistory=e.financialHistory.slice(-20);e.currentSeason=null;}
+ if(state.round===75){e.financialHistory.push({...current});e.financialHistory=e.financialHistory.slice(-20);e.currentSeason=null;}
  result.finance={venue:isHome?"local":"visitante",attendance,gate,merchandise,sponsorship,payroll,upkeep,net,cash:e.cash};return result.finance;
 }
 function play(state,g){
