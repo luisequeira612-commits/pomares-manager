@@ -24,7 +24,7 @@ test("fatiga de lanzadores: la carga de pitcheos se acumula por jugador y se lim
  assert.equal(starter.pitchingFatigue,100);
 });
 
-test("fatiga de lanzadores: recupera 18 puntos una sola vez por fecha y conserva valores antiguos",()=>{
+test("fatiga de lanzadores: recupera 8 puntos una sola vez por fecha y conserva valores antiguos",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],pitcher=club.players.find(p=>p.role==="pitcher");
  pitcher.pitchingFatigue=50;
  assert.equal(e.prepareRound(s),true);
