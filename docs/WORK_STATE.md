@@ -96,3 +96,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La traza de outs distingue el out del bateador en fly de sacrificio (`sacrifice_fly`) y toque de sacrificio (`sacrifice_bunt`), en lugar de etiquetarlos como outs genéricos. La interfaz los explica y hay pruebas deterministas para ambos casos. No cambia el conteo de outs ni las estadísticas del lanzador.
 
 - Cada evento de out ahora conserva el ordinal dentro de la entrada (`outNumber`) y el lanzador responsable (`pitcherId`), además del corredor, causa y condición de out del bateador. El resumen de jugada muestra el número del out; las pruebas verifican el orden 1–2 de un doble play y el tercer out por caught stealing con su lanzador.
+
+
+### Trazabilidad defensiva de errores
+- Las jugadas de error (`ERR`) conservan un evento defensivo con ID del fildeador, posición asignada y causa `error`, además de incrementar su estadística `E`.
+- La pantalla de partido muestra el nombre y la posición del defensor al que se acredita el error. Esto evita atribuir errores de forma anónima y deja la base preparada para ampliar las estadísticas defensivas.
