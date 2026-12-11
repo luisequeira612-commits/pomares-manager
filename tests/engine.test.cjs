@@ -1406,6 +1406,47 @@ test("la sesión conserva asistencia local y estadísticas de bateo por partido"
  const line=Object.values(session.gameBatting)[0];
  assert.ok(line);assert.ok(line.AB+line.BB>0);assert.ok(line.H>=0&&line.HR>=0);
 });
+test("los veinte clubes tienen estadio propio con capacidad inicial de 5,000",()=>{
+ const e=engine(),s=e.newState();
+ assert.equal(s.teams.length,20);
+ for(const club of s.teams){assert.ok(club.stadium?.name);assert.equal(club.stadium.capacity,5000);}
+ assert.equal(new Set(s.teams.map(c=>c.stadium.name)).size,18);
+});
+test("la sesión muestra la asistencia del estadio anfitrión aunque el usuario sea visitante",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.away===club.id);
+ assert.ok(g);
+ const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home);
+ assert.ok(Number.isInteger(session.attendance));assert.ok(session.attendance>0);
+ assert.ok(session.attendance<=home.stadium.capacity);
+ assert.equal(session.stadium,undefined);
+});
+test("el partido administrado avanza un lanzamiento y registra un boleto tras cuatro bolas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
+ const session=e.startGameSession(s,g),away=s.teams.find(t=>t.id===session.awayId),home=s.teams.find(t=>t.id===session.homeId);
+ const batterId=away.lineup[away.battingCursor||0],pitcherId=session.pitchingState[home.id].pitcherId;
+ session.pendingAtBat={batterId,pitcherId,outcome:"BB",pitches:["BALL","BALL","BALL","BALL"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ e.advanceGameSession(s);
+ assert.deepEqual(JSON.parse(JSON.stringify(session.lastPitchEvent)),{type:"BALL",balls:1,strikes:0,batterId,pitcherId});
+ assert.equal(session.gameBatting[batterId],undefined);
+ assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],1);
+ e.advanceGameSession(s);e.advanceGameSession(s);e.advanceGameSession(s);
+ assert.equal(session.lastPlay.outcome,"BB");
+ assert.equal(session.gameBatting[batterId].BB,1);
+ assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],4);
+ assert.equal(session.pendingAtBat,null);
+});
+test("dos fouls con dos strikes no producen el tercer strike",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
+ const session=e.startGameSession(s,g),away=s.teams.find(t=>t.id===session.awayId),home=s.teams.find(t=>t.id===session.homeId);
+ const batterId=away.lineup[away.battingCursor||0],pitcherId=session.pitchingState[home.id].pitcherId;
+ session.pendingAtBat={batterId,pitcherId,outcome:"1B",pitches:["STRIKE","STRIKE","FOUL","IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ e.advanceGameSession(s);e.advanceGameSession(s);e.advanceGameSession(s);
+ assert.equal(session.lastPitchEvent.strikes,2);
+ assert.equal(session.lastPlay,null);
+ e.advanceGameSession(s);
+ assert.equal(session.lastPlay.outcome,"1B");
+ assert.equal(session.gameBatting[batterId].H,1);
+});
 test("la política de precios limita las entradas y afecta la asistencia",()=>{
  const e=engine(),base=e.newState(),club=base.teams.find(t=>t.id===base.userTeamId),game=base.schedule[0].find(g=>g.home===club.id);
  const cheap=JSON.parse(JSON.stringify(base)),expensive=JSON.parse(JSON.stringify(base));
