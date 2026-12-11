@@ -344,3 +344,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Pruebas cubren orden temporal invertido, defensores distintos, secuencias inválidas y evidencia ausente.
 - CI #467 (pruebas) y #468 (documentación anterior) pasaron. CI para este endurecimiento aún pendiente.
 - Importante: las secuencias todavía son evidencia suministrada a la función; el motor no produce aún un registro cronológico de posesión/toque ni delimita la ventana legal de apelación. Por tanto, la función sigue siendo un validador puro y no habilita acciones de juego ni altera el resultado.
+
+
+### Corrección de pruebas de apelación — 2026-12-11
+- La CI #470 detectó una prueba antigua que aún enviaba los booleanos `ballControlled`/`baseTouched` después de que el validador pasó a exigir registros ordenados `ballControl`/`baseTouch`.
+- La prueba del tercer out se actualizó al nuevo contrato; no se relajó la validación del motor.
+- CI #470 queda registrada como fallida por incompatibilidad del fixture de prueba. CI #471 valida el contrato nuevo, pero la prueba de tercer out requiere este ajuste y se ejecutará otra vez.
