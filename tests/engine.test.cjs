@@ -1121,17 +1121,17 @@ test("el Juego de Estrellas convoca 25 por grupo y archiva participaciones y MVP
 
 test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s);
- assert.equal(fin.cash,2500000);assert.equal(fin.capacity,3000);assert.equal(fin.stadiumLevel,0);
+ assert.equal(fin.cash,2500000);assert.equal(fin.capacity,5000);assert.equal(fin.stadiumLevel,0);
  assert.equal(fin.academyLevel,0);assert.equal(fin.trainingLevel,0);
 });
 test("las mejoras cuestan dinero, tienen cinco niveles y amplían el estadio",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s);
  const first=e.facilityUpgrade(s,"stadium");
- assert.equal(first.level,1);assert.equal(first.capacity,4200);assert.equal(fin.cash,1300000);
+ assert.equal(first.level,1);assert.equal(first.capacity,6000);assert.equal(fin.cash,1300000);
  assert.throws(()=>{fin.cash=0;e.facilityUpgrade(s,"academy");},/Fondos insuficientes/);
  fin.cash=100000000;
  for(let i=1;i<5;i++)e.facilityUpgrade(s,"stadium");
- assert.equal(fin.stadiumLevel,5);assert.equal(fin.capacity,9000);
+ assert.equal(fin.stadiumLevel,5);assert.equal(fin.capacity,10000);
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/nivel máximo/);
 });
 test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
