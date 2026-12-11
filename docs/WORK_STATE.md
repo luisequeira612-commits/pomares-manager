@@ -52,7 +52,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
 4. Permitir sustituciones defensivas entre bateadores/eventos de juego; actualmente se realizan entre medias entradas.
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
-6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (27/27 pruebas; ejecución #145). Las pruebas nuevas de decisiones W/L están pendientes de CI.
+6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (29/29 pruebas; ejecución #150). Las pruebas de atribución W/L, elegibilidad del abridor y sustituciones defensivas están superadas en la ejecución #150 (29/29).
 7. Revisar desempates y playoffs con escenarios límite.
 
 ## Criterio de calidad
