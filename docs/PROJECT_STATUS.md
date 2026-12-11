@@ -324,3 +324,9 @@ Se añadió una prueba para los seis niveles de campo de entrenamiento. En un es
 - Esto evita que una tasa individual alta combinada con entrenamiento máximo convierta la mejora de todos los atributos en algo prácticamente automático. El entrenamiento conserva su ventaja relativa dentro de esos límites.
 - Se añadió una prueba determinista que comprueba que, incluso con nivel 5 y tasa individual 1.3, no todos los atributos de un jugador joven mejoran necesariamente en la misma temporada.
 - Pendiente validar la CI del motor y ambas actualizaciones documentales.
+
+
+### Corrección de fixture de prueba de desarrollo — 2026-12-11
+- La primera prueba de variación falló porque utilizaba el primer jugador del roster, que podía ser lanzador, y la secuencia determinista elegida no garantizaba una habilidad sin mejora.
+- Se corrigió el fixture para usar un bateador y atributos explícitos (contacto, poder, velocidad y defensa), con ID estable que produce al menos un atributo sin incremento en esa temporada.
+- El motor pasó su CI inicial (#606); las pruebas y documentación requieren revalidación tras corregir el fixture.
