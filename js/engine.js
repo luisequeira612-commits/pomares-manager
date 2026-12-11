@@ -261,7 +261,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(speed>=72&&Math.random()<.035){
     const stealBasesBefore=bases.map(p=>p?.id||null),stealOutsBefore=outs;
     const success=Math.random()<clamp(.68+(speed-72)*.006,.68,.9);
-    if(success){bases[stealFrom]=null;bases[stealFrom+1]=runner;if(target.track)stat(offense,runner.id,"SB");}
+    if(success){bases[stealFrom]=null;bases[stealFrom+1]=runner;if(target.track)stat(offense,runner.id,"SB");runnerPathEvents.push({runnerId:runner.id,fromBase:stealFrom+1,expectedBases:[stealFrom+2],basesTouched:[stealFrom+2],missedBases:[],toBase:stealFrom+2,scored:false});}
     else{bases[stealFrom]=null;recordOut(false,{runner,cause:"caught_stealing"});if(target.track)stat(offense,runner.id,"CS");}
     if(outs>=3){
      const stealBasesAfter=bases.map(p=>p?.id||null);
