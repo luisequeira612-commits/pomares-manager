@@ -863,8 +863,9 @@ function simulateRound(s){
   if(s.midseasonBreak&&!s.midseasonBreak.completed)return null;
   if(s.round>=s.schedule.length)return null;
   prepareRound(s);
-  const results=s.schedule[s.round].map(g=>play(s,g));
-  s.played[s.round]=results;s.round++;s.roundPrepared=false;if(s.round===36)startMidseasonBreak(s);
+  const games=s.schedule[s.round],results=games.map(g=>play(s,g));
+  s.played[s.round]=results;s.roundSessions=games.map((g,i)=>({homeId:g.home,awayId:g.away,homeRuns:results[i].homeRuns,awayRuns:results[i].awayRuns,inning:results[i].innings,game:g,result:results[i]}));
+  s.round++;s.roundPrepared=false;if(s.round===36)startMidseasonBreak(s);
   s.news.unshift("Serie "+results[0].series+", juego "+results[0].game+" completado.");
   s.news=s.news.slice(0,8);return results;
 }
