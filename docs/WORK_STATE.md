@@ -288,3 +288,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Una base tocada no puede figurar simultáneamente como omitida; las bases tocadas u omitidas deben pertenecer al recorrido esperado. Si un ID de corredor aparece en más de una ruta, la apelación se rechaza por ambigua.
 - `getBaseAppealCandidates` hereda estos controles y no expone candidatos procedentes de rutas malformadas. No se genera ninguna omisión nueva ni se modifica el estado del partido.
 - Se añadieron pruebas para duplicados, bases fuera de rango, contradicciones y rutas ambiguas. Ejecución local/CI pendiente; no declarar las pruebas aprobadas hasta obtener un resultado.
+
+### Robustez de entradas para candidatos de apelación — 2026-12-11
+- `getBaseAppealCandidates` ahora exige que la colección de recorridos sea un arreglo y descarta elementos nulos o de tipo inesperado sin lanzar excepciones.
+- Se añadió una prueba con jugadas ausentes, colecciones no iterables y elementos malformados; ninguno debe producir candidatos ni interrumpir el motor.
+- La protección no crea omisiones ni habilita apelaciones: `missedBases` debe seguir conteniendo una omisión verificada para que el validador acepte una acción.
+- Commits: `9dff18c` (motor), `02e49dc` (pruebas). CI pendiente de esta revisión.
