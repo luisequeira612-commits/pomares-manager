@@ -37,7 +37,8 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Prueba automatizada para sustitución, intercambio, tamaño de banca y validación de rol.
 - Se conectó selección de relevistas a partir de entradas avanzadas y carga estimada de pitcheos; la simulación estima 3–6 pitcheos por aparición al plato y usa umbrales de 85 para abridores y 30 para relevistas largos.
 - El cerrador puede entrar en novena con ventaja de tres carreras o menos.
-- Se registran apariciones de relevistas, aperturas, decisiones W/L y salvamentos cuando se conserva la ventaja.
+- Se registran apariciones de relevistas y aperturas. Las decisiones W/L ahora siguen el último cambio de ventaja: el lanzador del equipo ganador en ese momento puede recibir la victoria, y el lanzador que permitió la carrera de ventaja recibe la derrota. Si el abridor ganador no completó 15 outs, se asigna la victoria al primer relevista que registró outs.
+- Si el equipo pierde la ventaja y queda empatado, se invalida el candidato a salvamento; también se limpia si el relevista con el salvamento pendiente es retirado.
 - Se añadieron pruebas para verificar la selección de relevista/cerrador y el umbral de fatiga del abridor.
 - Se incorporaron errores defensivos: una jugada puede permitir que el bateador llegue a primera sin hit; se acredita E al defensor, no H al bateador.
 - Las carreras anotadas directamente por el error y las anotadas posteriormente por un corredor que llegó por error se registran como no limpias (UER), separadas de ER para calcular la ERA.
@@ -46,12 +47,12 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Commits recientes de esta mejora: `05bc8b4`, `042899d`, `059e52a`.
 
 ## Pendientes prioritarios
-1. Revisar decisiones de pitcher y salvamentos cuando se pierde y recupera la ventaja.
+1. Ampliar escenarios de decisiones W/L/SV y validar el candidato a salvamento en múltiples cambios de ventaja.
 2. Refinar la atribución oficial de carreras limpias/no limpias: la versión actual usa una aproximación explícita para carreras relacionadas con errores, no reconstruye todavía si la entrada habría terminado sin el error.
 3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
 4. Permitir sustituciones defensivas entre bateadores/eventos de juego; actualmente se realizan entre medias entradas.
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
-6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (27/27 pruebas; ejecución #145).
+6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (27/27 pruebas; ejecución #145). Las pruebas nuevas de decisiones W/L están pendientes de CI.
 7. Revisar desempates y playoffs con escenarios límite.
 
 ## Criterio de calidad
