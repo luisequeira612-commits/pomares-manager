@@ -1396,6 +1396,16 @@ test("los ingresos y gastos se registran tanto en juegos de local como de visita
  assert.ok(local.payroll>0&&visitante.payroll>0);
  assert.ok(local.upkeep>0&&visitante.upkeep>0);
 });
+test("la sesión conserva asistencia local y estadísticas de bateo por partido",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
+ assert.ok(g);
+ const session=e.startGameSession(s,g);
+ assert.ok(Number.isInteger(session.attendance));assert.ok(session.attendance>0);
+ assert.deepEqual(session.gameBatting,{});
+ for(let i=0;i<25&&!Object.keys(session.gameBatting).length;i++)e.advanceGameSession(s);
+ const line=Object.values(session.gameBatting)[0];
+ assert.ok(line);assert.ok(line.AB+line.BB>0);assert.ok(line.H>=0&&line.HR>=0);
+});
 test("la política de precios limita las entradas y afecta la asistencia",()=>{
  const e=engine(),base=e.newState(),club=base.teams.find(t=>t.id===base.userTeamId),game=base.schedule[0].find(g=>g.home===club.id);
  const cheap=JSON.parse(JSON.stringify(base)),expensive=JSON.parse(JSON.stringify(base));
