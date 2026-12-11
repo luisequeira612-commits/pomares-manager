@@ -447,9 +447,9 @@ function buyPlayer(state,playerId){
  const outgoing=buyer.players.find(p=>p.id===outgoingId),sellerIndex=seller.players.findIndex(p=>p.id===playerId),buyerIndex=buyer.players.findIndex(p=>p.id===outgoingId);
  seller.players[sellerIndex]=outgoing;buyer.players[buyerIndex]=incoming;
  const incomingStats=seller.playerStats[playerId]||{};const outgoingStats=buyer.playerStats[outgoingId]||{};
- delete seller.playerStats[playerId];delete buyer.playerStats[outgoingId];
- buyer.playerStats[playerId]=incomingStats;seller.playerStats[outgoingId]=outgoingStats;
- Object.assign(buyer,management(buyer.players));Object.assign(seller,management(seller.players));
+ const buyerStats={...buyer.playerStats};delete buyerStats[outgoingId];buyerStats[playerId]=incomingStats;
+ const sellerStats={...seller.playerStats};delete sellerStats[playerId];sellerStats[outgoingId]=outgoingStats;
+ Object.assign(buyer,management(buyer.players));Object.assign(seller,management(seller.players));buyer.playerStats=buyerStats;seller.playerStats=sellerStats;
  e.cash-=listing.price;e.lifetimeExpenses+=listing.price;
  state.news.unshift("Fichaje: "+incoming.name+" llega desde "+seller.name+" por "+listing.price.toLocaleString("es-NI")+" monedas. "+outgoing.name+" pasa al otro club.");
  save(state);return {player:incoming.name,from:seller.name,price:listing.price,replaced:outgoing.name,cash:e.cash};
