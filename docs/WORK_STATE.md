@@ -238,3 +238,12 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Las comparaciones verifican que las instalaciones desarrolladas aumentan el mantenimiento, que la nómina elevada incrementa el gasto salarial y reduce el beneficio frente al escenario estándar, y que el estadio ampliado no reduce la taquilla bajo las mismas condiciones de asistencia.
 - Esta matriz valida coherencia interna y sensibilidad del modelo; no demuestra todavía que los importes sean realistas para la economía del béisbol nicaragüense. El balance definitivo requiere probar partidas reales y ajustar precios, asistencia, patrocinios y costos según la experiencia de juego.
 - CI pendiente para la nueva matriz.
+
+
+### Trazabilidad de recorrido y bases tocadas — 2026-12-11
+- Cada evento de aparición al plato conserva ahora `runnerPathEvents`: ID del corredor, base de origen, secuencia de bases tocadas, base final (si no anotó) y si anotó.
+- Se registra el recorrido para fly de sacrificio, toque de sacrificio, sencillo, doble, triple y cuadrangular. Los recorridos distinguen, por ejemplo, al corredor de primera que avanza a tercera de quien completa el trayecto hasta home.
+- La traza complementa las instantáneas `basesBefore/basesAfter`; no las reemplaza y no modifica AVG, carreras, outs ni decisiones de pitcheo.
+- Se amplió la prueba de trazabilidad para validar IDs, secuencias de bases válidas (1.ª a home), coherencia entre llegada a home y carrera anotada, y base final de corredores que permanecen en circulación.
+- Alcance pendiente: todavía no se modela una apelación por base omitida ni el retocado obligatorio después de un elevado. La nueva traza proporciona la base de datos de jugada necesaria para implementar esas reglas sin inferirlas de las posiciones finales.
+- CI pendiente para esta revisión; no declarar aprobada la ampliación hasta que GitHub Actions ejecute la suite.
