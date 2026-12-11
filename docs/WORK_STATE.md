@@ -30,8 +30,8 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Corrección del relevo manual: la IA ya no reemplaza automáticamente al relevista que el usuario eligió (por ejemplo, no fuerza al cerrador al iniciar la novena si se seleccionó otro relevista). Se añadió prueba específica; CI #162 aprobó 33/33.
 - Validación defensiva adicional: el motor rechaza jugadores de posición usados como lanzadores y evita asignar un suplente que ya figura en otra posición defensiva. Se añadió cobertura automatizada para ambos casos.
 - Se añadió selector de abridor: permite escoger cualquiera de los cinco integrantes de la rotación para la próxima apertura, intercambiándolo con el turno que correspondía. No permite seleccionar relevistas como abridores.
-- El partido administrado ahora avanza jugada a jugada: cada avance resuelve como máximo una aparición al plato, mantiene outs, corredores y corredores no limpios entre eventos, y actualiza el marcador por carrera sin duplicar las líneas de anotación. Al llegar a tres outs se completa la media entrada y se reinicia el estado de bases.
-- GitHub Actions #171 aprobó 36/36 pruebas tras la transición a jugada a jugada; #174 y #175 aprobaron 39/39 pruebas después de añadir escenarios deterministas de robo exitoso, caught stealing como tercer out y walk-off por base por bolas con bases llenas. #178 aprobó 42/42 pruebas al cubrir avance múltiple, doble play y boleto con bases llenas.
+- El partido administrado ahora avanza jugada a jugada: cada avance resuelve como máximo una aparición al plato, mantiene outs, corredores y corredores no limpios entre eventos, y actualiza el marcador por carrera sin duplicar las líneas de anotación. Los outs pueden generar dobles plays; también se simulan fly de sacrificio (corredor en tercera) y toque de sacrificio (corredor aislado en primera). Al llegar a tres outs se completa la media entrada y se reinicia el estado de bases.
+- GitHub Actions #171 aprobó 36/36 pruebas tras la transición a jugada a jugada; #174 y #175 aprobaron 39/39 pruebas después de añadir escenarios deterministas de robo exitoso, caught stealing como tercer out y walk-off por base por bolas con bases llenas. #178 aprobó 42/42 pruebas al cubrir avance múltiple, doble play y boleto con bases llenas. #183 aprobó 44/44 pruebas tras incorporar fly de sacrificio y toque de sacrificio.
 - La pantalla muestra outs, ocupación y nombres de corredores, marcador y lanzador activo. El control principal ahora dice «Siguiente jugada».
 - Los cambios de lanzador y sustituciones defensivas pueden realizarse entre apariciones al plato; las elecciones manuales de relevista conservan prioridad sobre la automatización.
 - Entre medias entradas se puede introducir manualmente un relevista del bullpen del equipo controlado por el usuario; solo se permite cuando ese equipo está defendiendo y el relevista no ha participado.
@@ -52,7 +52,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Commits recientes de esta mejora: `05bc8b4`, `042899d`, `059e52a`.
 
 ## Pendientes prioritarios
-1. Ampliar escenarios de jugada a jugada: tercer out en bases, toques de sacrificio, fly de sacrificio y dobles plays con corredor en primera; validar visualmente en Android.
+1. Ampliar escenarios de jugada a jugada: tercer out en bases, toque con corredores en varias bases y fly de sacrificio con menos de dos outs; validar visualmente en Android.
 2. Ampliar escenarios de decisiones W/L/SV y validar el candidato a salvamento en múltiples cambios de ventaja.
 3. Refinar la atribución oficial de carreras limpias/no limpias: la versión actual usa una aproximación explícita para carreras relacionadas con errores, no reconstruye todavía si la entrada habría terminado sin el error.
 4. Afinar probabilidades de errores, hits, outs y dobles plays con muestras grandes y pruebas reproducibles.
