@@ -172,3 +172,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Rechaza la acción si el control ocurre después del toque, si los defensores difieren o si falta evidencia. Luego verifica que la base figure como omitida en la ruta del corredor.
 - Pruebas anteriores de la acción defensiva (CI #467) y documentación (CI #468) pasaron. Los nuevos commits están pendientes de CI.
 - Aún falta que el motor genere esos eventos y establezca la ventana reglamentaria. No se conecta a la UI ni se aplican outs/carreras.
+
+
+### Ajuste de pruebas tras endurecer el validador — 2026-12-11
+- CI #470 falló porque un test de tercer out conservaba el formato antiguo de evidencia booleana. Se actualizó el fixture para usar control y toque con secuencia y defensor.
+- No se modificó el motor para aceptar el formato obsoleto. Nueva CI pendiente.
