@@ -31,7 +31,8 @@ function render(){
  $("simulate-day").disabled=!g||!!session;
  $("advance-half").disabled=!session;
  if(session){const defending=session.half==="T"?team(session.homeId):team(session.awayId);const ps=session.pitchingState[defending.id];
-  $("game-session-status").textContent="Entrada "+session.inning+" · "+(session.half==="T"?"Alta":"Baja")+" · "+session.awayRuns+" – "+session.homeRuns+" · Lanzador: "+(defending.players.find(p=>p.id===ps.pitcherId)?.name||"—");
+  const hs=session.halfState||{outs:0,bases:[null,null,null]};const occupied=(hs.bases||[]).map((id,i)=>id?(i+1)+"B: "+(defending.players.find(p=>p.id===id)?.name||"corredor"):"").filter(Boolean).join(" · ")||"Bases vacías";
+  $("game-session-status").textContent="Entrada "+session.inning+" · "+(session.half==="T"?"Alta":"Baja")+" · "+session.awayRuns+" – "+session.homeRuns+" · Outs: "+hs.outs+" · "+occupied+" · Lanzador: "+(defending.players.find(p=>p.id===ps.pitcherId)?.name||"—");
   $("game-pitcher-select").innerHTML=defending.bullpen.filter(id=>!ps.used.includes(id)).map(id=>{const p=defending.players.find(x=>x.id===id);return p?'<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.position+'</option>':"";}).join("");
   $("relieve-pitcher").disabled=defending.id!==state.userTeamId||!defending.bullpen.some(id=>!ps.used.includes(id));
   const fieldPositions=["C","1B","2B","3B","SS","LF","CF","RF"],posSelect=$("game-defense-position"),playerSelect=$("game-defense-player");
@@ -71,7 +72,7 @@ function playGame(){
 function advanceHalf(){
  try{const result=PM_ENGINE.advanceGameSession(state);
   if(result.result){const games=state.schedule[state.round]||[];const rest=games.filter(g=>!(g.home===state.gameSession.homeId&&g.away===state.gameSession.awayId)).map(g=>PM_ENGINE.play(state,g));state.played[state.round].push(...rest);state.round++;$("game-result").textContent="Final ("+result.innings+" entradas): "+result.away+" "+result.awayRuns+" – "+result.homeRuns+" "+result.home+". Ganador: "+result.winner;}
-  else $("game-result").textContent="Media entrada completada. Marcador: "+result.awayRuns+" – "+result.homeRuns+". Puedes hacer un relevo antes de continuar.";
+  else $("game-result").textContent=result.halfCompleted?"Tres outs. Media entrada completada. Marcador: "+result.awayRuns+" – "+result.homeRuns+".":"Jugada resuelta"+(result.battersProcessed?" · aparición al plato":" · tercer out en las bases")+". Outs: "+result.outs+". Marcador: "+result.awayRuns+" – "+result.homeRuns+". Puedes hacer cambios antes de la próxima jugada.";
   render();
  }catch(err){$("game-result").textContent=err.message;}
 }
