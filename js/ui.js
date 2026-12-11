@@ -5,7 +5,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function next(){return(state.schedule[state.round]||[]).find(g=>g.home===state.userTeamId||g.away===state.userTeamId)||null;}
 function showPlayerProfile(playerId){
  const found=PM_ENGINE.findPlayer(state,playerId);if(!found)return;
- const p=found.player,c=found.team,bat=p.careerStats||{},history=(p.seasonHistory||[]).slice().reverse();
+ const p=found.player,c=found.team,current=found.active?(c.playerStats?.[p.id]||{}):{},bat={...(p.careerStats||{})};Object.keys(current).forEach(key=>bat[key]=(Number(bat[key])||0)+(Number(current[key])||0));const history=(p.seasonHistory||[]).concat(found.active?[{season:state.season,teamId:c.id,teamName:c.name,age:p.age,stats:current}]:[]).slice().reverse();
  const avg=PM_STATS.battingAverage(bat),era=PM_STATS.earnedRunAverage(bat);
  const batting=p.role==="position",pitching=p.role==="pitcher";
  const careerLine=batting?'<div class="profile-grid"><div><b>'+bat.G+'</b><small>JJ</small></div><div><b>'+bat.H+'</b><small>Hits</small></div><div><b>'+avg.toFixed(3)+'</b><small>AVG</small></div><div><b>'+bat.HR+'</b><small>HR</small></div><div><b>'+bat.RBI+'</b><small>RBI</small></div><div><b>'+bat.SB+'</b><small>BR</small></div><div><b>'+bat["2B"]+'</b><small>2B</small></div><div><b>'+bat["3B"]+'</b><small>3B</small></div><div><b>'+bat.BB+'</b><small>BB</small></div><div><b>'+bat.SO+'</b><small>SO</small></div></div>':'';
