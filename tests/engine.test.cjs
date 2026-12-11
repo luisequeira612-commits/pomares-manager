@@ -717,7 +717,7 @@ test("partido administrado: apelación sobre corredor de tercera no bloquea el t
  const runnerSecond=offense.players.find(p=>p.id===offense.lineup[1]);
  const runnerThird=offense.players.find(p=>p.id===offense.lineup[2]);
  session.halfState={outs:0,bases:[null,runnerSecond,runnerThird],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,.99,0];Math.random=()=>values.shift()??.99;
+ const original=Math.random;let values=[.99,.99,0,0,.99,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.completed,false);
  assert.equal(result.outs,2);
