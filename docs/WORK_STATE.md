@@ -519,3 +519,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se añadió una prueba comparativa de seis temporadas con dos copias equivalentes del mismo jugador joven: una sin mejora de instalaciones y otra con campo de entrenamiento nivel 5.
 - La prueba exige una ventaja acumulada del jugador entrenado y confirma que el OVR y los atributos no superan el potencial 99.
 - La prueba complementa la comprobación de una sola temporada; no cambia la fórmula del motor ni garantiza progresión a cualquier jugador. CI pendiente.
+
+
+### Aislamiento del entrenamiento por franquicia — 2026-12-11
+- Se añadió una prueba de seis temporadas que compara dos partidas equivalentes: solo una recibe entrenamiento nivel 5.
+- La prueba exige una media de OVR superior en el club controlado y confirma que las otras 19 franquicias conservan la misma media de OVR que en la partida sin mejora.
+- Para aislar el efecto, los jugadores iniciales reciben edad, potencial, tasa de desarrollo y atributos iguales, y se evita el retiro durante el periodo. CI pendiente.
