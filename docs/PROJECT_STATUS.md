@@ -387,3 +387,5 @@ La primera ejecución detectó un error en el fixture: las plantillas identifica
 
 ### Fichajes: reemplazo de la misma posición
 Cada fichaje exige un reemplazo de la misma posición y rol. Se prioriza un suplente; si no existe, se permite sustituir a otro jugador de esa posición dentro del roster. En fichajes desde agentes libres, el desplazado pasa a la lista de agentes libres; en traspasos entre clubes, pasa al club vendedor. El roster del equipo comprador conserva sus 25 jugadores. Se añadieron aserciones de posición exacta y continuidad de la lista de agentes libres; CI pendiente.
+
+La prueba de fichaje de academia se ajustó para comprobar la condición funcional (mismo rol y posición, suplente desplazado a agentes libres y tamaño estable de la lista), sin imponer un ID concreto de suplente cuando hay varios candidatos válidos. No se modificó el motor. CI pendiente.
