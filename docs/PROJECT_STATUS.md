@@ -187,3 +187,7 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Protección contra falsas apelaciones — 2026-12-11
 - Se agregó cobertura para garantizar que eventos estadísticos de fildeo y acciones de tag-up no se conviertan en candidatos de apelación sin una omisión explícita y verificada en la ruta del corredor.
 - La nueva prueba está pendiente de CI. El sistema continúa sin aplicar apelaciones al marcador ni mostrar controles de reclamación.
+
+### Corrección de prueba de regresión — 2026-12-11
+- CI #479 detectó un fixture contradictorio: declaraba la base como tocada y esperaba el motivo de rechazo por falta de omisión. La respuesta del motor (`base_was_touched`) fue correcta.
+- Se corrigió el fixture para que la base no aparezca entre las tocadas. El validador permanece estricto; nueva CI pendiente.
