@@ -390,12 +390,16 @@ Cada fichaje exige un reemplazo de la misma posición y rol. Se prioriza un supl
 
 La prueba de fichaje de academia se ajustó para comprobar la condición funcional (mismo rol y posición, suplente desplazado a agentes libres y tamaño estable de la lista), sin imponer un ID concreto de suplente cuando hay varios candidatos válidos. No se modificó el motor. CI pendiente.
 
-## Carrera de managers — especificación aprobada (2026-12-11)
-- Cada club tendrá un manager con identidad persistente, edad y estadísticas de carrera.
-- Los clubes podrán despedir a su manager durante la temporada por mala racha sostenida o incumplimiento de objetivos y contratar un sustituto inmediatamente. No se activará un despido automático por una derrota aislada.
-- Las ofertas para cambiar voluntariamente de club se resolverán entre temporadas/pretemporada; el despido durante la campaña es un mecanismo separado.
-- Historial vitalicio: partidos dirigidos, JG, JP, porcentaje de victorias y títulos nacionales. Se actualiza al terminar cada partido oficial y al coronar al campeón; exhibiciones no alteran las cifras.
-- Archivo permanente de managers activos, despedidos y retirados; récords de más victorias, derrotas y títulos, con empates y cifras calculadas desde los historiales.
-- Retiro individual entre 65 y 70 años, al cierre de temporada; reemplazo por un manager regen con identidad nueva. La trayectoria del retirado permanece disponible.
-- Salón de la Fama exclusivo para managers retirados que cumplan criterios meritocráticos transparentes basados en su carrera.
-- La implementación debe incluir migración de partidas antiguas, pruebas de despidos, conteo W/L, títulos, retiro, regeneración, empates en récords y conservación de historiales. No altera la ventana de fichajes de jugadores.
+## Sistema de managers — reglas acordadas (2026-12-11, criterio de despidos refinado)
+- Los despidos deben ser raros. No se despedirá a un manager por una derrota aislada ni por una mala racha breve.
+- **Evaluación principal en pretemporada:** al cerrar la campaña y antes de iniciar la siguiente, la directiva evalúa si el manager cumplió los objetivos definidos para el club. El incumplimiento puede provocar el despido antes de la nueva temporada.
+- **Despido excepcional durante la temporada:** solo se contempla cuando el equipo atraviesa una campaña desastrosa y presenta un récord extremadamente negativo. La evaluación debe considerar el balance de victorias/derrotas, el porcentaje de victorias, las expectativas/objetivos del club y el avance de temporada. No basta un récord apenas inferior a .500 ni una racha corta.
+- La evaluación debe incorporar umbrales conservadores y una probabilidad baja de despido incluso cuando se cumplan las condiciones, para que la sustitución no sea automática ni común. Los umbrales concretos se calibrarán con pruebas multitemporada antes de activarse.
+- Cuando se produce un despido, el club puede contratar un sustituto inmediatamente, incluso durante la temporada. Esto es una contratación de manager, no una operación del mercado de jugadores.
+- **Cambio voluntario de club:** sigue limitado al final de temporada/pretemporada mediante ofertas de otros equipos. No confundirlo con un despido: el manager despedido queda disponible para futuras ofertas, mientras que el manager que acepta otro puesto se marcha por decisión propia.
+- **Estadísticas vitalicias del manager:** partidos dirigidos, victorias, derrotas, porcentaje de victorias y campeonatos nacionales ganados. Se actualizarán al cerrar cada partido oficial, incluidos playoffs; los eventos de exhibición no contarán como partidos de liga. El título se acredita al manager que dirige al campeón cuando se gana la Gran Final.
+- **Archivo y Salón de la Fama de managers:** conservar todos los managers, activos, despedidos y retirados. El libro de récords tendrá al menos más victorias, más derrotas y más campeonatos; los empates deben mostrarse y los datos se derivarán de los historiales vitalicios, no de cifras inventadas.
+- **Retiro:** cada manager tendrá edad de retiro individual dentro de un rango variable de 65–70 años. Al alcanzar su edad, se retira al cierre de la temporada y el club recibe un manager regen con identidad nueva. No se borran las estadísticas ni los títulos del manager retirado.
+- **Hall of Fame:** los managers retirados que alcancen méritos sobresalientes podrán ser inducidos; los criterios deben ser transparentes y basados en victorias/títulos, no solo en edad. Los registros de la partida empiezan en cero y crecen únicamente con temporadas simuladas.
+- **Prioridad de implementación:** modelo persistente y migración; registro exacto de W/L y campeonatos; evaluación infrecuente de despidos y reemplazos; retiro/regens; líderes históricos y Salón de la Fama; interfaz y pruebas multitemporada.
+- El sistema de managers es independiente del mercado de jugadores: despedir o contratar un manager no abre ni amplía la ventana de fichajes de jugadores.
