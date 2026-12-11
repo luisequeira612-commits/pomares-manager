@@ -133,6 +133,7 @@ test("cada club inicia con alineación, banca, rotación y bullpen coherentes",(
   assert.ok(club.bullpen.every(id=>["RP","CP"].includes(club.players.find(p=>p.id===id).position)));
   assert.equal(Object.keys(club.playerStats).length,25);
   assert.ok(club.players.every(p=>club.playerStats[p.id].G===0));
+  assert.ok(club.players.every(p=>["PA","AB","H","2B","3B","HR","R","RBI","SB","BB","SO","IPouts","ER","SO_pitch"].every(k=>club.playerStats[p.id][k]===0)));
  }
 });
 
