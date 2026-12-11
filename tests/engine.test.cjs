@@ -15,6 +15,27 @@ function engine(){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("fatiga de lanzadores: la carga de pitcheos se acumula por jugador y se limita a 100",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],starter=club.players.find(p=>p.id===club.rotation[0]),reliever=club.players.find(p=>p.id===club.bullpen[0]);
+ e.applyPitchingWorkload([club],{[club.id]:{pitchesByPitcher:{[starter.id]:100,[reliever.id]:30}}});
+ assert.equal(starter.pitchingFatigue,42);
+ assert.equal(reliever.pitchingFatigue,12.6);
+ e.applyPitchingWorkload([club],{[club.id]:{pitchesByPitcher:{[starter.id]:1000}}});
+ assert.equal(starter.pitchingFatigue,100);
+});
+
+test("fatiga de lanzadores: recupera 18 puntos una sola vez por fecha y conserva valores antiguos",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],pitcher=club.players.find(p=>p.role==="pitcher");
+ pitcher.pitchingFatigue=50;
+ assert.equal(e.prepareRound(s),true);
+ assert.equal(pitcher.pitchingFatigue,32);
+ assert.equal(e.prepareRound(s),false);
+ assert.equal(pitcher.pitchingFatigue,32);
+ s.roundPrepared=false;
+ assert.equal(e.prepareRound(s),true);
+ assert.equal(pitcher.pitchingFatigue,14);
+});
+
 test("estrategias: cada equipo inicia equilibrado y los tres perfiles cambian decisiones reales",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  assert.equal(club.strategy,"balanced");
