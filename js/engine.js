@@ -565,7 +565,7 @@ function applyHomeGameFinance(state,home,away,result){
 }
 function prepareRound(state){
  if(state.roundPrepared)return false;
- state.teams.forEach(team=>team.players.filter(p=>p.role==="pitcher").forEach(p=>{p.pitchingFatigue=clamp((Number(p.pitchingFatigue)||0)-18,0,100);}));
+ state.teams.forEach(team=>team.players.filter(p=>p.role==="pitcher").forEach(p=>{p.pitchingFatigue=clamp((Number(p.pitchingFatigue)||0)-8,0,100);}));
  state.roundPrepared=true;return true;
 }
 function applyPitchingWorkload(teams,pitchingState){
@@ -574,7 +574,7 @@ function applyPitchingWorkload(teams,pitchingState){
 function play(state,g){
  const h=state.teams.find(t=>t.id===g.home),a=state.teams.find(t=>t.id===g.away);
  if(!h||!a||h.id===a.id)throw new Error("Enfrentamiento inválido");
- prepareRound(state);
+ if(Array.isArray(state.schedule))prepareRound(state);
  const track=state.trackStats!==false,appeared=new Set(),decisionState={homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null};
  const pitchingState={
   [h.id]:{pitcherId:activePitcher(h)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}},
@@ -590,7 +590,7 @@ function play(state,g){
   if(inning>=9&&hr!==ar)break;
   inning++;
  }
- applyPitchingWorkload([h,a],pitchingState);
+ if(track)applyPitchingWorkload([h,a],pitchingState);
  h.runsFor+=hr;h.runsAgainst+=ar;a.runsFor+=ar;a.runsAgainst+=hr;
  if(hr>ar){h.wins++;a.losses++;awardPitchingDecisions(h,a,pitchingState,decisionState,track);}
  else{a.wins++;h.losses++;awardPitchingDecisions(a,h,pitchingState,decisionState,track);}
