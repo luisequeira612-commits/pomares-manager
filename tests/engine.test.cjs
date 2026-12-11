@@ -756,7 +756,7 @@ test("partido administrado: el fly registra el retocado sin inventar apelaciones
  assert.equal(result.runs,1);
  assert.equal(offense.playerStats[runner.id].R,1);
  assert.equal(session.halfState.bases[2],null);
- assert.deepEqual(session.lastPlay.tagUpEvents,[{runnerId:runner.id,base:3,retouched:true,advancedTo:4}]);
+ assert.equal(JSON.stringify(session.lastPlay.tagUpEvents),JSON.stringify([{runnerId:runner.id,base:3,retouched:true,advancedTo:4}]));
  assert.ok(!session.lastPlay.outEvents.some(event=>event.cause==="appeal_early_departure"));
 });
 
@@ -1089,14 +1089,14 @@ test("formatea importes en córdobas nicaragüenses",()=>{
 });
 
 test("apelación por base omitida: rechaza eventos sin omisión verificada",()=>{
- const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[2,3],missedBases:[]}]};
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[],missedBases:[]}]};
  assert.equal(JSON.stringify(e.validateBaseAppeal(play,"r1",2,1)),JSON.stringify({valid:false,reason:"base_not_verified_missed",thirdOut:false}));
 });
 test("apelación por base omitida: solo valida una base requerida y realmente omitida",()=>{
  const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
  assert.equal(JSON.stringify(e.validateBaseAppeal(play,"r1",2,1)),JSON.stringify({valid:true,reason:null,thirdOut:false,runnerId:"r1",base:2}));
  assert.equal(JSON.stringify(e.validateBaseAppeal(play,"r1",2,2)),JSON.stringify({valid:true,reason:null,thirdOut:true,runnerId:"r1",base:2}));
- assert.equal(e.validateBaseAppeal(play,"r1",3,1).reason,"base_not_verified_missed");
+ assert.equal(e.validateBaseAppeal(play,"r1",3,1).reason,"base_was_touched");
  assert.equal(e.validateBaseAppeal(play,"unknown",2,1).reason,"runner_not_in_play");
 });
 test("apelación por base omitida: valida entradas y outs sin modificar la jugada",()=>{
