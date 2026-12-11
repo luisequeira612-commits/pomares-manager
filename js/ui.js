@@ -32,7 +32,7 @@ function render(){
  if(session){const defending=session.half==="T"?team(session.homeId):team(session.awayId);const ps=session.pitchingState[defending.id];
   $("game-session-status").textContent="Entrada "+session.inning+" · "+(session.half==="T"?"Alta":"Baja")+" · "+session.awayRuns+" – "+session.homeRuns+" · Lanzador: "+(defending.players.find(p=>p.id===ps.pitcherId)?.name||"—");
   $("game-pitcher-select").innerHTML=defending.bullpen.filter(id=>!ps.used.includes(id)).map(id=>{const p=defending.players.find(x=>x.id===id);return p?'<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.position+'</option>':"";}).join("");
-  $("relieve-pitcher").disabled=!defending.bullpen.some(id=>!ps.used.includes(id));
+  $("relieve-pitcher").disabled=defending.id!==state.userTeamId||!defending.bullpen.some(id=>!ps.used.includes(id));
  }else{$("game-session-status").textContent="No hay partido en curso.";$("game-pitcher-select").innerHTML="";$("relieve-pitcher").disabled=true;}
  const m=me(),table=PM_ENGINE.standings(state),n=m.wins+m.losses;
  const players=m.players||[];
