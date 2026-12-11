@@ -409,3 +409,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La selección reutiliza el valor aleatorio ya empleado para determinar el resultado del bateador; no consume aleatoriedad adicional ni desplaza decisiones posteriores.
 - El evento documenta que un defensor fildeó el rodado, pero no pretende simular trayectoria, transferencia, tiro ni atribuciones completas de asistencia/putout. No habilita apelaciones.
 - Se amplió la prueba de clasificación de batazos para exigir un evento de rodado fildeado en outs por ground. Validación CI pendiente.
+
+
+### Coherencia entre rodado fildeado y putout — 2026-12-11
+- El mismo defensor que figura en `ground_ball_fielded` ahora se pasa a `recordOut` como `fielderId` y `position`, por lo que el registro estadístico de `putout` coincide con la acción defensiva registrada.
+- La prueba de clasificación de batazos ahora comprueba esa coincidencia para rodados, igual que ya lo hacía para elevados.
+- No se agregan asistencias ficticias ni se altera el número de outs. Validación CI pendiente.
