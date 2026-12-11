@@ -28,7 +28,7 @@ function render(){
  const m=me(),table=PM_ENGINE.standings(state),n=m.wins+m.losses;
  const players=m.players||[];
  const byId=Object.fromEntries(players.map(p=>[p.id,p]));
- $("lineup").innerHTML=(m.lineup||[]).map((id,i)=>{const p=byId[id];return p?"<tr><td>"+(i+1)+"</td><td>"+esc(p.name)+"</td><td>"+p.position+"</td><td>"+p.overall+"</td></tr>":"";}).join("");
+ $("lineup").innerHTML=(m.lineup||[]).map((id,i)=>{const p=byId[id];const options=players.filter(x=>x.role==="position").map(x=>'<option value="'+esc(x.id)+'" '+(x.id===id?"selected":"")+'>'+esc(x.name)+' · '+x.position+'</option>').join("");return p?"<tr><td>"+(i+1)+"</td><td><select class=\"lineup-choice\" data-slot=\""+i+"\">"+options+"</select></td><td>"+p.position+"</td><td>"+p.overall+"</td></tr>":"";}).join("");
  $("rotation").innerHTML=(m.rotation||[]).map((id,i)=>{const p=byId[id];return p?"<li>"+(i+1)+". "+esc(p.name)+" <small>"+p.overall+" OVR</small></li>":"";}).join("");
  $("bullpen").innerHTML=(m.bullpen||[]).map(id=>{const p=byId[id];return p?"<li>"+esc(p.name)+" · "+p.position+" <small>"+p.overall+" OVR</small></li>":"";}).join("");
  $("bench").textContent=(m.bench||[]).map(id=>byId[id]?.name||"").filter(Boolean).join(", ");
@@ -50,6 +50,7 @@ function playGame(){
  state.news=state.news.slice(0,8);
  $("game-result").textContent="Final ("+result.innings+" entradas): "+result.away+" "+result.awayRuns+" – "+result.homeRuns+" "+result.home+". Ganador: "+result.winner;render();
 }
+$("lineup").addEventListener("change",e=>{const control=e.target.closest(".lineup-choice");if(!control)return;try{PM_ENGINE.setLineupSlot(me(),Number(control.dataset.slot),control.value);state.news.unshift("Alineación actualizada: "+me().players.find(p=>p.id===control.value).name+" ocupa el puesto "+(Number(control.dataset.slot)+1)+".");state.news=state.news.slice(0,8);render();}catch(err){$("game-result").textContent=err.message;render();}});
 $("play-game").addEventListener("click",playGame);
 $("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});
 $("team-select").addEventListener("change",e=>{state.userTeamId=e.target.value;render();});
