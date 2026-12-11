@@ -23,9 +23,9 @@ function newState(){
 }
 
 function halfInning(offense,defense,homeRuns,awayRuns,inning,half,walkOffAllowed){
-  let outs=0,runs=0,pa=0;
+  let outs=0,runs=0;
   const bases=[null,null,null];
-  while(outs<3 && pa++<30){
+  while(outs<3){
     const edge=clamp((offense.strength-defense.strength)*0.0015,-0.025,0.025);
     const x=Math.random();
     if(x<0.665-edge){outs++;continue;}
