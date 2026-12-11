@@ -820,12 +820,19 @@ function load(){
   return null;
 }
 function validateBaseAppeal(play,runnerId,base,outs){
- const path=(play?.runnerPathEvents||[]).find(item=>item.runnerId===runnerId);
- if(!path)return {valid:false,reason:"runner_not_in_play",thirdOut:false};
+ const paths=Array.isArray(play?.runnerPathEvents)?play.runnerPathEvents:[];
+ const matches=paths.filter(item=>item?.runnerId===runnerId);
+ if(!matches.length)return {valid:false,reason:"runner_not_in_play",thirdOut:false};
+ if(matches.length!==1)return {valid:false,reason:"ambiguous_runner_path",thirdOut:false};
+ const path=matches[0];
  if(!Number.isInteger(base)||base<1||base>3)return {valid:false,reason:"invalid_base",thirdOut:false};
  if(!Number.isInteger(outs)||outs<0||outs>2)return {valid:false,reason:"invalid_out_count",thirdOut:false};
- if(!Array.isArray(path.expectedBases)||!path.expectedBases.includes(base))return {valid:false,reason:"base_not_required",thirdOut:false};
- if(!Array.isArray(path.basesTouched)||!Array.isArray(path.missedBases))return {valid:false,reason:"incomplete_path_data",thirdOut:false};
+ if(!Array.isArray(path.expectedBases)||!Array.isArray(path.basesTouched)||!Array.isArray(path.missedBases))return {valid:false,reason:"incomplete_path_data",thirdOut:false};
+ const validBases=values=>values.every(value=>Number.isInteger(value)&&value>=1&&value<=3);
+ const unique=values=>new Set(values).size===values.length;
+ if(!validBases(path.expectedBases)||!validBases(path.basesTouched)||!validBases(path.missedBases)||!unique(path.expectedBases)||!unique(path.basesTouched)||!unique(path.missedBases))return {valid:false,reason:"inconsistent_path_data",thirdOut:false};
+ if(path.basesTouched.some(value=>!path.expectedBases.includes(value))||path.missedBases.some(value=>!path.expectedBases.includes(value))||path.missedBases.some(value=>path.basesTouched.includes(value)))return {valid:false,reason:"inconsistent_path_data",thirdOut:false};
+ if(!path.expectedBases.includes(base))return {valid:false,reason:"base_not_required",thirdOut:false};
  if(path.basesTouched.includes(base))return {valid:false,reason:"base_was_touched",thirdOut:false};
  if(!path.missedBases.includes(base))return {valid:false,reason:"base_not_verified_missed",thirdOut:false};
  return {valid:true,reason:null,thirdOut:outs===2,runnerId,base};
