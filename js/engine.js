@@ -859,7 +859,7 @@ function derbyAction(state,action){
 }
 function checkMidseasonBreak(state){return startMidseasonBreak(state);}
 function simulateRound(s){
-  if(s.roundSessions?.some(session=>!session.result))throw new Error("Termina la jornada en curso antes de simular otra fecha");
+  if(s.roundSessions?.some(session=>!session.result)||s.gameSession&&!s.gameSession.result&&!s.roundSessions?.length)throw new Error("Termina la jornada en curso antes de simular otra fecha");
   if(s.midseasonBreak&&!s.midseasonBreak.completed)return null;
   if(s.round>=s.schedule.length)return null;
   prepareRound(s);
