@@ -6,8 +6,8 @@ function finishDerby(e,s){const counts={};const original=Math.random;try{Math.ra
 function finishMidseason(e,s){finishDerby(e,s);let call=0;const original=Math.random;Math.random=()=> (++call%2?0.1:0.9);try{e.simulateAllStarGame(s);}finally{Math.random=original;}}
 function simulateFullSeason(e,s){while(s.round<76){if(s.round===36&&!s.midseasonBreak?.completed)finishMidseason(e,s);const result=e.simulateRound(s);if(!result)throw new Error("La temporada quedó detenida sin evento pendiente");}}
 function simulateFullSeasonWithSeed(e,s,seed=123456789){const original=Math.random;let state=seed>>>0;Math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};try{simulateFullSeason(e,s);}finally{Math.random=original;}}
-function engine(){
-  const context={PM_DATA:null,window:{},localStorage:{getItem(){return null},setItem(){}},console,Math};
+function engine(storage={getItem(){return null},setItem(){}}){
+  const context={PM_DATA:null,window:{},localStorage:storage,console,Math};
   vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
   context.PM_DATA=context.window.PM_DATA;
   vm.runInNewContext(fs.readFileSync("js/rosters.js","utf8"),context);
@@ -1453,6 +1453,18 @@ test("la ampliación conserva el aforo base de un estadio superior a 5,000 y el 
  assert.equal(upgrade.capacity,16000);
  assert.equal(boer.stadium.capacity,16000);
  assert.equal(dantos.stadium.capacity,16000);
+});
+test("las partidas guardadas antiguas migran los estadios sin perder el nivel de ampliación",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState();
+ s.userTeamId="club-boer";s.economy.stadiumLevel=2;
+ s.teams.forEach(c=>{delete c.stadiumId;c.stadium={name:"Estadio antiguo",capacity:5000};});
+ e.save(s);
+ const loaded=e.load(),boer=loaded.teams.find(c=>c.id==="club-boer"),dantos=loaded.teams.find(c=>c.id==="club-dantos");
+ assert.equal(boer.stadium.name,"Estadio Nacional Soberanía");
+ assert.equal(boer.stadium.capacity,17000);
+ assert.strictEqual(boer.stadium,dantos.stadium);
+ assert.equal(loaded.teams.find(c=>c.id==="club-carazo").stadium.capacity,12000);
 });
 test("la sesión muestra la asistencia del estadio anfitrión aunque el usuario sea visitante",()=>{
  const e=engine(),s=e.newState();s.userTeamId=s.schedule[0][0].away;const club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.away===club.id);
