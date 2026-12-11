@@ -190,7 +190,7 @@ test("un partido acredita estadísticas reales de bateo y pitcheo sin duplicar j
   assert.ok(bat.every(x=>x.G<=1));
   assert.ok(pit.every(x=>x.G<=1));
   assert.equal(total(pit,"W")+total(pit,"L"),1);
- });
+ }
 });
 test("los partidos de playoffs no contaminan las estadísticas de temporada regular",()=>{
  const e=engine(),s=e.newState();s.round=76;
