@@ -670,20 +670,19 @@ La auditoría del código actual de `feat/playable-foundation` evita duplicar si
 - Prensa/noticias básica: existe una bitácora de eventos para resultados, playoffs, fichajes, contratos, mejoras y eventos de mitad de temporada. Falta convertirla en un sistema periodístico más rico, con noticias contextualizadas y generadas solo desde hechos registrados.
 
 **Parcial; ampliar sobre la base existente:**
-- Rotación de lanzadores: la rotación, bullpen, abridor manual y decisiones de relevo están presentes. No se ha identificado un sistema completo de descanso/fatiga acumulada entre partidos ni consecuencias de carga a largo plazo; esa es la ampliación pendiente.
+- Rotación de lanzadores: la rotación, bullpen, abridor manual y decisiones de relevo están presentes. Se añadió fatiga acumulada por pitcheos y recuperación entre fechas; falta calibrar los coeficientes con temporadas simuladas y comprobar el equilibrio entre abridores y relevistas.
 - Asistencia y popularidad: la asistencia y sus efectos financieros ya existen, pero la popularidad del club/afición no aparece como atributo persistente y evolutivo independiente. Ampliar solo esa capa si se necesita.
 - Mejoras del estadio: aforo y niveles de estadio ya existen; iluminación, marcador, graderías y comodidad no aparecen como módulos diferenciados. Priorizar ampliaciones con beneficios jugables claros, no cosméticos redundantes.
 - Récords históricos dinámicos: ya existe libro de marcas para jugadores/equipos y estadísticas de carrera; revisar faltantes tras completar el archivo de managers y las categorías de récords específicas.
 
 **Pendiente de implementar:**
-- Estrategias de juego (agresiva, equilibrada y conservadora) con efectos reales y comprobables en decisiones de partido.
 - Lesiones, recuperación y rehabilitación.
 - Expectativas de la directiva por club y evaluación de objetivos, coordinadas con la política de despido de managers ya acordada.
 - Rivalidades históricas y estadísticas acumuladas de enfrentamientos entre clubes.
 - Museo del equipo como interfaz/archivo histórico que reúna leyendas, títulos, managers y temporadas; reutilizar los archivos existentes.
 - Prensa ampliada, más allá de la bitácora actual.
 
-**Orden técnico recomendado:** 1) terminar la auditoría de managers y sus récords; 2) diseñar e implementar estrategias de juego en un módulo pequeño con pruebas deterministas; 3) carga/fatiga y rotación; 4) lesiones; 5) expectativas de directiva; 6) rivalidades; 7) popularidad y ampliaciones económicas/estadio; 8) prensa ampliada y museo. Premios, Juego de Estrellas, alineaciones, base financiera y mejoras actuales se consideran reutilizables.
+**Orden técnico recomendado:** 1) terminar la auditoría de managers y sus récords; 2) calibrar estrategias y fatiga/rotación con simulaciones; 3) lesiones; 5) expectativas de directiva; 6) rivalidades; 7) popularidad y ampliaciones económicas/estadio; 8) prensa ampliada y museo. Premios, Juego de Estrellas, alineaciones, base financiera y mejoras actuales se consideran reutilizables.
 
 **Restricciones vigentes:** no implementar retiro de números ni scouting avanzado; tampoco roles/especialidades, personalidades, mentoría o equipos de desarrollo. No añadir sistemas aprobados que ya funcionan sin identificar primero el hueco concreto. Mantener cambios pequeños, pruebas automatizadas y documentación.
 
@@ -698,3 +697,18 @@ Se incorporó una primera versión funcional de estrategias por equipo, conserva
 La estrategia se selecciona desde la sección de alineación del club y se aplica tanto a partidos simulados como a partidos jugados por medias entradas. Se bloquea el cambio mientras hay un partido en curso. Los equipos nuevos comienzan en equilibrada y las partidas antiguas usan equilibrada como valor predeterminado. Se añadieron pruebas para perfiles, valor inicial y validación de selección.
 
 Esta es una primera capa táctica: no altera atributos, ratings ni resultados por una bonificación global arbitraria; modifica decisiones concretas del juego. Pendiente: comprobar calibración con simulaciones y ampliar más adelante a decisiones defensivas y de bullpen, sin sobrecargar esta primera versión.
+
+
+## Fatiga acumulada de lanzadores — 2026-12-11
+
+- Cada aparición al plato estima entre 3 y 6 pitcheos; el motor conserva el conteo separado por lanzador, incluso después de un relevo. Es una estimación de simulación, no un conteo lanzamiento por lanzamiento.
+- Al terminar el partido, la carga se convierte en fatiga persistente individual (0–100). La fatiga reduce gradualmente control, velocidad y movimiento efectivos; no modifica permanentemente los atributos base ni el OVR.
+- Al comenzar una nueva fecha, los lanzadores recuperan 18 puntos de fatiga. La preparación de la fecha queda marcada para evitar aplicar la recuperación varias veces cuando se simulan los diez partidos o se administra uno y se simulan los otros nueve.
+- Un abridor con fatiga de 70/100 o más puede ser sustituido automáticamente por un relevista disponible si el manager no ha fijado manualmente el lanzador.
+- La interfaz del partido muestra la fatiga del lanzador activo. Los guardados antiguos reciben fatiga 0 y conservan compatibilidad.
+- Se añadieron pruebas de acumulación individual, límite máximo y recuperación idempotente por fecha. Pendiente: verificar CI y calibrar el ritmo de recuperación/carga con simulaciones de temporadas completas.
+
+## Marcadores de los otros partidos durante el encuentro — siguiente mejora
+
+- El motor actual simula los otros nueve juegos de la fecha al terminar el partido administrado. Todavía no existe avance sincronizado ni un panel de marcadores en directo.
+- Diseño propuesto: conservar una sesión por cada juego de la fecha, avanzar una jugada en cada uno al pulsar «Siguiente jugada», mantener los encuentros finalizados visibles y cerrar la fecha solo cuando los diez hayan terminado. Implementar después de validar la fatiga para no mezclar dos cambios grandes del motor.
