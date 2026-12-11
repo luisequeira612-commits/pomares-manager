@@ -182,7 +182,12 @@ function newSeason(state){
    const keys=Object.keys(prospect.attributes),offsets=[-2,-1,1,2],rotation=index%keys.length;
    prospect.attributes=Object.fromEntries(keys.map((key,keyIndex)=>[key,clamp(targetOverall+offsets[(keyIndex+rotation)%keys.length],0,100)]));
    prospect.overall=Math.round(Object.values(prospect.attributes).reduce((sum,value)=>sum+value,0)/keys.length);
-   prospect.potential=clamp(prospect.overall+8+Math.floor(Math.random()*15)+academyLevel*2,prospect.overall,100);
+   const potentialRoll=Math.random();
+   let generatedPotential;
+   if(potentialRoll<.02+academyLevel*.025)generatedPotential=90+Math.floor(Math.random()*11);
+   else if(potentialRoll<.15+academyLevel*.04)generatedPotential=75+Math.floor(Math.random()*15);
+   else generatedPotential=50+Math.floor(Math.random()*21);
+   prospect.potential=clamp(Math.max(prospect.overall,generatedPotential),prospect.overall,100);
    prospect.developmentRate=clamp(.9+academyLevel*.07+Math.random()*.2,.7,1.7);
    careerReady(prospect);state.freeAgents.push(prospect);
   });
