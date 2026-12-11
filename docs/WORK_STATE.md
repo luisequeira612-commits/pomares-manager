@@ -299,3 +299,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se corrigió `tracePath`: `expectedBases` y `basesTouched` representan únicamente primera, segunda y tercera; cruzar home se conserva por separado mediante `scored` y `toBase`.
 - Las rutas de corredores que anotan ya no registran home como una cuarta base apelable. Esto permite que el validador estricto procese recorridos normales sin confundir el plato con una almohadilla.
 - Se actualizaron pruebas de rutas anotadoras y de robo. El cambio no altera carreras, outs ni estadísticas; solo normaliza la traza. CI pendiente.
+
+
+### Corrección de prueba cross-realm para robo exitoso — 2026-12-11
+- CI del commit `03c2bd4` ejecutó 94 pruebas: 93 pasaron y una falló porque el test comparaba directamente un objeto creado dentro del contexto VM con un objeto del contexto Node.
+- Se cambió esa aserción a comparación JSON, siguiendo el patrón usado en otras pruebas cross-realm. No se modificó la lógica del robo ni del recorrido.
+- Commit de la prueba: `5b3008a`. CI de esta corrección pendiente.
