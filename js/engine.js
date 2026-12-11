@@ -607,9 +607,9 @@ function ensureFielding(team){
  team.removedPlayers=team.removedPlayers||[];
 }
 function startGameSession(state,g){
- prepareRound(state);
  if(state.midseasonBreak&&!state.midseasonBreak.completed)throw new Error("Completa el Festival de Cuadrangulares y el Juego de Estrellas antes de reanudar la liga");
  if(state.gameSession&&!state.gameSession.result)throw new Error("Ya hay un partido en curso");
+ prepareRound(state);
  const home=state.teams.find(t=>t.id===g.home),away=state.teams.find(t=>t.id===g.away);
  if(!home||!away||home.id===away.id)throw new Error("Enfrentamiento inválido");
  ensureFielding(home);ensureFielding(away);
