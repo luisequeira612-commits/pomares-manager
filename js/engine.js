@@ -72,7 +72,7 @@ function batterAt(team){
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  let outs=0,runs=0;const bases=[null,null,null],pitcher=activePitcher(defense);
  const pitcherId=pitcher?.id;
- if(pitcherId&&target.track){stat(defense,pitcherId,"G");if(inning===1&&half==="T")stat(defense,pitcherId,"GS");}
+ if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(inning===1)stat(defense,pitcherId,"GS");}
  const score=(runner,batter,rbi=true)=>{
   runs++;if(target.track&&runner)stat(offense,runner.id,"R");
   if(target.track&&batter&&rbi)stat(offense,batter.id,"RBI");
@@ -84,7 +84,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  };
  while(outs<3){
   const batter=batterAt(offense),bs=batter?.attributes||{},ps=pitcher?.attributes||{};
-  if(target.track&&batter){stat(offense,batter.id,"PA");stat(offense,batter.id,"G");}
+  if(target.track&&batter){stat(offense,batter.id,"PA");if(!target.appeared.has(batter.id)){target.appeared.add(batter.id);stat(offense,batter.id,"G");}}
   const contact=(bs.contact||60),power=(bs.power||60),control=(ps.control||60),velocity=(ps.velocity||60),movement=(ps.movement||60);
   const walk=clamp(.075+(65-control)*.0007,.035,.12);
   const strike=clamp(.19+(velocity-65)*.001+(movement-65)*.0007-(contact-65)*.0008,.12,.31);
@@ -125,7 +125,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(outcome==="3B"&&target.track)stat(offense,batter.id,"3B");
    if(outcome==="HR"){
     for(const runner of bases)if(runner)score(runner,batter);
-    score(batter,batter,false);bases[0]=bases[1]=bases[2]=null;
+    score(batter,batter,true);bases[0]=bases[1]=bases[2]=null;
    }else if(outcome==="3B"){
     for(const runner of bases)if(runner)score(runner,batter);
     bases[0]=null;bases[1]=null;bases[2]=batter;
@@ -160,12 +160,12 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
 function play(state,g){
  const h=state.teams.find(t=>t.id===g.home),a=state.teams.find(t=>t.id===g.away);
  if(!h||!a||h.id===a.id)throw new Error("Enfrentamiento inválido");
- const track=state.trackStats!==false;
+ const track=state.trackStats!==false,appeared=new Set();
  const hp=activePitcher(h),ap=activePitcher(a);
  if(track){if(hp)stat(h,hp.id,"G");if(ap)stat(a,ap.id,"G");}
  let hr=0,ar=0,inning=1;const linescore=[];
  while(true){
-  const awayInning=halfInning(a,h,inning,"T",false,{track,homeRuns:hr,awayRuns:ar});ar+=awayInning;
+  const awayInning=halfInning(a,h,inning,"T",false,{track,appeared,homeRuns:hr,awayRuns:ar});ar+=awayInning;
   let homeInning=0;
   if(!(inning>=9&&hr>ar))homeInning=halfInning(h,a,inning,"B",inning>=9,{track,homeRuns:hr,awayRuns:ar});
   hr+=homeInning;linescore.push({inning,away:awayInning,home:homeInning});
