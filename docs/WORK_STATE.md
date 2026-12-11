@@ -1,0 +1,46 @@
+# Estado de trabajo — Pomares Manager
+
+Última actualización: 2026-12-11
+
+## Proyecto
+Simulador y juego de gestión del Campeonato Germán Pomares de Nicaragua, pensado primero para navegador móvil y Android.
+
+## Reglas de liga acordadas
+- 20 franquicias, dos grupos de diez.
+- Bóer separado de Dantos; Caribe Sur separado de Caribe Norte; Las Minas separado de Zelaya Central.
+- Grupo A: Boaco, Bóer, Caribe Sur, Chontales, Estelí, Granada, Jinotega, Las Minas, Masaya y Rivas.
+- Grupo B: Carazo, Caribe Norte, Chinandega, Dantos, León, Madriz, Matagalpa, Nueva Segovia, Río San Juan y Zelaya Central.
+- Temporada de diseño: 76 partidos por club, 19 series de cuatro contra cada rival, dos en casa y dos fuera.
+- Playoffs: seis clasificados; Wild Card al mejor de 3, semifinales al mejor de 5 y final al mejor de 7.
+- Las Minas debe reflejar la diversidad onomástica del Triángulo Minero (incluyendo apellidos miskitos, creoles y de otras comunidades) con respeto y sin asignar identidad étnica por apellido.
+
+## Estado técnico en PR #1
+Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta completar revisión funcional y móvil.
+
+- Interfaz responsive en español.
+- 20 clubes y 500 jugadores ficticios; 25 por club.
+- Alineación de nueve, banca de cinco, rotación de cinco abridores y bullpen de seis.
+- Calendario, tabla, playoffs y guardado local.
+- Simulación de partidos con entradas extras y walk-off.
+- Estadísticas individuales y colectivas: AVG, hits, dobles, triples, HR, robos, RBI, carreras, BB, SO, TB, IP, ERA, ER, hits permitidos, HR permitidos, BB permitidos, ponches de lanzador, W/L y SV.
+- Líderes de liga, estadísticas por club y libro de récords históricos.
+- Estadísticas de postemporada aisladas de temporada regular.
+
+## Avance más reciente
+- Se conectó selección de relevistas a partir de entradas avanzadas/fatiga estimada.
+- El cerrador puede entrar en novena con ventaja de tres carreras o menos.
+- Se registran apariciones de relevistas, aperturas, decisiones W/L y salvamentos cuando se conserva la ventaja.
+- Se añadieron pruebas para verificar la selección de relevista y cerrador.
+- Commits recientes de esta mejora: `05bc8b4`, `042899d`, `059e52a`.
+
+## Pendientes prioritarios
+1. Revisar decisiones de pitcher, salvamentos y situaciones de ventaja perdida/recuperada para evitar acreditaciones incorrectas.
+2. Incorporar errores defensivos y separar carreras limpias/no limpias.
+3. Afinar probabilidades y equilibrio estadístico con muestras grandes y pruebas reproducibles.
+4. Completar edición del orden al bate y cambios entre titulares y banca.
+5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
+6. Verificar que las pruebas de CI se ejecuten desde la rama base y validar el flujo visual en Android.
+7. Revisar desempates y playoffs con escenarios límite.
+
+## Criterio de calidad
+No presentar estadísticas como definitivas si no derivan de eventos del partido. No etiquetar la distribución, ratings ni plantillas ficticias como datos oficiales. Mantener la PR en borrador hasta que las pruebas y la experiencia móvil estén revisadas.
