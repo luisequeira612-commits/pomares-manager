@@ -345,6 +345,7 @@ function setLineupSlot(team,slot,playerId){
  if(!team||!Number.isInteger(slot)||slot<0||slot>=9)throw new Error("Puesto de alineación inválido");
  const player=team.players.find(p=>p.id===playerId);
  if(!player||player.role!=="position")throw new Error("Solo un jugador de posición puede batear");
+ if(team.removedPlayers?.includes(playerId))throw new Error("Un jugador sustituido no puede volver al partido");
  const current=team.lineup[slot],other=team.lineup.indexOf(playerId);
  if(other===slot)return true;
  if(other>=0){team.lineup[other]=current;}
