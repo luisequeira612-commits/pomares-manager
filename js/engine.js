@@ -265,7 +265,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     else{bases[stealFrom]=null;recordOut(false,{runner,cause:"caught_stealing"});if(target.track)stat(offense,runner.id,"CS");}
     if(outs>=3){
      const stealBasesAfter=bases.map(p=>p?.id||null);
-     playEvent={batterId:null,outcome:success?"SB":"CS",basesBefore:stealBasesBefore,basesAfter:stealBasesAfter,outsBefore:stealOutsBefore,outsAfter:outs,runsScored:0,scoredRunnerIds:[],runnerEvents:[{runnerId:runner.id,fromBase:stealFrom+1,toBase:stealBasesAfter.indexOf(runner.id)<0?null:stealBasesAfter.indexOf(runner.id)+1,scored:false,status:success?"advanced":"removed"}],outEvents:outEvents.splice(0)};
+     playEvent={batterId:null,outcome:success?"SB":"CS",basesBefore:stealBasesBefore,basesAfter:stealBasesAfter,outsBefore:stealOutsBefore,outsAfter:outs,runsScored:0,scoredRunnerIds:[],runnerPathEvents:[],runnerEvents:[{runnerId:runner.id,fromBase:stealFrom+1,toBase:stealBasesAfter.indexOf(runner.id)<0?null:stealBasesAfter.indexOf(runner.id)+1,scored:false,status:success?"advanced":"removed"}],outEvents:outEvents.splice(0)};
      break;
     }
    }
