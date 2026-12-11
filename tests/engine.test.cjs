@@ -1800,3 +1800,17 @@ test("economía: el estadio compartido Bóer/Dantos conserva una sola ampliació
  assert.equal(b.stadium,d.stadium);
  assert.ok(b.stadium.capacity<=50000);
 });
+
+test("migración: conserva ampliaciones de estadios de todas las franquicias y el recinto compartido",()=>{
+ let saved=null;const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),boer=s.teams.find(t=>t.id==="club-boer"),dantos=s.teams.find(t=>t.id==="club-dantos"),leon=s.teams.find(t=>t.id==="club-leon");
+ boer.stadium.upgradeLevel=4;boer.stadium.capacity=19000;boer.stadium.lastUpgradeSeason=s.season;
+ leon.stadium.upgradeLevel=2;leon.stadium.capacity=10000;leon.stadium.lastUpgradeSeason=s.season;
+ boer.finance.stadiumLevel=4;dantos.finance.stadiumLevel=4;leon.finance.stadiumLevel=2;
+ e.save(s);const loaded=e.load();
+ const loadedBoer=loaded.teams.find(t=>t.id==="club-boer"),loadedDantos=loaded.teams.find(t=>t.id==="club-dantos"),loadedLeon=loaded.teams.find(t=>t.id==="club-leon");
+ assert.equal(loadedBoer.stadium,loadedDantos.stadium);
+ assert.equal(loadedBoer.stadium.capacity,19000);
+ assert.equal(loadedLeon.stadium.capacity,10000);
+ assert.equal(loaded.economy,loaded.teams.find(t=>t.id===loaded.userTeamId).finance);
+});
