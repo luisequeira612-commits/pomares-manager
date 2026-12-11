@@ -209,3 +209,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - GitHub Actions #375 y #377 validaron la economía revisada; #377 aprobó **87/87 pruebas**, incluyendo dos temporadas completas con el club solvente, desglose financiero anual, 38 juegos locales + 38 visitantes, elasticidad de precios y renovación de contratos. El último informe anual queda visible después de cerrar la temporada.
 
 - Ampliación de la prueba de solvencia: ahora simula **tres temporadas completas consecutivas** y verifica 76 partidos financieros por temporada, tres informes anuales archivados, saldo positivo y continuidad de contratos. GitHub Actions #379: **87/87 pruebas aprobadas**.
+
+
+### Moneda oficial: córdoba nicaragüense — 2026-12-11
+- La economía del juego se presenta en córdobas nicaragüenses mediante el símbolo «C$» y separadores de miles en formato es-NI (por ejemplo, C$ 2,500,000).
+- Se aplica el formato a presupuesto, taquilla, contratos/salarios, mercado, fichajes, mejoras, ingresos, gastos, balances y mensajes de confirmación/error; los valores numéricos internos se mantienen sin cambios para no alterar las partidas guardadas ni los cálculos.
+- El precio de entrada se identifica también como C$ 60–250. La moneda no se guarda como texto: el motor conserva números y solo formatea su presentación.
+- Prueba añadida para cantidades pequeñas, grandes y negativas. Pendiente CI y revisión visual en Android.
