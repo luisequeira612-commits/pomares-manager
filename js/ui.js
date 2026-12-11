@@ -64,13 +64,13 @@ function render(){
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
  sel.value=state.userTeamId;$("season").textContent=state.season;
  renderMidseason();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
- $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo:"Temporada regular finalizada";
+ $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo:(state.midseasonBreak&&!state.midseasonBreak.completed?"Pausa de mitad de temporada":"Temporada regular finalizada");
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
  const ps=state.postseason,finished=state.round===76;
  $("start-playoffs").disabled=!finished||!!ps;
  $("postseason-title").textContent=ps?(ps.champion?"Campeón nacional":ps.round):"Playoffs pendientes";
  if(ps){if(ps.champion){$("postseason").innerHTML="<strong>Campeón: "+esc(team(ps.champion).name)+"</strong>";}else{$("postseason").innerHTML=ps.series.map(s=>'<div class="playoff-series"><b>'+esc(s.round)+' · '+esc(s.group)+'</b><p>'+esc(team(s.highSeed).name)+' '+s.highWins+' – '+s.lowWins+' '+esc(team(s.lowSeed).name)+'</p><small>'+(s.winner?"Ganador: "+esc(team(s.winner).name):"Al mejor de "+s.bestOf+" · "+s.games.length+" partidos")+'</small><button data-series="'+s.id+'" '+(s.winner?"disabled":"")+'>'+(s.winner?"Serie terminada":"Simular serie completa")+'</button></div>').join("");}}else{$("postseason").innerHTML="Sin clasificados todavía";}
- $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':'Temporada completada';
+ $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':(state.midseasonBreak&&!state.midseasonBreak.completed?'Eventos especiales en curso':'Temporada completada');
  const session=state.gameSession&&!state.gameSession.result?state.gameSession:null;
  $("team-select").disabled=!!session;$("set-starter").disabled=!!session;
  $("play-game").disabled=!g||!!session;$("play-game").textContent=session?"Partido en curso":"Iniciar partido";
