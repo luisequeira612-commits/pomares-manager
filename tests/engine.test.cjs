@@ -1012,7 +1012,7 @@ test("la academia genera jóvenes con OVR inferior a 40 en niveles normales",()=
  assert.equal(s.freeAgents.length,3);
  assert.ok(s.freeAgents.every(p=>p.bornAs==="academy"&&p.age>=17&&p.age<=19));
  assert.ok(s.freeAgents.every(p=>p.overall<40&&p.overall>=20));
- assert.ok(s.freeAgents.every(p=>p.potential>=p.overall));
+ assert.ok(s.freeAgents.every(p=>p.potential>=p.overall&&p.potential<=70));
 });
 test("la academia al máximo puede producir al azar un prospecto de 60 a 65 OVR",()=>{
  const e=engine(),s=e.newState();s.economy.academyLevel=5;
@@ -1020,7 +1020,19 @@ test("la academia al máximo puede producir al azar un prospecto de 60 a 65 OVR"
  try{e.newSeason(s);}finally{Math.random=original;}
  assert.equal(s.freeAgents.length,5);
  assert.ok(s.freeAgents.some(p=>p.overall>=60&&p.overall<=65));
+ assert.ok(s.freeAgents.every(p=>p.potential>=p.overall&&p.potential>=90));
  assert.ok(s.freeAgents.every(p=>p.overall<40||(p.overall>=60&&p.overall<=65)));
+});
+
+test("el potencial juvenil puede variar entre talento prometedor y futuro estelar",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=5;
+ const values=[.99,.99,.99,.99,.99,.5,.5,.5,.5,.5,.99,.99,.99,.99,.99,.99,.99,.99,.99,.99];
+ const original=Math.random;let cursor=0;Math.random=()=>values[cursor++%values.length];
+ try{e.newSeason(s);}finally{Math.random=original;}
+ const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
+ assert.equal(prospects.length,5);
+ assert.ok(prospects.every(p=>p.potential>=p.overall&&p.potential<=100));
+ assert.ok(prospects.some(p=>p.potential>=75));
 });
 test("la academia asciende al mejor prospecto compatible para cubrir un retiro",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
