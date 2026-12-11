@@ -477,6 +477,47 @@ test("partido administrado: robo exitoso conserva corredor y luego resuelve un s
  assert.equal(away.playerStats[runner.id].SB,1);
 });
 
+test("partido administrado: sencillo conserva al corredor de segunda en tercera y mueve primera a segunda",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const first=offense.players.find(p=>p.id===offense.lineup[1]),second=offense.players.find(p=>p.id===offense.lineup[2]);
+ first.attributes.speed=60;second.attributes.speed=60;
+ session.halfState={outs:0,bases:[first,second,null],unearnedRunners:[]};
+ const original=Math.random;let values=[0,.99,.45];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.battersProcessed,1);
+ assert.equal(session.halfState.bases[0].id,offense.lineup[0]);
+ assert.equal(session.halfState.bases[1].id,first.id);
+ assert.equal(session.halfState.bases[2].id,second.id);
+});
+test("partido administrado: doble play elimina al bateador y al corredor de primera",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runner=offense.players.find(p=>p.id===offense.lineup[1]);runner.attributes.speed=60;
+ session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
+ const original=Math.random;let values=[0,.99,0];Math.random=()=>values.shift()??0;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.battersProcessed,1);
+ assert.equal(result.outs,2);
+ assert.equal(session.halfState.bases[0],null);
+});
+test("partido administrado: boleto con bases llenas fuerza una carrera y desplaza a los corredores",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
+ runners.forEach(p=>p.attributes.speed=60);
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ const original=Math.random;let values=[0,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.runs,1);
+ assert.equal(session.halfState.bases[0].id,offense.lineup[0]);
+ assert.equal(session.halfState.bases[1].id,runners[0].id);
+ assert.equal(session.halfState.bases[2].id,runners[1].id);
+});
+ 
 test("partido administrado: walk-off termina inmediatamente cuando una base por bolas fuerza la carrera decisiva",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
