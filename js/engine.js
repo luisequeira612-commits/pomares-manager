@@ -182,8 +182,8 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     // Fly de sacrificio: tercera anota; segunda puede avanzar tras el tag-up.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
     bases[0]=runnerFirst;bases[1]=null;bases[2]=null;
-    // Con dos outs, una apelación por salida anticipada puede ser el tercer out:
-    // el corredor no llega a anotar porque la defensa completa la apelación.
+    // La defensa puede apelar por salida anticipada. Si el corredor aún no cruzó home,
+    // queda out antes de anotar; si ya cruzó, la carrera se conserva.
     const appealed=Math.random()<.05;
     if(appealed){
      // La apelación es una jugada de tiempo: si el corredor ya cruzó home,
