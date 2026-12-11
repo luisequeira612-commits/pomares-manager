@@ -1258,11 +1258,11 @@ test("la academia prioriza la misma posición al reemplazar un retiro",()=>{
   e.newSeason(s);
   const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
   assert.equal(prospects.length,2);
-  const retiring=club.players.find(p=>p.role==="batter"&&p.position!=="C");
+  const retiring=club.players.find(p=>p.role==="position"&&p.position!=="C");
   assert.ok(retiring);
   const exact=prospects[0],other=prospects[1];
-  exact.role="batter";exact.position=retiring.position;exact.overall=25;exact.potential=65;
-  other.role="batter";other.position=retiring.position==="1B"?"3B":"1B";other.overall=39;other.potential=99;
+  exact.role="position";exact.position=retiring.position;exact.overall=25;exact.potential=65;
+  other.role="position";other.position=retiring.position==="1B"?"3B":"1B";other.overall=39;other.potential=99;
   retiring.age=35;retiring.retirementAge=36;
   e.newSeason(s);
   assert.ok(club.players.some(p=>p.id===exact.id&&p.promotedFromAcademy===true),"debe ascender el prospecto de la misma posición");
