@@ -1005,11 +1005,55 @@ test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
  assert.deepEqual(s.teams.map(t=>t.players.length),counts);
 });
 
-test("la academia produce prospectos adicionales cada temporada según su nivel",()=>{
- const e=engine(),s=e.newState();s.economy.academyLevel=4;e.newSeason(s);
- assert.equal(s.freeAgents.length,4);
- assert.ok(s.freeAgents.every(p=>p.bornAs==="academy"&&p.age>=18&&p.age<=20));
+test("la academia genera jóvenes con OVR inferior a 40 en niveles normales",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=3;
+ const original=Math.random;Math.random=()=>.99;
+ try{e.newSeason(s);}finally{Math.random=original;}
+ assert.equal(s.freeAgents.length,3);
+ assert.ok(s.freeAgents.every(p=>p.bornAs==="academy"&&p.age>=17&&p.age<=19));
+ assert.ok(s.freeAgents.every(p=>p.overall<40&&p.overall>=20));
  assert.ok(s.freeAgents.every(p=>p.potential>=p.overall));
+});
+test("la academia al máximo puede producir al azar un prospecto de 60 a 65 OVR",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=5;
+ const original=Math.random;Math.random=()=>0;
+ try{e.newSeason(s);}finally{Math.random=original;}
+ assert.equal(s.freeAgents.length,5);
+ assert.ok(s.freeAgents.some(p=>p.overall>=60&&p.overall<=65));
+ assert.ok(s.freeAgents.every(p=>p.overall<40||(p.overall>=60&&p.overall<=65)));
+});
+test("la academia asciende al mejor prospecto compatible para cubrir un retiro",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ s.economy.academyLevel=2;
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  club.players.forEach(p=>{p.age=25;p.retirementAge=99;});
+  e.newSeason(s);
+  const candidates=s.freeAgents.filter(p=>p.bornAs==="academy");
+  assert.equal(candidates.length,2);
+  const retiring=club.players.find(p=>p.role===candidates[0].role);
+  assert.ok(retiring);
+  candidates.forEach((p,index)=>{p.role=retiring.role;p.position=retiring.position;p.overall=index===0?25:39;p.potential=p.overall+10;});
+  retiring.age=35;retiring.retirementAge=36;
+  const best=candidates[1];
+  e.newSeason(s);
+  assert.ok(club.players.some(p=>p.id===best.id&&p.promotedFromAcademy===true));
+  assert.equal(s.freeAgents.some(p=>p.id===best.id),false);
+  assert.ok(s.freeAgents.some(p=>p.id===candidates[0].id));
+  assert.equal(club.players.length,25);
+ }finally{Math.random=original;}
+});
+test("los prospectos que no ascienden envejecen y se desarrollan en la academia",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=1;
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  e.newSeason(s);
+  const prospect=s.freeAgents.find(p=>p.bornAs==="academy"),age=prospect.age,overall=prospect.overall;
+  prospect.potential=100;prospect.developmentRate=1.3;
+  e.newSeason(s);
+  assert.equal(prospect.age,age+1);
+  assert.ok(prospect.overall>=overall);
+ }finally{Math.random=original;}
 });
 test("se puede fichar un prospecto de academia y enviar un suplente al mercado libre",()=>{
  const e=engine(),s=e.newState();s.economy.academyLevel=2;e.newSeason(s);
