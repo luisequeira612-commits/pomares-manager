@@ -150,5 +150,5 @@ Mantener la PR #1 abierta como borrador hasta completar pruebas funcionales, pla
 ### Limitaciones conocidas que siguen pendientes
 - El motor es una primera aproximación probabilística: no modela todavía errores defensivos, carreras no limpias, dobles matanzas, sacrificios, wild pitches, balks ni sustituciones y relevistas.
 - La decisión de victoria/derrota se asigna al abridor; faltan reglas completas de salvamentos y holds.
-- Las bases robadas y atrapados robando requieren terminar su lógica de evento y pruebas.
+- Las bases robadas y atrapados robando ya se registran mediante intentos de robo durante la aparición ofensiva; falta ajustar su frecuencia y validar balance estadístico.
 - Faltan auditoría de balance, pruebas de persistencia/migración y validación visual en Android.

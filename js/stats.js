@@ -40,10 +40,10 @@
  const recordMetrics=[
   ["AVG","Mejor average de bateo","batting"],["H","Más hits","batting"],["HR","Más cuadrangulares","batting"],
   ["2B","Más dobles","batting"],["3B","Más triples","batting"],["SB","Más bases robadas","batting"],
-  ["RBI","Más carreras impulsadas","batting"],["SO_pitch","Más ponches de un lanzador","pitching"],
+  ["RBI","Más carreras impulsadas","batting"],["SO","Más ponches de un bateador","batting"],["SO_pitch","Más ponches de un lanzador","pitching"],
   ["W","Más victorias de un lanzador","pitching"],["SV","Más salvamentos","pitching"],["ERA","Mejor ERA","pitching"]
  ];
- const teamRecordMetrics=[["H","Más hits de un equipo"],["HR","Más cuadrangulares de un equipo"],["2B","Más dobles de un equipo"],["3B","Más triples de un equipo"],["SB","Más bases robadas de un equipo"],["R","Más carreras anotadas por un equipo"],["W","Más victorias de un equipo"],["AVG","Mejor average colectivo"],["ERA","Mejor ERA colectivo"]];
+ const teamRecordMetrics=[["H","Más hits de un equipo"],["HR","Más cuadrangulares de un equipo"],["2B","Más dobles de un equipo"],["3B","Más triples de un equipo"],["SB","Más bases robadas de un equipo"],["R","Más carreras anotadas por un equipo"],["SO","Más ponches de un equipo"],["W","Más victorias de un equipo"],["AVG","Mejor average colectivo"],["ERA","Mejor ERA colectivo"]];
  function updateRecords(book,teams,season){
   const next=book||{players:{},teams:{}};
   next.players=next.players||{};next.teams=next.teams||{};
