@@ -54,8 +54,10 @@ function renderMidseason(){
   const current=PM_ENGINE.currentDerbyTurn(state),round=event.derby.rounds[event.derby.roundIndex],match=round.matchups[event.derby.matchupIndex];
   const player=current.player,score=match.turns.map((t,i)=>{const p=state.teams.flatMap(c=>c.players).find(x=>x.id===match.players[i]);return "<div class=derby-score><b>"+esc(p?.name||"Jugador")+"</b><span>"+t.HR+" HR · "+t.outs+"/10 outs</span></div>";}).join("");
   root.innerHTML="<p class=eyebrow>PAUSA DE MITAD DE TEMPORADA · DÍA 1</p><h2>Festival de Cuadrangulares</h2><p>Avanza quien conecte más jonrones. Dejar pasar un lanzamiento no suma out; un swing sin HR sí.</p><h3>"+esc(round.label)+" · Duelo "+(event.derby.matchupIndex+1)+"</h3>"+score+"<div class=derby-active><b>Turno de "+esc(player?.name||"—")+"</b><small>"+esc(current.team?.name||"")+"</small><p>"+current.turn.HR+" cuadrangulares · "+current.turn.outs+" de 10 outs</p><button id=derby-take class=secondary>Dejar pasar lanzamiento</button> <button id=derby-swing>¡Batear!</button></div><p class=muted>Los ocho participantes fueron seleccionados por HR oficiales al cierre de 36 partidos.</p>";
- }else{
-  root.innerHTML="<p class=eyebrow>PAUSA DE MITAD DE TEMPORADA · DÍA 2</p><h2>Juego de Estrellas</h2><p>El Festival ya tiene campeón. El siguiente paso es disputar el Juego de Estrellas entre las selecciones de los grupos A y B.</p><p class=muted>El calendario regular permanece detenido hasta completar este evento.</p>";
+ }else if(event.phase==="all-star"){
+  const groups={A:PM_ENGINE.selectAllStarRoster(state,"A"),B:PM_ENGINE.selectAllStarRoster(state,"B")};
+  const list=key=>groups[key].map(p=>"<li>"+esc(p.playerName)+" <small>"+esc(p.teamName)+" · "+esc(p.position)+"</small></li>").join("");
+  root.innerHTML="<p class=eyebrow>PAUSA DE MITAD DE TEMPORADA · DÍA 2</p><h2>Juego de Estrellas</h2><p>25 jugadores por grupo. Rendimiento estadístico: 70%; apoyo de la afición: 30%.</p><div class=allstar-rosters><div><h3>Grupo A</h3><ol>"+list("A")+"</ol></div><div><h3>Grupo B</h3><ol>"+list("B")+"</ol></div></div><button id=allstar-play>Disputar Juego de Estrellas</button><p class=muted>Partido de nueve entradas con entradas extras si hay empate. Sus estadísticas no alteran las oficiales de liga.</p>";
  }
 }
 function render(){
@@ -138,7 +140,11 @@ $("advance-half").addEventListener("click",advanceHalf);
 $("relieve-pitcher").addEventListener("click",relieve);
 $("substitute-defender").addEventListener("click",substituteDefender);
 $("game-defense-position").addEventListener("change",()=>render());
-$("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});\n$("midseason-event").addEventListener("click",e=>{if(e.target.id!=="derby-take"&&e.target.id!=="derby-swing")return;try{const result=PM_ENGINE.derbyAction(state,e.target.id==="derby-take"?"take":"swing");$("game-result").textContent=result.taken?"Lanzamiento dejado pasar. Sin out.":result.homerun?"¡Cuadrangular! El bateador conserva sus outs.":"No fue jonrón: suma un out.";render();}catch(err){$("game-result").textContent=err.message;}});
+$("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});\n$("midseason-event").addEventListener("click",e=>{
+ if(e.target.id==="allstar-play"){try{const r=PM_ENGINE.simulateAllStarGame(state);$("game-result").textContent="Juego de Estrellas finalizado: Grupo "+r.winner+" "+r.score.A+"–"+r.score.B+". MVP: "+r.mvp.playerName;render();}catch(err){$("game-result").textContent=err.message;}return;}
+ if(e.target.id!=="derby-take"&&e.target.id!=="derby-swing")return;
+ try{const result=PM_ENGINE.derbyAction(state,e.target.id==="derby-take"?"take":"swing");$("game-result").textContent=result.taken?"Lanzamiento dejado pasar. Sin out.":result.homerun?"¡Cuadrangular! El bateador conserva sus outs.":"No fue jonrón: suma un out.";render();}catch(err){$("game-result").textContent=err.message;}
+});
 $("team-select").addEventListener("change",e=>{state.userTeamId=e.target.value;render();});
 $("new-season").addEventListener("click",()=>{if(confirm("¿Iniciar la siguiente temporada? Se archivarán las estadísticas, los jugadores envejecerán y los retirados serán reemplazados por novatos. No se borrará el historial.")){try{PM_ENGINE.newSeason(state);$("game-result").textContent="Temporada "+state.season+" iniciada. Se conservaron las carreras y se generaron los reemplazos.";render();}catch(err){$("game-result").textContent=err.message;}}});
 render();
