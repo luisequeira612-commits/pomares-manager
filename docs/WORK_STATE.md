@@ -720,3 +720,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La jornada solo incrementa el contador de fechas cuando los diez partidos tienen resultado final; simular una fecha completa también deja sus diez marcadores visibles.
 - Pruebas nuevas verifican la sustitución del bateador emergente y la interfaz de simulación automática. GitHub Actions #708 aprobó **128/128 pruebas**, sin fallos.
 - Ritmo inicial: 1.5 segundos por ciclo automático (cada ciclo equivale a una aparición al plato en cada partido activo); se podrá calibrar tras probarlo en Android.
+
+
+## Simulación automática y panel de partido (diciembre 2026)
+- Se añade selector de velocidad de simulación lenta, normal y rápida; cambia el intervalo de avance automático sin requerir interacción jugada a jugada.
+- Cada sesión conserva la asistencia estimada del estadio local del usuario al iniciar la jornada; el resultado financiero utiliza esa misma cifra al cerrar el encuentro.
+- Cada sesión registra por bateador AB, H, HR, BB y SO del partido, además de las estadísticas acumuladas de temporada.
+- El panel muestra la asistencia del estadio cuando el club del usuario es local, AVG de temporada, línea H-AB del partido y ERA del lanzador activo.
+- Pruebas añadidas para asistencia local y líneas individuales de bateo por partido. Pendiente ejecutar CI para el último head.
+- Pendiente principal solicitado: refactorizar la resolución del turno para que el motor procese y narre cada lanzamiento (bola, strike, foul, contacto y resultado) en lugar de resolver directamente una aparición al plato por ciclo. No se debe presentar todavía el modo actual como lanzamiento por lanzamiento: actualmente el avance del motor sigue resolviendo una aparición al plato cada vez.
