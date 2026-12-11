@@ -524,3 +524,15 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 - La narración en directo también registra cada pitcheo con el nombre del bateador, el tipo de lanzamiento y la cuenta; el resultado completo de la aparición se narra al concluirla.
 - La interfaz usa explícitamente el modo de un lanzamiento por ciclo. Se conserva el modo anterior de una aparición por llamada para compatibilidad con los demás consumidores del motor y las pruebas históricas.
+
+
+## Catálogo de estadios del Campeonato Germán Pomares — 2026-12-11
+
+- Se reemplazó la asignación genérica anterior por un catálogo canónico de **19 estadios** con las 19 denominaciones y capacidades de referencia proporcionadas por el usuario. Son datos de referencia del juego, no aforos oficiales certificados; no se sustituyen por cifras externas.
+- Los **20 equipos existentes** conservan sus IDs y plantillas. Cada club tiene un `stadiumId`; Bóer y Dantos comparten exactamente `stadium-nacional-soberania` y la misma referencia de estadio en memoria. No se crea ni elimina ningún equipo.
+- Capacidades base: Boaco 5,000; Bóer/Dantos 15,000; Carazo 12,000; Caribe Norte 5,000; Caribe Sur 5,000; Chinandega 8,000; Chontales 5,000; Estelí 5,000; Granada 6,000; Jinotega 5,000; Las Minas 5,000; León 8,000; Madriz 5,000; Masaya 6,000; Matagalpa 5,000; Nueva Segovia 5,000; Río San Juan 5,000; Rivas 6,000; Zelaya Central 5,000.
+- Las ampliaciones existentes suman 1,000 plazas por nivel sobre la capacidad base del estadio del club del usuario, respetando el mínimo de 5,000 y el máximo de cinco niveles. En el caso de Bóer/Dantos, el estadio compartido refleja el aforo ampliado en ambos clubes.
+- Las partidas v2 existentes se migran al catálogo canónico al cargarse; se conserva el nivel de ampliación y se reconstruye la referencia compartida de Bóer/Dantos.
+- La interfaz de finanzas muestra nombre y capacidad del estadio del club, con separador de miles y la unidad «espectadores». El panel del partido muestra lo mismo para el estadio anfitrión, también si el usuario juega de visitante.
+- No se incorpora Jaguar Stadium de la UAM. No se altera el calendario ni la estructura de equipos.
+- Pruebas añadidas: asociación exacta de los 20 clubes, 19 IDs únicos, aforos exactos, referencia compartida Bóer/Dantos, ampliación sobre base de 15,000, migración de partidas antiguas y ausencia de Jaguar Stadium. CI de esta revisión pendiente.
