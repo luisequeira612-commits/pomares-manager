@@ -1077,6 +1077,6 @@ test("la economía y los contratos sobreviven dos temporadas completas",()=>{
  e.newSeason(s);simulateFullSeason(e,s);const second=s.economy.financialHistory.at(-1);
  assert.equal(s.economy.financialHistory.length,2);
  assert.equal(first.homeGames+first.awayGames,76);assert.equal(second.homeGames+second.awayGames,76);
- assert.ok(Number.isFinite(s.economy.cash));assert.ok(s.economy.cash!==starting);
+ assert.ok(Number.isFinite(s.economy.cash));assert.ok(s.economy.cash>0);assert.ok(s.economy.cash!==starting);
  assert.ok(player.contractYears<=4&&player.contractYears>=2);
 });
