@@ -483,6 +483,13 @@ test("partido administrado: tercer out por caught stealing cierra la entrada sin
  assert.equal(session.half,"B");
  assert.equal(away.playerStats[runner.id].CS,1);
  assert.equal(session.pitchingState[home.id].outsByPitcher[pitcherId],1);
+ assert.equal(session.lastPlay.outcome,"CS");
+ assert.equal(session.lastPlay.batterId,null);
+ assert.equal(session.lastPlay.outsBefore,2);
+ assert.equal(session.lastPlay.outsAfter,3);
+ assert.equal(session.lastPlay.outEvents[0].runnerId,runner.id);
+ assert.equal(session.lastPlay.outEvents[0].cause,"caught_stealing");
+ assert.equal(session.lastPlay.runnerEvents[0].status,"removed");
 });
 
 test("partido administrado: robo exitoso conserva corredor y luego resuelve un solo bateador",()=>{
