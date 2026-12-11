@@ -851,6 +851,23 @@ test("desarrollo: un joven con potencial alto mejora gradualmente y respeta su t
  assert.ok(p.overall<=100);
  assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
 });
+
+test("desarrollo: los jóvenes progresan más que los jugadores en etapa de declive",()=>{
+ const e=engine();
+ const runCareer=startAge=>{
+  const s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),p=club.players.find(player=>player.role==="position");
+  p.id="age-curve-probe";p.age=startAge;p.retirementAge=50;p.overall=50;p.potential=100;p.developmentRate=1.3;
+  p.attributes={contact:50,power:50,speed:50,defense:50};
+  for(let season=0;season<5;season++)e.newSeason(s);
+  assert.ok(p.overall<=p.potential);
+  assert.ok(Object.values(p.attributes).every(value=>value>=0&&value<=p.potential));
+  return p.overall;
+ };
+ const young=runCareer(18),prime=runCareer(25),veteran=runCareer(30);
+ assert.ok(young>prime,"el jugador joven debe progresar más durante sus cinco temporadas");
+ assert.ok(prime>veteran,"el jugador en plenitud debe terminar por encima del veterano en declive");
+});
+
 test("ratings: atributos, OVR y potencial respetan los extremos 0 y 100",()=>{
  const e=engine(),s=e.newState(),p=s.teams[0].players[0];
  p.age=20;p.retirementAge=39;p.overall=0;p.potential=100;p.developmentRate=1.3;
