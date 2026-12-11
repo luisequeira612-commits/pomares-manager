@@ -910,6 +910,22 @@ test("desarrollo: el entrenamiento acelera el progreso, pero no permite superar 
  assert.ok(Object.values(p.attributes).every(v=>v<=65));
 });
 
+
+test("las partidas antiguas normalizan el potencial sin dejarlo por debajo del OVR",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ club.players.forEach(player=>{player.age=30;player.retirementAge=99;player.overall=60;player.attributes=Object.fromEntries(Object.keys(player.attributes).map(key=>[key,60]));});
+ const missing=club.players[0],below=club.players[1],above=club.players[2],maximum=club.players[3];
+ delete missing.potential;
+ below.overall=65;Object.keys(below.attributes).forEach(key=>below.attributes[key]=65);below.potential=40;
+ above.overall=80;Object.keys(above.attributes).forEach(key=>above.attributes[key]=80);above.potential=140;
+ maximum.overall=100;Object.keys(maximum.attributes).forEach(key=>maximum.attributes[key]=100);maximum.potential=100;
+ e.newSeason(s);
+ assert.equal(missing.potential,60,"una partida antigua sin potencial usa su OVR actual");
+ assert.equal(below.potential,65,"un potencial inferior al OVR se eleva hasta el OVR");
+ assert.equal(above.potential,100,"un potencial fuera de escala se limita a 100");
+ assert.equal(maximum.potential,100,"un jugador de OVR 100 conserva el techo máximo");
+});
+
 test("un potencial legendario no garantiza alcanzar 99 de OVR en pocas temporadas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  const p=club.players.find(player=>player.role==="position");
