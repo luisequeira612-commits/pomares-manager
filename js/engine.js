@@ -840,12 +840,16 @@ function validateBaseAppeal(play,runnerId,base,outs){
 function validateBaseAppealAction(play,action,defensivePlayerIds,outs){
  if(!action||typeof action!=="object")return {valid:false,reason:"invalid_appeal_action",thirdOut:false};
  if(action.type!=="touch_missed_base")return {valid:false,reason:"invalid_appeal_action_type",thirdOut:false};
- if(!Array.isArray(defensivePlayerIds)||!defensivePlayerIds.includes(action.fielderId))return {valid:false,reason:"fielder_not_on_defense",thirdOut:false};
- if(action.ballControlled!==true)return {valid:false,reason:"ball_not_controlled",thirdOut:false};
- if(action.baseTouched!==true)return {valid:false,reason:"base_not_touched",thirdOut:false};
- const result=validateBaseAppeal(play,action.runnerId,action.base,outs);
+ const control=action.ballControl,touch=action.baseTouch;
+ if(!control||typeof control!=="object"||!touch||typeof touch!=="object")return {valid:false,reason:"missing_action_evidence",thirdOut:false};
+ if(!Array.isArray(defensivePlayerIds)||!defensivePlayerIds.includes(control.fielderId)||!defensivePlayerIds.includes(touch.fielderId))return {valid:false,reason:"fielder_not_on_defense",thirdOut:false};
+ if(control.fielderId!==touch.fielderId)return {valid:false,reason:"different_fielders",thirdOut:false};
+ if(!Number.isInteger(control.sequence)||control.sequence<0||!Number.isInteger(touch.sequence)||touch.sequence<0)return {valid:false,reason:"invalid_action_sequence",thirdOut:false};
+ if(control.sequence>touch.sequence)return {valid:false,reason:"ball_controlled_after_base_touch",thirdOut:false};
+ if(!Number.isInteger(touch.base))return {valid:false,reason:"invalid_base_touch",thirdOut:false};
+ const result=validateBaseAppeal(play,action.runnerId,touch.base,outs);
  if(!result.valid)return result;
- return {valid:true,reason:null,thirdOut:result.thirdOut,runnerId:result.runnerId,base:result.base,fielderId:action.fielderId};
+ return {valid:true,reason:null,thirdOut:result.thirdOut,runnerId:result.runnerId,base:result.base,fielderId:control.fielderId,controlSequence:control.sequence,touchSequence:touch.sequence};
 }
 function getBaseAppealCandidates(play,outs){
  if(!Number.isInteger(outs)||outs<0||outs>2||!Array.isArray(play?.runnerPathEvents))return [];
