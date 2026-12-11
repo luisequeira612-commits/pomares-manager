@@ -498,7 +498,7 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);runner.attributes.speed=60;
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
- const original=Math.random;let values=[0,.99,0];Math.random=()=>values.shift()??0;
+ const original=Math.random;let values=[0,.99,.5,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.battersProcessed,1);
  assert.equal(result.outs,2);
