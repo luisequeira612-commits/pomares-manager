@@ -91,3 +91,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La información permite explicar el avance real de cada corredor y prepara la implementación de apelaciones por base omitida y retocado tras elevado.
 - No se considera todavía implementado el sistema completo de apelaciones; requiere lógica reglamentaria y pruebas deterministas adicionales.
 - La nueva cobertura automatizada está pendiente de CI.
+
+
+### Retocado y apelaciones — 2026-12-11
+- Los elevados que producen fly de sacrificio dejan una traza explícita del retocado: corredor, base de origen y base de avance.
+- Se retiró la apelación aleatoria por salida anticipada, que no representaba una decisión defensiva real ni verificaba la secuencia de acciones. El motor asume retocado correcto en esta jugada.
+- Las apelaciones por salida anticipada y por base omitida quedan pendientes hasta implementar una acción defensiva explícita, su ventana reglamentaria y el tratamiento correcto del tercer out/carreras.
