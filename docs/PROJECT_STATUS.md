@@ -39,7 +39,15 @@ La suite ahora comprueba:
 - Lista de franquicias Pomares 2026: https://srpsports.com/pomares/equipos
 - Convocatoria oficial Pomares 2026 y distribución regional histórica: https://beisbolgpo.net/convocatoria-oficial-campeonato-german-pomares-2026/
 
-## Formato de postemporada acordado, aún no implementado
+## Playoffs implementados
+- Al terminar los 76 partidos, clasifican los tres primeros de cada grupo (seis clubes).
+- Wild Card: segundo contra tercero de cada grupo, al mejor de tres.
+- Semifinales: primero de cada grupo contra ganador de su Wild Card, al mejor de cinco.
+- Gran Final: campeones de grupo, al mejor de siete.
+- La interfaz permite iniciar la postemporada y simular cada serie completa; el motor registra ganadores y avanza las rondas.
+- La postemporada aún requiere validación automatizada y prueba manual en Android.
+
+## Formato de postemporada acordado
 - Clasifican seis equipos: los tres primeros de cada grupo.
 - Wild Card: segundo contra tercero de cada grupo, al mejor de tres.
 - Semifinales: primer lugar de cada grupo contra el ganador de su Wild Card, al mejor de cinco.
@@ -59,7 +67,7 @@ La futura plantilla ficticia de Las Minas debe reflejar de manera respetuosa la 
 ## Fases siguientes
 1. Completar el motor y las pruebas de simulación.
 2. Implementar clasificación por grupo y desempates explícitos.
-3. Construir playoffs de seis equipos con series 3/5/7.
+3. Validar playoffs de seis equipos con series 3/5/7 y probar el flujo completo.
 4. Añadir rosters y gestión deportiva, incluida la plantilla culturalmente diversa de Las Minas.
 5. Probar en Android, calibrar ratings y rendimiento, y revisar persistencia.
 
