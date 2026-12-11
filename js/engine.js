@@ -210,10 +210,17 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     for(const runner of bases)if(runner)score(runner,batter);
     bases[0]=null;bases[1]=null;bases[2]=batter;
    }else if(outcome==="2B"){
-    if(bases[2])score(bases[2],batter);
-    if(bases[1])score(bases[1],batter);
-    if(bases[0]){if(Math.random()<.55)score(bases[0],batter);else bases[2]=bases[0];}
-    bases[0]=null;bases[1]=batter;
+    const runnerFirst=bases[0],runnerSecond=bases[1],runnerThird=bases[2];
+    bases[0]=null;bases[1]=null;bases[2]=null;
+    if(runnerThird)score(runnerThird,batter);
+    if(runnerSecond)score(runnerSecond,batter);
+    if(runnerFirst){
+     if(Math.random()<.55){
+      if(Math.random()<.08)recordOut();
+      else score(runnerFirst,batter);
+     }else bases[2]=runnerFirst;
+    }
+    bases[1]=batter;
    }else{
     const runnerFirst=bases[0],runnerSecond=bases[1],runnerThird=bases[2];
     bases[0]=null;bases[1]=null;bases[2]=null;
