@@ -55,10 +55,50 @@ function management(players){
   playerStats:Object.fromEntries(players.map(p=>[p.id,{G:0,PA:0,AB:0,H:0,"2B":0,"3B":0,HR:0,R:0,RBI:0,SB:0,CS:0,BB:0,SO:0,TB:0,E:0,PO:0,A:0,IPouts:0,ER:0,UER:0,HA:0,HR_allowed:0,BB_allowed:0,SO_pitch:0,W:0,L:0,SV:0,GS:0}]))
  };
 }
-const stadiumNames={"club-boaco":"Estadio Municipal Ernesto Fernández","club-boer":"Estadio Nacional Soberanía","club-carazo":"Estadio Pedro Selva","club-caribe-norte":"Estadio Carlos González","club-caribe-sur":"Estadio Glorias del Caribe","club-chinandega":"Estadio Efraín Tijerino Mazariego","club-chontales":"Estadio Carlos Guerra Colindres","club-dantos":"Estadio Nacional Soberanía","club-esteli":"Estadio Rufo Marín","club-granada":"Estadio Roque Tadeo Zavala","club-jinotega":"Estadio Moisés Palacios","club-las-minas":"Estadio Rosendo López","club-leon":"Estadio Héroes y Mártires","club-madriz":"Estadio Santiago","club-masaya":"Estadio Roberto Clemente","club-matagalpa":"Estadio Chale Solís","club-nueva-segovia":"Estadio Glorias del Deporte","club-rio-san-juan":"Estadio San Carlos","club-rivas":"Estadio Yamil Ríos Ugarte","club-zelaya-central":"Estadio Municipal Nueva Guinea"};
+const STADIUM_CATALOG={
+ "stadium-ernesto-incer-alvarez":{id:"stadium-ernesto-incer-alvarez",name:"Estadio Ernesto Incer Álvarez",baseCapacity:5000},
+ "stadium-nacional-soberania":{id:"stadium-nacional-soberania",name:"Estadio Nacional Soberanía",baseCapacity:15000},
+ "stadium-pedro-selva":{id:"stadium-pedro-selva",name:"Estadio Pedro Selva",baseCapacity:12000},
+ "stadium-jimmy-webster-palmer":{id:"stadium-jimmy-webster-palmer",name:"Estadio Jimmy Webster Palmer",baseCapacity:5000},
+ "stadium-glorias-costenas":{id:"stadium-glorias-costenas",name:"Estadio Glorias Costeñas",baseCapacity:5000},
+ "stadium-efrain-tijerino":{id:"stadium-efrain-tijerino",name:"Estadio Efraín Tijerino Mazariego",baseCapacity:8000},
+ "stadium-carlos-guerra":{id:"stadium-carlos-guerra",name:"Estadio Carlos Guerra Colindres",baseCapacity:5000},
+ "stadium-rufo-marin":{id:"stadium-rufo-marin",name:"Estadio Rufo Marín",baseCapacity:5000},
+ "stadium-roque-tadeo-zavala":{id:"stadium-roque-tadeo-zavala",name:"Estadio Roque Tadeo Zavala",baseCapacity:6000},
+ "stadium-moises-palacios":{id:"stadium-moises-palacios",name:"Estadio Moisés Palacios Escorcia",baseCapacity:5000},
+ "stadium-oncelo-martin":{id:"stadium-oncelo-martin",name:"Estadio Oncelo Martín Jackson",baseCapacity:5000},
+ "stadium-heroes-martires":{id:"stadium-heroes-martires",name:"Estadio Héroes y Mártires de Septiembre",baseCapacity:8000},
+ "stadium-santiago":{id:"stadium-santiago",name:"Estadio Santiago",baseCapacity:5000},
+ "stadium-roberto-clemente":{id:"stadium-roberto-clemente",name:"Estadio Roberto Clemente",baseCapacity:6000},
+ "stadium-chale-solis":{id:"stadium-chale-solis",name:"Estadio Chale Solís",baseCapacity:5000},
+ "stadium-glorias-del-deporte":{id:"stadium-glorias-del-deporte",name:"Estadio Glorias del Deporte",baseCapacity:5000},
+ "stadium-gabriel-aguirre":{id:"stadium-gabriel-aguirre",name:"Estadio Gabriel Aguirre Marín",baseCapacity:5000},
+ "stadium-yamil-rios":{id:"stadium-yamil-rios",name:"Estadio Yamil Ríos Ugarte",baseCapacity:6000},
+ "stadium-san-luis":{id:"stadium-san-luis",name:"Estadio San Luis",baseCapacity:5000}
+};
+const TEAM_STADIUM_IDS={
+ "club-boaco":"stadium-ernesto-incer-alvarez","club-boer":"stadium-nacional-soberania",
+ "club-carazo":"stadium-pedro-selva","club-caribe-norte":"stadium-jimmy-webster-palmer",
+ "club-caribe-sur":"stadium-glorias-costenas","club-chinandega":"stadium-efrain-tijerino",
+ "club-chontales":"stadium-carlos-guerra","club-dantos":"stadium-nacional-soberania",
+ "club-esteli":"stadium-rufo-marin","club-granada":"stadium-roque-tadeo-zavala",
+ "club-jinotega":"stadium-moises-palacios","club-las-minas":"stadium-oncelo-martin",
+ "club-leon":"stadium-heroes-martires","club-madriz":"stadium-santiago",
+ "club-masaya":"stadium-roberto-clemente","club-matagalpa":"stadium-chale-solis",
+ "club-nueva-segovia":"stadium-glorias-del-deporte","club-rio-san-juan":"stadium-gabriel-aguirre",
+ "club-rivas":"stadium-yamil-rios","club-zelaya-central":"stadium-san-luis"
+};
+function stadiumForTeam(teamId,stadiumLevel=0,shared={}){
+ const stadiumId=TEAM_STADIUM_IDS[teamId],base=STADIUM_CATALOG[stadiumId];
+ if(!base)return null;
+ if(!shared[stadiumId])shared[stadiumId]={...base,capacity:base.baseCapacity};
+ const stadium=shared[stadiumId];
+ if(stadiumId===TEAM_STADIUM_IDS[teamId]&&stadiumLevel>0)stadium.capacity=base.baseCapacity+stadiumLevel*1000;
+ return stadium;
+}
 function newState(){
-  const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady);return {...t,stadium:{name:stadiumNames[t.id]||("Estadio Municipal de "+t.name),capacity:5000},wins:0,losses:0,runsFor:0,runsAgainst:0,strategy:"balanced",players,...management(players)};});
-  return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},roundSessions:[],records:{players:{},teams:{}},userTeamId:teams[0].id,economy:{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0},midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],freeAgents:[],news:["¡Comienza la temporada!"]};
+  const sharedStadiums={};const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady),stadiumId=TEAM_STADIUM_IDS[t.id],stadium=stadiumForTeam(t.id,0,sharedStadiums);return {...t,stadiumId,stadium,wins:0,losses:0,runsFor:0,runsAgainst:0,strategy:"balanced",players,...management(players)};});
+  return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},roundSessions:[],records:{players:{},teams:{}},userTeamId:teams[0].id,economy:{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:teams[0].stadium.capacity,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0},midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],freeAgents:[],news:["¡Comienza la temporada!"]};
 }
 
 const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
@@ -473,9 +513,9 @@ function awardPitchingDecisions(winner,loser,pitchingState,decisionState,track=t
  return {win:winId,loss:lossId,save:wp.saveCandidate||null};
 }
 function economyReady(state){
- const e=state.economy||(state.economy={cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0});
+ const e=state.economy||(state.economy={cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0});
  e.stadiumLevel=Number(e.stadiumLevel)||0;e.academyLevel=Number(e.academyLevel)||0;e.trainingLevel=Number(e.trainingLevel)||0;
- e.capacity=Number(e.capacity)||5000+e.stadiumLevel*1000;e.cash=Number(e.cash)||0;e.ticketPrice=Number(e.ticketPrice)||120;
+ const userClub=state.teams?.find(t=>t.id===state.userTeamId);if(userClub?.stadium){const base=Number(userClub.stadium.baseCapacity)||5000;userClub.stadium.capacity=Math.max(5000,base+e.stadiumLevel*1000);e.capacity=userClub.stadium.capacity;}else e.capacity=Math.max(5000,Number(e.capacity)||5000);e.cash=Number(e.cash)||0;e.ticketPrice=Number(e.ticketPrice)||120;
  e.lifetimeRevenue=Number(e.lifetimeRevenue)||0;e.lifetimeExpenses=Number(e.lifetimeExpenses)||0;
  return e;
 }
@@ -488,7 +528,7 @@ function facilityUpgrade(state,facility){
  const cost=Math.round(config.base*Math.pow(1.65,level));
  if(e.cash<cost)throw new Error("Fondos insuficientes. Necesitas "+formatCordobas(cost)+".");
  e.cash-=cost;e.lifetimeExpenses+=cost;e[config.level]++;
- if(facility==="stadium"){e.capacity=5000+e.stadiumLevel*1000;const userClub=state.teams.find(t=>t.id===state.userTeamId);if(userClub?.stadium)userClub.stadium.capacity=e.capacity;}
+ if(facility==="stadium"){const userClub=state.teams.find(t=>t.id===state.userTeamId);if(userClub?.stadium){userClub.stadium.capacity=Math.max(5000,(Number(userClub.stadium.baseCapacity)||5000)+e.stadiumLevel*1000);e.capacity=userClub.stadium.capacity;}}
  state.news.unshift(config.label+" mejorado al nivel "+e[config.level]+". Inversión: "+formatCordobas(cost));
  save(state);return {facility,level:e[config.level],cost,cash:e.cash,capacity:e.capacity};
 }
@@ -1008,7 +1048,7 @@ function simulatePostseasonSeries(s,id){
 }
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){console.warn("No se pudo guardar la partida",e);}}
 function load(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));t.stadium=t.stadium||{name:stadiumNames[t.id]||("Estadio Municipal de "+t.name),capacity:5000};if(t.id!==s.userTeamId)t.stadium.capacity=5000;ensureFielding(t);});s.records=s.records||{players:{},teams:{}};s.retiredPlayers=s.retiredPlayers||[];s.teams.forEach(t=>t.players.forEach(careerReady));s.midseasonBreak=s.midseasonBreak||null;s.economy=s.economy||{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0};s.economy.capacity=5000+(Number(s.economy.stadiumLevel)||0)*1000;const userClub=s.teams.find(t=>t.id===s.userTeamId);if(userClub?.stadium)userClub.stadium.capacity=s.economy.capacity;s.derbyHistory=s.derbyHistory||[];s.allStarHistory=s.allStarHistory||[];s.championsHistory=Array.isArray(s.championsHistory)?s.championsHistory:[];s.freeAgents=s.freeAgents||[];s.roundPrepared=!!s.roundPrepared;s.roundSessions=Array.isArray(s.roundSessions)?s.roundSessions:[];if(s.gameSession&&s.roundSessions.length){const current=s.roundSessions.find(item=>item.homeId===s.gameSession.homeId&&item.awayId===s.gameSession.awayId);if(current)s.gameSession=current;}s.teams.forEach(t=>t.players.filter(p=>p.role==="pitcher").forEach(p=>{p.pitchingFatigue=clamp(Number(p.pitchingFatigue)||0,0,100);}));return s;}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){const sharedStadiums={};s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));t.stadiumId=TEAM_STADIUM_IDS[t.id]||t.stadiumId;t.stadium=stadiumForTeam(t.id,t.id===s.userTeamId?(Number(s.economy?.stadiumLevel)||0):0,sharedStadiums)||t.stadium||{id:"stadium-legacy-"+t.id,name:"Estadio de "+t.name,baseCapacity:5000,capacity:5000};ensureFielding(t);});s.records=s.records||{players:{},teams:{}};s.retiredPlayers=s.retiredPlayers||[];s.teams.forEach(t=>t.players.forEach(careerReady));s.midseasonBreak=s.midseasonBreak||null;s.economy=s.economy||{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0};const userClub=s.teams.find(t=>t.id===s.userTeamId);if(userClub?.stadium){userClub.stadium.capacity=Math.max(5000,(Number(userClub.stadium.baseCapacity)||5000)+(Number(s.economy.stadiumLevel)||0)*1000);s.economy.capacity=userClub.stadium.capacity;}s.derbyHistory=s.derbyHistory||[];s.allStarHistory=s.allStarHistory||[];s.championsHistory=Array.isArray(s.championsHistory)?s.championsHistory:[];s.freeAgents=s.freeAgents||[];s.roundPrepared=!!s.roundPrepared;s.roundSessions=Array.isArray(s.roundSessions)?s.roundSessions:[];if(s.gameSession&&s.roundSessions.length){const current=s.roundSessions.find(item=>item.homeId===s.gameSession.homeId&&item.awayId===s.gameSession.awayId);if(current)s.gameSession=current;}s.teams.forEach(t=>t.players.filter(p=>p.role==="pitcher").forEach(p=>{p.pitchingFatigue=clamp(Number(p.pitchingFatigue)||0,0,100);}));return s;}}catch(e){}
   return null;
 }
 function validateBaseAppeal(play,runnerId,base,outs){
