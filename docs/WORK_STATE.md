@@ -499,3 +499,11 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La CI #581 detectó y permitió corregir una colisión de nombres: `eliteChance` ya estaba declarado en el mismo ámbito del motor. Se renombró la variable del tramo de potencial a `elitePotentialChance`, conservando intactas las probabilidades acordadas.
 - GitHub Actions #581 aprobó **108/108 pruebas** después de la corrección, incluida la cobertura determinista de potencial 60–70, 80–89, 90–98 y 99–100.
 - La distribución definitiva descrita en «Distribución revisada del potencial juvenil» prevalece sobre la descripción anterior de rangos 50–70 y 75–89; esta última quedó obsoleta.
+
+
+### Potencial como techo de crecimiento — 2026-12-11
+- Se corrigió la fórmula de progresión: el potencial actúa como techo para las mejoras de atributos en cualquier edad, en lugar de permitir que jugadores jóvenes superen su potencial en ocho puntos o que jugadores de otras edades sigan creciendo sin límite de potencial.
+- Un atributo que ya estaba por encima del potencial se conserva; el límite impide nuevas mejoras por encima de él y evita degradar de golpe habilidades existentes.
+- El entrenamiento y la tasa individual siguen influyendo en la probabilidad/ritmo de mejora, pero no pueden saltarse el techo. Un potencial 99–100 sigue siendo una posibilidad extraordinaria, no una garantía de alcanzarlo.
+- Se añadieron pruebas para el techo exacto y para confirmar que el campo de entrenamiento no lo excede.
+- CI pendiente.
