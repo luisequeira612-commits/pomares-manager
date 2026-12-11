@@ -1226,6 +1226,14 @@ test("el simulador clasifica las pelotas de los outs como elevadas o rodadas",()
   if(!play)continue;
   if(play.outcome==="OUT"){
    assert.ok(play.battedBall==="fly"||play.battedBall==="ground");
+   if(play.battedBall==="fly"){
+    const caught=play.defensiveActionEvents.find(event=>event.type==="fly_ball_caught");
+    assert.ok(caught&&caught.fielderId&&caught.position);
+    assert.equal(Number.isInteger(caught.sequence),true);
+    assert.ok(play.fieldingEvents.some(event=>event.fielderId===caught.fielderId&&event.position===caught.position&&event.cause==="putout"));
+   }else{
+    assert.equal(play.defensiveActionEvents.some(event=>event.type==="fly_ball_caught"),false);
+   }
    found=true;break;
   }
   assert.equal(play.battedBall,null);
