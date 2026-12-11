@@ -425,6 +425,20 @@ test("partido administrado: cada avance resuelve una aparición y conserva outs 
  assert.equal(s.gameSession.lastPlay.basesAfter.length,3);
  assert.ok(s.gameSession.lastPlay.outsAfter>=s.gameSession.lastPlay.outsBefore);
  assert.ok(s.gameSession.lastPlay.runsScored>=0);
+ assert.ok(Array.isArray(s.gameSession.lastPlay.runnerEvents));
+ assert.ok(Array.isArray(s.gameSession.lastPlay.scoredRunnerIds));
+ assert.equal(s.gameSession.lastPlay.scoredRunnerIds.length,s.gameSession.lastPlay.runsScored);
+ for(const runnerId of s.gameSession.lastPlay.scoredRunnerIds){
+  const movement=s.gameSession.lastPlay.runnerEvents.find(x=>x.runnerId===runnerId);
+  assert.ok(movement);
+  assert.equal(movement.status,"scored");
+  assert.equal(movement.scored,true);
+ }
+ for(const movement of s.gameSession.lastPlay.runnerEvents){
+  assert.ok(["scored","removed","reached","advanced","retreated","held"].includes(movement.status));
+  assert.ok(movement.fromBase===null||[1,2,3].includes(movement.fromBase));
+  assert.ok(movement.toBase===null||[1,2,3].includes(movement.toBase));
+ }
  assert.equal(s.gameSession.linescore.length,1);
  assert.equal(s.gameSession.linescore[0].away,s.gameSession.awayRuns);
 });
