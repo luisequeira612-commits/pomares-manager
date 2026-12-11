@@ -26,8 +26,8 @@ function schedule(teams){
         const hasBoer=pair.a===boer||pair.b===boer;
         const hasDantos=pair.a===dantos||pair.b===dantos;
         if(hasBoer&&hasDantos)home=gameNo%2===0?boer:dantos;
-        else if(hasBoer)home=gameNo%2===0?boer:away;
-        else if(hasDantos)home=gameNo%2===1?dantos:away;
+        else if(hasBoer)home=gameNo%2===0?boer:(pair.a===boer?pair.b:pair.a);
+        else if(hasDantos)home=gameNo%2===1?dantos:(pair.a===dantos?pair.b:pair.a);
         away=home===pair.a?pair.b:pair.a;
         return {home,away,series:seriesIndex+1,game:gameNo+1};
       });
@@ -189,8 +189,9 @@ function awardSeasonEconomy(state){
   if(club.id===champion)prize+=1800000;
   else if(club.id===runner)prize+=900000;
   f.cash+=prize;f.lifetimeRevenue+=prize;f.lastAwardedSeason=state.season;
-  f.financialHistory.push({season:state.season,leaguePosition:index+1,performancePrize:prize,champion:club.id===champion,runnerUp:club.id===runner});
-  f.financialHistory=f.financialHistory.slice(-20);
+  f.awardHistory=Array.isArray(f.awardHistory)?f.awardHistory:[];
+  f.awardHistory.push({season:state.season,leaguePosition:index+1,performancePrize:prize,champion:club.id===champion,runnerUp:club.id===runner});
+  f.awardHistory=f.awardHistory.slice(-20);
   if(club.id===state.userTeamId)state.news.unshift("Premio deportivo: "+formatCordobas(prize)+" por la posición "+(index+1)+" de la liga"+(club.id===champion?" y el campeonato nacional.":club.id===runner?" y el subcampeonato nacional.":"."));
  });
 }
@@ -574,6 +575,7 @@ function awardPitchingDecisions(winner,loser,pitchingState,decisionState,track=t
 function economyReady(state){
  const userClub=state.teams?.find(t=>t.id===state.userTeamId);
  if(!userClub)return state.economy||(state.economy={cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0});
+ if(state.economy&&userClub.finance&&state.economy!==userClub.finance)userClub.finance=state.economy;
  if(!userClub.finance){userClub.finance=state.economy||freshClubFinance(userClub.stadium);}
  const e=clubFinanceReady(userClub);state.economy=e;
  if(userClub.stadium){syncStadiumFinance(userClub);}else e.capacity=Math.max(5000,Number(e.capacity)||5000);
