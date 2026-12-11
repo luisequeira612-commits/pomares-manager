@@ -294,3 +294,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se añadió una prueba con jugadas ausentes, colecciones no iterables y elementos malformados; ninguno debe producir candidatos ni interrumpir el motor.
 - La protección no crea omisiones ni habilita apelaciones: `missedBases` debe seguir conteniendo una omisión verificada para que el validador acepte una acción.
 - Commits: `9dff18c` (motor), `02e49dc` (pruebas). CI pendiente de esta revisión.
+
+### Separación de bases y cruce de home en las rutas — 2026-12-11
+- Se corrigió `tracePath`: `expectedBases` y `basesTouched` representan únicamente primera, segunda y tercera; cruzar home se conserva por separado mediante `scored` y `toBase`.
+- Las rutas de corredores que anotan ya no registran home como una cuarta base apelable. Esto permite que el validador estricto procese recorridos normales sin confundir el plato con una almohadilla.
+- Se actualizaron pruebas de rutas anotadoras y de robo. El cambio no altera carreras, outs ni estadísticas; solo normaliza la traza. CI pendiente.
