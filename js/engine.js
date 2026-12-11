@@ -525,6 +525,7 @@ function finishSession(state,s){
   a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);
  }
  s.result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:s.inning,winner:winner.name,linescore:s.linescore,series:s.game.series,game:s.game.game};
+ applyHomeGameFinance(state,h,a,s.result);
  state.played[state.round]=[...(state.played[state.round]||[]),s.result];
  state.news.unshift(s.result.away+" "+ar+" – "+hr+" "+s.result.home+". Ganó "+winner.name+".");
  state.news=state.news.slice(0,8);return s.result;
