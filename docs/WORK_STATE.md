@@ -507,3 +507,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El entrenamiento y la tasa individual siguen influyendo en la probabilidad/ritmo de mejora, pero no pueden saltarse el techo. Un potencial 99–100 sigue siendo una posibilidad extraordinaria, no una garantía de alcanzarlo.
 - Se añadieron pruebas para el techo exacto y para confirmar que el campo de entrenamiento no lo excede.
 - CI pendiente.
+
+
+### Validación de progresión a largo plazo — 2026-12-11
+- Se añadió una prueba de diez temporadas consecutivas para un jugador joven con potencial 70 y tasa individual alta.
+- La prueba comprueba en cada temporada que el OVR y ningún atributo superen el potencial, y que todos los ratings sigan dentro de 0–100.
+- Esta validación complementa las pruebas de techo exacto, entrenamiento y tasa individual estable. CI pendiente.
