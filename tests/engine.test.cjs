@@ -1,0 +1,174 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+function engine(){
+  const context={PM_DATA:null,window:{},localStorage:{getItem(){return null},setItem(){}},console,Math};
+  vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
+  context.PM_DATA=context.window.PM_DATA;
+  vm.runInNewContext(fs.readFileSync("js/rosters.js","utf8"),context);
+  context.PM_ROSTERS=context.window.PM_ROSTERS;
+  vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
+  return context.window.PM_ENGINE;
+}
+test("define 20 franquicias y dos grupos de diez",()=>{
+  const s=engine().newState();
+  assert.equal(s.teams.length,20);
+  assert.equal(s.teams.filter(t=>t.group==="A").length,10);
+  assert.equal(s.teams.filter(t=>t.group==="B").length,10);
+});
+test("separates las seis franquicias indicadas por el usuario",()=>{
+  const s=engine().newState(),group=id=>s.teams.find(t=>t.id==="club-"+id).group;
+  for(const [a,b] of [["boer","dantos"],["caribe-sur","caribe-norte"],["las-minas","zelaya-central"]])assert.notEqual(group(a),group(b));
+  assert.equal(group("boer"),"A");assert.equal(group("caribe-sur"),"A");assert.equal(group("las-minas"),"A");
+  assert.equal(group("dantos"),"B");assert.equal(group("caribe-norte"),"B");assert.equal(group("zelaya-central"),"B");
+});
+test("genera 76 fechas de diez juegos: 19 series de cuatro",()=>{
+  const s=engine().newState();
+  assert.equal(s.schedule.length,76);
+  assert.ok(s.schedule.every(date=>date.length===10));
+  for(let i=0;i<76;i+=4){
+    const series=s.schedule.slice(i,i+4);
+    assert.ok(series.every(date=>date[0].series===i/4+1));
+    for(let j=1;j<4;j++)assert.equal(series[j].map(g=>[g.home,g.away].sort().join(">")).join("|"),series[0].map(g=>[g.home,g.away].sort().join(">")).join("|"));
+  }
+});
+test("cada equipo juega un partido por fecha y 4 contra cada rival",()=>{
+  const s=engine().newState(),counts=new Map();
+  for(const date of s.schedule){
+    const ids=date.flatMap(g=>[g.home,g.away]);assert.equal(new Set(ids).size,20);
+    for(const g of date){const key=[g.home,g.away].sort().join(":");counts.set(key,(counts.get(key)||0)+1);}
+  }
+  assert.equal(counts.size,190);assert.ok([...counts.values()].every(n=>n===4));
+});
+test("cada serie alterna localía y visitante dos juegos por equipo",()=>{
+  const s=engine().newState();
+  for(let i=0;i<76;i+=4)for(let g=0;g<10;g++){
+    const series=s.schedule.slice(i,i+4).map(d=>d[g]);assert.equal(series.filter(x=>x.home===series[0].home).length,2);
+  }
+});
+test("simula 76 partidos por club y equilibra victorias y derrotas",()=>{
+  const e=engine(),s=e.newState();
+  for(let i=0;i<76;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
+  assert.equal(e.simulateRound(s),null);
+  for(const club of s.teams)assert.equal(club.wins+club.losses,76);
+  assert.equal(s.teams.reduce((n,t)=>n+t.wins,0),760);assert.equal(s.teams.reduce((n,t)=>n+t.losses,0),760);
+});
+test("el marcador coincide con las carreras y la clasificación conserva balance",()=>{
+  const e=engine(),s=e.newState();for(let i=0;i<76;i++)e.simulateRound(s);
+  for(const game of Object.values(s.played).flat()){
+    assert.equal(game.linescore.reduce((n,r)=>n+r.away,0),game.awayRuns);
+    assert.equal(game.linescore.reduce((n,r)=>n+r.home,0),game.homeRuns);
+  }
+  assert.equal(s.teams.reduce((n,t)=>n+t.runsFor,0),s.teams.reduce((n,t)=>n+t.runsAgainst,0));
+  assert.equal(e.standings(s).length,20);assert.equal(e.standings(s,"A").length,10);assert.equal(e.standings(s,"B").length,10);
+});
+
+test("playoffs: seis clasificados, series 3/5/7 y campeón",()=>{
+  const e=engine(),s=e.newState();s.round=76;
+  for(const group of ["A","B"]){
+    const clubs=s.teams.filter(t=>t.group===group);
+    clubs.forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});
+  }
+  const p=e.startPlayoffs(s);
+  assert.equal(p.series.length,2);assert.ok(p.series.every(x=>x.bestOf===3));
+  assert.throws(()=>e.startPlayoffs(s));
+  for(const q of [...p.series])e.simulatePostseasonSeries(s,q.id);
+  assert.equal(e.advancePostseason(s),true);
+  assert.equal(s.postseason.round,"Semifinales");
+  assert.ok(s.postseason.series.every(x=>x.bestOf===5));
+  for(const q of [...s.postseason.series])e.simulatePostseasonSeries(s,q.id);
+  assert.equal(e.advancePostseason(s),true);
+  assert.equal(s.postseason.round,"Gran Final");
+  assert.equal(s.postseason.series[0].bestOf,7);
+  e.simulatePostseasonSeries(s,"final");
+  assert.equal(e.advancePostseason(s),true);
+  assert.equal(s.postseason.round,"Campeón");
+  assert.ok(s.postseason.champion);
+  assert.equal(e.advancePostseason(s),false);
+});
+test("no permite iniciar playoffs antes de completar temporada",()=>{
+  const e=engine(),s=e.newState();assert.throws(()=>e.startPlayoffs(s));
+});
+
+test("cada franquicia recibe una plantilla completa y válida de 25 jugadores",()=>{
+ const s=engine().newState(),all=[];
+ for(const club of s.teams){
+  assert.equal(club.players.length,25,club.name);
+  assert.equal(club.players.filter(p=>p.role==="position").length,14,club.name);
+  assert.equal(club.players.filter(p=>p.role==="pitcher").length,11,club.name);
+  assert.equal(new Set(club.players.map(p=>p.id)).size,25);
+  assert.equal(new Set(club.players.map(p=>p.name)).size,25);
+  for(const p of club.players){
+   assert.ok(p.age>=18&&p.age<=36);assert.ok(p.overall>=20&&p.overall<=99);
+   assert.ok(p.potential>=p.overall&&p.potential<=99);
+   assert.ok(["D","Z"].includes(p.bats)&&["D","Z"].includes(p.throws));
+   for(const rating of Object.values(p.attributes))assert.ok(rating>=20&&rating<=99);
+   if(p.role==="pitcher")assert.ok(["SP","RP","CP"].includes(p.position));
+   else assert.ok(["C","1B","2B","3B","SS","OF"].includes(p.position));
+  }
+  all.push(...club.players);
+ }
+ assert.equal(all.length,500);assert.equal(new Set(all.map(p=>p.id)).size,500);
+});
+test("Las Minas tiene nombres regionales diversos sin etiquetas étnicas",()=>{
+ const c=engine().newState().teams.find(t=>t.id==="club-las-minas");
+ assert.equal(c.players.length,25);
+ assert.ok(c.players.some(p=>["Bennett","Bowie","Campbell","Hodgson","McLean","Sambola","Watson"].some(n=>p.name.includes(n))));
+ assert.ok(c.players.every(p=>!Object.hasOwn(p,"ethnicity")));
+});
+
+test("cada club inicia con alineación, banca, rotación y bullpen coherentes",()=>{
+ const s=engine().newState();
+ for(const club of s.teams){
+  const ids=club.players.map(p=>p.id);
+  assert.equal(club.lineup.length,9,club.name);
+  assert.equal(new Set(club.lineup).size,9);
+  assert.ok(club.lineup.every(id=>ids.includes(id)&&club.players.find(p=>p.id===id).role==="position"));
+  assert.equal(club.bench.length,5);
+  assert.ok(club.bench.every(id=>ids.includes(id)&&!club.lineup.includes(id)));
+  assert.equal(club.rotation.length,5);
+  assert.ok(club.rotation.every(id=>club.players.find(p=>p.id===id).position==="SP"));
+  assert.equal(club.bullpen.length,6);
+  assert.ok(club.bullpen.every(id=>["RP","CP"].includes(club.players.find(p=>p.id===id).position)));
+  assert.equal(Object.keys(club.playerStats).length,25);
+  assert.ok(club.players.every(p=>club.playerStats[p.id].G===0));
+  assert.ok(club.players.every(p=>["PA","AB","H","2B","3B","HR","R","RBI","SB","BB","SO","IPouts","ER","SO_pitch"].every(k=>club.playerStats[p.id][k]===0)));
+ }
+});
+
+function statsModule(){
+ const context={window:{}};
+ vm.runInNewContext(fs.readFileSync("js/stats.js","utf8"),context);
+ return context.window.PM_STATS;
+}
+test("estadísticas: AVG, ERA e innings se calculan con precisión de tercios",()=>{
+ const s=statsModule();
+ assert.equal(s.battingAverage({H:42,AB:120}),0.35);
+ assert.equal(s.battingAverage({H:0,AB:0}),0);
+ assert.equal(s.earnedRunAverage({ER:7,IPouts:63}),3);
+ assert.equal(s.innings({IPouts:29}),"9.2");
+});
+test("estadísticas: suma producción colectiva y ordena líderes",()=>{
+ const s=statsModule(),teams=[
+  {id:"a",name:"Club A",wins:4,losses:2,players:[{id:"a1",name:"Bateador A",role:"position"},{id:"a2",name:"Pitcher A",role:"pitcher"}],playerStats:{a1:{PA:20,AB:20,H:8,HR:2,"2B":1,"3B":0,SB:3,RBI:6,R:5,BB:2,SO:4},a2:{IPouts:18,ER:3,SO_pitch:8,W:2,HA:5}}},
+  {id:"b",name:"Club B",wins:3,losses:3,players:[{id:"b1",name:"Bateador B",role:"position"},{id:"b2",name:"Pitcher B",role:"pitcher"}],playerStats:{b1:{PA:20,AB:20,H:10,HR:1,"2B":2,"3B":1,SB:4,RBI:7,R:6,BB:1,SO:3},b2:{IPouts:18,ER:1,SO_pitch:10,W:1,HA:4}}}
+ ];
+ assert.equal(s.teamTotals(teams[0]).HR,2);
+ assert.equal(s.teamTotals(teams[1]).AVG,0.5);
+ assert.equal(s.leaderboard(teams,"H")[0].name,"Bateador B");
+ assert.equal(s.leaderboard(teams,"AVG")[0].name,"Bateador B");
+ assert.equal(s.leaderboard(teams,"SO_pitch")[0].name,"Pitcher B");
+ assert.equal(s.leaderboard(teams,"ERA")[0].name,"Pitcher B");
+ assert.equal(s.teamLeaderboard(teams,"HR")[0].teamName,"Club A");
+});
+test("récords: conserva marcas individuales y colectivas de temporada",()=>{
+ const s=statsModule(),teams=[{id:"x",name:"X",wins:5,losses:1,players:[{id:"x1",name:"Jugador X",role:"position"},{id:"x2",name:"Lanzador X",role:"pitcher"}],playerStats:{x1:{AB:20,H:10,HR:4},x2:{IPouts:18,ER:2,SO_pitch:15,W:5}}}];
+ const book=s.updateRecords(null,teams,2027);
+ assert.equal(book.players.HR.value,4);
+ assert.equal(book.players.SO_pitch.value,15);
+ assert.equal(book.teams.HR.value,4);
+ assert.equal(book.teams.W.value,5);
+ const updated=s.updateRecords(book,teams,2028);
+ assert.equal(updated.players.HR.season,2027);
+});
