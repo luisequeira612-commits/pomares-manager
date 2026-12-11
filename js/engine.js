@@ -703,7 +703,7 @@ function advanceSingleGameSession(state,s){if(!s||s.result)throw new Error("No h
  const offense=s.half==="T"?a:h,defense=s.half==="T"?h:a;
  const appeared=new Set(s.appeared);
  s.halfState=s.halfState||{outs:0,bases:[null,null,null],unearnedRunners:[]};
- s.lastPlay=null;
+ s.playSequence=(s.playSequence||0)+1;s.lastPlay=null;
  const event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
   track:s.track,appeared,homeRuns:s.homeRuns,awayRuns:s.awayRuns,
   homeTeamId:h.id,pitchingState:s.pitchingState,decisionState:s.decisionState,
