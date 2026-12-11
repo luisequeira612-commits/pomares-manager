@@ -151,8 +151,8 @@ test("estadísticas: AVG, ERA e innings se calculan con precisión de tercios",(
 });
 test("estadísticas: suma producción colectiva y ordena líderes",()=>{
  const s=statsModule(),teams=[
-  {id:"a",name:"Club A",wins:4,losses:2,players:[{id:"a1",name:"Bateador A",role:"position"},{id:"a2",name:"Pitcher A",role:"pitcher"}],playerStats:{a1:{PA:20,AB:20,H:8,HR:2,2B:1,3B:0,SB:3,RBI:6,R:5,BB:2,SO:4},a2:{IPouts:18,ER:3,SO_pitch:8,W:2,HA:5}}},
-  {id:"b",name:"Club B",wins:3,losses:3,players:[{id:"b1",name:"Bateador B",role:"position"},{id:"b2",name:"Pitcher B",role:"pitcher"}],playerStats:{b1:{PA:20,AB:20,H:10,HR:1,2B:2,3B:1,SB:4,RBI:7,R:6,BB:1,SO:3},b2:{IPouts:18,ER:1,SO_pitch:10,W:1,HA:4}}}
+  {id:"a",name:"Club A",wins:4,losses:2,players:[{id:"a1",name:"Bateador A",role:"position"},{id:"a2",name:"Pitcher A",role:"pitcher"}],playerStats:{a1:{PA:20,AB:20,H:8,HR:2,"2B":1,"3B":0,SB:3,RBI:6,R:5,BB:2,SO:4},a2:{IPouts:18,ER:3,SO_pitch:8,W:2,HA:5}}},
+  {id:"b",name:"Club B",wins:3,losses:3,players:[{id:"b1",name:"Bateador B",role:"position"},{id:"b2",name:"Pitcher B",role:"pitcher"}],playerStats:{b1:{PA:20,AB:20,H:10,HR:1,"2B":2,"3B":1,SB:4,RBI:7,R:6,BB:1,SO:3},b2:{IPouts:18,ER:1,SO_pitch:10,W:1,HA:4}}}
  ];
  assert.equal(s.teamTotals(teams[0]).HR,2);
  assert.equal(s.teamTotals(teams[1]).AVG,0.5);
