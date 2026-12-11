@@ -212,3 +212,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - CI #516 registró tres fallos porque los valores `.7` de los fixtures todavía podían caer en el rango de hit según los atributos de los jugadores. Se actualizaron los escenarios para usar `.85` como resultado de rodado y secuencias separadas para toque y doble play.
 - En doble play, la prueba evita primero la probabilidad de toque y después activa el out del corredor de primera. En los toques de sacrificio se activa directamente la probabilidad de toque.
 - Cambio limitado a pruebas deterministas; la lógica del motor permanece intacta. Pendiente de nueva ejecución de CI.
+
+
+### CI #520: corrección de fixtures de rodados — 2026-12-11
+- CI #520 terminó con 97/100 pruebas aprobadas. Las tres fallidas se debían a que `x=0.85` clasificaba los batazos como elevados, no como rodados; por ello no se ejecutaban las ramas de toque de sacrificio ni doble play.
+- Se ajustó `x` a `0.75` en los escenarios deterministas y se conservaron las llamadas posteriores para activar la rama específica de cada jugada. Sin cambios al motor; pendiente de CI.
