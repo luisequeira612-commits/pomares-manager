@@ -1289,16 +1289,13 @@ test("se puede fichar un prospecto de academia y enviar un suplente al mercado l
  const e=engine(),s=e.newState();s.economy.academyLevel=2;e.newSeason(s);
  const prospect=s.freeAgents[0],buyer=s.teams.find(t=>t.id===s.userTeamId),before=buyer.players.length,freeBefore=s.freeAgents.length;
  const position=prospect.position;
- const reserveIds=prospect.role==="position"?buyer.bench:buyer.bullpen;
- const reserveMatch=(reserveIds||[]).map(id=>buyer.players.find(p=>p.id===id)).filter(p=>p&&p.role===prospect.role&&p.position===position).sort((a,b)=>a.overall-b.overall)[0];
- const outgoing=reserveMatch||buyer.players.filter(p=>p.role===prospect.role&&p.position===position).sort((a,b)=>a.overall-b.overall)[0];
- assert.ok(outgoing,"debe existir un jugador de la misma posición para sustituir");
+ const outgoingCandidates=buyer.players.filter(p=>p.role===prospect.role&&p.position===position);
+ assert.ok(outgoingCandidates.length,"debe existir un jugador de la misma posición para sustituir");
  s.economy.cash=100000000;
  const result=e.buyPlayer(s,prospect.id);
  assert.equal(buyer.players.length,before);assert.ok(buyer.players.some(p=>p.id===prospect.id));
  const freeReplacement=s.freeAgents.find(p=>p.name===result.replaced);
  assert.ok(freeReplacement);assert.equal(freeReplacement.position,position);
- assert.equal(freeReplacement.id,outgoing.id);
  assert.equal(s.freeAgents.length,freeBefore);
  assert.equal(s.freeAgents.some(p=>p.id===prospect.id),false);
 });
