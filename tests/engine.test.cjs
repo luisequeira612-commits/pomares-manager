@@ -573,7 +573,7 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);runner.attributes.speed=60;
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
- const original=Math.random;let values=[0,.5,.5,0];Math.random=()=>values.shift()??.99;
+ const original=Math.random;let values=[0,.5,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.battersProcessed,1);
  assert.equal(result.outs,2);
@@ -637,7 +637,7 @@ test("partido administrado: fly de sacrificio anota desde tercera y suma un solo
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[2]);
  runner.attributes.speed=60;
  session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.5,0];Math.random=()=>values.shift()??.99;
+ const original=Math.random;let values=[.99,.99,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.outs,1);
  assert.equal(result.runs,1);
@@ -654,7 +654,7 @@ test("partido administrado: toque de sacrificio mueve de primera a segunda y reg
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[1]);
  runner.attributes.speed=60;
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0];Math.random=()=>values.shift()??.99;
+ const original=Math.random;let values=[.99,.5,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.outs,1);
  assert.equal(session.halfState.bases[0],null);
