@@ -611,3 +611,19 @@ test("partido administrado: walk-off termina inmediatamente cuando una base por 
  assert.ok(result.result.homeRuns>result.result.awayRuns);
  assert.equal(state.gameSession.result.homeRuns,state.gameSession.homeRuns);
 });
+
+test("partido administrado: fly de sacrificio permite tag-up de segunda a tercera y conserva primera",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,0,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.outs,1);
+ assert.equal(result.runs,1);
+ assert.equal(session.halfState.bases[0].id,runners[0].id);
+ assert.equal(session.halfState.bases[1],null);
+ assert.equal(session.halfState.bases[2].id,runners[1].id);
+ assert.equal(offense.playerStats[runners[2].id].R,1);
+});
