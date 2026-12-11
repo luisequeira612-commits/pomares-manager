@@ -226,10 +226,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 
 ### Referencia histórica real verificada (no se importa a las partidas)
 La primera edición del Campeonato Germán Pomares documentada por la Dirección de Béisbol del IND fue en 1980; Frente Sur-Rivas ganó la final ante León por 5-2. La etapa moderna reanudada en 2009 tiene este registro de campeones hasta 2026 (18 ediciones):
-- 2009 Granada; 2010 Bóer; 2011 Estelí; 2012 Matagalpa; 2013 Costa Caribe; 2014 Bóer.
+- 2009 Granada; 2010 Bóer; 2011 Estelí; 2012 Matagalpa; 2013 Costa Caribe Sur; 2014 Bóer.
 - 2015 Matagalpa; 2016 Dantos; 2017 Frente Sur-Rivas; 2018 Dantos; 2019 León; 2020 Bóer.
 - 2021 Dantos; 2022 Bóer; 2023 Dantos; 2024 Tigres de Chinandega; 2025 Dantos; 2026 Frente Sur-Rivas.
-En esta etapa moderna: Dantos 5 títulos, Bóer 4, Matagalpa 2, Frente Sur-Rivas 2; Granada, Estelí, Costa Caribe, León y Chinandega 1 cada uno. Este recuento de 18 corresponde solo a 2009–2026, no al total histórico desde 1980. La cronología anterior a 2009 tiene interrupciones y cambios de formato, y las fuentes consultadas no ofrecen una tabla anual única y completa suficientemente consistente; por eso no se inventa ni se carga como dato de partida.
+En esta etapa moderna: Dantos 5 títulos, Bóer 4, Matagalpa 2, Frente Sur-Rivas 2; Granada, Estelí, Costa Caribe Sur, León y Chinandega 1 cada uno. Este recuento de 18 corresponde solo a 2009–2026, no al total histórico desde 1980. La cronología anterior a 2009 tiene interrupciones y cambios de formato, y las fuentes consultadas no ofrecen una tabla anual única y completa suficientemente consistente; por eso no se inventa ni se carga como dato de partida.
 Fuentes de referencia: https://www.vivanicaragua.com.ni/2022/02/09/deportes/primeros-equipos-pomares-beisbol/ ; https://nuevaya.com.ni/deportes-ya/en-la-nueva-etapa-del-pomares-rivas-consigue-su-segundo-titulo/ ; https://radio580.com.ni/dantos-consolidan-una-dinastia-en-la-ultima-decada-en-el-pomares/ .
 
 - GitHub Actions #48856010430: **89/89 pruebas aprobadas**, incluida la prueba de archivo de campeón, subcampeón, marcador, protección contra duplicados y conservación entre temporadas.
