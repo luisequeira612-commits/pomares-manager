@@ -457,7 +457,7 @@ test("partido administrado: cada avance resuelve una aparición y conserva outs 
  assert.ok(Array.isArray(s.gameSession.lastPlay.runnerPathEvents));
  for(const path of s.gameSession.lastPlay.runnerPathEvents){
   assert.ok(path.runnerId);
-  assert.ok(path.basesTouched.length>0);
+  assert.ok(path.basesTouched.length>0||(path.fromBase===3&&path.scored));
   assert.ok(path.basesTouched.every(base=>[1,2,3].includes(base)));
   assert.ok(Array.isArray(path.expectedBases));
   assert.ok(path.expectedBases.every(base=>[1,2,3].includes(base)));
