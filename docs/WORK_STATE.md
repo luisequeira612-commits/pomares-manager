@@ -384,3 +384,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - CI #507 detectó fixtures heredados que fijaban el mismo valor aleatorio para escenarios ahora diferenciados (fly y ground), además de una aserción obsoleta que exigía cero acciones defensivas. Se actualizaron las semillas para solicitar explícitamente elevados o rodados y la prueba general ahora valida la estructura de las acciones sin prohibir capturas legítimas.
 - En la segunda ejecución (`#508`), los logs mostraron que una sustitución de semillas había afectado al fixture del fly en vez del del toque. Se corrigieron por nombre de prueba: fly de sacrificio usa un valor de elevado; doble play y toque usan un valor de rodado y una probabilidad de resolución que activa la jugada.
 - Se ajustó también el fixture de toque con bases llenas: al ser rodado, la rama de fly ya no consume una llamada aleatoria; la semilla ahora activa directamente la probabilidad de toque.
+
+
+### Ajuste de rangos aleatorios para rodados — 2026-12-11
+- La CI #516 mostró que los fixtures de doble play y toque todavía elegían valores dentro del rango de hit, por lo que el motor no registraba outs. El cambio previo a `.7` no garantizaba un rodado: el límite de sencillos depende de atributos y ajuste de fuerza.
+- Se desplazó el valor de resultado a `.85`, fuera del rango de hit para estos rosters, y se separaron las llamadas posteriores: el doble play evita primero el toque y luego activa la eliminación del corredor; los fixtures de toque activan directamente esa rama.
+- No se modificó el motor ni se consumieron llamadas aleatorias nuevas. La nueva ejecución de CI queda pendiente.
