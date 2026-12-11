@@ -129,6 +129,7 @@ function newSeason(state){
    player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats});
    STAT_KEYS.forEach(key=>{player.careerStats[key]=(Number(player.careerStats[key])||0)+(Number(seasonStats[key])||0);});
    player.age=(Number(player.age)||18)+1;
+   player.contractYears=Math.max(0,(Number(player.contractYears)||0)-1);
    if(player.age>=player.retirementAge){
     player.status="retired";player.retiredAfterSeason=state.season;player.lastTeamId=club.id;player.lastTeamName=club.name;
     retired.push(player);
@@ -139,6 +140,7 @@ function newSeason(state){
     replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen",potential:clamp((Number(replacement.potential)||replacement.overall)+academyBonus*2+Math.floor(Math.random()*(academyBonus+1)),Number(replacement.overall)||20,99),developmentRate:clamp((Number(replacement.developmentRate)||1)+academyBonus*.025,.7,1.6)};
     careerReady(replacement);players.push(replacement);
    }else{
+    if(player.contractYears===0){player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;}
     player.status="active";
     developPlayer(player,nextSeason,club.id===state.userTeamId?economy.trainingLevel*.12:0);
     players.push(player);
