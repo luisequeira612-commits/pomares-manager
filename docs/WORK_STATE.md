@@ -335,3 +335,12 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Devuelve la identidad del defensor, corredor y base, además de `thirdOut` cuando corresponde. Es una validación pura: no registra la acción, no consume la pelota y no modifica outs, bases, carreras ni estadísticas.
 - Tests añadidos para defensor ajeno, pelota no controlada, base no tocada, tipo de acción incorrecto, base tocada/no requerida y tercer out. La CI de estos commits aún debe ejecutarse.
 - Limitación deliberada: aún no se conecta a la interfaz ni al flujo de partido. La pelota/ventana de apelación y la resolución reglamentaria siguen pendientes.
+
+
+### Evidencia temporal de la acción defensiva — 2026-12-11
+- Se endureció `validateBaseAppealAction`: ya no acepta booleanos genéricos `ballControlled` y `baseTouched`.
+- Ahora requiere dos registros explícitos: `ballControl` y `baseTouch`, cada uno con `fielderId` y `sequence`; el toque debe corresponder al mismo defensor y ocurrir en una secuencia igual o posterior al control de la pelota.
+- La base reclamada se toma del registro `baseTouch` y se valida contra `missedBases` del corredor.
+- Pruebas cubren orden temporal invertido, defensores distintos, secuencias inválidas y evidencia ausente.
+- CI #467 (pruebas) y #468 (documentación anterior) pasaron. CI para este endurecimiento aún pendiente.
+- Importante: las secuencias todavía son evidencia suministrada a la función; el motor no produce aún un registro cronológico de posesión/toque ni delimita la ventana legal de apelación. Por tanto, la función sigue siendo un validador puro y no habilita acciones de juego ni altera el resultado.
