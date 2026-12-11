@@ -425,3 +425,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La prueba comprueba que el ID del bateador coincide con `lastPlay.batterId` y que `outNumber` coincide con el out marcado como `isBatter`.
 - El evento sigue describiendo únicamente que un defensor fildeó el rodado. No registra transferencia, tiro, recepción en otra base ni asistencia adicional; el segundo out del doble play permanece como resultado separado del motor.
 - CI de motor, pruebas y documentación pendiente.
+
+
+### Enlace del segundo out del doble play con el rodado — 2026-12-11
+- Cuando un rodado termina en doble play, el evento `ground_ball_fielded` conserva `additionalOut` con el ID del corredor eliminado y el ordinal del segundo out.
+- La prueba determinista comprueba que ese segundo out corresponde al corredor de primera y al out número 2.
+- Es una relación entre el fildeo registrado y el resultado de la jugada; no afirma qué defensor recibió un pase ni quién lanzó a una base. No añade transferencias, tiros ni asistencias ficticias.
+- Validación CI pendiente.
