@@ -286,3 +286,34 @@ test("la interfaz interactiva tiene sintaxis válida y sus controles existen en 
  const html=fs.readFileSync("index.html","utf8");
  for(const id of ["play-game","advance-half","game-session-status","game-pitcher-select","relieve-pitcher"])assert.match(html,new RegExp('id="'+id+'"'));
 });
+
+test("sustitución defensiva: cambia posición y puesto al bate sin permitir reingreso",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;
+ const session=e.startGameSession(s,g),club=s.teams.find(t=>t.id===g.home);
+ assert.equal(session.half,"T");
+ assert.equal(Object.keys(club.fielding).length,8);
+ assert.equal(new Set(Object.values(club.fielding)).size,8);
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF");
+ const outgoing=club.fielding.LF,slot=club.lineup.indexOf(outgoing);
+ assert.ok(incoming);assert.ok(slot>=0);
+ assert.throws(()=>e.changeGameDefender(s,club.id,"C",incoming));
+ const change=e.changeGameDefender(s,club.id,"LF",incoming);
+ assert.equal(change.incoming,club.players.find(p=>p.id===incoming).name);
+ assert.equal(club.fielding.LF,incoming);
+ assert.equal(club.lineup[slot],incoming);
+ assert.ok(!club.bench.includes(incoming));
+ assert.ok(club.removedPlayers.includes(outgoing));
+ assert.throws(()=>e.changeGameDefender(s,club.id,"LF",outgoing));
+ e.advanceGameSession(s);
+ assert.equal(s.gameSession.half,"B");
+ assert.throws(()=>e.changeGameDefender(s,club.id,"CF",club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF")));
+});
+test("alineación defensiva: migra equipos de partidas guardadas sin mapa de posiciones",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ delete club.fielding;delete club.removedPlayers;
+ const game=s.schedule[0].find(g=>g.home===club.id||g.away===club.id);
+ e.startGameSession(s,game);
+ assert.equal(Object.keys(club.fielding).length,8);
+ assert.ok(Array.isArray(club.removedPlayers));
+});
