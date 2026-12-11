@@ -1216,6 +1216,23 @@ test("las acciones defensivas se registran aunque las estadísticas estén desac
  assert.equal(defense.playerStats[expectedFielder].E,0);
 });
 
+test("el simulador clasifica las pelotas de los outs como elevadas o rodadas",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession;let found=false;
+ for(let i=0;i<180&&!session.result;i++){
+  e.advanceGameSession(state);
+  const play=session.lastPlay;
+  if(!play)continue;
+  if(play.outcome==="OUT"){
+   assert.ok(play.battedBall==="fly"||play.battedBall==="ground");
+   found=true;break;
+  }
+  assert.equal(play.battedBall,null);
+ }
+ assert.ok(found,"la simulación debe producir al menos un out bateado");
+});
+
 test("apelaciones: descarta colecciones de recorridos malformadas sin lanzar errores",()=>{
  const e=engine();
  for(const play of [null,{}, {runnerPathEvents:null}, {runnerPathEvents:{}}, {runnerPathEvents:"ruta"}, {runnerPathEvents:[null,undefined,4,"ruta"]}]){
