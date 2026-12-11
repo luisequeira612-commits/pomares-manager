@@ -82,11 +82,42 @@ function developPlayer(player,season){
  });
  player.overall=Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length);
 }
+function calculateSeasonAwards(state){
+ const players=state.teams.flatMap(club=>club.players.map(player=>({player,club,stats:club.playerStats?.[player.id]||{}})));
+ const awards=[];
+ const add=(category,label,candidate)=>{if(!candidate)return;awards.push({category,label,playerId:candidate.player.id,playerName:candidate.player.name,teamId:candidate.club.id,teamName:candidate.club.name,season:state.season});};
+ const batters=players.filter(x=>x.player.role==="position"&&(x.stats.PA||0)>=200);
+ const pitchers=players.filter(x=>x.player.role==="pitcher"&&(x.stats.IPouts||0)>=180);
+ const battingScore=x=>(x.stats.H||0)*1.1+(x.stats.HR||0)*2.5+(x.stats.RBI||0)*.65+(x.stats.R||0)*.35+(x.stats.SB||0)*.5+(x.stats.BB||0)*.25-(x.stats.SO||0)*.08;
+ const pitchingScore=x=>(x.stats.IPouts||0)*.08+(x.stats.W||0)*2+(x.stats.SO_pitch||0)*.12+(x.stats.SV||0)*1.5-(x.stats.ER||0)*.8-(x.stats.BB_allowed||0)*.12;
+ const ranked=(list,score)=>list.slice().sort((a,b)=>score(b)-score(a)||a.player.name.localeCompare(b.player.name,"es"));
+ const mvpCandidates=[...batters.map(x=>({...x,score:battingScore(x)})),...pitchers.map(x=>({...x,score:pitchingScore(x)}))];
+ add("mvp","Jugador Más Valioso",ranked(mvpCandidates,x=>x.score)[0]);
+ add("best-pitcher","Mejor Lanzador",ranked(pitchers,pitchingScore)[0]);
+ const rookies=players.filter(x=>(x.player.seasonHistory||[]).length===0);
+ const rookieCandidates=rookies.filter(x=>x.player.role==="position"?(x.stats.PA||0)>=100:(x.stats.IPouts||0)>=90);
+ add("rookie","Novato del Año",ranked(rookieCandidates,x=>x.player.role==="position"?battingScore(x):pitchingScore(x))[0]);
+ const battingQualified=players.filter(x=>x.player.role==="position"&&(x.stats.PA||0)>=200&&(x.stats.AB||0)>0);
+ add("batting-champion","Campeón de Bateo",ranked(battingQualified,x=>(x.stats.H||0)/x.stats.AB)[0]);
+ const homerCandidates=players.filter(x=>x.player.role==="position"&&(x.stats.HR||0)>0);
+ add("home-run-leader","Líder de Jonrones",ranked(homerCandidates,x=>x.stats.HR||0)[0]);
+ for(const position of ["C","1B","2B","3B","SS","OF"]){
+  const defenders=players.filter(x=>x.player.role==="position"&&x.player.position===position&&(x.stats.G||0)>=25);
+  const glove=ranked(defenders,x=>(x.stats.PO||0)+(x.stats.A||0)-(x.stats.E||0)*2)[0];
+  add("gold-glove-"+position,"Guante de Oro · "+position,glove);
+ }
+ const byPlayer=new Map();
+ awards.forEach(award=>{const list=byPlayer.get(award.playerId)||[];list.push({category:award.category,label:award.label,season:award.season});byPlayer.set(award.playerId,list);});
+ byPlayer.forEach((won,id)=>{const p=players.find(x=>x.player.id===id)?.player;if(p){p.awards=Array.isArray(p.awards)?p.awards:[];p.awards.push(...won);}});
+ state.awardsHistory=Array.isArray(state.awardsHistory)?state.awardsHistory:[];
+ state.awardsHistory.push({season:state.season,awards});
+ return awards;
+}
 function newSeason(state){
  if(!state||!Array.isArray(state.teams)||state.teams.length!==20)throw new Error("Partida inválida");
  if(state.gameSession&&!state.gameSession.result)throw new Error("Termina el partido en curso antes de iniciar otra temporada");
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
- const nextSeason=Number(state.season)+1,retired=[];
+ const awards=calculateSeasonAwards(state);\n const nextSeason=Number(state.season)+1,retired=[];
  state.teams.forEach((club,clubIndex)=>{
   const generated=PM_ROSTERS.build(club,clubIndex+nextSeason*17),players=[];
   club.players.forEach((player,index)=>{
@@ -589,5 +620,5 @@ function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));ensureFielding(t);});s.records=s.records||{players:{},teams:{}};s.retiredPlayers=s.retiredPlayers||[];s.teams.forEach(t=>t.players.forEach(careerReady));return s;}}catch(e){}
   return null;
 }
-window.PM_ENGINE={newState,newSeason,findPlayer,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
+window.PM_ENGINE={newState,newSeason,calculateSeasonAwards,findPlayer,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
 })();
