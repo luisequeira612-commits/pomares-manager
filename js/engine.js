@@ -282,8 +282,8 @@ function changeGamePitcher(state,teamId,playerId){
  const defending=s.half==="T"?s.homeId:s.awayId;
  if(teamId!==state.userTeamId)throw new Error("Solo puedes gestionar los lanzadores de tu propio equipo");
  if(teamId!==defending)throw new Error("Tu equipo debe estar defendiendo para hacer el relevo");
- const club=state.teams.find(t=>t.id===teamId),ps=s.pitchingState[teamId];
- if(!club||!club.bullpen.includes(playerId))throw new Error("El lanzador debe pertenecer al bullpen");
+ const club=state.teams.find(t=>t.id===teamId),ps=s.pitchingState[teamId],candidate=club?.players.find(p=>p.id===playerId);
+ if(!club||!club.bullpen.includes(playerId)||candidate?.role!=="pitcher")throw new Error("El lanzador debe pertenecer al bullpen");
  if(ps.used.includes(playerId)||ps.pitcherId===playerId)throw new Error("Ese relevista ya participó o está en el montículo");
  ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;
  const lead=teamId===s.homeId?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
@@ -301,6 +301,8 @@ function changeGameDefender(state,teamId,position,playerId){
  if(!club||!incoming||incoming.role!=="position"||!club.bench.includes(playerId))throw new Error("El jugador debe estar disponible en la banca");
  const compatible=position==="LF"||position==="CF"||position==="RF"?incoming.position==="OF":incoming.position===position;
  if(!compatible)throw new Error("El jugador no puede cubrir esa posición");
+ const occupiedElsewhere=Object.entries(club.fielding||{}).some(([pos,id])=>pos!==position&&id===playerId);
+ if(occupiedElsewhere)throw new Error("El jugador ya ocupa otra posición defensiva");
  const outgoingId=club.fielding?.[position],outgoing=club.players.find(p=>p.id===outgoingId);
  if(!outgoing||outgoingId===playerId)throw new Error("No hay un titular sustituible en esa posición");
  const battingSlot=club.lineup.indexOf(outgoingId);
