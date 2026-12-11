@@ -56,7 +56,7 @@ function management(players){
  };
 }
 function newState(){
-  const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady);return {...t,wins:0,losses:0,runsFor:0,runsAgainst:0,players,...management(players)};});
+  const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady);return {...t,wins:0,losses:0,runsFor:0,runsAgainst:0,strategy:"balanced",players,...management(players)};});
   return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},records:{players:{},teams:{}},userTeamId:teams[0].id,economy:{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0},midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],freeAgents:[],news:["¡Comienza la temporada!"]};
 }
 
@@ -256,7 +256,16 @@ function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingStat
  }
  return decisionState;
 }
+function strategyProfile(strategy){
+ const profiles={aggressive:{stealAttempt:.07,stealSuccess:.02,doubleAdvance:.68,buntChance:.04},balanced:{stealAttempt:.035,stealSuccess:0,doubleAdvance:.55,buntChance:.12},conservative:{stealAttempt:.012,stealSuccess:-.015,doubleAdvance:.4,buntChance:.2}};
+ return profiles[strategy]||profiles.balanced;
+}
+function setTeamStrategy(team,strategy){
+ if(!team||!["aggressive","balanced","conservative"].includes(strategy))throw new Error("Estrategia inválida");
+ team.strategy=strategy;return team.strategy;
+}
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
+ const tactics=strategyProfile(target.strategy||offense.strategy);
  let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[],tagUpEvents=[],defensiveActionEvents=[],defensiveActionSequence=0;
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
  const pitcher=selectPitcher(defense,inning,lead,target.pitchingState);
@@ -295,9 +304,9 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   const stealFrom=bases[1]&&bases[2]===null?1:(bases[0]&&bases[1]===null?0:-1);
   if(stealFrom>=0){
    const runner=bases[stealFrom],speed=runner.attributes?.speed||60;
-   if(speed>=72&&Math.random()<.035){
+   if(speed>=72&&Math.random()<tactics.stealAttempt){
     const stealBasesBefore=bases.map(p=>p?.id||null),stealOutsBefore=outs;
-    const success=Math.random()<clamp(.68+(speed-72)*.006,.68,.9);
+    const success=Math.random()<clamp(.68+(speed-72)*.006+tactics.stealSuccess,.62,.92);
     if(success){bases[stealFrom]=null;bases[stealFrom+1]=runner;if(target.track)stat(offense,runner.id,"SB");runnerPathEvents.push({runnerId:runner.id,fromBase:stealFrom+1,expectedBases:[stealFrom+2],basesTouched:[stealFrom+2],missedBases:[],toBase:stealFrom+2,scored:false});}
     else{bases[stealFrom]=null;recordOut(false,{runner,cause:"caught_stealing"});if(target.track)stat(offense,runner.id,"CS");}
     if(outs>=3){
@@ -372,7 +381,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     tagUpEvents.push({runnerId:runnerThird.id,base:3,retouched:true,advancedTo:4});
     score(runnerThird,batter,true);tracePath(runnerThird,3,[4],true);
     if(runnerSecond&&Math.random()<.35){bases[2]=runnerSecond;tracePath(runnerSecond,2,[3],false);tagUpEvents.push({runnerId:runnerSecond.id,base:2,retouched:true,advancedTo:3});}
-   }else if(outcome==="OUT"&&battedBall==="ground"&&outs<3&&bases.some(Boolean)&&Math.random()<.12){
+   }else if(outcome==="OUT"&&battedBall==="ground"&&outs<3&&bases.some(Boolean)&&Math.random()<tactics.buntChance){
     if(outEvents.length)outEvents[outEvents.length-1].cause="sacrifice_bunt";
     // Toque de sacrificio: el bateador es out; los corredores avanzan una base.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
@@ -413,7 +422,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     if(runnerThird){score(runnerThird,batter);tracePath(runnerThird,3,[4],true);}
     if(runnerSecond){score(runnerSecond,batter);tracePath(runnerSecond,2,[3,4],true);}
     if(runnerFirst){
-     if(Math.random()<.55){
+     if(Math.random()<tactics.doubleAdvance){
       if(Math.random()<.08)recordOut(false,{runner:runnerFirst,cause:"out_at_home"});
       else{score(runnerFirst,batter);tracePath(runnerFirst,1,[2,3,4],true);}
      }else{bases[2]=runnerFirst;tracePath(runnerFirst,1,[2,3],false);}
@@ -563,9 +572,9 @@ function play(state,g){
  
  let hr=0,ar=0,inning=1;const linescore=[];
  while(true){
-  const awayInning=halfInning(a,h,inning,"T",false,{track,appeared,homeRuns:hr,awayRuns:ar,homeTeamId:h.id,pitchingState,decisionState});ar+=awayInning;
+  const awayInning=halfInning(a,h,inning,"T",false,{track,appeared,homeRuns:hr,awayRuns:ar,homeTeamId:h.id,pitchingState,decisionState,strategy:a.strategy});ar+=awayInning;
   let homeInning=0;
-  if(!(inning>=9&&hr>ar))homeInning=halfInning(h,a,inning,"B",inning>=9,{track,appeared,homeRuns:hr,awayRuns:ar,homeTeamId:h.id,pitchingState,decisionState});
+  if(!(inning>=9&&hr>ar))homeInning=halfInning(h,a,inning,"B",inning>=9,{track,appeared,homeRuns:hr,awayRuns:ar,homeTeamId:h.id,pitchingState,decisionState,strategy:h.strategy});
   hr+=homeInning;linescore.push({inning,away:awayInning,home:homeInning});
   if(inning>=9&&hr!==ar)break;
   inning++;
@@ -659,7 +668,7 @@ function advanceGameSession(state){
  const event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
   track:s.track,appeared,homeRuns:s.homeRuns,awayRuns:s.awayRuns,
   homeTeamId:h.id,pitchingState:s.pitchingState,decisionState:s.decisionState,
-  halfState:s.halfState,stepMode:true
+  strategy:offense.strategy,halfState:s.halfState,stepMode:true
  });
  s.appeared=Array.from(appeared);
  if(event.playEvent)s.lastPlay={...event.playEvent,inning:s.inning,half:s.half};
@@ -924,5 +933,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,facilityUpgrade,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
+window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,facilityUpgrade,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy};
 })();
