@@ -139,3 +139,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El potencial limita el crecimiento durante la juventud; la valoración global se recalcula tras los cambios. Los jugadores veteranos pueden conservar parte de sus atributos temporada a temporada, evitando una caída idéntica y automática.
 - La tasa individual se inicializa también al cargar jugadores antiguos, sin exigir reiniciar partidas guardadas.
 - Se añadieron pruebas para desarrollo de jóvenes, declive veterano, límites de atributos y persistencia de la tasa individual. CI pendiente para esta revisión.
+
+### Premios propios de Pomares Manager — 2026-12-11
+- Se establece identidad propia de premios, sin importar nombres de galardones de MLB: Jugador Más Valioso, Mejor Lanzador, Novato del Año, Campeón de Bateo, Líder de Jonrones y Guante de Oro por posición (C, 1B, 2B, 3B, SS y OF).
+- Los premios se calculan con estadísticas de la temporada: umbrales mínimos de participación para MVP, novato, lanzador, bateo y defensa; el Guante de Oro combina outs/asistencias y penaliza errores.
+- Cada ganador recibe un registro permanente en su ficha (player.awards); state.awardsHistory conserva el palmarés por temporada para consulta histórica, incluso después del retiro.
+- Se agregó una sección visual de premios de temporada y el listado de reconocimientos en el perfil individual. No se usa el nombre Cy Young ni otros premios de MLB.
+- Pruebas añadidas para selección de ganadores y persistencia del palmarés; CI pendiente de esta revisión.
