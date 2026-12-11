@@ -64,7 +64,7 @@ function render(){
  $("bullpen").innerHTML=(m.bullpen||[]).map(id=>{const p=byId[id];return p?"<li>"+esc(p.name)+" · "+p.position+" <small>"+p.overall+" OVR</small></li>":"";}).join("");
  $("bench").textContent=(m.bench||[]).map(id=>byId[id]?.name||"").filter(Boolean).join(", ");
  $("roster-summary").textContent=players.length+" jugadores · "+players.filter(p=>p.role==="position").length+" de posición · "+players.filter(p=>p.role==="pitcher").length+" lanzadores";
- $("roster").innerHTML=players.map(p=>"<tr><td><button class=\\"player-link\\" data-player-profile=\\""+esc(p.id)+"\\">"+esc(p.name)+"</button></td><td>"+p.position+"</td><td>"+p.age+"</td><td>"+p.overall+"</td><td>"+p.potential+"</td></tr>").join("");
+ $("roster").innerHTML=players.map(p=>"<tr><td><button class=\"player-link\" data-player-profile=\""+esc(p.id)+"\">"+esc(p.name)+"</button></td><td>"+p.position+"</td><td>"+p.age+"</td><td>"+p.overall+"</td><td>"+p.potential+"</td></tr>").join("");
  $("club-name").textContent=m.name;$("record").textContent=m.wins+"–"+m.losses;
  $("pct").textContent=n?(m.wins/n).toFixed(3).replace(/^0/,""):".000";
  $("place").textContent=(PM_ENGINE.standings(state,m.group).findIndex(t=>t.id===m.id)+1)+"º · Grupo "+m.group;
