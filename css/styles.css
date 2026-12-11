@@ -22,3 +22,5 @@
 .hof-category li span{font-variant-numeric:tabular-nums;font-weight:700}
 #retired-search{width:100%;margin:8px 0 12px;background:#0e1b14;color:var(--text);border:1px solid #45634f;border-radius:8px;padding:11px;font:inherit}
 @media(max-width:520px){.hof-grid{grid-template-columns:1fr}}
+
+.award-season{padding:10px 0;border-top:1px solid var(--line)}.award-season h3{margin:8px 0 12px}.award-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.award-card{display:flex;flex-direction:column;gap:5px;background:#0d1c14;border:1px solid var(--line);border-radius:10px;padding:12px}.award-card>b{color:var(--lime);font-size:13px}.award-card small{color:var(--muted)}.award-list{padding-left:20px}.award-list li{padding:4px 0}@media(max-width:520px){.award-grid{grid-template-columns:1fr}}
