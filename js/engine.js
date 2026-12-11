@@ -779,7 +779,7 @@ function advanceSingleGameSession(state,s){if(!s||s.result)throw new Error("No h
  }
  return {inning:s.inning,half:s.half,homeRuns:s.homeRuns,awayRuns:s.awayRuns,outs:0,bases:[null,null,null],runs:event.runs,battersProcessed:event.battersProcessed,halfCompleted:true,completed:false};
 }
-function advanceGameSession(state){
+function advanceGameSession(state,options={}){
  const games=state.schedule[state.round]||[];
  if(!state.roundSessions?.length){
   if(!state.gameSession)throw new Error("No hay un partido activo");
@@ -790,7 +790,7 @@ function advanceGameSession(state){
  if(!primary)throw new Error("No se encontró tu partido en la jornada");
  if(sessions.every(session=>session.result))throw new Error("La jornada ya terminó");
  const steps=[];
- sessions.forEach(session=>{if(!session.result)steps.push({session,result:advanceSingleGameSession(state,session)});});
+ sessions.forEach(session=>{if(!session.result){let step;if(options.pitchByPitch){step=advanceSingleGameSession(state,session);}else{session.lastPlay=null;let guard=0;do{step=advanceSingleGameSession(state,session);guard++;}while(!session.result&&!session.lastPlay&&guard<20);}steps.push({session,result:step});}});
  const roundCompleted=sessions.every(session=>!!session.result);
  if(roundCompleted){
   const ordered=games.map(g=>sessions.find(session=>session.homeId===g.home&&session.awayId===g.away)?.result).filter(Boolean);
