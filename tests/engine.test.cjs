@@ -911,3 +911,10 @@ test("los premios se archivan al cerrar temporada y siguen en la ficha del jugad
  assert.ok(Array.isArray(profile.player.awards));
  assert.equal(s.awardsHistory[0].season,2027);
 });
+
+
+test("el palmarés individual cuenta Guantes de Oro por separado y conserva los demás premios",()=>{
+ const e=engine(),player={awards:[{category:"gold-glove-SS"},{category:"gold-glove-SS"},{category:"gold-glove-C"},{category:"mvp"},{category:"batting-champion"}],allStarSelections:2,allStarMvp:1,derbyTitles:1};
+ const h=e.summarizePlayerAwards(player);
+ assert.equal(h.goldGlove,3);assert.equal(h.mvp,1);assert.equal(h.battingChampion,1);assert.equal(h.allStarSelections,2);assert.equal(h.allStarMvp,1);assert.equal(h.derbyTitles,1);assert.equal(h.total,5);
+});
