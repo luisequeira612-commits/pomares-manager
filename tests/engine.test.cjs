@@ -708,3 +708,21 @@ test("partido administrado: apelación como segundo out impide la carrera si ocu
  assert.equal(offense.playerStats[runner.id].R||0,0);
  assert.equal(session.halfState.bases[2],null);
 });
+
+
+test("partido administrado: apelación sobre corredor de tercera no bloquea el tag-up desde segunda",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runnerSecond=offense.players.find(p=>p.id===offense.lineup[1]);
+ const runnerThird=offense.players.find(p=>p.id===offense.lineup[2]);
+ session.halfState={outs:0,bases:[null,runnerSecond,runnerThird],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,0,.99,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.completed,false);
+ assert.equal(result.outs,2);
+ assert.equal(result.runs,0);
+ assert.equal(session.halfState.bases[1],null);
+ assert.equal(session.halfState.bases[2].id,runnerSecond.id);
+ assert.equal(offense.playerStats[runnerThird.id].R||0,0);
+});
