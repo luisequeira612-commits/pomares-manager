@@ -252,7 +252,7 @@ test("AVG: excluye jugadores sin turnos oficiales aunque alcancen PA por boletos
 });
 
 test("partido interactivo: avanza por medias entradas y permite relevo manual",()=>{
- const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);s.userTeamId=g.away;
  const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home),away=s.teams.find(t=>t.id===g.away);
  assert.equal(session.inning,1);assert.equal(session.half,"T");
  assert.throws(()=>e.changeGamePitcher(s,away.id,away.bullpen[0]));
@@ -271,7 +271,7 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  assert.ok(away.playerStats[reliever].G>=1);
 });
 test("partido interactivo: no permite avanzar sin sesión ni cambiar lanzador después del final",()=>{
- const e=engine(),s=e.newState(),g=s.schedule[0][0];
+ const e=engine(),s=e.newState(),g=s.schedule[0][0];s.userTeamId=g.home;
  assert.throws(()=>e.advanceGameSession(s));
  e.startGameSession(s,g);
  const home=s.teams.find(t=>t.id===g.home);
