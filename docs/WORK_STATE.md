@@ -771,3 +771,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - GitHub Actions #765: **139/139 pruebas aprobadas**, incluido el calendario de localías, el límite de 50,000, premios por posición, economías independientes y migración de mejoras de estadios. Commit probado: `da4f83a9276d2472adafefb3b17b63584a167085`.
 
 - Ajuste de control: la inversión automática de la IA excluye el estadio del club controlado por el usuario y cualquier recinto compartido con él; las ampliaciones del equipo del usuario siguen siendo decisión manual. GitHub Actions #769: **140/140 pruebas aprobadas**, commit `b98044ba5c4a8a8b9962a00a5785a61018f04975`.
+
+
+## Mercado de jugadores controlado por la IA — 2026-12-11
+
+- En el cierre de temporada, los clubes rivales pueden fichar prospectos disponibles en la agencia libre, con una probabilidad moderada ponderada por su posición final.
+- La IA solo considera jugadores jóvenes de academia que mejoren claramente a un jugador de reserva de la misma función y posición. No desplaza titulares para realizar estos fichajes.
+- Cada club puede hacer como máximo un fichaje de esta capa por temporada; debe poder pagar el traspaso y conservar una reserva económica equivalente al menos al 50% del precio.
+- Los fichajes descuentan el presupuesto del club, actualizan el roster y sus listas de gestión, asignan contrato/salario, retiran al prospecto del mercado y registran historial financiero/noticia.
+- El club del usuario queda excluido de las decisiones automáticas; sus fichajes siguen bajo control manual. Pendiente validar la nueva batería de pruebas en CI.
