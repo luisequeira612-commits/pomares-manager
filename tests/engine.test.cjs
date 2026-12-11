@@ -525,6 +525,9 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  assert.equal(result.battersProcessed,1);
  assert.equal(result.outs,2);
  assert.equal(session.halfState.bases[0],null);
+ assert.ok(Array.isArray(session.lastPlay.outEvents));
+ assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="double_play"&&event.runnerId===runner.id&&!event.isBatter));
+ assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="batter_out"&&event.isBatter));
 });
 test("partido administrado: doble limpia las bases y anota a los corredores de segunda y tercera",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
