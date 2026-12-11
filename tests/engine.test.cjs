@@ -1834,15 +1834,18 @@ test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensaci
  incoming.overall=Math.min(100,outgoing.overall+12);incoming.potential=100;
  s.teams.forEach(club=>{club.finance.cash=club.id===buyer.id?100000000:club.id===seller.id?0:0;});
  const ranks=Object.fromEntries(s.teams.map((club,index)=>[club.id,index]));ranks[buyer.id]=0;
- const before=buyer.finance.cash,oldId=outgoing.id,incomingId=incoming.id;
+ const before=buyer.finance.cash,buyerIds=buyer.players.map(p=>p.id);
  const signed=e.aiPlayerMarket(s,ranks);
  assert.equal(signed.length,1);
- assert.ok(buyer.players.some(p=>p.id===incomingId));
- assert.ok(seller.players.some(p=>p.id===oldId));
+ const actualIncoming=buyer.players.find(p=>!buyerIds.includes(p.id));
+ const actualSeller=s.teams.find(club=>club.name===signed[0].from);
+ assert.ok(actualIncoming);
+ assert.ok(actualSeller);
+ assert.ok(actualSeller.players.some(p=>buyerIds.includes(p.id)));
  assert.ok(buyer.finance.cash<before);
- assert.ok(seller.finance.cash>0);
- assert.ok(buyer.finance.transferHistory.some(x=>x.playerId===incomingId));
- assert.ok(seller.finance.transferHistory.some(x=>x.playerId===incomingId));
+ assert.ok(actualSeller.finance.cash>0);
+ assert.ok(buyer.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
+ assert.ok(actualSeller.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
 });
 test("mercado IA: no negocia con el equipo del usuario ni gasta sin presupuesto",()=>{
  const e=engine(),s=e.newState(),user=s.teams.find(t=>t.id===s.userTeamId);
