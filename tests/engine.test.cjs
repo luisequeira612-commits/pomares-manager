@@ -264,7 +264,7 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  assert.equal(s.gameSession.pitchingState[away.id].pitcherId,reliever);
  assert.throws(()=>e.changeGamePitcher(s,away.id,reliever));
  let result=null,steps=0;
- while(!result&&steps<60){result=e.advanceGameSession(s).result||null;steps++;}
+ while(!result&&steps<300){result=e.advanceGameSession(s).result||null;steps++;}
  assert.ok(result,"el partido debe terminar en un número razonable de medias entradas");
  assert.notEqual(result.homeRuns,result.awayRuns);
  assert.equal(result.linescore.reduce((n,row)=>n+row.away,0),result.awayRuns);
@@ -306,7 +306,7 @@ test("sustitución defensiva: cambia posición y puesto al bate sin permitir rei
  assert.ok(club.removedPlayers.includes(outgoing));
  assert.throws(()=>e.changeGameDefender(s,club.id,"LF",outgoing));
  assert.throws(()=>e.setLineupSlot(club,slot,outgoing));
- e.advanceGameSession(s);
+ let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
  assert.equal(s.gameSession.half,"B");
  assert.throws(()=>e.changeGameDefender(s,club.id,"CF",club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF")));
 });
