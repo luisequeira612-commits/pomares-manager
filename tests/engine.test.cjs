@@ -211,3 +211,8 @@ test("el motor selecciona relevistas y cerrador según entrada y ventaja",()=>{
  assert.equal(cp.position,"CP");
  assert.equal(state[club.id].saveCandidate,cp.id);
 });
+
+test("AVG: excluye jugadores sin turnos oficiales aunque alcancen PA por boletos",()=>{
+ const s=statsModule(),teams=[{id:"x",name:"Club X",wins:10,losses:0,players:[{id:"x1",name:"Solo Boletos",role:"position"}],playerStats:{x1:{PA:40,AB:0,H:0,BB:40}}}];
+ assert.equal(s.leaderboard(teams,"AVG").length,0);
+});
