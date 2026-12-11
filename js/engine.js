@@ -56,8 +56,9 @@ function management(players){
  };
 }
 function newState(){
-  const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady);return {...t,wins:0,losses:0,runsFor:0,runsAgainst:0,strategy:"balanced",players,...management(players)};});
-  return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},roundSessions:[],records:{players:{},teams:{}},userTeamId:teams[0].id,economy:{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0},midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],freeAgents:[],news:["¡Comienza la temporada!"]};
+  const stadiumNames={"club-boaco":"Estadio Municipal Ernesto Fernández","club-boer":"Estadio Nacional Soberanía","club-carazo":"Estadio Pedro Selva","club-caribe-norte":"Estadio Carlos González","club-caribe-sur":"Estadio Efraín Tijerino","club-chinandega":"Estadio Efraín Tijerino Mazariego","club-chontales":"Estadio Carlos Guerra Colindres","club-dantos":"Estadio Nacional Soberanía","club-esteli":"Estadio Rufo Marín","club-granada":"Estadio Roque Tadeo Zavala","club-jinotega":"Estadio Moisés Palacios","club-las-minas":"Estadio Rosendo López","club-leon":"Estadio Héroes y Mártires","club-madriz":"Estadio Santiago","club-masaya":"Estadio Roberto Clemente","club-matagalpa":"Estadio Chale Solís","club-nueva-segovia":"Estadio Glorias del Deporte","club-rio-san-juan":"Estadio San Carlos","club-rivas":"Estadio Yamil Ríos Ugarte","club-zelaya-central":"Estadio Municipal Nueva Guinea"};
+  const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady);return {...t,stadium:{name:stadiumNames[t.id]||("Estadio Municipal de "+t.name),capacity:5000},wins:0,losses:0,runsFor:0,runsAgainst:0,strategy:"balanced",players,...management(players)};});
+  return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},roundSessions:[],records:{players:{},teams:{}},userTeamId:teams[0].id,economy:{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0},midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],freeAgents:[],news:["¡Comienza la temporada!"]};
 }
 
 const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
@@ -473,7 +474,7 @@ function awardPitchingDecisions(winner,loser,pitchingState,decisionState,track=t
 function economyReady(state){
  const e=state.economy||(state.economy={cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0});
  e.stadiumLevel=Number(e.stadiumLevel)||0;e.academyLevel=Number(e.academyLevel)||0;e.trainingLevel=Number(e.trainingLevel)||0;
- e.capacity=Number(e.capacity)||3000+e.stadiumLevel*1200;e.cash=Number(e.cash)||0;e.ticketPrice=Number(e.ticketPrice)||120;
+ e.capacity=Number(e.capacity)||5000+e.stadiumLevel*1000;e.cash=Number(e.cash)||0;e.ticketPrice=Number(e.ticketPrice)||120;
  e.lifetimeRevenue=Number(e.lifetimeRevenue)||0;e.lifetimeExpenses=Number(e.lifetimeExpenses)||0;
  return e;
 }
@@ -486,7 +487,7 @@ function facilityUpgrade(state,facility){
  const cost=Math.round(config.base*Math.pow(1.65,level));
  if(e.cash<cost)throw new Error("Fondos insuficientes. Necesitas "+formatCordobas(cost)+".");
  e.cash-=cost;e.lifetimeExpenses+=cost;e[config.level]++;
- if(facility==="stadium")e.capacity=3000+e.stadiumLevel*1200;
+ if(facility==="stadium"){e.capacity=5000+e.stadiumLevel*1000;const userClub=state.teams.find(t=>t.id===state.userTeamId);if(userClub?.stadium)userClub.stadium.capacity=e.capacity;}
  state.news.unshift(config.label+" mejorado al nivel "+e[config.level]+". Inversión: "+formatCordobas(cost));
  save(state);return {facility,level:e[config.level],cost,cash:e.cash,capacity:e.capacity};
 }
@@ -549,7 +550,7 @@ function applyHomeGameFinance(state,home,away,result){
  const e=economyReady(state),club=home.id===state.userTeamId?home:away.id===state.userTeamId?away:null;
  if(!club)return null;
  const isHome=home.id===club.id;
- const attendance=isHome?Math.min(e.capacity,Math.round((900+club.wins*35+Math.max(0,club.strength-away.strength)*18)*(0.85+stableRoll(state.season+":"+state.round+":"+club.id)*.3)*clamp(1.15-(e.ticketPrice-100)/500,.65,1.2))):0;
+ const attendance=isHome?(Number.isFinite(result.attendance)?result.attendance:Math.min(Number(home.stadium?.capacity)||5000,Math.round((900+club.wins*35+Math.max(0,club.strength-away.strength)*18)*(0.85+stableRoll(state.season+":"+state.round+":"+club.id)*.3)*clamp(1.15-(e.ticketPrice-100)/500,.65,1.2)))):0;
  const gate=attendance*e.ticketPrice,merchandise=Math.round(attendance*e.ticketPrice*.08);
  const payroll=Math.round(club.players.reduce((sum,p)=>sum+(Number(p.salary)||((Number(p.overall)||50)*1250+18000)),0)/76);
  const upkeep=18000+e.stadiumLevel*9000+e.academyLevel*7000+e.trainingLevel*6000;
@@ -613,7 +614,7 @@ function createGameSession(state,g){
  return {homeId:home.id,awayId:away.id,homeRuns:0,awayRuns:0,inning:1,half:"T",linescore:[],appeared:[],pitchingState:{
   [home.id]:{pitcherId:activePitcher(home)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}},
   [away.id]:{pitcherId:activePitcher(away)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}}
- },decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},gameBatting:{},attendance:home.id===state.userTeamId?Math.min(economyReady(state).capacity,Math.round((900+home.wins*35+Math.max(0,home.strength-away.strength)*18)*(0.85+stableRoll(state.season+":"+state.round+":"+home.id)*.3)*clamp(1.15-(economyReady(state).ticketPrice-100)/500,.65,1.2))):null,track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
+ },decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},gameBatting:{},attendance:Math.min(Number(home.stadium?.capacity)||5000,Math.round((900+home.wins*35+Math.max(0,home.strength-away.strength)*18)*(0.85+stableRoll(state.season+":"+state.round+":"+home.id)*.3)*clamp(1.15-(home.id===state.userTeamId?economyReady(state).ticketPrice:120-100)/500,.65,1.2))),track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
 }
 function startGameSession(state,g){
  if(state.midseasonBreak&&!state.midseasonBreak.completed)throw new Error("Completa el Festival de Cuadrangulares y el Juego de Estrellas antes de reanudar la liga");
@@ -692,7 +693,7 @@ function finishSession(state,s){
   h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);
   a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);
  }
- s.result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:s.inning,winner:winner.name,linescore:s.linescore,series:s.game.series,game:s.game.game,attendance:s.attendance};
+ s.result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:s.inning,winner:winner.name,linescore:s.linescore,series:s.game.series,game:s.game.game,attendance:s.attendance,stadium:h.stadium};
  applyHomeGameFinance(state,h,a,s.result);
  state.played[state.round]=[...(state.played[state.round]||[]),s.result];
  state.news.unshift(s.result.away+" "+ar+" – "+hr+" "+s.result.home+". Ganó "+winner.name+".");
