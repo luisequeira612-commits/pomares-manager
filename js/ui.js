@@ -79,6 +79,7 @@ function renderLeaguePalmares(){
  $("league-palmares").innerHTML="<div class=\"palmares-summary\"><div><b>"+history.length+"</b><small>Campeonatos disputados</small></div><div><b>"+(ranking[0]?.[1]||0)+"</b><small>Máximo de títulos</small></div></div><h3>Clubes más laureados</h3>"+(ranking.length?"<ol class=\"palmares-ranking\">"+ranking.map(([name,titles])=>"<li><span>"+esc(name)+"</span><b>"+titles+" "+(titles===1?"título":"títulos")+"</b></li>").join("")+"</ol>":"<p class=\"muted\">Aún no hay títulos. El primer campeón se registrará al ganar la Gran Final.</p>")+"<h3>Campeones por temporada</h3>"+(history.length?"<div class=\"scroll\"><table><thead><tr><th>Temporada</th><th>Campeón</th><th>Subcampeón</th><th>Final</th></tr></thead><tbody>"+history.map(x=>"<tr><td>"+x.season+"</td><td><b>"+esc(x.championName)+"</b></td><td>"+esc(x.runnerUpName)+"</td><td>"+x.championWins+"–"+x.runnerUpWins+"</td></tr>").join("")+"</tbody></table></div>":"<p class=\"muted\">El historial está vacío: comienza tu propia historia desde cero.</p>");
 }
 function render(){
+ const m=me();
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
  sel.value=state.userTeamId;$("season").textContent=state.season;
  renderMidseason();renderClubFinance();renderEventHistory();renderLeaguePalmares();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
@@ -111,7 +112,7 @@ function render(){
 
  const scoreSessions=Array.isArray(state.roundSessions)?state.roundSessions:[];
  $("round-scoreboard").innerHTML=scoreSessions.length?'<h3>'+(roundActive?'Marcadores en directo':'Resultados de la última jornada')+'</h3><p class="muted">'+scoreSessions.filter(x=>x.result).length+' de 10 partidos finalizados'+(roundActive?' · Cada avance actualiza todos los encuentros activos.':'')+'</p><div class="scroll"><table><thead><tr><th>Visitante</th><th>C</th><th>Local</th><th>C</th><th>Situación</th></tr></thead><tbody>'+scoreSessions.map(item=>{const home=team(item.homeId),away=team(item.awayId),status=item.result?'FINAL':('Entrada '+item.inning+' · '+(item.half==='T'?'Alta':'Baja'));return '<tr'+(item===state.gameSession?' class="current-game"':'')+'><td>'+esc(away.name)+'</td><td><b>'+(item.result?item.result.awayRuns:item.awayRuns)+'</b></td><td>'+esc(home.name)+'</td><td><b>'+(item.result?item.result.homeRuns:item.homeRuns)+'</b></td><td>'+status+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="muted">Los marcadores de la jornada aparecerán al iniciar tu partido.</div>';
- const m=me(),table=PM_ENGINE.standings(state),n=m.wins+m.losses;
+ const table=PM_ENGINE.standings(state),n=m.wins+m.losses;
  const players=m.players||[];
  const byId=Object.fromEntries(players.map(p=>[p.id,p]));
  $("lineup").innerHTML=(m.lineup||[]).map((id,i)=>{const p=byId[id];const options=players.filter(x=>x.role==="position").map(x=>'<option value="'+esc(x.id)+'" '+(x.id===id?"selected":"")+'>'+esc(x.name)+' · '+x.position+'</option>').join("");return p?"<tr><td>"+(i+1)+"</td><td><select class=\"lineup-choice\" data-slot=\""+i+"\" "+(roundActive?"disabled":"")+">"+options+"</select></td><td>"+p.position+"</td><td>"+p.overall+"</td></tr>":"";}).join("");
