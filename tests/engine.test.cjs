@@ -767,6 +767,29 @@ test("partido administrado: apelación como segundo out impide la carrera si ocu
 });
 
 
+test("partido administrado: error defensivo identifica al fildeador y su posición",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),defense=state.teams.find(t=>t.id===g.home);
+ const batter=offense.players.find(p=>p.id===offense.lineup[0]),pitcher=defense.players.find(p=>p.id===session.pitchingState[g.home].pitcherId);
+ const fielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean);
+ const quality=[...fielders,pitcher].reduce((n,p)=>n+(p.attributes?.defense||60),0)/Math.max(1,[...fielders,pitcher].length);
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const contact=batter.attributes.contact||60,power=batter.attributes.power||60,control=pitcher.attributes.control||60,velocity=pitcher.attributes.velocity||60,movement=pitcher.attributes.movement||60;
+ const walk=clamp(.075+(65-control)*.0007,.035,.12),strike=clamp(.19+(velocity-65)*.001+(movement-65)*.0007-(contact-65)*.0008,.12,.31);
+ const homer=clamp(.025+(power-65)*.0012-(movement-65)*.00025,.012,.065),triple=clamp(.012+((batter.attributes.speed||60)-65)*.00035,.004,.03),double=clamp(.065+(power-65)*.00065,.035,.11),single=clamp(.17+(contact-65)*.001,.12,.23);
+ const edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012),singleEnd=walk+strike+homer+triple+double+single+edge;
+ const errorChance=clamp(.012+(65-quality)*.00035,.004,.035),x=singleEnd+errorChance/2;
+ const fielderId=defense.fielding[Object.keys(defense.fielding)[0]],original=Math.random;Math.random=()=>x;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.battersProcessed,1);
+ const event=session.lastPlay.fieldingEvents.find(item=>item.cause==="error");
+ assert.ok(event);
+ assert.equal(event.fielderId,fielderId);
+ assert.ok(event.position);
+ assert.equal(defense.playerStats[fielderId].E,1);
+});
+
 test("partido administrado: apelación sobre corredor de tercera no bloquea el tag-up desde segunda",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
