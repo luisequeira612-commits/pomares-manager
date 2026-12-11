@@ -182,8 +182,12 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     // Fly de sacrificio: tercera anota; segunda puede avanzar tras el tag-up.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
     bases[0]=runnerFirst;bases[1]=null;bases[2]=null;
-    score(runnerThird,batter,true);
-    if(runnerSecond&&Math.random()<.35)bases[2]=runnerSecond;
+    // Con dos outs, una apelación por salida anticipada puede ser el tercer out:
+    // el corredor no llega a anotar porque la defensa completa la apelación.
+    const appealed=outs===2&&Math.random()<.05;
+    if(appealed)recordOut();
+    else score(runnerThird,batter,true);
+    if(runnerSecond&&!appealed&&Math.random()<.35)bases[2]=runnerSecond;
    }else if(outcome==="OUT"&&outs<3&&bases.some(Boolean)&&Math.random()<.12){
     // Toque de sacrificio: el bateador es out; los corredores avanzan una base.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
