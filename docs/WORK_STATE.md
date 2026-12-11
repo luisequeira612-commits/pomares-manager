@@ -769,3 +769,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Pruebas añadidas para el máximo de 50,000, premios, presupuestos separados, estadio compartido y equilibrio de localías. La validación de CI queda pendiente.
 
 - GitHub Actions #765: **139/139 pruebas aprobadas**, incluido el calendario de localías, el límite de 50,000, premios por posición, economías independientes y migración de mejoras de estadios. Commit probado: `da4f83a9276d2472adafefb3b17b63584a167085`.
+
+- Ajuste de control: la inversión automática de la IA excluye el estadio del club controlado por el usuario y cualquier recinto compartido con él; las ampliaciones del equipo del usuario siguen siendo decisión manual. GitHub Actions #769: **140/140 pruebas aprobadas**, commit `b98044ba5c4a8a8b9962a00a5785a61018f04975`.
