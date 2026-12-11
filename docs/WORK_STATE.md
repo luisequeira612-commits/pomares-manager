@@ -478,3 +478,11 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Al iniciar la siguiente temporada, si se retira un jugador del club controlado, el sistema busca primero un prospecto de academia del mismo rol, prioriza la misma posición y elige el de mayor OVR (desempate por potencial). Si no hay uno compatible, se genera el regen habitual. El ascenso mantiene el roster en 25 jugadores.
 - Los prospectos de academia siguen apareciendo en el mercado de jugadores; si son fichados antes de un retiro, dejan de estar disponibles para ascender automáticamente.
 - Se añadieron pruebas deterministas para el rango juvenil, el talento excepcional del nivel máximo, el ascenso del mejor candidato compatible y el desarrollo de los prospectos que esperan. GitHub Actions #570 aprobó **104/104 pruebas**.
+
+
+### Potencial individual de los prospectos de academia — 2026-12-11
+- Cada prospecto recibe un potencial independiente de su OVR inicial, siempre igual o superior al OVR y nunca mayor que 100.
+- La generación ordinaria puede producir potenciales de 50–70; también puede generar prospectos prometedores de 75–89 y, con menor probabilidad, talentos de 90–100.
+- El nivel de academia aumenta las probabilidades de los dos grupos superiores. El potencial alto no garantiza que el jugador alcance esa valoración: el desarrollo sigue dependiendo de edad, potencial y tasa individual.
+- El potencial se conserva al permanecer en la academia y se utiliza como criterio de desempate cuando dos candidatos tienen el mismo OVR para un ascenso.
+- Se actualizaron pruebas deterministas para los rangos de potencial y para el talento excepcional. CI pendiente de esta revisión.
