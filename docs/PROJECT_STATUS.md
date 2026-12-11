@@ -281,3 +281,7 @@ Se planifican tres atributos adicionales en escala 0–100, para una fase poster
 
 ### Ficha individual y atributos — 2026-12-11
 La ficha del jugador ahora presenta sus atributos específicos en escala 0–100 y el OVR sobre 100. Se muestran contacto, poder, velocidad y defensa para bateadores; velocidad de lanzamiento, control, movimiento y resistencia para lanzadores. Los futuros atributos de robo, disciplina y brazo siguen pendientes de implementación funcional.
+
+
+### Academia juvenil y ascensos al primer equipo — 2026-12-11
+La academia genera de 1 a 5 prospectos por temporada según su nivel. Los prospectos ordinarios tienen OVR 20–39; la probabilidad de generar un talento de 60–65 aumenta con el nivel y alcanza 4.6 % por prospecto en el nivel máximo, sin garantía. Los mejores prospectos compatibles ascienden cuando hay una vacante por retiro en el club del usuario, priorizando rol, posición, OVR y potencial. Los demás permanecen en el mercado, envejecen y se desarrollan. Se añadieron pruebas deterministas para generación y ascensos.
