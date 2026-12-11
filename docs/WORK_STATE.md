@@ -602,3 +602,5 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Valida la prioridad posicional ya implementada; no modifica el criterio de selección ni el motor. CI pendiente.
 
 - Corrección del fixture: las plantillas usan `role: "position"` para bateadores de campo, no `"batter"`. La primera ejecución falló porque el test buscaba un rol inexistente; se corrigió el dato de prueba sin cambiar el motor. Nueva CI pendiente.
+
+- Fichajes con reemplazo obligatorio por posición exacta: `buyPlayer` prioriza un suplente de la misma posición y rol; si no existe, busca un jugador de esa posición en el roster. El desplazado pasa a la agencia libre cuando el fichaje viene de agentes libres, o al club vendedor en un traspaso. Se mantiene el tamaño de 25 y se conserva el registro de estadísticas asociado al jugador entrante/saliente. Tests ampliados para traspasos y fichajes de academia; CI pendiente.
