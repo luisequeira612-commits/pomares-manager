@@ -233,6 +233,17 @@ function play(state,g){
  if(track){h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);}
  return {home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:inning,winner:hr>ar?h.name:a.name,linescore,series:g.series,game:g.game};
 }
+function setStartingPitcher(team,playerId){
+ if(!team||!Array.isArray(team.rotation))throw new Error("Equipo sin rotación disponible");
+ const chosen=team.rotation.indexOf(playerId);
+ if(chosen<0)throw new Error("El lanzador elegido no pertenece a la rotación abridora");
+ const current=(team.nextStarter||0)%team.rotation.length;
+ const first=team.rotation[current];
+ team.rotation[current]=playerId;
+ team.rotation[chosen]=first;
+ team.manualStarterId=playerId;
+ return true;
+}
 function setLineupSlot(team,slot,playerId){
  if(!team||!Number.isInteger(slot)||slot<0||slot>=9)throw new Error("Puesto de alineación inválido");
  const player=team.players.find(p=>p.id===playerId);
@@ -311,5 +322,5 @@ function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));});s.records=s.records||{players:{},teams:{}};return s;}}catch(e){}
   return null;
 }
-window.PM_ENGINE={newState,play,standings,setLineupSlot,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
+window.PM_ENGINE={newState,play,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
 })();
