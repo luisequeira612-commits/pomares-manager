@@ -417,6 +417,14 @@ test("partido administrado: cada avance resuelve una aparición y conserva outs 
  assert.ok(first.outs>=0&&first.outs<=2);
  assert.equal(s.gameSession.halfState.outs,first.outs);
  assert.equal(s.gameSession.halfState.bases.length,3);
+ assert.ok(s.gameSession.lastPlay);
+ assert.equal(s.gameSession.lastPlay.inning,1);
+ assert.equal(s.gameSession.lastPlay.half,"T");
+ assert.ok(s.gameSession.lastPlay.batterId);
+ assert.equal(s.gameSession.lastPlay.basesBefore.length,3);
+ assert.equal(s.gameSession.lastPlay.basesAfter.length,3);
+ assert.ok(s.gameSession.lastPlay.outsAfter>=s.gameSession.lastPlay.outsBefore);
+ assert.ok(s.gameSession.lastPlay.runsScored>=0);
  assert.equal(s.gameSession.linescore.length,1);
  assert.equal(s.gameSession.linescore[0].away,s.gameSession.awayRuns);
 });
