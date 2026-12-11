@@ -158,3 +158,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El registro actual de fildeo no demuestra por sí solo una reclamación defensiva de base omitida. No se añadirá una apelación automática basada en putouts, asistencias o errores.
 - Pendiente: modelar una acción defensiva explícita, con defensor del equipo a la defensiva, corredor/base y momento de la acción. La posesión de pelota y el efecto reglamentario deben verificarse antes de modificar outs o carreras.
 - La PR #1 sigue abierta como borrador y no se ha fusionado.
+
+
+### Primer validador de reclamación defensiva — 2026-12-11
+- El motor incorpora `validateBaseAppealAction`, que exige una acción explícita de tocar la base omitida con pelota controlada y un defensor perteneciente al equipo defensivo.
+- La validación reutiliza la ruta verificada del corredor y distingue el tercer out, pero no aplica el out ni altera el estado del partido.
+- Se añadieron pruebas para las condiciones de la acción y para garantizar que la función no modifica la jugada. CI pendiente.
+- No hay botón ni apelaciones automáticas en el juego todavía; falta modelar posesión de pelota, ventana temporal y resolución reglamentaria.
