@@ -372,3 +372,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Cada `playEvent` de la simulación paso a paso ahora incluye `defensiveActionEvents: []`, también los eventos de robo que terminan el medio inning.
 - La colección permanece vacía deliberadamente: el simulador aún no calcula capturas, control de pelota ni contactos físicos con bases. No se deriva evidencia de `fieldingEvents`, `outEvents` ni `tagUpEvents`.
 - Se añadió una prueba que exige que el registro exista y permanezca vacío mientras esas acciones no estén simuladas. No habilita apelaciones ni cambia marcador o estadísticas.
+
+### Primera acción defensiva registrada — 2026-12-11
+- En una jugada `ERR`, el simulador ya elige un defensor real de los jardineros/cuadro activos y registra `defensiveActionEvents` con `type: fielding_error`, `fielderId`, `position` y `sequence`.
+- El evento físico simulado se registra incluso si `trackStats` está desactivado; los créditos estadísticos `E` y `fieldingEvents` siguen dependiendo de `trackStats`.
+- Esto documenta únicamente el error de fildeo. No afirma control de pelota ni contacto con base y no genera omisiones apelables. La secuencia se limita al registro de la jugada actual.
