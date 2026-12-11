@@ -384,3 +384,6 @@ Se reforzó la prueba de producción multitemporada para exigir IDs únicos y co
 Se añadió una prueba para confirmar que, ante el retiro de un jugador, la academia elige primero un prospecto de la misma posición aunque otro jugador del mismo rol tenga mejor OVR y potencial. El prospecto no elegido permanece disponible y el roster conserva 25 jugadores. CI pendiente.
 
 La primera ejecución detectó un error en el fixture: las plantillas identifican a los jugadores de posición con `role: "position"`, no `"batter"`. Se corrigió el test; el motor no necesitó cambios. Nueva CI pendiente.
+
+### Fichajes: reemplazo de la misma posición
+Cada fichaje exige un reemplazo de la misma posición y rol. Se prioriza un suplente; si no existe, se permite sustituir a otro jugador de esa posición dentro del roster. En fichajes desde agentes libres, el desplazado pasa a la lista de agentes libres; en traspasos entre clubes, pasa al club vendedor. El roster del equipo comprador conserva sus 25 jugadores. Se añadieron aserciones de posición exacta y continuidad de la lista de agentes libres; CI pendiente.
