@@ -547,3 +547,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se añadieron pruebas automatizadas de calendario, economía y límite de aforo. Pendiente confirmar CI y revisar cualquier ajuste de balance que indiquen las simulaciones.
 
 - GitHub Actions #765 aprobó **139/139 pruebas** en `da4f83a9276d2472adafefb3b17b63584a167085`. Se validan también las migraciones de estadios ampliados y el mantenimiento del objeto financiero del club controlado.
+
+- La IA no amplía automáticamente el estadio del equipo controlado por el usuario ni un estadio compartido con ese equipo. La revisión final de esta capa obtuvo **140/140 pruebas aprobadas** en GitHub Actions #769 (`b98044ba5c4a8a8b9962a00a5785a61018f04975`).
