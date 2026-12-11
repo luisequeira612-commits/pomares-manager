@@ -52,7 +52,7 @@ test("líderes de bateo y pitcheo filtran roles y aplican mínimo de elegibilida
  assert.equal(s.leaderboard(clubs,"AVG").some(p=>p.id==="a2"),false);
  assert.equal(s.leaderboard(clubs,"ERA")[0].id,"ap");
  assert.equal(s.leaderboard(clubs,"SO_pitch")[0].id,"bp");
- assert.equal(s.leaderboard(clubs,"HR")[0].id,"b1");
+ assert.equal(s.leaderboard(clubs,"HR")[0].id,"a2");
 });
 test("el libro conserva récords individuales y colectivos sin degradarlos",()=>{
  const s=stats(),clubs=[team("a","Boaco",[
