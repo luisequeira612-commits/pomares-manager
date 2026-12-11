@@ -297,3 +297,7 @@ La mayoría de prospectos tiene potencial 60–70. El rango 80–89 es menos com
 
 ### Validación de potencial juvenil — 2026-12-11
 La primera ejecución de las pruebas detectó una colisión de identificador en la variable de probabilidad del potencial; se renombró a `elitePotentialChance` sin cambiar la distribución de talento. GitHub Actions #581 confirmó **108/108 pruebas aprobadas**. La distribución vigente es 60–70 como rango común, 80–89 menos común, 90–98 raro y 99–100 extraordinariamente raro; la descripción anterior de rangos 50–70 y 75–89 queda reemplazada.
+
+
+### Potencial como techo de progresión — 2026-12-11
+El motor ahora trata el potencial como límite de crecimiento de los atributos en todas las edades. Se eliminó el margen anterior de ocho puntos para jóvenes y se evita que jugadores de otras edades progresen por encima de su potencial. Los atributos que ya superaban ese valor se conservan, sin recortes retroactivos. El campo de entrenamiento y la tasa individual aceleran el progreso dentro del límite, pero no lo sobrepasan. Se añadieron pruebas para el techo y el efecto del entrenamiento. CI pendiente.
