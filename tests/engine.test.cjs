@@ -504,6 +504,31 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  assert.equal(result.outs,2);
  assert.equal(session.halfState.bases[0],null);
 });
+test("partido administrado: fly de sacrificio anota desde tercera y suma un solo out",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[2]);
+ runner.attributes.speed=60;
+ session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.outs,1);
+ assert.equal(result.runs,1);
+ assert.equal(session.halfState.bases[2],null);
+ assert.equal(offense.playerStats[runner.id].R,1);
+});
+test("partido administrado: toque de sacrificio mueve de primera a segunda y registra un out",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ runner.attributes.speed=60;
+ session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.outs,1);
+ assert.equal(session.halfState.bases[0],null);
+ assert.equal(session.halfState.bases[1].id,runner.id);
+});
 test("partido administrado: boleto con bases llenas fuerza una carrera y desplaza a los corredores",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
