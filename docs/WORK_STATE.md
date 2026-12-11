@@ -594,3 +594,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se reforzó la prueba de producción sostenida: además del cupo por temporada, ahora verifica que cada prospecto tenga un ID único y que todos los prospectos de temporadas anteriores sigan disponibles en las siguientes.
 - Esto detecta reemplazos accidentales, colisiones de identidad o pérdida de prospectos mientras la academia continúa generando nuevas promociones.
 - La validación base de producción sostenida pasó en CI #628–#630; la nueva comprobación de identidad requiere su propia ejecución de CI.
+
+
+### Prioridad de posición en ascensos de academia — 2026-12-11
+- Se añadió una prueba de retiro que enfrenta dos prospectos del mismo rol: uno de la misma posición del jugador retirado con OVR menor y otro de distinta posición con OVR y potencial mayores.
+- La prueba exige que ascienda el prospecto de la misma posición, que el otro permanezca disponible y que el roster conserve 25 jugadores.
+- Valida la prioridad posicional ya implementada; no modifica el criterio de selección ni el motor. CI pendiente.
