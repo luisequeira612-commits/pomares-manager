@@ -5,6 +5,7 @@ const vm = require("node:vm");
 function finishDerby(e,s){const counts={};const original=Math.random;try{Math.random=()=>{const c=e.currentDerbyTurn(s),key=c.player.id,n=counts[key]||0;counts[key]=n+1;return c.match.active===0&&n%2===0?0:.999;};while(s.midseasonBreak?.phase==="derby")e.derbyAction(s,"swing");}finally{Math.random=original;}}
 function finishMidseason(e,s){finishDerby(e,s);let call=0;const original=Math.random;Math.random=()=> (++call%2?0.1:0.9);try{e.simulateAllStarGame(s);}finally{Math.random=original;}}
 function simulateFullSeason(e,s){while(s.round<76){if(s.round===36&&!s.midseasonBreak?.completed)finishMidseason(e,s);const result=e.simulateRound(s);if(!result)throw new Error("La temporada quedó detenida sin evento pendiente");}}
+function simulateFullSeasonWithSeed(e,s,seed=123456789){const original=Math.random;let state=seed>>>0;Math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};try{simulateFullSeason(e,s);}finally{Math.random=original;}}
 function engine(){
   const context={PM_DATA:null,window:{},localStorage:{getItem(){return null},setItem(){}},console,Math};
   vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
@@ -1067,7 +1068,7 @@ test("matriz económica: precios, instalaciones al máximo y nómina exigente",(
   e.setTicketPrice(s,config.price);
   Object.assign(s.economy,{stadiumLevel:config.stadium,academyLevel:config.academy,trainingLevel:config.training,capacity:3000+config.stadium*1200});
   club.players.forEach(p=>{p.salary=Math.round(p.salary*config.salaryFactor);});
-  simulateFullSeason(e,s);
+  simulateFullSeasonWithSeed(e,s,123456789);
   const report=s.economy.financialHistory.at(-1);
   assert.equal(report.homeGames,38,config.name+" debe contabilizar 38 juegos locales");
   assert.equal(report.awayGames,38,config.name+" debe contabilizar 38 juegos visitantes");
