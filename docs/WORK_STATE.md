@@ -362,3 +362,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se añadió una prueba de regresión que combina créditos de putout/asistencia/error y un evento de tag-up, pero sin una omisión explícita en `missedBases`.
 - El motor debe seguir devolviendo cero candidatos y rechazar la reclamación: esos eventos describen otras acciones y no demuestran que un corredor omitió una base.
 - La prueba nueva queda pendiente de CI; no se cambió la simulación ni se habilitaron apelaciones en pantalla.
+
+### Corrección del fixture de regresión de apelaciones — 2026-12-11
+- CI #479 encontró que la nueva prueba marcaba la base 2 como `basesTouched` y al mismo tiempo esperaba el rechazo por falta de omisión verificada. El validador respondió correctamente `base_was_touched`; el fixture era contradictorio.
+- Se corrigió el fixture para representar una base no tocada y sin omisión registrada (`missedBases: []`). No se relajó el validador ni se modificó la lógica de juego.
+- Corrección de prueba en commit `a087458`; CI de confirmación pendiente.
