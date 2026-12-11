@@ -50,3 +50,30 @@ test("simula la temporada completa y registra 19 juegos por club",()=>{
   assert.equal(s.teams.reduce((sum,t)=>sum+t.wins,0),190);
   assert.equal(s.teams.reduce((sum,t)=>sum+t.losses,0),190);
 });
+
+test("el marcador final coincide con la suma de las medias entradas",()=>{
+  const e=engine(),s=e.newState();
+  const results=e.simulateRound(s);
+  for(const game of results){
+    assert.equal(game.linescore.reduce((n,row)=>n+row.away,0),game.awayRuns);
+    assert.equal(game.linescore.reduce((n,row)=>n+row.home,0),game.homeRuns);
+    assert.ok(game.linescore.length>=9);
+    assert.ok(game.linescore.every(row=>row.away>=0&&row.home>=0));
+  }
+});
+
+test("la clasificación mantiene balance de carreras y resultados",()=>{
+  const e=engine(),s=e.newState();
+  for(let i=0;i<19;i++)e.simulateRound(s);
+  for(const club of s.teams){
+    assert.equal(club.runsFor>=0,true);
+    assert.equal(club.runsAgainst>=0,true);
+  }
+  assert.equal(s.teams.reduce((n,t)=>n+t.runsFor,0),s.teams.reduce((n,t)=>n+t.runsAgainst,0));
+  const sorted=e.standings(s);
+  assert.equal(sorted.length,20);
+  for(let i=1;i<sorted.length;i++){
+    const a=sorted[i-1],b=sorted[i];
+    assert.ok(a.wins>b.wins || (a.wins===b.wins && a.losses<=b.losses) || (a.wins===b.wins && a.losses===b.losses && (a.runsFor-a.runsAgainst)>=(b.runsFor-b.runsAgainst)));
+  }
+});
