@@ -19,7 +19,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 
 - Interfaz responsive en español.
 - 20 clubes y 500 jugadores ficticios; 25 por club.
-- Alineación de nueve, banca de cinco, rotación de cinco abridores y bullpen de seis.
+- Alineación de nueve editable desde la pantalla móvil; los cambios pueden sustituir titulares por jugadores de banca o intercambiar el orden de dos titulares. Banca de cinco, rotación de cinco abridores y bullpen de seis.
 - Calendario, tabla, playoffs y guardado local.
 - Simulación de partidos con entradas extras y walk-off.
 - Estadísticas individuales y colectivas: AVG, hits, dobles, triples, HR, robos, RBI, carreras, BB, SO, TB, IP, ERA, carreras limpias/no limpias (ER/UER), errores defensivos, hits permitidos, HR permitidos, BB permitidos, ponches de lanzador, W/L y SV.
@@ -27,6 +27,8 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Estadísticas de postemporada aisladas de temporada regular.
 
 ## Avance más reciente
+- Se añadió editor del orden al bate directamente en la tabla de alineación: elegir un suplente sustituye al titular y lo envía a la banca; elegir a otro titular intercambia sus puestos. Se valida que no haya duplicados ni lanzadores en la alineación.
+- Prueba automatizada para sustitución, intercambio, tamaño de banca y validación de rol.
 - Se conectó selección de relevistas a partir de entradas avanzadas/fatiga estimada.
 - El cerrador puede entrar en novena con ventaja de tres carreras o menos.
 - Se registran apariciones de relevistas, aperturas, decisiones W/L y salvamentos cuando se conserva la ventaja.
@@ -41,7 +43,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 1. Revisar decisiones de pitcher y salvamentos cuando se pierde y recupera la ventaja.
 2. Refinar la atribución oficial de carreras limpias/no limpias: la versión actual usa una aproximación explícita para carreras relacionadas con errores, no reconstruye todavía si la entrada habría terminado sin el error.
 3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
-4. Completar edición del orden al bate y cambios entre titulares y banca.
+4. Añadir cambios defensivos por posición y sustituciones durante el partido; completar cambios manuales de lanzador.
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
 6. Verificar CI y validar el flujo visual en Android.
 7. Revisar desempates y playoffs con escenarios límite.
