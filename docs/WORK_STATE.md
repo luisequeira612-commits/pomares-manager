@@ -249,3 +249,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - CI pendiente para esta revisión; no declarar aprobada la ampliación hasta que GitHub Actions ejecute la suite.
 
 - Ampliación posterior: los robos exitosos también registran la base alcanzada (primera a segunda o segunda a tercera); un intento fallido no inventa una base tocada. Se añadió una aserción determinista para el robo de primera a segunda.
+
+
+### Retocado en elevados y apelaciones — 2026-12-11
+- El fly de sacrificio registra explícitamente en `tagUpEvents` qué corredor retocó la base de origen y a qué base avanzó. El registro se integra al evento de jugada junto con la ruta de bases.
+- Se eliminó la antigua apelación aleatoria: el motor no debe inventar una apelación defensiva ni decidir al azar si el corredor salió antes de tiempo. El comportamiento actual asume un retocado correcto en el fly de sacrificio.
+- La apelación real por salida anticipada o base omitida todavía no está disponible como decisión/jugada defensiva. Requiere una acción explícita y resolver el tercer out y las carreras anuladas conforme al orden de las acciones; no se simula hasta contar con ese flujo.
+- Prueba determinista: el fly de sacrificio registra el retocado de tercera a home, anota la carrera y no genera un out de apelación ficticio.
