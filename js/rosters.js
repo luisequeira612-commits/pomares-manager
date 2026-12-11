@@ -1,5 +1,5 @@
 /* Plantillas ficticias del modo carrera. Los nombres no representan personas reales
-   ni atribuyen identidad cultural individual. Ratings de juego: escala 20–99. */
+   ni atribuyen identidad cultural individual. Atributos, OVR y potencial: escala 0–100. */
 (() => {
 const firstNames=["Adrián","Ángel","Brandon","Carlos","Cristian","Daniel","David","Eduardo","Emmanuel","Erick","Esteban","Fernando","Francisco","Gabriel","Gerald","Henry","Isaac","Javier","Johan","Jonathan","José","Juan","Kevin","Luis","Manuel","Marcos","Mario","Miguel","Noel","Óscar","Pablo","Pedro","Rafael","Ramón","Ricardo","Roberto","Samuel","Sergio","Wilber","William","Abel","Alberto","Andrés","Anthony","Bryan","César","Dilan","Elias","Emanuel","Fabio","Gerson","Joel","Jorge","Josué","Leonel","Melvin","Orlando","René","Saúl","Víctor"];
 const lastNames=["Acuña","Aguilar","Alvarado","Blandón","Brenes","Calero","Castillo","Cruz","Dávila","Delgado","Díaz","Espinoza","Flores","García","Gómez","González","Gutiérrez","Hernández","López","Luna","Martínez","Medina","Mendoza","Méndez","Morales","Moreno","Navarro","Obando","Ortega","Pérez","Ramírez","Reyes","Rivera","Rodríguez","Ruiz","Sánchez","Santos","Suárez","Torres","Vargas","Vásquez","Zamora","Barrera","Cáceres","Chavarría","Escobar","Galeano","Jarquín","Mairena","Pineda","Ramos","Ríos","Salazar","Téllez","Urbina","Valle","Zelaya","Wilson","Campbell","Bennett","Bowie","Hodgson","McLean","Sambola","Watson","Archbold","Forbes","Miller","Robinson","Thompson","Green","Dixon","Davis","Smith","Powell","Castro","Morris","Allen","Cunningham"];
@@ -18,10 +18,10 @@ function build(team,teamIndex){
   let name=fn[a]+" "+ln[b],attempt=0;
   while(used.has(name)){a=(a+7)%fn.length;b=(b+11)%ln.length;name=fn[a]+" "+ln[b];attempt++;if(attempt>fn.length*ln.length)throw Error("No se pudo generar un nombre único");}
   used.add(name);
-  const rating=(offset)=>Math.max(20,Math.min(99,Math.round(team.strength-8+hash((teamIndex+1)*100+i*7+offset)*25)));
+  const rating=(offset)=>Math.max(0,Math.min(100,Math.round(team.strength-8+hash((teamIndex+1)*100+i*7+offset)*25)));
   const attributes=isPitcher?{velocity:rating(1),control:rating(2),movement:rating(3),stamina:rating(4)}:{contact:rating(1),power:rating(2),speed:rating(3),defense:rating(4)};
   const overall=Math.round(Object.values(attributes).reduce((s,v)=>s+v,0)/4);
-  return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age:18+Math.floor(hash(teamIndex*31+i*13+5)*19),potential:Math.min(99,Math.max(overall,overall+Math.round(hash(teamIndex*43+i*19+8)*19))),overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
+  return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age:18+Math.floor(hash(teamIndex*31+i*13+5)*19),potential:Math.min(100,Math.max(overall,overall+Math.round(hash(teamIndex*43+i*19+8)*19))),overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
  });
 }
 window.PM_ROSTERS={build};
