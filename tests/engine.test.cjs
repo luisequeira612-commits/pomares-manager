@@ -157,6 +157,14 @@ test("edición de alineación: cambia titular por suplente y reordena titulares 
  assert.equal(club.bench.length,5);
  assert.throws(()=>e.setLineupSlot(club,0,club.rotation[0]));
 });
+test("gestión: permite elegir cualquier abridor de la rotación para la próxima apertura",()=>{
+ const e=engine(),club=e.newState().teams[0],first=club.rotation[0],chosen=club.rotation[3];
+ assert.equal(e.setStartingPitcher(club,chosen),true);
+ assert.equal(club.rotation[0],chosen);
+ assert.equal(club.rotation[3],first);
+ assert.equal(club.players.find(p=>p.id===chosen).role,"pitcher");
+ assert.throws(()=>e.setStartingPitcher(club,club.bullpen[0]));
+});
 test("estadísticas: AVG, ERA e innings se calculan con precisión de tercios",()=>{
  const s=statsModule();
  assert.equal(s.battingAverage({H:42,AB:120}),0.35);
