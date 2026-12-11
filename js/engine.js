@@ -242,8 +242,8 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   if(detail){
    outEvents.push({runnerId:detail.runner?.id||null,cause:detail.cause||"batter_out",isBatter:!detail.runner,outNumber:outs,pitcherId:pitcherId||null});
    if(target.track){
-    const position=detail.cause==="strikeout"||detail.cause==="caught_stealing"||detail.cause==="out_at_home"?"C":detail.cause==="double_play"?"1B":null;
-    const fielderId=position?defense.fielding?.[position]:null;
+    const position=detail.position||(detail.cause==="strikeout"||detail.cause==="caught_stealing"||detail.cause==="out_at_home"?"C":detail.cause==="double_play"?"1B":null);
+    const fielderId=detail.fielderId||(position?defense.fielding?.[position]:null);
     const fallback=Object.entries(defense.fielding||{}).find(([pos])=>pos==="1B")?.[1]||Object.values(defense.fielding||{})[0];
     const credited=fielderId||fallback;
     if(credited){stat(defense,credited,"PO");fieldingEvents.push({fielderId:credited,position:Object.entries(defense.fielding||{}).find(([,id])=>id===credited)?.[0]||null,cause:"putout",outNumber:outs});}
@@ -312,7 +312,14 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     bases[0]=batter;
    }else bases[0]=batter;
    }else if(outcome==="SO"||outcome==="OUT"){
-   recordOut(outcome==="SO",{cause:outcome==="SO"?"strikeout":"batter_out"});
+   let flyFielder=null,flyPosition=null;
+   if(outcome==="OUT"&&battedBall==="fly"){
+    const outfielders=Object.entries(defense.fielding||{}).filter(([pos,id])=>["LF","CF","RF"].includes(pos)&&fielders.some(f=>f.id===id));
+    const candidates=outfielders.length?outfielders:fielders.map(f=>[Object.entries(defense.fielding||{}).find(([,id])=>id===f.id)?.[0]||null,f.id]);
+    if(candidates.length){[flyPosition,flyFielder]=candidates[Math.floor(Math.random()*candidates.length)];}
+    if(flyFielder)defensiveActionEvents.push({type:"fly_ball_caught",fielderId:flyFielder,position:flyPosition,sequence:++defensiveActionSequence});
+   }
+   recordOut(outcome==="SO",{cause:outcome==="SO"?"strikeout":battedBall==="fly"?"flyout":"batter_out",fielderId:flyFielder,position:flyPosition});
    if(outcome==="OUT"&&battedBall==="fly"&&outs<3&&bases[2]&&Math.random()<.22){
     if(outEvents.length)outEvents[outEvents.length-1].cause="sacrifice_fly";
     // Fly de sacrificio: tercera anota; segunda puede avanzar tras el tag-up.
