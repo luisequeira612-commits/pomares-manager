@@ -1,0 +1,12 @@
+(() => {
+const KEY="pomares-manager-v1",clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function schedule(teams){const ids=teams.map(t=>t.id),rounds=[],n=ids.length;for(let r=0;r<n-1;r++){const games=[];for(let i=0;i<n/2;i++){const x=ids[i],y=ids[n-1-i];games.push({home:(r+i)%2?y:x,away:(r+i)%2?x:y});}rounds.push(games);ids.splice(1,0,ids.pop());}return rounds;}
+function newState(){const teams=PM_DATA.teams.map(t=>({...t,wins:0,losses:0,runsFor:0,runsAgainst:0}));return{version:1,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},userTeamId:teams[0].id,news:["¡Comienza la temporada!"]};}
+function score(off,def){let runs=0;const expected=clamp(4+(off-def)*.08,1.5,8);for(let i=0;i<9;i++){let outs=0,bases=0,rr=0,pa=0;while(outs<3&&pa++<18){const x=Math.random();if(x<.66){outs++;continue;}if(x<.79){if(bases&4)rr++;bases=((bases<<1)|1)&7;}else if(x<.92){rr+=((bases&4)?1:0)+((bases&2)?1:0);bases=((bases&1)?4:0)|2;}else if(x<.97){rr+=(bases?1:0);bases=4;}else{rr+=1+((bases&1)?1:0)+((bases&2)?1:0)+((bases&4)?1:0);bases=0;}}runs+=rr;}return Math.round(runs*.55+expected*.45);}
+function play(state,g){const h=state.teams.find(t=>t.id===g.home),a=state.teams.find(t=>t.id===g.away);let hr=score(h.strength,a.strength)+rand(0,1),ar=score(a.strength,h.strength),extra=0;while(hr===ar&&extra<5){hr+=rand(0,2);ar+=rand(0,2);extra++;}if(hr===ar)hr++;h.runsFor+=hr;h.runsAgainst+=ar;a.runsFor+=ar;a.runsAgainst+=hr;if(hr>ar){h.wins++;a.losses++;}else{a.wins++;h.losses++;}return{home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:9+extra,winner:hr>ar?h.name:a.name};}
+function standings(s){return[...s.teams].sort((a,b)=>b.wins-a.wins||a.losses-b.losses||(b.runsFor-b.runsAgainst)-(a.runsFor-a.runsAgainst));}
+function simulateRound(s){if(s.round>=s.schedule.length)return null;const results=s.schedule[s.round].map(g=>play(s,g));s.played[s.round]=results;s.round++;s.news.unshift("Jornada "+s.round+" completada.");s.news=s.news.slice(0,8);return results;}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){console.warn("No se pudo guardar la partida",e);}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===1&&Array.isArray(s.teams)&&s.teams.length===PM_DATA.teams.length&&Array.isArray(s.schedule))return s;}catch(e){}return null;}
+window.PM_ENGINE={newState,play,standings,simulateRound,save,load};
+})();
