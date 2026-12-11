@@ -1109,7 +1109,7 @@ test("apelación por base omitida: valida entradas y outs sin modificar la jugad
 
 test("apelaciones: lista solo las bases omitidas verificadas y elegibles",()=>{
  const e=engine(),play={runnerPathEvents:[
-  {runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2,2,4]},
+  {runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]},
   {runnerId:"r2",expectedBases:[2],basesTouched:[2],missedBases:[2]},
   {runnerId:"r3",expectedBases:[2],basesTouched:[],missedBases:[2]}
  ]};
@@ -1130,5 +1130,28 @@ test("apelaciones: no expone candidatos con rutas incompletas o bases tocadas",(
   {runnerId:"r3",expectedBases:[2],basesTouched:[],missedBases:[3]}
  ]};
  assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,0)),"[]");
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
+});
+
+test("apelaciones: rechaza rutas con datos duplicados, bases ajenas o contradicciones",()=>{
+ const e=engine();
+ const malformed=[
+  {runnerId:"r1",expectedBases:[2,2],basesTouched:[],missedBases:[2]},
+  {runnerId:"r2",expectedBases:[2],basesTouched:[3],missedBases:[2]},
+  {runnerId:"r3",expectedBases:[2],basesTouched:[2],missedBases:[2]},
+  {runnerId:"r4",expectedBases:[2],basesTouched:[],missedBases:[4]}
+ ];
+ malformed.forEach(path=>{
+  const play={runnerPathEvents:[path]};
+  assert.equal(e.validateBaseAppeal(play,path.runnerId,2,1).valid,false);
+  assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
+ });
+});
+test("apelaciones: rechaza IDs de corredor con más de una ruta ambigua",()=>{
+ const e=engine(),play={runnerPathEvents:[
+  {runnerId:"r1",expectedBases:[2],basesTouched:[],missedBases:[2]},
+  {runnerId:"r1",expectedBases:[3],basesTouched:[],missedBases:[3]}
+ ]};
+ assert.equal(e.validateBaseAppeal(play,"r1",2,1).reason,"ambiguous_runner_path");
  assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
 });
