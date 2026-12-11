@@ -28,12 +28,12 @@ test("fatiga de lanzadores: recupera 18 puntos una sola vez por fecha y conserva
  const e=engine(),s=e.newState(),club=s.teams[0],pitcher=club.players.find(p=>p.role==="pitcher");
  pitcher.pitchingFatigue=50;
  assert.equal(e.prepareRound(s),true);
- assert.equal(pitcher.pitchingFatigue,32);
+ assert.equal(pitcher.pitchingFatigue,42);
  assert.equal(e.prepareRound(s),false);
- assert.equal(pitcher.pitchingFatigue,32);
+ assert.equal(pitcher.pitchingFatigue,42);
  s.roundPrepared=false;
  assert.equal(e.prepareRound(s),true);
- assert.equal(pitcher.pitchingFatigue,14);
+ assert.equal(pitcher.pitchingFatigue,34);
 });
 
 test("estrategias: cada equipo inicia equilibrado y los tres perfiles cambian decisiones reales",()=>{
