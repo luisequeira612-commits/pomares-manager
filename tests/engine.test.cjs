@@ -172,3 +172,32 @@ test("récords: conserva marcas individuales y colectivas de temporada",()=>{
  const updated=s.updateRecords(book,teams,2028);
  assert.equal(updated.players.HR.season,2027);
 });
+
+test("un partido acredita estadísticas reales de bateo y pitcheo sin duplicar juegos",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0][0];
+ const result=e.play(s,g);
+ assert.ok(result.innings>=9);
+ for(const club of [s.teams.find(t=>t.id===g.home),s.teams.find(t=>t.id===g.away)]){
+  const bat=club.players.filter(p=>p.role==="position").map(p=>club.playerStats[p.id]);
+  const pit=club.players.filter(p=>p.role==="pitcher").map(p=>club.playerStats[p.id]);
+  const total=(rows,key)=>rows.reduce((n,x)=>n+(x[key]||0),0);
+  assert.ok(total(bat,"PA")>0);
+  assert.ok(total(bat,"AB")>=total(bat,"H"));
+  assert.equal(total(bat,"H"),total(pit,"HA"));
+  assert.equal(total(bat,"HR"),total(pit,"HR_allowed"));
+  assert.equal(total(bat,"R"),club.runsFor);
+  assert.ok(total(pit,"IPouts")>=24);
+  assert.ok(bat.every(x=>x.G<=1));
+  assert.ok(pit.every(x=>x.G<=1));
+  assert.equal(total(pit,"W")+total(pit,"L"),1);
+ });
+});
+test("los partidos de playoffs no contaminan las estadísticas de temporada regular",()=>{
+ const e=engine(),s=e.newState();s.round=76;
+ for(const group of ["A","B"]){s.teams.filter(t=>t.group===group).forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});}
+ e.startPlayoffs(s);
+ const before=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+t.playerStats[p.id].PA,0),0);
+ e.simulatePostseasonGame(s,s.postseason.series[0].id);
+ const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+t.playerStats[p.id].PA,0),0);
+ assert.equal(after,before);
+});

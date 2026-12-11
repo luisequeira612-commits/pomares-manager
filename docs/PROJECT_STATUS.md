@@ -134,3 +134,21 @@ Mantener la PR #1 abierta como borrador hasta completar pruebas funcionales, pla
 3. Registrar outs lanzados, carreras limpias, hits permitidos, ponches y decisiones del pitcher.
 4. Integrar los líderes y las estadísticas colectivas en la interfaz.
 5. Guardar y comparar récords entre temporadas; añadir pruebas de regresión y validación móvil.
+
+
+## Fase 5 — integración del motor estadístico (avance)
+
+- Cada aparición al plato utiliza al bateador de turno y enfrenta sus atributos de contacto/poder contra control, velocidad y movimiento del lanzador abridor.
+- Se generan boletos, ponches, outs, sencillos, dobles, triples y cuadrangulares; los corredores avanzan y se acreditan carreras, anotadas y RBI.
+- Se registran PA, AB, H, AVG derivado, BB, SO, TB, 2B, 3B, HR, R y RBI por bateador.
+- Los pitchers reciben outs lanzados, ERA derivado, ER, hits y HR permitidos, boletos permitidos, ponches, victorias y derrotas.
+- El conteo de juegos jugados se limita a una vez por jugador y partido; la rotación avanza tras cada partido.
+- La UI incorpora tablas de líderes, estadísticas colectivas de los 20 clubes y libro de récords.
+- Los récords no aceptan categorías sin muestra estadística; ERA requiere innings válidos y AVG exige clasificación por apariciones al plato.
+- Las estadísticas de playoffs se aíslan para no mezclarse con los totales de temporada regular.
+
+### Limitaciones conocidas que siguen pendientes
+- El motor es una primera aproximación probabilística: no modela todavía errores defensivos, carreras no limpias, dobles matanzas, sacrificios, wild pitches, balks ni sustituciones y relevistas.
+- La decisión de victoria/derrota se asigna al abridor; faltan reglas completas de salvamentos y holds.
+- Las bases robadas y atrapados robando requieren terminar su lógica de evento y pruebas.
+- Faltan auditoría de balance, pruebas de persistencia/migración y validación visual en Android.
