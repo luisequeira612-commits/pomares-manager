@@ -107,3 +107,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Esquema de bases esperadas para apelaciones — 2026-12-11
 - Las rutas de corredores incluyen `expectedBases`, `basesTouched` y `missedBases` para separar obligación, registro físico y omisiones verificadas.
 - El motor aún no genera bases omitidas ni permite apelarlas; todas las omisiones actuales son vacías. El cambio prepara validación futura sin alterar resultados.
+
+
+### Contrato inicial del validador de apelaciones — 2026-12-11
+- El motor expone un validador puro para comprobar corredor, base requerida, omisión verificada y conteo de outs.
+- El resultado identifica si la apelación válida sería el tercer out, sin alterar el estado del partido.
+- No hay todavía una acción defensiva jugable ni generación de omisiones reales; por tanto, no se anuncian apelaciones por base omitida como funcionalidad terminada.
