@@ -97,3 +97,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Los elevados que producen fly de sacrificio dejan una traza explícita del retocado: corredor, base de origen y base de avance.
 - Se retiró la apelación aleatoria por salida anticipada, que no representaba una decisión defensiva real ni verificaba la secuencia de acciones. El motor asume retocado correcto en esta jugada.
 - Las apelaciones por salida anticipada y por base omitida quedan pendientes hasta implementar una acción defensiva explícita, su ventana reglamentaria y el tratamiento correcto del tercer out/carreras.
+
+
+### Resumen visual de tag-up — 2026-12-11
+- La pantalla de partido en curso expone el retocado de cada corredor en el resumen de la última jugada, indicando base de origen y destino.
+- La interfaz consume los eventos estructurados del motor y conserva compatibilidad con el resto del resumen de corredores, outs y fildeo.
