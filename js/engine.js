@@ -78,7 +78,7 @@ function developPlayer(player,season,trainingBonus=0){
   else if(age>=35){change=key===declineKey?-(age>=37?2:1):(roll<.72?-(age>=37?2:1):0);}
   else if(age>=31){change=roll<.42? -1:0;}
   else if(age>=27){change=roll<.12?1:roll>.9?-1:0;}
-  const cap=age<=26?Math.min(100,potential+8):100;
+  const cap=Math.max(value,potential);
   attrs[key]=clamp(value+change,0,cap);
  });
  player.overall=Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length);
