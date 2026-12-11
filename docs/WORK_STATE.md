@@ -107,3 +107,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El registro individual de cada jugador incorpora PO (outs completados) y A (asistencias), además de E (errores).
 - Los eventos de out guardan las acciones defensivas acreditadas. Los ponches, atrapados robando y outs en home acreditan el out al catcher; el modelo actual acredita los outs restantes al primera base por defecto. En el doble play se añade una asistencia al campocorto o segunda base y el out del corredor al primera base.
 - La interfaz muestra los outs defensivos y las asistencias en el resumen de la jugada. Esta atribución es una primera aproximación del simulador: todavía no modela trayectorias de batazos ni decisiones detalladas de fildeo.
+
+
+### Estadísticas colectivas y líderes ampliados
+- Se amplió el módulo de estadísticas derivadas: los totales por club incluyen ahora PO, A, CS, porcentaje de victorias, carreras anotadas/permitidas y diferencial de carreras, además de AVG, ERA y producción ofensiva.
+- La tabla colectiva muestra esos campos y el panel individual incluye líderes de atrapados robando, outs defensivos, asistencias y errores, además de hits, extrabases, robos, ponches, ERA y decisiones de lanzadores.
+- Criterios de clasificación vigentes: AVG exige al menos 3.1 apariciones al plato por partido del equipo y un AB; ERA exige al menos un out registrado por cada partido disputado por el equipo (equivalente a una entrada por juego). Los líderes de conteo requieren al menos un registro en la categoría.
+- Los cálculos siguen derivándose de estadísticas acumuladas del motor. No se inventan cifras para equipos o jugadores sin eventos registrados. Se añadieron pruebas aisladas para AVG, ERA, tercios de entrada, agregados colectivos, elegibilidad, líderes y conservación de récords.
