@@ -181,7 +181,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(outcome==="OUT"&&outs<3&&bases[2]&&Math.random()<.22){
     // Fly de sacrificio: el bateador es out y el corredor de tercera anota.
     const runner=bases[2];bases[2]=null;score(runner,batter,true);
-   }else if(outcome==="OUT"&&outs<3&&bases[0]&&Math.random()<.12){
+   }else if(outcome==="OUT"&&outs<3&&bases[0]&&!bases[1]&&!bases[2]&&Math.random()<.12){
     // Toque de sacrificio: el bateador es out y los corredores avanzan una base.
     if(bases[1]){if(bases[2]===null)bases[2]=bases[1];bases[1]=null;}
     if(bases[0]){if(bases[1]===null)bases[1]=bases[0];bases[0]=null;}
