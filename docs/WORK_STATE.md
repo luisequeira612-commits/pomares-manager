@@ -528,6 +528,6 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 
 
 ### Progresión por nivel de entrenamiento — 2026-12-11
-- Se añadió una prueba determinista que compara el promedio del roster completo del club controlado con los seis niveles de campo de entrenamiento (0–5). La primera versión, basada en un único jugador, no produjo una diferencia observable entre nivel 0 y nivel 5 y falló correctamente; se amplió la muestra al roster completo para evitar que una sola secuencia de desarrollo oculte el efecto.
-- Verifica que ningún nivel superior reduzca el progreso promedio respecto al anterior y que el nivel 5 supere al nivel 0.
+- La prueba compara el promedio del roster completo del club controlado con los seis niveles de campo de entrenamiento (0–5) durante seis temporadas consecutivas. La primera versión, basada en un único jugador, no produjo una diferencia observable entre nivel 0 y nivel 5 y falló correctamente; se amplió la muestra al roster completo para evitar que una sola secuencia oculte el efecto.
+- Verifica que ningún nivel superior reduzca el progreso promedio respecto al anterior, que el nivel 5 supere al nivel 0 y que ningún jugador exceda su potencial.
 - No modifica la fórmula de desarrollo; valida el escalado existente. CI pendiente.
