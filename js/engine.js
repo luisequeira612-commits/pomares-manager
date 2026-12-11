@@ -126,6 +126,7 @@ function newSeason(state){
  state.teams.forEach((club,clubIndex)=>{
   const generated=PM_ROSTERS.build(club,clubIndex+nextSeason*17),players=[];
   club.players.forEach((player,index)=>{
+   player.promotedFromAcademy=false;
    careerReady(player);
    const seasonStats={...(club.playerStats?.[player.id]||{})};
    player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats});
@@ -163,15 +164,20 @@ function newSeason(state){
  });
  state.retiredPlayers=state.retiredPlayers||[];
  state.retiredPlayers.push(...retired);
- state.freeAgents=Array.isArray(state.freeAgents)?state.freeAgents:[];
  const academyLevel=clamp(Number(state.economy.academyLevel)||0,0,5);
+ state.freeAgents.forEach(prospect=>{
+  if(prospect.bornAs==="academy"){
+   prospect.age=(Number(prospect.age)||17)+1;
+   developPlayer(prospect,nextSeason,academyLevel*.12);
+  }
+ });
  if(academyLevel>0){
   const academyClub=state.teams.find(t=>t.id===state.userTeamId);
   const templates=PM_ROSTERS.build(academyClub,9000+nextSeason*31);
   const slots=Array.from({length:academyLevel},(_,index)=>Math.floor((index+1)*25/(academyLevel+1)));
   slots.forEach((slot,index)=>{
    const prospect={...templates[slot],id:"academy-"+nextSeason+"-"+(index+1),age:17+Math.floor(Math.random()*3),bornAs:"academy",status:"academy",careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4)};
-   const eliteChance=.002+academyLevel*.018,elite=Math.random()<eliteChance;
+   const eliteChance=.001+academyLevel*.009,elite=Math.random()<eliteChance;
    const targetOverall=elite?60+Math.floor(Math.random()*6):20+Math.floor(Math.random()*20);
    const keys=Object.keys(prospect.attributes),offsets=[-2,-1,1,2],rotation=index%keys.length;
    prospect.attributes=Object.fromEntries(keys.map((key,keyIndex)=>[key,clamp(targetOverall+offsets[(keyIndex+rotation)%keys.length],0,100)]));
