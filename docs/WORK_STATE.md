@@ -178,3 +178,6 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El partido se simula a nueve entradas, con entradas extras si hay empate. Se archivan resultado y MVP, y se actualizan convocatorias y MVP de Juego de Estrellas en el palmarés individual.
 - El evento se guarda separado de estadísticas oficiales; al completarlo se libera el calendario regular desde la fecha 37.
 - La interfaz y validación automatizada de este flujo quedan pendientes de completar.
+
+
+- GitHub Actions #348: **73/73 pruebas aprobadas** para la pausa tras 36 fechas, selección de ocho líderes de HR, festival de 10 outs, Juego de Estrellas y reanudación de la temporada. La validación visual en Android continúa pendiente.
