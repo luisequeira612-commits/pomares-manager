@@ -63,23 +63,23 @@ function newState(){
 const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
 function emptyCareerStats(){return Object.fromEntries(STAT_KEYS.map(k=>[k,0]));}
 function stableRoll(text){let h=2166136261;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
-function careerReady(player){player.careerStats=player.careerStats||emptyCareerStats();player.seasonHistory=Array.isArray(player.seasonHistory)?player.seasonHistory:[];player.retirementAge=player.retirementAge||36+(String(player.id).split("").reduce((n,c)=>n+c.charCodeAt(0),0)%4);player.potential=Math.max(Number(player.overall)||20,Math.min(99,Number(player.potential)||Number(player.overall)||60));player.developmentRate=Number.isFinite(player.developmentRate)?clamp(player.developmentRate,.7,1.3):.8+stableRoll(player.id+":development")*.5;player.salary=Number(player.salary)||Math.round(18000+(Number(player.overall)||50)*1250+(player.role==="pitcher"?4000:0));player.contractYears=Number.isInteger(player.contractYears)?clamp(player.contractYears,0,5):2;return player;}
+function careerReady(player){player.careerStats=player.careerStats||emptyCareerStats();player.seasonHistory=Array.isArray(player.seasonHistory)?player.seasonHistory:[];player.retirementAge=player.retirementAge||36+(String(player.id).split("").reduce((n,c)=>n+c.charCodeAt(0),0)%4);const currentOverall=Number.isFinite(Number(player.overall))?clamp(Number(player.overall),0,100):60;player.overall=currentOverall;player.potential=clamp(Number.isFinite(Number(player.potential))?Number(player.potential):currentOverall,currentOverall,100);player.developmentRate=Number.isFinite(player.developmentRate)?clamp(player.developmentRate,.7,1.3):.8+stableRoll(player.id+":development")*.5;player.salary=Number(player.salary)||Math.round(18000+(Number(player.overall)||50)*1250+(player.role==="pitcher"?4000:0));player.contractYears=Number.isInteger(player.contractYears)?clamp(player.contractYears,0,5):2;return player;}
 function developPlayer(player,season,trainingBonus=0){
  const age=Number(player.age)||18,attrs=player.attributes||{},keys=Object.keys(attrs);
  if(!keys.length)return;
- const before=Number(player.overall)||Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length);
- const potential=Number(player.potential)||before,rate=(Number(player.developmentRate)||1)*(1+trainingBonus);
+ const before=Number.isFinite(Number(player.overall))?clamp(Number(player.overall),0,100):Math.round(keys.reduce((n,k)=>n+(Number.isFinite(Number(attrs[k]))?Number(attrs[k]):0),0)/keys.length);
+ const potential=clamp(Number.isFinite(Number(player.potential))?Number(player.potential):before,before,100),rate=(Number(player.developmentRate)||1)*(1+trainingBonus);
  const declineKey=age>=35?keys[Math.floor(stableRoll(player.id+":"+season+":aging")*keys.length)]:null;
  keys.forEach(key=>{
-  const value=Number(attrs[key])||20,roll=stableRoll(player.id+":"+season+":"+key);
+  const value=Number.isFinite(Number(attrs[key]))?clamp(Number(attrs[key]),0,100):20,roll=stableRoll(player.id+":"+season+":"+key);
   let change=0;
   if(age<=23&&before<potential){const gap=potential-before;change=roll<.18*rate?2:roll<.72*rate?1:0;if(gap<=2)change=Math.min(change,1);}
   else if(age<=26&&before<potential){change=roll<.12*rate?1:0;}
   else if(age>=35){change=key===declineKey?-(age>=37?2:1):(roll<.72?-(age>=37?2:1):0);}
   else if(age>=31){change=roll<.42? -1:0;}
   else if(age>=27){change=roll<.12?1:roll>.9?-1:0;}
-  const cap=age<=26?Math.min(99,potential+8):99;
-  attrs[key]=clamp(value+change,20,cap);
+  const cap=age<=26?Math.min(100,potential+8):100;
+  attrs[key]=clamp(value+change,0,cap);
  });
  player.overall=Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length);
 }
@@ -138,7 +138,7 @@ function newSeason(state){
     if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role&&candidate.position===player.position);
     if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role);
     const academyBonus=(club.id===state.userTeamId?economy.academyLevel:0);
-    replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen",potential:clamp((Number(replacement.potential)||replacement.overall)+academyBonus*2+Math.floor(Math.random()*(academyBonus+1)),Number(replacement.overall)||20,99),developmentRate:clamp((Number(replacement.developmentRate)||1)+academyBonus*.025,.7,1.6)};
+    replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen",potential:clamp((Number(replacement.potential)||replacement.overall)+academyBonus*2+Math.floor(Math.random()*(academyBonus+1)),Number(replacement.overall)||0,100),developmentRate:clamp((Number(replacement.developmentRate)||1)+academyBonus*.025,.7,1.6)};
     careerReady(replacement);players.push(replacement);
    }else{
     if(player.contractYears===0){player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;}
@@ -158,7 +158,7 @@ function newSeason(state){
  if(academyLevel>0){
   const academyClub=state.teams.find(t=>t.id===state.userTeamId);
   const prospects=PM_ROSTERS.build(academyClub,9000+nextSeason*31).slice(0,academyLevel);
-  prospects.forEach((prospect,index)=>{careerReady(prospect);prospect.id="academy-"+nextSeason+"-"+(index+1);prospect.age=18+index%3;prospect.bornAs="academy";prospect.potential=clamp(prospect.potential+academyLevel*3,prospect.overall,99);prospect.developmentRate=clamp(prospect.developmentRate+academyLevel*.04,.7,1.7);state.freeAgents.push(prospect);});
+  prospects.forEach((prospect,index)=>{careerReady(prospect);prospect.id="academy-"+nextSeason+"-"+(index+1);prospect.age=18+index%3;prospect.bornAs="academy";prospect.potential=clamp(prospect.potential+academyLevel*3,prospect.overall,100);prospect.developmentRate=clamp(prospect.developmentRate+academyLevel*.04,.7,1.7);state.freeAgents.push(prospect);});
  }
  state.season=nextSeason;state.schedule=schedule(state.teams);state.round=0;state.played={};state.gameSession=null;state.postseason=null;state.midseasonBreak=null;
  state.lastArchivedSeason=nextSeason-1;
