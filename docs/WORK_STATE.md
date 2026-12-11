@@ -29,7 +29,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 ## Avance más reciente
 - Se añadió selector de abridor: permite escoger cualquiera de los cinco integrantes de la rotación para la próxima apertura, intercambiándolo con el turno que correspondía. No permite seleccionar relevistas como abridores.
 - El partido administrado ahora avanza por medias entradas; el marcador, inning, lado, líneas de anotación, lanzadores usados y jugadores que ya aparecieron se conservan en la sesión guardada.
-- Entre medias entradas se puede introducir manualmente un relevista del bullpen; se impide usar un relevista que ya participó o cambiar el lanzador del equipo que está bateando.
+- Entre medias entradas se puede introducir manualmente un relevista del bullpen del equipo controlado por el usuario; solo se permite cuando ese equipo está defendiendo y el relevista no ha participado.
 - Al terminar el partido administrado, se simulan los otros nueve juegos de la fecha para mantener sincronizado el calendario de 10 encuentros.
 - Se añadió editor del orden al bate directamente en la tabla de alineación: elegir un suplente sustituye al titular y lo envía a la banca; elegir a otro titular intercambia sus puestos. Se valida que no haya duplicados ni lanzadores en la alineación.
 - Prueba automatizada para sustitución, intercambio, tamaño de banca y validación de rol.
@@ -49,7 +49,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
 4. Añadir sustituciones defensivas por posición y cambios de jugadores de campo durante el partido; actualmente los relevos manuales se hacen entre medias entradas, no entre bateadores.
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
-6. Verificar CI y validar el flujo visual en Android.
+6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (25/25 pruebas).
 7. Revisar desempates y playoffs con escenarios límite.
 
 ## Criterio de calidad
