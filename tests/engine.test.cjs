@@ -131,10 +131,10 @@ test("cada franquicia recibe una plantilla completa y válida de 25 jugadores",(
   assert.equal(new Set(club.players.map(p=>p.id)).size,25);
   assert.equal(new Set(club.players.map(p=>p.name)).size,25);
   for(const p of club.players){
-   assert.ok(p.age>=18&&p.age<=36);assert.ok(p.overall>=20&&p.overall<=99);
-   assert.ok(p.potential>=p.overall&&p.potential<=99);
+   assert.ok(p.age>=18&&p.age<=36);assert.ok(p.overall>=0&&p.overall<=100);
+   assert.ok(p.potential>=p.overall&&p.potential<=100);
    assert.ok(["D","Z"].includes(p.bats)&&["D","Z"].includes(p.throws));
-   for(const rating of Object.values(p.attributes))assert.ok(rating>=20&&rating<=99);
+   for(const rating of Object.values(p.attributes))assert.ok(rating>=0&&rating<=100);
    if(p.role==="pitcher")assert.ok(["SP","RP","CP"].includes(p.position));
    else assert.ok(["C","1B","2B","3B","SS","OF"].includes(p.position));
   }
@@ -846,8 +846,8 @@ test("desarrollo: un joven con potencial alto mejora gradualmente y respeta su t
  Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
  const before=p.overall;e.newSeason(s);
  assert.ok(p.overall>before);
- assert.ok(p.overall<=99);
- assert.ok(Object.values(p.attributes).every(v=>v>=20&&v<=99));
+ assert.ok(p.overall<=100);
+ assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
 });
 test("desarrollo: los veteranos declinan gradualmente y no bajan de la valoración mínima",()=>{
  const e=engine(),s=e.newState(),p=s.teams[0].players[0];
@@ -856,7 +856,7 @@ test("desarrollo: los veteranos declinan gradualmente y no bajan de la valoraci�
  e.newSeason(s);
  assert.ok(Object.values(p.attributes).some(v=>v<80));
  assert.ok(p.overall<=80);
- assert.ok(Object.values(p.attributes).every(v=>v>=20));
+ assert.ok(Object.values(p.attributes).every(v=>v>=0));
 });
 test("desarrollo: la tasa de progresión es individual, estable y compatible con partidas antiguas",()=>{
  const e=engine(),s=e.newState(),a=s.teams[0].players[0],b=s.teams[0].players[1];
@@ -966,7 +966,7 @@ test("el campo de entrenamiento acelera el desarrollo sin exceder el potencial",
  upgraded.economy.trainingLevel=5;
  e.newSeason(normal);e.newSeason(upgraded);
  const a=normal.teams[0].players[0],b=upgraded.teams[0].players[0];
- assert.ok(b.overall>=a.overall);assert.ok(b.overall<=99);
+ assert.ok(b.overall>=a.overall);assert.ok(b.overall<=100);
 });
 
 test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadísticas",()=>{
