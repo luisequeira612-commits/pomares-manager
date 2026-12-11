@@ -1087,3 +1087,22 @@ test("formatea importes en córdobas nicaragüenses",()=>{
  assert.equal(engine().formatCordobas(85000),"C$ 85,000");
  assert.equal(engine().formatCordobas(-1500),"C$ -1,500");
 });
+
+test("apelación por base omitida: rechaza eventos sin omisión verificada",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[2,3],missedBases:[]}]};
+ assert.deepEqual(e.validateBaseAppeal(play,"r1",2,1),{valid:false,reason:"base_not_verified_missed",thirdOut:false});
+});
+test("apelación por base omitida: solo valida una base requerida y realmente omitida",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
+ assert.deepEqual(e.validateBaseAppeal(play,"r1",2,1),{valid:true,reason:null,thirdOut:false,runnerId:"r1",base:2});
+ assert.deepEqual(e.validateBaseAppeal(play,"r1",2,2),{valid:true,reason:null,thirdOut:true,runnerId:"r1",base:2});
+ assert.equal(e.validateBaseAppeal(play,"r1",3,1).reason,"base_not_verified_missed");
+ assert.equal(e.validateBaseAppeal(play,"unknown",2,1).reason,"runner_not_in_play");
+});
+test("apelación por base omitida: valida entradas y outs sin modificar la jugada",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2],basesTouched:[],missedBases:[2]}]};
+ const before=JSON.stringify(play);
+ assert.equal(e.validateBaseAppeal(play,"r1",0,0).reason,"invalid_base");
+ assert.equal(e.validateBaseAppeal(play,"r1",2,3).reason,"invalid_out_count");
+ assert.equal(JSON.stringify(play),before);
+});
