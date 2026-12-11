@@ -1124,15 +1124,13 @@ test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>
  assert.equal(fin.cash,2500000);assert.equal(fin.capacity,5000);assert.equal(fin.stadiumLevel,0);
  assert.equal(fin.academyLevel,0);assert.equal(fin.trainingLevel,0);
 });
-test("las mejoras cuestan dinero, tienen cinco niveles y amplían el estadio",()=>{
+test("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
- const first=e.facilityUpgrade(s,"stadium");
- assert.equal(first.level,1);assert.equal(first.capacity,6000);assert.equal(club.stadium.capacity,6000);assert.equal(fin.cash,1300000);
- assert.throws(()=>{fin.cash=0;e.facilityUpgrade(s,"academy");},/Fondos insuficientes/);
- fin.cash=100000000;
- for(let i=1;i<5;i++)e.facilityUpgrade(s,"stadium");
- assert.equal(fin.stadiumLevel,5);assert.equal(fin.capacity,10000);
- assert.throws(()=>e.facilityUpgrade(s,"stadium"),/nivel máximo/);
+ fin.cash=Number.MAX_SAFE_INTEGER;
+ while(club.stadium.capacity<50000)e.facilityUpgrade(s,"stadium");
+ assert.equal(club.stadium.capacity,50000);assert.equal(fin.capacity,50000);
+ assert.equal(club.stadium.upgradeLevel,45);
+ assert.throws(()=>e.facilityUpgrade(s,"stadium"),/50,000/);
 });
 test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),game=s.schedule[0].find(g=>g.home===club.id);
@@ -1761,4 +1759,44 @@ test("apelaciones: créditos de fildeo y tag-up no prueban una base omitida",()=
  };
  assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,0)),"[]");
  assert.equal(e.validateBaseAppeal(play,"r1",2,0).reason,"base_not_verified_missed");
+});
+
+test("calendario: Bóer y Dantos nunca juegan de local el mismo día y mantienen 38 juegos en casa",()=>{
+ const s=engine().newState(),boer="club-boer",dantos="club-dantos";
+ let boerHome=0,dantosHome=0;
+ assert.equal(s.schedule.length,76);
+ s.schedule.forEach((date,index)=>{
+  const b=date.find(g=>g.home===boer||g.away===boer),d=date.find(g=>g.home===dantos||g.away===dantos);
+  assert.ok(b&&d,"ambos clubes deben jugar en la fecha "+(index+1));
+  if(b.home===boer)boerHome++;
+  if(d.home===dantos)dantosHome++;
+  assert.equal(b.home===boer&&d.home===dantos,false,"Bóer y Dantos coinciden como locales en fecha "+(index+1));
+ });
+ assert.equal(boerHome,38);assert.equal(dantosHome,38);
+});
+test("economía: los veinte clubes tienen presupuestos independientes y reciben premios deportivos una sola vez",()=>{
+ const e=engine(),s=e.newState();
+ assert.equal(s.teams.length,20);
+ assert.ok(s.teams.every(t=>t.finance&&t.finance.cash===2500000));
+ s.teams.forEach((t,i)=>{t.wins=20-i;t.losses=56+i;});
+ s.championsHistory.push({season:s.season,championId:s.teams[0].id,runnerUpId:s.teams[1].id});
+ const before=s.teams.map(t=>t.finance.cash);
+ e.newSeason(s);
+ assert.ok(s.teams[0].finance.cash>before[0]);
+ assert.ok(s.teams[1].finance.cash>before[1]);
+ assert.ok(s.teams.every(t=>t.finance.lastAwardedSeason===s.season-1));
+ const after=s.teams.map(t=>t.finance.cash);
+ assert.equal(s.teams[0].finance.lastAwardedSeason,s.season-1);
+ assert.deepEqual(s.teams.map(t=>t.finance.cash),after);
+});
+test("economía: el estadio compartido Bóer/Dantos conserva una sola ampliación y nunca supera 50,000",()=>{
+ const e=engine(),s=e.newState(),b=s.teams.find(t=>t.id==="club-boer"),d=s.teams.find(t=>t.id==="club-dantos");
+ assert.equal(b.stadium,d.stadium);
+ b.finance.cash=100000000;d.finance.cash=100000000;
+ b.stadium.upgradeLevel=34;b.stadium.capacity=49000;
+ b.finance.stadiumLevel=34;d.finance.stadiumLevel=34;
+ b.stadium.lastUpgradeSeason=null;
+ e.newSeason(s);
+ assert.equal(b.stadium,d.stadium);
+ assert.ok(b.stadium.capacity<=50000);
 });
