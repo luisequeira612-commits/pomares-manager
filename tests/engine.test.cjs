@@ -1137,7 +1137,9 @@ test("matriz económica: precios, instalaciones al máximo y nómina exigente",(
  assert.ok(reports["organización desarrollada"].payroll===reports["precio estándar"].payroll);
  assert.ok(reports["nómina exigente"].payroll>reports["precio estándar"].payroll);
  assert.ok(reports["nómina exigente"].profit<reports["precio estándar"].profit);
- assert.ok(reports["organización desarrollada"].gate>=reports["precio estándar"].gate);
+ assert.ok(reports["organización desarrollada"].sponsorship>reports["precio estándar"].sponsorship);
+ assert.equal(base.economy.capacity,3000);
+ assert.equal(reports["organización desarrollada"].homeGames,38);
 });
 
 test("formatea importes en córdobas nicaragüenses",()=>{
