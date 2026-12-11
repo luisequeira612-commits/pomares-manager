@@ -838,10 +838,10 @@ function validateBaseAppeal(play,runnerId,base,outs){
  return {valid:true,reason:null,thirdOut:outs===2,runnerId,base};
 }
 function getBaseAppealCandidates(play,outs){
- if(!Number.isInteger(outs)||outs<0||outs>2)return [];
+ if(!Number.isInteger(outs)||outs<0||outs>2||!Array.isArray(play?.runnerPathEvents))return [];
  const candidates=[];
- for(const path of play?.runnerPathEvents||[]){
-  if(!path||!Array.isArray(path.missedBases))continue;
+ for(const path of play.runnerPathEvents){
+  if(!path||typeof path!=="object"||!Array.isArray(path.missedBases))continue;
   for(const base of new Set(path.missedBases)){
    const result=validateBaseAppeal(play,path.runnerId,base,outs);
    if(result.valid)candidates.push({runnerId:path.runnerId,base,thirdOut:result.thirdOut});
