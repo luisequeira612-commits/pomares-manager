@@ -207,3 +207,5 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Pendiente: ejecutar un barrido de escenarios con distintos precios, niveles de instalaciones y contratos, y ajustar las cifras con la experiencia real de juego. No considerar el balance como definitivo hasta revisar esos escenarios y la interfaz en Android.
 
 - GitHub Actions #375 y #377 validaron la economía revisada; #377 aprobó **87/87 pruebas**, incluyendo dos temporadas completas con el club solvente, desglose financiero anual, 38 juegos locales + 38 visitantes, elasticidad de precios y renovación de contratos. El último informe anual queda visible después de cerrar la temporada.
+
+- Ampliación de la prueba de solvencia: ahora simula **tres temporadas completas consecutivas** y verifica 76 partidos financieros por temporada, tres informes anuales archivados, saldo positivo y continuidad de contratos. GitHub Actions #379: **87/87 pruebas aprobadas**.
