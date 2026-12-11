@@ -1046,6 +1046,21 @@ test("el entrenamiento del club no altera la progresión de las otras franquicia
   assert.equal(average(comparison),average(club),"las demás franquicias no reciben el bonus del club controlado");
  }
 });
+test("los niveles del campo de entrenamiento ofrecen progresión gradual y ordenada",()=>{
+ const e=engine(),averages=[];
+ for(let level=0;level<=5;level++){
+  const s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),p=club.players[0];
+  p.age=20;p.retirementAge=39;p.overall=60;p.potential=100;p.developmentRate=1.3;
+  Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+  s.economy.trainingLevel=level;
+  e.newSeason(s);
+  averages.push(club.players[0].overall);
+ }
+ for(let level=1;level<averages.length;level++){
+  assert.ok(averages[level]>=averages[level-1],"un nivel superior no debe reducir el progreso del mismo jugador");
+ }
+ assert.ok(averages[5]>averages[0],"el nivel 5 debe superar al nivel 0 en este escenario controlado");
+});
 test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadísticas",()=>{
  const e=engine(),s=e.newState(),buyer=s.teams[0],listing=e.marketListings(s,100)[0],seller=s.teams.find(t=>t.id===listing.teamId);
  assert.ok(listing);assert.ok(listing.price>0);
