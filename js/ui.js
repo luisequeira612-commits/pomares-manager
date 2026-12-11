@@ -140,7 +140,8 @@ $("advance-half").addEventListener("click",advanceHalf);
 $("relieve-pitcher").addEventListener("click",relieve);
 $("substitute-defender").addEventListener("click",substituteDefender);
 $("game-defense-position").addEventListener("change",()=>render());
-$("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});\n$("midseason-event").addEventListener("click",e=>{
+$("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});
+$("midseason-event").addEventListener("click",e=>{
  if(e.target.id==="allstar-play"){try{const r=PM_ENGINE.simulateAllStarGame(state);$("game-result").textContent="Juego de Estrellas finalizado: Grupo "+r.winner+" "+r.score.A+"–"+r.score.B+". MVP: "+r.mvp.playerName;render();}catch(err){$("game-result").textContent=err.message;}return;}
  if(e.target.id!=="derby-take"&&e.target.id!=="derby-swing")return;
  try{const result=PM_ENGINE.derbyAction(state,e.target.id==="derby-take"?"take":"swing");$("game-result").textContent=result.taken?"Lanzamiento dejado pasar. Sin out.":result.homerun?"¡Cuadrangular! El bateador conserva sus outs.":"No fue jonrón: suma un out.";render();}catch(err){$("game-result").textContent=err.message;}
