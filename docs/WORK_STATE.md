@@ -247,3 +247,5 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se amplió la prueba de trazabilidad para validar IDs, secuencias de bases válidas (1.ª a home), coherencia entre llegada a home y carrera anotada, y base final de corredores que permanecen en circulación.
 - Alcance pendiente: todavía no se modela una apelación por base omitida ni el retocado obligatorio después de un elevado. La nueva traza proporciona la base de datos de jugada necesaria para implementar esas reglas sin inferirlas de las posiciones finales.
 - CI pendiente para esta revisión; no declarar aprobada la ampliación hasta que GitHub Actions ejecute la suite.
+
+- Ampliación posterior: los robos exitosos también registran la base alcanzada (primera a segunda o segunda a tercera); un intento fallido no inventa una base tocada. Se añadió una aserción determinista para el robo de primera a segunda.
