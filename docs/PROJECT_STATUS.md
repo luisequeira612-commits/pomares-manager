@@ -5,9 +5,16 @@
 ## Objetivo
 Juego de simulación y gestión del Campeonato Germán Pomares de Nicaragua, diseñado para navegador móvil.
 
-## Fase actual: 1 — motor de béisbol y calendario largo
+## Fase actual: 3 — plantillas ficticias y base de gestión de jugadores
 
 ### Implementado en `feat/playable-foundation`
+- Plantillas ficticias de 25 jugadores para cada uno de los 20 clubes (500 jugadores).
+- Composición por club: 14 jugadores de posición y 11 lanzadores (5 abridores, 5 relevistas y 1 cerrador).
+- Cada jugador incluye posición, edad, mano de bateo/lanzamiento, overall, potencial y cuatro atributos específicos de su rol.
+- Panel de plantilla en la interfaz con jugador, posición, edad, valoración y potencial.
+- Las Minas usa una mezcla de nombres plausibles de la región y del Caribe nicaragüense; los personajes son ficticios y no se asignan identidades étnicas individuales.
+
+### Implementado previamente
 - Interfaz web adaptable a pantallas pequeñas.
 - 20 franquicias basadas en la lista de participantes del Pomares 2026.
 - Dos grupos de diez, con Bóer/Dantos, Caribe Sur/Caribe Norte y Las Minas/Zelaya Central separados.
@@ -73,3 +80,15 @@ La futura plantilla ficticia de Las Minas debe reflejar de manera respetuosa la 
 
 ## Política de integración
 Mantener la PR #1 abierta como borrador hasta completar pruebas funcionales, playoffs y revisión de datos. No fusionar solo porque CI pase.
+
+
+## Fase 3 — plantillas
+- La generación de 500 jugadores se realiza en `js/rosters.js`, separada del motor de partidos.
+- Los ratings y nombres son datos ficticios de modo carrera, no estadísticas ni plantillas oficiales.
+- La suite valida tamaño, distribución por rol, posiciones, edades, ratings, potencial e identificadores únicos.
+
+## Próximos pasos
+1. Integrar alineación titular, banca y orden al bate con la simulación.
+2. Crear rotación de abridores y bullpen, con fatiga y disponibilidad.
+3. Registrar estadísticas individuales de bateo y pitcheo por partido.
+4. Revisar equilibrio de ratings y hacer prueba funcional en navegador Android.
