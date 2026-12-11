@@ -90,6 +90,7 @@ function render(){
  if(ps){if(ps.champion){$("postseason").innerHTML="<strong>Campeón: "+esc(team(ps.champion).name)+"</strong>";}else{$("postseason").innerHTML=ps.series.map(s=>'<div class="playoff-series"><b>'+esc(s.round)+' · '+esc(s.group)+'</b><p>'+esc(team(s.highSeed).name)+' '+s.highWins+' – '+s.lowWins+' '+esc(team(s.lowSeed).name)+'</p><small>'+(s.winner?"Ganador: "+esc(team(s.winner).name):"Al mejor de "+s.bestOf+" · "+s.games.length+" partidos")+'</small><button data-series="'+s.id+'" '+(s.winner?"disabled":"")+'>'+(s.winner?"Serie terminada":"Simular serie completa")+'</button></div>').join("");}}else{$("postseason").innerHTML="Sin clasificados todavía";}
  $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':(state.midseasonBreak&&!state.midseasonBreak.completed?'Eventos especiales en curso':'Temporada completada');
  const session=state.gameSession&&!state.gameSession.result?state.gameSession:null;
+ $("team-strategy").value=m.strategy||"balanced";$("team-strategy").disabled=!!session;
  $("team-select").disabled=!!session;$("set-starter").disabled=!!session;
  $("play-game").disabled=!g||!!session;$("play-game").textContent=session?"Partido en curso":"Iniciar partido";
  $("simulate-day").disabled=!g||!!session;
@@ -166,6 +167,7 @@ $("midseason-event").addEventListener("click",e=>{
  if(e.target.id!=="derby-take"&&e.target.id!=="derby-swing")return;
  try{const result=PM_ENGINE.derbyAction(state,e.target.id==="derby-take"?"take":"swing");$("game-result").textContent=result.taken?"Lanzamiento dejado pasar. Sin out.":result.homerun?"¡Cuadrangular! El bateador conserva sus outs.":"No fue jonrón: suma un out.";render();}catch(err){$("game-result").textContent=err.message;}
 });
+$("team-strategy").addEventListener("change",e=>{try{PM_ENGINE.setTeamStrategy(me(),e.target.value);const labels={aggressive:"agresiva",balanced:"equilibrada",conservative:"conservadora"};state.news.unshift("Estrategia de "+me().name+" actualizada: "+labels[e.target.value]+".");state.news=state.news.slice(0,8);render();}catch(err){$("game-result").textContent=err.message;render();}});
 $("team-select").addEventListener("change",e=>{state.userTeamId=e.target.value;render();});
 $("new-season").addEventListener("click",()=>{if(confirm("¿Iniciar la siguiente temporada? Se archivarán las estadísticas, los jugadores envejecerán y los retirados serán reemplazados por novatos. No se borrará el historial.")){try{PM_ENGINE.newSeason(state);$("game-result").textContent="Temporada "+state.season+" iniciada. Se conservaron las carreras y se generaron los reemplazos.";render();}catch(err){$("game-result").textContent=err.message;}}});
 render();
