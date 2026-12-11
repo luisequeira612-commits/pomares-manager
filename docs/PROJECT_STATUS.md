@@ -500,5 +500,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se añadió changeGameBatter para sustituir al próximo bateador de la alineación, reemplazándolo también en su posición defensiva y evitando reingresos.
 - La partida se guarda tras cada ciclo automático y reanuda la simulación al volver a abrir la app si la jornada sigue incompleta.
 - La jornada solo incrementa el contador de fechas cuando los diez partidos tienen resultado final; simular una fecha completa también deja sus diez marcadores visibles.
-- Pruebas nuevas verifican la sustitución del bateador emergente y la interfaz de simulación automática. La validación CI de estos últimos cambios está pendiente.
+- Pruebas nuevas verifican la sustitución del bateador emergente y la interfaz de simulación automática. GitHub Actions #708 aprobó **128/128 pruebas**, sin fallos.
 - Ritmo inicial: 1.5 segundos por ciclo automático (cada ciclo equivale a una aparición al plato en cada partido activo); se podrá calibrar tras probarlo en Android.
