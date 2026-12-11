@@ -147,7 +147,7 @@ function newSeason(state){
  });
  state.retiredPlayers=state.retiredPlayers||[];
  state.retiredPlayers.push(...retired);
- state.season=nextSeason;state.schedule=schedule(state.teams);state.round=0;state.played={};state.gameSession=null;state.postseason=null;
+ state.season=nextSeason;state.schedule=schedule(state.teams);state.round=0;state.played={};state.gameSession=null;state.postseason=null;state.midseasonBreak=null;
  state.lastArchivedSeason=nextSeason-1;
  state.news=["Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; sus lugares fueron ocupados por novatos."];
  return state;
