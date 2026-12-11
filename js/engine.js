@@ -498,9 +498,11 @@ function buyPlayer(state,playerId){
  if(e.cash<listing.price)throw new Error("Fondos insuficientes. El traspaso cuesta "+formatCordobas(listing.price)+".");
  const buyer=state.teams.find(t=>t.id===state.userTeamId),seller=listing.teamId?state.teams.find(t=>t.id===listing.teamId):null;
  const incoming=seller?seller.players.find(p=>p.id===playerId):(state.freeAgents||[]).find(p=>p.id===playerId);
- const buyerReserve=listing.role==="position"?buyer.bench:buyer.bullpen;
- const outgoingId=(buyerReserve||[]).map(id=>buyer.players.find(p=>p.id===id)).filter(p=>p&&p.role===listing.role).sort((a,b)=>a.overall-b.overall)[0]?.id;
- if(!outgoingId)throw new Error("No hay un jugador suplente de la misma categoría para completar el fichaje");
+ const reserveIds=listing.role==="position"?buyer.bench:buyer.bullpen;
+ const reserveMatch=(reserveIds||[]).map(id=>buyer.players.find(p=>p.id===id)).filter(p=>p&&p.role===listing.role&&p.position===listing.position).sort((a,b)=>a.overall-b.overall)[0];
+ const outgoingMatch=reserveMatch||buyer.players.filter(p=>p.role===listing.role&&p.position===listing.position).sort((a,b)=>a.overall-b.overall)[0];
+ const outgoingId=outgoingMatch?.id;
+ if(!outgoingId)throw new Error("No hay un jugador de la misma posición para completar el fichaje");
  const outgoing=buyer.players.find(p=>p.id===outgoingId),buyerIndex=buyer.players.findIndex(p=>p.id===outgoingId);
  buyer.players[buyerIndex]=incoming;
  const outgoingStats=buyer.playerStats[outgoingId]||{},buyerStats={...buyer.playerStats};delete buyerStats[outgoingId];buyerStats[playerId]=seller?(seller.playerStats[playerId]||{}):{};
