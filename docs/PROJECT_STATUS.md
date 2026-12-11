@@ -134,3 +134,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La traza de recorrido separa las bases apelables (1.ª, 2.ª y 3.ª) del cruce de home. El estado `scored` conserva si el corredor anotó.
 - Se ajustaron las pruebas de corredores que anotan y las rutas de robo para usar el mismo contrato de datos.
 - No se generan omisiones ni se habilitan apelaciones todavía; CI pendiente de esta revisión.
+
+
+### Estado de CI — 2026-12-11
+- La ejecución #455 (commit `03c2bd4`) terminó con 93/94 pruebas aprobadas. El único fallo era una comparación estricta entre objetos de distintos contextos VM en el test de robo exitoso, no un fallo de la simulación.
+- La aserción se normalizó mediante JSON en el commit `5b3008a`; se espera una nueva ejecución de CI antes de considerar validada esta etapa.
