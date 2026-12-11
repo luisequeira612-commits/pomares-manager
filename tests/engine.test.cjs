@@ -572,7 +572,10 @@ test("partido administrado: tercer out al intentar anotar desde primera en un do
  assert.equal(session.halfState.bases[1],null);
  assert.equal(offense.playerStats[runner.id].R,0);
  assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],1);
- assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="out_at_home"&&event.runnerId===runner.id&&!event.isBatter));
+ const homeOut=session.lastPlay.outEvents.find(event=>event.cause==="out_at_home"&&event.runnerId===runner.id&&!event.isBatter);
+ assert.ok(homeOut);
+ assert.equal(homeOut.outNumber,3);
+ assert.equal(homeOut.pitcherId,pitcherId);
 });
 
 test("partido administrado: fly de sacrificio anota desde tercera y suma un solo out",()=>{
@@ -587,7 +590,10 @@ test("partido administrado: fly de sacrificio anota desde tercera y suma un solo
  assert.equal(result.runs,1);
  assert.equal(session.halfState.bases[2],null);
  assert.equal(offense.playerStats[runner.id].R,1);
- assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="sacrifice_fly"&&event.isBatter));
+ const flyOut=session.lastPlay.outEvents.find(event=>event.cause==="sacrifice_fly"&&event.isBatter);
+ assert.ok(flyOut);
+ assert.equal(flyOut.outNumber,1);
+ assert.ok(flyOut.pitcherId);
 });
 test("partido administrado: toque de sacrificio mueve de primera a segunda y registra un out",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
@@ -600,7 +606,10 @@ test("partido administrado: toque de sacrificio mueve de primera a segunda y reg
  assert.equal(result.outs,1);
  assert.equal(session.halfState.bases[0],null);
  assert.equal(session.halfState.bases[1].id,runner.id);
- assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="sacrifice_bunt"&&event.isBatter));
+ const buntOut=session.lastPlay.outEvents.find(event=>event.cause==="sacrifice_bunt"&&event.isBatter);
+ assert.ok(buntOut);
+ assert.equal(buntOut.outNumber,1);
+ assert.ok(buntOut.pitcherId);
 });
 test("partido administrado: toque de sacrificio con bases llenas anota desde tercera y mueve los otros corredores",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
@@ -699,6 +708,8 @@ test("partido administrado: apelación por salida anticipada como tercer out anu
  assert.equal(offense.playerStats[runner.id].R||0,0);
  assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],2);
  assert.equal(state.teams.find(t=>t.id===g.home).playerStats[pitcherId].IPouts,2);
+ assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="sacrifice_fly"&&event.outNumber===2&&event.pitcherId===pitcherId));
+ assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="appeal_early_departure"&&event.outNumber===3&&event.pitcherId===pitcherId));
 });
 
 
