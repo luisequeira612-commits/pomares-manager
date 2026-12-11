@@ -396,3 +396,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - CI #520 ejecutó 100 pruebas: 97 aprobadas y 3 fallidas (doble play y dos toques de sacrificio). El análisis del orden de llamadas confirmó que el primer valor aleatorio corresponde al conteo de lanzamientos, el segundo a `x` (resultado del turno), y los siguientes a las probabilidades de toque/doble play.
 - Los fixtures usaban `x=0.85`, valor que clasificaba el batazo como elevado; por eso no se ejecutaban las ramas de rodado, toque y doble play. Se corrigieron a `x=0.75`, conservando los valores posteriores para que cada rama se active de forma determinista.
 - No se cambió el motor. La validación de la nueva secuencia queda pendiente.
+
+
+### Matriz económica determinista — 2026-12-11
+- El reintento de CI #523 terminó correctamente: el job `test` y `node --test` concluyeron `success`; el fallo previo de la comparación de nómina no se reprodujo.
+- Para evitar que la comparación entre nómina estándar y exigente dependa de temporadas con resultados deportivos distintos, la prueba de matriz ahora simula cada escenario con la misma secuencia pseudoaleatoria reiniciada. Así los resultados de los partidos y los ingresos variables quedan comparables, mientras que la nómina sigue siendo el factor modificado.
+- El helper de prueba restaura `Math.random` en un bloque `finally`; no cambia el motor ni el comportamiento del juego. La validación CI de este ajuste está pendiente.
