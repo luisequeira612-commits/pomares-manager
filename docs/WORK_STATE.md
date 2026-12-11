@@ -230,3 +230,11 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El historial real queda fuera del registro jugable para evitar mezclar etapas, equipos y estructuras distintas.
 
 - GitHub Actions #48856010430: **89/89 pruebas aprobadas**, incluida la prueba de archivo de campeón, subcampeón, marcador, protección contra duplicados y conservación entre temporadas.
+
+
+### Barrido de escenarios económicos — 2026-12-11
+- Se añadió una matriz automatizada de cinco temporadas simuladas independientes: entradas a C$ 60, C$ 120 y C$ 250; organización con estadio, academia y campo de entrenamiento en nivel 5; y escenario de nómina elevada al 160% de la base.
+- Cada escenario comprueba los 38 partidos de local y 38 de visitante, la conciliación de ingresos (taquilla + merchandising + patrocinio), la conciliación de gastos (nómina + mantenimiento) y la validez numérica del saldo final.
+- Las comparaciones verifican que las instalaciones desarrolladas aumentan el mantenimiento, que la nómina elevada incrementa el gasto salarial y reduce el beneficio frente al escenario estándar, y que el estadio ampliado no reduce la taquilla bajo las mismas condiciones de asistencia.
+- Esta matriz valida coherencia interna y sensibilidad del modelo; no demuestra todavía que los importes sean realistas para la economía del béisbol nicaragüense. El balance definitivo requiere probar partidas reales y ajustar precios, asistencia, patrocinios y costos según la experiencia de juego.
+- CI pendiente para la nueva matriz.
