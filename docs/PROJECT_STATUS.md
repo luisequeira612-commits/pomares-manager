@@ -260,3 +260,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El corredor y número de out enlazados deben coincidir con el evento de eliminación; los rodados sin doble play no reciben ese campo.
 - No se infieren pases, tiros ni defensores adicionales. Sin cambios en marcador, outs o estadísticas.
 - CI pendiente.
+
+
+### Integridad de la numeración de outs — 2026-12-11
+- Las pruebas de rodados verifican que los `outEvents` tengan ordinal entero válido (1–3), sin números duplicados en una misma jugada.
+- El ordinal de `ground_ball_fielded` debe coincidir con el out marcado como `isBatter`.
+- Se valida el resultado registrado sin simular pases o tiros ni alterar estadísticas o marcador. CI pendiente.
