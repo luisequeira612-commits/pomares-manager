@@ -504,6 +504,39 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  assert.equal(result.outs,2);
  assert.equal(session.halfState.bases[0],null);
 });
+test("partido administrado: doble limpia las bases y anota a los corredores de segunda y tercera",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runners=offense.lineup.slice(1,3).map(id=>offense.players.find(p=>p.id===id));
+ session.halfState={outs:0,bases:[null,runners[0],runners[1]],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.39];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.runs,2);
+ assert.equal(session.halfState.bases[0],null);
+ assert.equal(session.halfState.bases[1].id,offense.lineup[0]);
+ assert.equal(session.halfState.bases[2],null);
+ assert.equal(offense.playerStats[runners[0].id].R,1);
+ assert.equal(offense.playerStats[runners[1].id].R,1);
+});
+test("partido administrado: tercer out al intentar anotar desde primera en un doble",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ session.halfState={outs:2,bases:[runner,null,null],unearnedRunners:[]};
+ const pitcherId=session.pitchingState[g.home].pitcherId;
+ const original=Math.random;let values=[.99,.39,.1,.01];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.halfCompleted,true);
+ assert.equal(result.outs,3);
+ assert.equal(result.runs,0);
+ assert.equal(session.half,"B");
+ assert.equal(session.halfState.bases[0],null);
+ assert.equal(session.halfState.bases[1],null);
+ assert.equal(offense.playerStats[runner.id].R,0);
+ assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],1);
+});
+
 test("partido administrado: fly de sacrificio anota desde tercera y suma un solo out",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
