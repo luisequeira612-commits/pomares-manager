@@ -57,7 +57,7 @@ function management(players){
 }
 function newState(){
   const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady);return {...t,wins:0,losses:0,runsFor:0,runsAgainst:0,players,...management(players)};});
-  return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},records:{players:{},teams:{}},userTeamId:teams[0].id,economy:{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0},midseasonBreak:null,derbyHistory:[],allStarHistory:[],freeAgents:[],news:["¡Comienza la temporada!"]};
+  return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},records:{players:{},teams:{}},userTeamId:teams[0].id,economy:{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0},midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],freeAgents:[],news:["¡Comienza la temporada!"]};
 }
 
 const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
@@ -802,8 +802,16 @@ function advancePostseason(s){
   const a=p.series.find(x=>x.group==="A"),b=p.series.find(x=>x.group==="B");
   p.round="Gran Final";p.series=[playoffSeries("final","Nacional",s.teams.find(t=>t.id===a.winner),s.teams.find(t=>t.id===b.winner),7,"Gran Final")];
  }else if(p.round==="Gran Final"){
-  p.champion=p.series[0].winner;p.round="Campeón";
-  s.news.unshift("¡"+s.teams.find(t=>t.id===p.champion).name+" es campeón nacional!");
+  const final=p.series[0],championId=final.winner,runnerUpId=championId===final.highSeed?final.lowSeed:final.highSeed;
+  const champion=s.teams.find(t=>t.id===championId),runnerUp=s.teams.find(t=>t.id===runnerUpId);
+  p.champion=championId;p.round="Campeón";
+  s.championsHistory=Array.isArray(s.championsHistory)?s.championsHistory:[];
+  if(!s.championsHistory.some(item=>item.season===s.season)){
+   const championWins=championId===final.highSeed?final.highWins:final.lowWins;
+   const runnerUpWins=championId===final.highSeed?final.lowWins:final.highWins;
+   s.championsHistory.push({season:s.season,championId,championName:champion.name,runnerUpId,runnerUpName:runnerUp.name,championWins,runnerUpWins});
+  }
+  s.news.unshift("¡"+champion.name+" es campeón nacional!");
  }
  save(s);return true;
 }
@@ -815,7 +823,7 @@ function simulatePostseasonSeries(s,id){
 }
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){console.warn("No se pudo guardar la partida",e);}}
 function load(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));ensureFielding(t);});s.records=s.records||{players:{},teams:{}};s.retiredPlayers=s.retiredPlayers||[];s.teams.forEach(t=>t.players.forEach(careerReady));s.midseasonBreak=s.midseasonBreak||null;s.economy=s.economy||{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0};s.derbyHistory=s.derbyHistory||[];s.allStarHistory=s.allStarHistory||[];s.freeAgents=s.freeAgents||[];return s;}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));ensureFielding(t);});s.records=s.records||{players:{},teams:{}};s.retiredPlayers=s.retiredPlayers||[];s.teams.forEach(t=>t.players.forEach(careerReady));s.midseasonBreak=s.midseasonBreak||null;s.economy=s.economy||{cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:3000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0};s.derbyHistory=s.derbyHistory||[];s.allStarHistory=s.allStarHistory||[];s.championsHistory=Array.isArray(s.championsHistory)?s.championsHistory:[];s.freeAgents=s.freeAgents||[];return s;}}catch(e){}
   return null;
 }
 function summarizePlayerAwards(player){
