@@ -545,3 +545,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Capacidad máxima absoluta de todos los estadios: **50,000 espectadores**. El Estadio Nacional Soberanía sigue siendo un recinto compartido por Bóer y Dantos.
 - Calendario: Bóer y Dantos alternan sus días de localía y nunca juegan ambos en casa en una misma fecha; se conserva el balance de 38 juegos locales y 38 visitantes por club.
 - Se añadieron pruebas automatizadas de calendario, economía y límite de aforo. Pendiente confirmar CI y revisar cualquier ajuste de balance que indiquen las simulaciones.
+
+- GitHub Actions #765 aprobó **139/139 pruebas** en `da4f83a9276d2472adafefb3b17b63584a167085`. Se validan también las migraciones de estadios ampliados y el mantenimiento del objeto financiero del club controlado.
