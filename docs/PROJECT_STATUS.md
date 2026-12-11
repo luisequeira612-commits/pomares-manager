@@ -437,3 +437,35 @@ La prueba de fichaje de academia se ajustó para comprobar la condición funcion
 **Sin decidir:** ninguna.
 
 **Regla de alcance:** el usuario autoriza completar/ampliar las propuestas aprobadas de esta lista. Antes de programar cada sistema, auditar el código existente para distinguir lo ya implementado de lo parcial y lo pendiente; no duplicar funciones. Los sistemas ya implementados (premios y Juego de Estrellas) requieren auditoría y mejoras solo si se detectan carencias concretas. Desarrollar por etapas pequeñas, con pruebas y documentación. No implementar las dos propuestas retiradas ni las cuatro descartadas salvo que el usuario cambie expresamente su decisión.
+
+
+## Auditoría de propuestas aprobadas — 2026-12-11
+
+La auditoría del código actual de `feat/playable-foundation` evita duplicar sistemas ya presentes. Esta clasificación describe la implementación existente en `js/engine.js`, `js/ui.js`, `index.html` y `tests/engine.test.cjs`; no equivale a declarar completa toda la propuesta de diseño.
+
+**Ya implementado en buena medida; conservar y solo ampliar si se identifica una carencia concreta:**
+- Premios individuales: `calculateSeasonAwards` calcula MVP, Mejor Lanzador, Novato del Año, Campeón de Bateo, Líder de Jonrones y Guantes de Oro por posición; los resultados se archivan por temporada y se reflejan en las fichas. Hay pruebas de categorías y archivo. No crear otro sistema de premios.
+- Juego de Estrellas y Festival de Cuadrangulares: pausa tras 36 fechas, convocatoria de 25 por grupo (14 jugadores de posición y 11 lanzadores), partido de nueve entradas, MVP, archivo de convocatorias/resultados y separación de estadísticas oficiales. Hay pruebas para convocatoria, partido, MVP y no contaminación de estadísticas.
+- Alineación y orden al bate: nueve puestos editables con suplentes, validación de elegibilidad y prevención de reingreso; UI para cambiar el orden. Rotación de cinco abridores, bullpen y selector manual del próximo abridor ya existen. La propuesta original está implementada en su base funcional; cualquier mejora debe ser concreta, no rehacerla.
+- Economía base avanzada: asistencia estimada por resultados/fuerza rival/precio, taquilla, merchandising, patrocinio, nómina, mantenimiento, ingresos/gastos y archivo financiero por temporada. Precio de entrada configurable entre C$60 y C$250.
+- Instalaciones: estadio, academia juvenil y campo de entrenamiento con cinco niveles, costos y efectos ya implementados. El estadio amplía aforo. No crear un segundo sistema de mejoras; solo evaluar nuevas instalaciones/efectos si se aprueban como ampliación concreta.
+- Récords/estadísticas: estadísticas de carrera, líderes de liga, récords de jugadores y equipos, y libro de marcas dinámico están presentes. La ampliación debe centrarse en huecos demostrables (por ejemplo, marcas de managers o categorías no registradas), sin duplicar agregados.
+- Prensa/noticias básica: existe una bitácora de eventos para resultados, playoffs, fichajes, contratos, mejoras y eventos de mitad de temporada. Falta convertirla en un sistema periodístico más rico, con noticias contextualizadas y generadas solo desde hechos registrados.
+
+**Parcial; ampliar sobre la base existente:**
+- Rotación de lanzadores: la rotación, bullpen, abridor manual y decisiones de relevo están presentes. No se ha identificado un sistema completo de descanso/fatiga acumulada entre partidos ni consecuencias de carga a largo plazo; esa es la ampliación pendiente.
+- Asistencia y popularidad: la asistencia y sus efectos financieros ya existen, pero la popularidad del club/afición no aparece como atributo persistente y evolutivo independiente. Ampliar solo esa capa si se necesita.
+- Mejoras del estadio: aforo y niveles de estadio ya existen; iluminación, marcador, graderías y comodidad no aparecen como módulos diferenciados. Priorizar ampliaciones con beneficios jugables claros, no cosméticos redundantes.
+- Récords históricos dinámicos: ya existe libro de marcas para jugadores/equipos y estadísticas de carrera; revisar faltantes tras completar el archivo de managers y las categorías de récords específicas.
+
+**Pendiente de implementar:**
+- Estrategias de juego (agresiva, equilibrada y conservadora) con efectos reales y comprobables en decisiones de partido.
+- Lesiones, recuperación y rehabilitación.
+- Expectativas de la directiva por club y evaluación de objetivos, coordinadas con la política de despido de managers ya acordada.
+- Rivalidades históricas y estadísticas acumuladas de enfrentamientos entre clubes.
+- Museo del equipo como interfaz/archivo histórico que reúna leyendas, títulos, managers y temporadas; reutilizar los archivos existentes.
+- Prensa ampliada, más allá de la bitácora actual.
+
+**Orden técnico recomendado:** 1) terminar la auditoría de managers y sus récords; 2) diseñar e implementar estrategias de juego en un módulo pequeño con pruebas deterministas; 3) carga/fatiga y rotación; 4) lesiones; 5) expectativas de directiva; 6) rivalidades; 7) popularidad y ampliaciones económicas/estadio; 8) prensa ampliada y museo. Premios, Juego de Estrellas, alineaciones, base financiera y mejoras actuales se consideran reutilizables.
+
+**Restricciones vigentes:** no implementar retiro de números ni scouting avanzado; tampoco roles/especialidades, personalidades, mentoría o equipos de desarrollo. No añadir sistemas aprobados que ya funcionan sin identificar primero el hueco concreto. Mantener cambios pequeños, pruebas automatizadas y documentación.
