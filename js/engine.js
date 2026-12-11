@@ -78,6 +78,7 @@ function selectPitcher(team,inning,lead,pitchingState){
   next=team.players.find(p=>p.id===team.bullpen?.find(id=>team.players.find(x=>x.id===id)?.position==="RP"&&!ps.used.includes(id)));
  }
  if(next&&next.id!==ps.pitcherId){
+  if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;
   ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);
   if(next.position==="CP"&&inning>=9&&lead>0&&lead<=3)ps.saveCandidate=next.id;
  }
