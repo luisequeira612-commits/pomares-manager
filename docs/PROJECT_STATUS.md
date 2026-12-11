@@ -553,6 +553,6 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 ## Mercado de fichajes de IA — 2026-12-11
 
-- Añadida una fase de mercado al cierre de temporada: las franquicias rivales pueden fichar agentes libres de academia según recursos, rendimiento, probabilidad de inversión y mejora de reserva.
+- Añadida una fase de mercado al cierre de temporada: las franquicias rivales pueden negociar traspasos de jugadores de reserva según recursos, rendimiento, probabilidad y mejora deportiva.
 - Se limita a un fichaje por club y temporada, sin desplazar titulares ni comprometer el presupuesto por debajo de una reserva del 50% del costo. El equipo del usuario no participa en esta automatización.
-- Se actualizan plantilla, contratos, salario, economía, historial y noticias. Pruebas añadidas; CI pendiente.
+- Se actualizan ambas plantillas, estadísticas, economía, historial de traspasos y noticias. Pruebas añadidas; CI pendiente.
