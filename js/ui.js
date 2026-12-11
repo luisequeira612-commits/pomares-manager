@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);let state=PM_ENGINE.load()||PM_ENGINE.newState();
 const team=id=>state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function next(){return(state.schedule[state.round]||[]).find(g=>g.home===state.userTeamId||g.away===state.userTeamId)||null;}
+function next(){if(state.midseasonBreak&&!state.midseasonBreak.completed)return null;return(state.schedule[state.round]||[]).find(g=>g.home===state.userTeamId||g.away===state.userTeamId)||null;}
 function showPlayerProfile(playerId){
  const found=PM_ENGINE.findPlayer(state,playerId);if(!found)return;
  const p=found.player,c=found.team,current=found.active?(c.playerStats?.[p.id]||{}):{},bat={...(p.careerStats||{})};Object.keys(current).forEach(key=>bat[key]=(Number(bat[key])||0)+(Number(current[key])||0));const history=(p.seasonHistory||[]).concat(found.active?[{season:state.season,teamId:c.id,teamName:c.name,age:p.age,stats:current}]:[]).slice().reverse();
@@ -46,10 +46,22 @@ function renderAwards(){
  const history=(state.awardsHistory||[]).slice().sort((a,b)=>b.season-a.season);
  $("season-awards").innerHTML=history.length?history.map(year=>"<div class=\"award-season\"><h3>Temporada "+year.season+"</h3><div class=\"award-grid\">"+(year.awards||[]).map(a=>"<article class=\"award-card\"><b>"+esc(a.label)+"</b><button class=\"player-link\" data-player-profile=\""+esc(a.playerId)+"\">"+esc(a.playerName)+"</button><small>"+esc(a.teamName)+"</small></article>").join("")+"</div></div>").join(""):"<p class=\"muted\">Los premios aparecerán aquí al finalizar cada temporada.</p>";
 }
+function renderMidseason(){
+ const root=$("midseason-event"),event=state.midseasonBreak;
+ if(!event||event.completed){root.hidden=true;root.innerHTML="";return;}
+ root.hidden=false;
+ if(event.phase==="derby"){
+  const current=PM_ENGINE.currentDerbyTurn(state),round=event.derby.rounds[event.derby.roundIndex],match=round.matchups[event.derby.matchupIndex];
+  const player=current.player,score=match.turns.map((t,i)=>{const p=state.teams.flatMap(c=>c.players).find(x=>x.id===match.players[i]);return "<div class=derby-score><b>"+esc(p?.name||"Jugador")+"</b><span>"+t.HR+" HR · "+t.outs+"/10 outs</span></div>";}).join("");
+  root.innerHTML="<p class=eyebrow>PAUSA DE MITAD DE TEMPORADA · DÍA 1</p><h2>Festival de Cuadrangulares</h2><p>Avanza quien conecte más jonrones. Dejar pasar un lanzamiento no suma out; un swing sin HR sí.</p><h3>"+esc(round.label)+" · Duelo "+(event.derby.matchupIndex+1)+"</h3>"+score+"<div class=derby-active><b>Turno de "+esc(player?.name||"—")+"</b><small>"+esc(current.team?.name||"")+"</small><p>"+current.turn.HR+" cuadrangulares · "+current.turn.outs+" de 10 outs</p><button id=derby-take class=secondary>Dejar pasar lanzamiento</button> <button id=derby-swing>¡Batear!</button></div><p class=muted>Los ocho participantes fueron seleccionados por HR oficiales al cierre de 36 partidos.</p>";
+ }else{
+  root.innerHTML="<p class=eyebrow>PAUSA DE MITAD DE TEMPORADA · DÍA 2</p><h2>Juego de Estrellas</h2><p>El Festival ya tiene campeón. El siguiente paso es disputar el Juego de Estrellas entre las selecciones de los grupos A y B.</p><p class=muted>El calendario regular permanece detenido hasta completar este evento.</p>";
+ }
+}
 function render(){
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
  sel.value=state.userTeamId;$("season").textContent=state.season;
- const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
+ renderMidseason();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
  $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo:"Temporada regular finalizada";
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
  const ps=state.postseason,finished=state.round===76;
@@ -105,7 +117,7 @@ function playGame(){
 }
 function advanceHalf(){
  try{const result=PM_ENGINE.advanceGameSession(state);
-  if(result.result){const games=state.schedule[state.round]||[];const rest=games.filter(g=>!(g.home===state.gameSession.homeId&&g.away===state.gameSession.awayId)).map(g=>PM_ENGINE.play(state,g));state.played[state.round].push(...rest);state.round++;$("game-result").textContent="Final ("+result.innings+" entradas): "+result.away+" "+result.awayRuns+" – "+result.homeRuns+" "+result.home+". Ganador: "+result.winner;}
+  if(result.result){const games=state.schedule[state.round]||[];const rest=games.filter(g=>!(g.home===state.gameSession.homeId&&g.away===state.gameSession.awayId)).map(g=>PM_ENGINE.play(state,g));state.played[state.round].push(...rest);state.round++;PM_ENGINE.checkMidseasonBreak(state);$("game-result").textContent="Final ("+result.innings+" entradas): "+result.away+" "+result.awayRuns+" – "+result.homeRuns+" "+result.home+". Ganador: "+result.winner;}
   else $("game-result").textContent=result.halfCompleted?"Tres outs. Media entrada completada. Marcador: "+result.awayRuns+" – "+result.homeRuns+".":"Jugada resuelta"+(result.battersProcessed?" · aparición al plato":" · tercer out en las bases")+". Outs: "+result.outs+". Marcador: "+result.awayRuns+" – "+result.homeRuns+". Puedes hacer cambios antes de la próxima jugada.";
   render();
  }catch(err){$("game-result").textContent=err.message;}
@@ -126,7 +138,7 @@ $("advance-half").addEventListener("click",advanceHalf);
 $("relieve-pitcher").addEventListener("click",relieve);
 $("substitute-defender").addEventListener("click",substituteDefender);
 $("game-defense-position").addEventListener("change",()=>render());
-$("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});
+$("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});\n$("midseason-event").addEventListener("click",e=>{if(e.target.id!=="derby-take"&&e.target.id!=="derby-swing")return;try{const result=PM_ENGINE.derbyAction(state,e.target.id==="derby-take"?"take":"swing");$("game-result").textContent=result.taken?"Lanzamiento dejado pasar. Sin out.":result.homerun?"¡Cuadrangular! El bateador conserva sus outs.":"No fue jonrón: suma un out.";render();}catch(err){$("game-result").textContent=err.message;}});
 $("team-select").addEventListener("change",e=>{state.userTeamId=e.target.value;render();});
 $("new-season").addEventListener("click",()=>{if(confirm("¿Iniciar la siguiente temporada? Se archivarán las estadísticas, los jugadores envejecerán y los retirados serán reemplazados por novatos. No se borrará el historial.")){try{PM_ENGINE.newSeason(state);$("game-result").textContent="Temporada "+state.season+" iniciada. Se conservaron las carreras y se generaron los reemplazos.";render();}catch(err){$("game-result").textContent=err.message;}}});
 render();
