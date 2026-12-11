@@ -513,3 +513,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se añadió una prueba de diez temporadas consecutivas para un jugador joven con potencial 70 y tasa individual alta.
 - La prueba comprueba en cada temporada que el OVR y ningún atributo superen el potencial, y que todos los ratings sigan dentro de 0–100.
 - Esta validación complementa las pruebas de techo exacto, entrenamiento y tasa individual estable. CI pendiente.
+
+
+### Efecto acumulado del entrenamiento — 2026-12-11
+- Se añadió una prueba comparativa de seis temporadas con dos copias equivalentes del mismo jugador joven: una sin mejora de instalaciones y otra con campo de entrenamiento nivel 5.
+- La prueba exige una ventaja acumulada del jugador entrenado y confirma que el OVR y los atributos no superan el potencial 99.
+- La prueba complementa la comprobación de una sola temporada; no cambia la fórmula del motor ni garantiza progresión a cualquier jugador. CI pendiente.
