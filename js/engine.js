@@ -427,10 +427,10 @@ function facilityUpgrade(state,facility){
  if(!config)throw new Error("Mejora no válida");
  const level=e[config.level];if(level>=5)throw new Error(config.label+" ya alcanzó el nivel máximo");
  const cost=Math.round(config.base*Math.pow(1.65,level));
- if(e.cash<cost)throw new Error("Fondos insuficientes. Necesitas "+formatCordobas(cost)+".);
+ if(e.cash<cost)throw new Error("Fondos insuficientes. Necesitas "+formatCordobas(cost)+".");
  e.cash-=cost;e.lifetimeExpenses+=cost;e[config.level]++;
  if(facility==="stadium")e.capacity=3000+e.stadiumLevel*1200;
- state.news.unshift(config.label+" mejorado al nivel "+e[config.level]+". Inversión: "+cost.toLocaleString("es-NI")+" monedas.");
+ state.news.unshift(config.label+" mejorado al nivel "+e[config.level]+". Inversión: "+formatCordobas(cost));
  save(state);return {facility,level:e[config.level],cost,cash:e.cash,capacity:e.capacity};
 }
 function marketListings(state,limit=12){
@@ -449,7 +449,7 @@ function marketListings(state,limit=12){
 function buyPlayer(state,playerId){
  const e=economyReady(state),listing=marketListings(state,1000).find(x=>x.playerId===playerId);
  if(!listing)throw new Error("Ese jugador ya no está disponible en el mercado");
- if(e.cash<listing.price)throw new Error("Fondos insuficientes. El traspaso cuesta "+formatCordobas(listing.price)+".);
+ if(e.cash<listing.price)throw new Error("Fondos insuficientes. El traspaso cuesta "+formatCordobas(listing.price)+".");
  const buyer=state.teams.find(t=>t.id===state.userTeamId),seller=listing.teamId?state.teams.find(t=>t.id===listing.teamId):null;
  const incoming=seller?seller.players.find(p=>p.id===playerId):(state.freeAgents||[]).find(p=>p.id===playerId);
  const buyerReserve=listing.role==="position"?buyer.bench:buyer.bullpen;
@@ -467,7 +467,7 @@ function buyPlayer(state,playerId){
  Object.assign(buyer,management(buyer.players));buyer.playerStats=buyerStats;
  e.cash-=listing.price;e.lifetimeExpenses+=listing.price;
  const from=seller?seller.name:"la academia / agencia libre";
- state.news.unshift("Fichaje: "+incoming.name+" llega desde "+from+" por "+listing.price.toLocaleString("es-NI")+" monedas. "+outgoing.name+" deja el roster.");
+ state.news.unshift("Fichaje: "+incoming.name+" llega desde "+from+" por "+formatCordobas(listing.price)+". "+outgoing.name+" deja el roster.");
  save(state);return {player:incoming.name,from,price:listing.price,replaced:outgoing.name,cash:e.cash};
 }
 function setTicketPrice(state,price){
