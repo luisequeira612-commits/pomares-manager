@@ -58,6 +58,56 @@ function newState(){
   const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i);return {...t,wins:0,losses:0,runsFor:0,runsAgainst:0,players,...management(players)};});
   return {version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},records:{players:{},teams:{}},userTeamId:teams[0].id,news:["¡Comienza la temporada!"]};
 }
+
+const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
+function emptyCareerStats(){return Object.fromEntries(STAT_KEYS.map(k=>[k,0]));}
+function careerReady(player){player.careerStats=player.careerStats||emptyCareerStats();player.seasonHistory=Array.isArray(player.seasonHistory)?player.seasonHistory:[];player.retirementAge=player.retirementAge||36+(String(player.id).split("").reduce((n,c)=>n+c.charCodeAt(0),0)%4);return player;}
+function newSeason(state){
+ if(!state||!Array.isArray(state.teams)||state.teams.length!==20)throw new Error("Partida inválida");
+ if(state.gameSession&&!state.gameSession.result)throw new Error("Termina el partido en curso antes de iniciar otra temporada");
+ if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
+ const nextSeason=Number(state.season)+1,retired=[];
+ state.teams.forEach((club,clubIndex)=>{
+  const generated=PM_ROSTERS.build(club,clubIndex),players=[];
+  club.players.forEach((player,index)=>{
+   careerReady(player);
+   const seasonStats={...(club.playerStats?.[player.id]||{})};
+   player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats});
+   STAT_KEYS.forEach(key=>{player.careerStats[key]=(Number(player.careerStats[key])||0)+(Number(seasonStats[key])||0);});
+   player.age=(Number(player.age)||18)+1;
+   if(player.age>=player.retirementAge){
+    player.status="retired";player.retiredAfterSeason=state.season;player.lastTeamId=club.id;player.lastTeamName=club.name;
+    retired.push(player);
+    let replacement=generated.find((candidate,i)=>i===index&&candidate.role===player.role&&candidate.position===player.position);
+    if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role&&candidate.position===player.position);
+    if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role);
+    replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen"};
+    players.push(replacement);
+   }else{
+    player.status="active";
+    const attrs=player.attributes||{};
+    if(player.age<=25){for(const key of Object.keys(attrs))attrs[key]=Math.min(99,attrs[key]+(player.potential>player.overall?1:0));}
+    else if(player.age>=32){for(const key of Object.keys(attrs))attrs[key]=Math.max(20,attrs[key]-(player.age>=35?2:1));}
+    player.overall=Math.round(Object.values(attrs).reduce((sum,value)=>sum+value,0)/Math.max(1,Object.keys(attrs).length));
+    players.push(player);
+   }
+  });
+  club.players=players;
+  club.wins=0;club.losses=0;club.runsFor=0;club.runsAgainst=0;
+  Object.assign(club,management(players));
+ });
+ state.retiredPlayers=state.retiredPlayers||[];
+ state.retiredPlayers.push(...retired);
+ state.season=nextSeason;state.schedule=schedule(state.teams);state.round=0;state.played={};state.gameSession=null;state.postseason=null;
+ state.lastArchivedSeason=nextSeason-1;
+ state.news=["Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; sus lugares fueron ocupados por novatos."];
+ return state;
+}
+function findPlayer(state,playerId){
+ for(const club of state.teams||[]){const player=club.players?.find(p=>p.id===playerId);if(player)return {player,team:club,active:true};}
+ const player=(state.retiredPlayers||[]).find(p=>p.id===playerId);
+ return player?{player,team:{id:player.lastTeamId,name:player.lastTeamName},active:false}:null;
+}
 function stat(team,id,key,amount=1){
  const s=team.playerStats?.[id];if(s)s[key]=(Number(s[key])||0)+amount;
 }
@@ -519,8 +569,8 @@ function simulatePostseasonSeries(s,id){
 }
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){console.warn("No se pudo guardar la partida",e);}}
 function load(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));ensureFielding(t);});s.records=s.records||{players:{},teams:{}};return s;}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));ensureFielding(t);});s.records=s.records||{players:{},teams:{}};s.retiredPlayers=s.retiredPlayers||[];s.teams.forEach(t=>t.players.forEach(careerReady));return s;}}catch(e){}
   return null;
 }
-window.PM_ENGINE={newState,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
+window.PM_ENGINE={newState,newSeason,findPlayer,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
 })();
