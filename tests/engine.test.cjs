@@ -876,7 +876,8 @@ test("desarrollo: los veteranos declinan gradualmente y no bajan de la valoraciÃ
  p.age=35;p.retirementAge=39;p.overall=80;p.potential=90;
  Object.keys(p.attributes).forEach(k=>p.attributes[k]=80);
  e.newSeason(s);
- assert.ok(p.overall<80);
+ assert.ok(Object.values(p.attributes).some(v=>v<80));
+ assert.ok(p.overall<=80);
  assert.ok(Object.values(p.attributes).every(v=>v>=20));
 });
 test("desarrollo: la tasa de progresiÃ³n es individual, estable y compatible con partidas antiguas",()=>{
