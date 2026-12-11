@@ -94,3 +94,5 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El corredor de primera eliminado en home al intentar anotar en un doble ahora queda registrado como evento `out_at_home`, con su ID y causa; la interfaz lo identifica como eliminado en home. La prueba del tercer out verifica que no se anote carrera y que el lanzador reciba el out. Esto mejora la trazabilidad, sin modelar todavía asistencias defensivas ni decisión del anotador.
 
 - La traza de outs distingue el out del bateador en fly de sacrificio (`sacrifice_fly`) y toque de sacrificio (`sacrifice_bunt`), en lugar de etiquetarlos como outs genéricos. La interfaz los explica y hay pruebas deterministas para ambos casos. No cambia el conteo de outs ni las estadísticas del lanzador.
+
+- Cada evento de out ahora conserva el ordinal dentro de la entrada (`outNumber`) y el lanzador responsable (`pitcherId`), además del corredor, causa y condición de out del bateador. El resumen de jugada muestra el número del out; las pruebas verifican el orden 1–2 de un doble play y el tercer out por caught stealing con su lanzador.
