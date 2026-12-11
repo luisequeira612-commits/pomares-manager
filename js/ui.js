@@ -33,7 +33,13 @@ function render(){
   $("game-session-status").textContent="Entrada "+session.inning+" · "+(session.half==="T"?"Alta":"Baja")+" · "+session.awayRuns+" – "+session.homeRuns+" · Lanzador: "+(defending.players.find(p=>p.id===ps.pitcherId)?.name||"—");
   $("game-pitcher-select").innerHTML=defending.bullpen.filter(id=>!ps.used.includes(id)).map(id=>{const p=defending.players.find(x=>x.id===id);return p?'<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.position+'</option>':"";}).join("");
   $("relieve-pitcher").disabled=defending.id!==state.userTeamId||!defending.bullpen.some(id=>!ps.used.includes(id));
- }else{$("game-session-status").textContent="No hay partido en curso.";$("game-pitcher-select").innerHTML="";$("relieve-pitcher").disabled=true;}
+  const fieldPositions=["C","1B","2B","3B","SS","LF","CF","RF"],posSelect=$("game-defense-position"),playerSelect=$("game-defense-player");
+  const priorPosition=fieldPositions.includes(posSelect.value)?posSelect.value:"LF";
+  posSelect.innerHTML=fieldPositions.map(pos=>'<option value="'+pos+'">'+pos+' · '+(defending.players.find(p=>p.id===defending.fielding?.[pos])?.name||"—")+'</option>').join("");posSelect.value=priorPosition;
+  const eligible=defending.bench.filter(id=>{const p=defending.players.find(x=>x.id===id);return p&&(priorPosition==="LF"||priorPosition==="CF"||priorPosition==="RF"?p.position==="OF":p.position===priorPosition);});
+  playerSelect.innerHTML=eligible.map(id=>{const p=defending.players.find(x=>x.id===id);return '<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.position+'</option>';}).join("");
+  $("substitute-defender").disabled=defending.id!==state.userTeamId||eligible.length===0;
+ }else{$("game-session-status").textContent="No hay partido en curso.";$("game-pitcher-select").innerHTML="";$("relieve-pitcher").disabled=true;$("game-defense-position").innerHTML="";$("game-defense-player").innerHTML="";$("substitute-defender").disabled=true;}
  const m=me(),table=PM_ENGINE.standings(state),n=m.wins+m.losses;
  const players=m.players||[];
  const byId=Object.fromEntries(players.map(p=>[p.id,p]));
@@ -69,11 +75,14 @@ function advanceHalf(){
  }catch(err){$("game-result").textContent=err.message;}
 }
 function relieve(){try{const s=state.gameSession,teamId=s.half==="T"?s.homeId:s.awayId;PM_ENGINE.changeGamePitcher(state,teamId,$("game-pitcher-select").value);render();}catch(err){$("game-result").textContent=err.message;}}
+function substituteDefender(){try{const s=state.gameSession,teamId=s.half==="T"?s.homeId:s.awayId;const result=PM_ENGINE.changeGameDefender(state,teamId,$("game-defense-position").value,$("game-defense-player").value);$("game-result").textContent=result.incoming+" sustituye a "+result.outgoing+" en "+result.position+" y ocupa su puesto al bate.";render();}catch(err){$("game-result").textContent=err.message;}}
 $("lineup").addEventListener("change",e=>{const control=e.target.closest(".lineup-choice");if(!control)return;try{PM_ENGINE.setLineupSlot(me(),Number(control.dataset.slot),control.value);state.news.unshift("Alineación actualizada: "+me().players.find(p=>p.id===control.value).name+" ocupa el puesto "+(Number(control.dataset.slot)+1)+".");state.news=state.news.slice(0,8);render();}catch(err){$("game-result").textContent=err.message;render();}});
 $("set-starter").addEventListener("click",()=>{try{PM_ENGINE.setStartingPitcher(me(),$("starter-select").value);state.news.unshift("Próximo abridor confirmado: "+me().players.find(p=>p.id===$("starter-select").value).name+".");state.news=state.news.slice(0,8);render();}catch(err){$("game-result").textContent=err.message;}});
 $("play-game").addEventListener("click",playGame);
 $("advance-half").addEventListener("click",advanceHalf);
 $("relieve-pitcher").addEventListener("click",relieve);
+$("substitute-defender").addEventListener("click",substituteDefender);
+$("game-defense-position").addEventListener("change",()=>render());
 $("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});
 $("team-select").addEventListener("change",e=>{state.userTeamId=e.target.value;render();});
 $("new-season").addEventListener("click",()=>{if(confirm("¿Iniciar una nueva temporada? Se perderá el progreso guardado.")){const id=state.userTeamId,records=state.records||{players:{},teams:{}};state=PM_ENGINE.newState();state.userTeamId=id;state.records=records;state.season=Number(state.season)+1;$("game-result").textContent="Nueva temporada iniciada.";render();}});
