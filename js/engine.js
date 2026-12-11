@@ -225,7 +225,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const pitcher=selectPitcher(defense,inning,lead,target.pitchingState);
  const pitcherId=pitcher?.id;
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
- const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id)runnerPathEvents.push({runnerId:runner.id,fromBase,basesTouched,toBase:scored?null:basesTouched.at(-1)||fromBase,scored});};
+ const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id){const destination=scored?4:(basesTouched.at(-1)||fromBase);const expectedBases=Array.from({length:Math.max(0,destination-fromBase)},(_,i)=>fromBase+i+1);runnerPathEvents.push({runnerId:runner.id,fromBase,expectedBases,basesTouched:[...basesTouched],missedBases:[],toBase:scored?null:destination,scored});}};
  const score=(runner,batter,rbi=true,earned=true)=>{
   runs++;
   if(runner?.id)scoredRunnerIds.push(runner.id);
@@ -265,7 +265,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     else{bases[stealFrom]=null;recordOut(false,{runner,cause:"caught_stealing"});if(target.track)stat(offense,runner.id,"CS");}
     if(outs>=3){
      const stealBasesAfter=bases.map(p=>p?.id||null);
-     playEvent={batterId:null,outcome:success?"SB":"CS",basesBefore:stealBasesBefore,basesAfter:stealBasesAfter,outsBefore:stealOutsBefore,outsAfter:outs,runsScored:0,scoredRunnerIds:[],runnerPathEvents:success?[{runnerId:runner.id,fromBase:stealFrom+1,basesTouched:[stealFrom+2],toBase:stealFrom+2,scored:false}]:[],runnerEvents:[{runnerId:runner.id,fromBase:stealFrom+1,toBase:stealBasesAfter.indexOf(runner.id)<0?null:stealBasesAfter.indexOf(runner.id)+1,scored:false,status:success?"advanced":"removed"}],outEvents:outEvents.splice(0)};
+     playEvent={batterId:null,outcome:success?"SB":"CS",basesBefore:stealBasesBefore,basesAfter:stealBasesAfter,outsBefore:stealOutsBefore,outsAfter:outs,runsScored:0,scoredRunnerIds:[],runnerPathEvents:success?[{runnerId:runner.id,fromBase:stealFrom+1,expectedBases:[stealFrom+2],basesTouched:[stealFrom+2],missedBases:[],toBase:stealFrom+2,scored:false}]:[],runnerEvents:[{runnerId:runner.id,fromBase:stealFrom+1,toBase:stealBasesAfter.indexOf(runner.id)<0?null:stealBasesAfter.indexOf(runner.id)+1,scored:false,status:success?"advanced":"removed"}],outEvents:outEvents.splice(0)};
      break;
     }
    }
