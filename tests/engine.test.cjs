@@ -199,3 +199,15 @@ test("los partidos de playoffs no contaminan las estadísticas de temporada regu
  const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+t.playerStats[p.id].PA,0),0);
  assert.equal(after,before);
 });
+
+test("el motor selecciona relevistas y cerrador según entrada y ventaja",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],state={
+  [club.id]:{pitcherId:club.rotation[0],pitches:24,used:[],saveCandidate:null}
+ };
+ const rp=e.selectPitcher(club,7,0,state);
+ assert.equal(rp.position,"RP");
+ assert.equal(state[club.id].used.includes(rp.id),true);
+ const cp=e.selectPitcher(club,9,2,state);
+ assert.equal(cp.position,"CP");
+ assert.equal(state[club.id].saveCandidate,cp.id);
+});
