@@ -366,3 +366,11 @@ Se añadió una prueba para los seis niveles de campo de entrenamiento. En un es
 - Se comprueba también el caso límite de un jugador con OVR 100.
 - Protege la compatibilidad de partidas guardadas anteriores a la introducción del potencial individual. No cambia la fórmula de generación ni el desarrollo.
 - CI pendiente.
+
+
+### Producción sostenida de la academia — 2026-12-11
+- Nueva prueba de cuatro temporadas consecutivas con academia nivel 2.
+- Comprueba que cada temporada incorpora exactamente dos prospectos nuevos, conserva los anteriores disponibles y permite que envejezcan sin superar los límites de edad esperados.
+- Verifica que todos mantienen potencial válido, igual o superior al OVR y nunca mayor de 100.
+- Es una prueba de producción acumulada; no altera las probabilidades de talento ni el motor.
+- CI pendiente.
