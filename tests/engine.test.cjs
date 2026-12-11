@@ -1850,6 +1850,7 @@ test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensaci
 test("mercado IA: no negocia con el equipo del usuario ni gasta sin presupuesto",()=>{
  const e=engine(),s=e.newState(),user=s.teams.find(t=>t.id===s.userTeamId);
  const clubs=s.teams.filter(t=>t.id!==user.id),buyer=clubs[0],seller=clubs[1];
+ s.teams.forEach(club=>{if(club.id!==user.id)club.finance.cash=0;});
  const outgoing=buyer.players.find(p=>[...(buyer.bench||[]),...(buyer.bullpen||[])].includes(p.id));
  const incoming=seller.players.find(p=>[...(seller.bench||[]),...(seller.bullpen||[])].includes(p.id)&&p.role===outgoing.role&&p.position===outgoing.position);
  assert.ok(outgoing&&incoming);
