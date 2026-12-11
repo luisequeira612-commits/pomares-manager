@@ -199,3 +199,4 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Primera acción defensiva en el registro de jugada — 2026-12-11
 - Las jugadas con resultado `ERR` ahora registran una acción `fielding_error` con defensor, posición y orden de secuencia.
 - La acción se conserva aunque las estadísticas estén desactivadas; no se confunde con control de pelota, toque de base ni una apelación. Prueba de regresión añadida; CI pendiente.
+- Prueba adicional confirma que el registro de acciones defensivas es independiente de `trackStats`; los créditos estadísticos no se generan cuando la opción está desactivada.
