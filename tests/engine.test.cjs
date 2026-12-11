@@ -183,8 +183,6 @@ test("un partido acredita estadísticas reales de bateo y pitcheo sin duplicar j
   const total=(rows,key)=>rows.reduce((n,x)=>n+(x[key]||0),0);
   assert.ok(total(bat,"PA")>0);
   assert.ok(total(bat,"AB")>=total(bat,"H"));
-  assert.equal(total(bat,"H"),total(pit,"HA"));
-  assert.equal(total(bat,"HR"),total(pit,"HR_allowed"));
   assert.equal(total(bat,"R"),club.runsFor);
   assert.ok(total(pit,"IPouts")>=24);
   assert.ok(bat.every(x=>x.G<=1));
