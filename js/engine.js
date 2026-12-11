@@ -312,12 +312,17 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     bases[0]=batter;
    }else bases[0]=batter;
    }else if(outcome==="SO"||outcome==="OUT"){
-   let flyFielder=null,flyPosition=null;
+   let flyFielder=null,flyPosition=null,groundFielder=null,groundPosition=null;
    if(outcome==="OUT"&&battedBall==="fly"){
     const outfielders=Object.entries(defense.fielding||{}).filter(([pos,id])=>["LF","CF","RF"].includes(pos)&&fielders.some(f=>f.id===id));
     const candidates=outfielders.length?outfielders:fielders.map(f=>[Object.entries(defense.fielding||{}).find(([,id])=>id===f.id)?.[0]||null,f.id]);
     if(candidates.length){[flyPosition,flyFielder]=candidates[Math.floor(x*candidates.length)%candidates.length];}
     if(flyFielder)defensiveActionEvents.push({type:"fly_ball_caught",fielderId:flyFielder,position:flyPosition,sequence:++defensiveActionSequence});
+   }else if(outcome==="OUT"&&battedBall==="ground"){
+    const infielders=Object.entries(defense.fielding||{}).filter(([pos,id])=>["C","1B","2B","3B","SS","P"].includes(pos)&&fielders.some(f=>f.id===id));
+    const candidates=infielders.length?infielders:fielders.map(f=>[Object.entries(defense.fielding||{}).find(([,id])=>id===f.id)?.[0]||null,f.id]);
+    if(candidates.length){[groundPosition,groundFielder]=candidates[Math.floor(x*candidates.length)%candidates.length];}
+    if(groundFielder)defensiveActionEvents.push({type:"ground_ball_fielded",fielderId:groundFielder,position:groundPosition,sequence:++defensiveActionSequence});
    }
    recordOut(outcome==="SO",{cause:outcome==="SO"?"strikeout":battedBall==="fly"?"flyout":"batter_out",fielderId:flyFielder,position:flyPosition});
    if(outcome==="OUT"&&battedBall==="fly"&&outs<3&&bases[2]&&Math.random()<.22){
