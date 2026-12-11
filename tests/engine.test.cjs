@@ -909,6 +909,21 @@ test("desarrollo: el entrenamiento acelera el progreso, pero no permite superar 
  assert.ok(p.overall<=65);
  assert.ok(Object.values(p.attributes).every(v=>v<=65));
 });
+
+test("un potencial legendario no garantiza alcanzar 99 de OVR en pocas temporadas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ const p=club.players.find(player=>player.role==="position");
+ p.id="legendary-ceiling-probe";p.age=18;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;
+ p.attributes={contact:60,power:60,speed:60,defense:60};
+ s.economy.trainingLevel=5;
+ for(let season=0;season<10;season++){
+  e.newSeason(s);
+  assert.ok(p.overall<=99,"el OVR debe respetar el potencial legendario");
+  assert.ok(Object.values(p.attributes).every(value=>value<=99),"ningún atributo debe superar el potencial");
+ }
+ assert.ok(p.overall<99,"tener potencial 99 no debe convertir al jugador automáticamente en una estrella de 99");
+});
+
 test("desarrollo: el potencial se respeta durante varias temporadas consecutivas",()=>{
  const e=engine(),s=e.newState(),p=s.teams[0].players[0];
  p.age=18;p.retirementAge=39;p.overall=35;p.potential=70;p.developmentRate=1.3;
