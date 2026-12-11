@@ -170,3 +170,11 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se implementó el flujo de cuartos, semifinales y final, turnos alternos de 10 outs, lanzamientos dejados pasar sin penalización y swings sin HR que suman un out. Los empates reinician una ronda adicional de 10 outs por bateador.
 - La pantalla del festival muestra marcador y turno actual; los eventos siguen separados de las estadísticas oficiales.
 - Pendiente en esta etapa: completar el Juego de Estrellas del segundo día y reanudar el calendario solo después de ese partido. Las pruebas de motor verifican convocatoria, pausa, toma de lanzamiento y límite de outs.
+
+
+### Juego de Estrellas — primera implementación — 2026-12-11
+- Se generan dos selecciones de 25 jugadores, una por grupo: 14 jugadores de posición y 11 lanzadores.
+- La selección combina 70% de rendimiento estadístico y 30% de apoyo de afición simulado de forma reproducible con valoración del jugador y rendimiento del equipo.
+- El partido se simula a nueve entradas, con entradas extras si hay empate. Se archivan resultado y MVP, y se actualizan convocatorias y MVP de Juego de Estrellas en el palmarés individual.
+- El evento se guarda separado de estadísticas oficiales; al completarlo se libera el calendario regular desde la fecha 37.
+- La interfaz y validación automatizada de este flujo quedan pendientes de completar.
