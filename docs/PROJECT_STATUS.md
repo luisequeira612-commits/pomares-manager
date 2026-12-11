@@ -93,12 +93,12 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La nueva cobertura automatizada está pendiente de CI.
 
 
-### Retocado y apelaciones — 2026-12-11
-- Los elevados que producen fly de sacrificio dejan una traza explícita del retocado: corredor, base de origen y base de avance.
-- Se retiró la apelación aleatoria por salida anticipada, que no representaba una decisión defensiva real ni verificaba la secuencia de acciones. El motor asume retocado correcto en esta jugada.
+### Avance después de atrapar un elevado y apelaciones — 2026-12-11
+- Los elevados que producen fly de sacrificio dejan una traza explícita del espera en la base de origen hasta la atrapada y avance posterior.
+- Se retiró la apelación aleatoria por salida anticipada, que no representaba una decisión defensiva real ni verificaba la secuencia de acciones. El motor asume que el corredor espera correctamente en su base hasta la atrapada antes de avanzar.
 - Las apelaciones por salida anticipada y por base omitida quedan pendientes hasta implementar una acción defensiva explícita, su ventana reglamentaria y el tratamiento correcto del tercer out/carreras.
 
 
-### Resumen visual de tag-up — 2026-12-11
-- La pantalla de partido en curso expone el retocado de cada corredor en el resumen de la última jugada, indicando base de origen y destino.
+### Resumen visual del avance tras la atrapada — 2026-12-11
+- La pantalla de partido en curso explica que el corredor esperó en su base hasta que atraparon el elevado y muestra su destino.
 - La interfaz consume los eventos estructurados del motor y conserva compatibilidad con el resto del resumen de corredores, outs y fildeo.
