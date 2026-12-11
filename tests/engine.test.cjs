@@ -257,7 +257,7 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  assert.equal(session.inning,1);assert.equal(session.half,"T");
  assert.doesNotThrow(()=>JSON.stringify(s.gameSession));
  assert.throws(()=>e.changeGamePitcher(s,away.id,away.bullpen[0]));
- e.advanceGameSession(s);
+ let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
  assert.equal(s.gameSession.half,"B");
  const reliever=away.bullpen[0];
  assert.equal(e.changeGamePitcher(s,away.id,reliever),true);
