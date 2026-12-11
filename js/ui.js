@@ -5,7 +5,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function next(){return(state.schedule[state.round]||[]).find(g=>g.home===state.userTeamId||g.away===state.userTeamId)||null;}
 
 function renderLeagueStats(){
- const leaders=[["AVG","AVG"],["H","H"],["HR","HR"],["2B","2B"],["3B","3B"],["SB","SB"],["SO","K bateador"],["SO_pitch","K lanzador"],["RBI","RBI"],["R","Carreras"],["BB","BB"],["W","Victorias P"],["SV","Salvamentos"],["ERA","ERA"]];
+ const leaders=[["AVG","AVG"],["H","H"],["HR","HR"],["E","Errores"],["2B","2B"],["3B","3B"],["SB","SB"],["SO","K bateador"],["SO_pitch","K lanzador"],["RBI","RBI"],["R","Carreras"],["BB","BB"],["W","Victorias P"],["SV","Salvamentos"],["ERA","ERA"]];
  $("league-leaders").innerHTML=leaders.map(([metric,label])=>{
   const rows=PM_STATS.leaderboard(state.teams,metric).slice(0,5);
   return "<h3>"+label+"</h3><div class=\"scroll\"><table><thead><tr><th>#</th><th>Jugador</th><th>Equipo</th><th>"+label+"</th></tr></thead><tbody>"+rows.map((r,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(r.name)+"</td><td>"+esc(r.teamName)+"</td><td>"+(metric==="AVG"||metric==="ERA"?r.value.toFixed(3):r.value)+"</td></tr>").join("")+"</tbody></table></div>";
