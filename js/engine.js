@@ -296,6 +296,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   else if(x<singleEnd)outcome="1B";
   else if(x<singleEnd+errorChance)outcome="ERR";
   else outcome="OUT";
+  const battedBall=outcome==="OUT"?(Math.random()<.45?"fly":"ground"):null;
   if(target.track){
    if(outcome!=="BB")stat(offense,batter.id,"AB");
    if(outcome==="BB")stat(offense,batter.id,"BB");
@@ -312,7 +313,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    }else bases[0]=batter;
    }else if(outcome==="SO"||outcome==="OUT"){
    recordOut(outcome==="SO",{cause:outcome==="SO"?"strikeout":"batter_out"});
-   if(outcome==="OUT"&&outs<3&&bases[2]&&Math.random()<.22){
+   if(outcome==="OUT"&&battedBall==="fly"&&outs<3&&bases[2]&&Math.random()<.22){
     if(outEvents.length)outEvents[outEvents.length-1].cause="sacrifice_fly";
     // Fly de sacrificio: tercera anota; segunda puede avanzar tras el tag-up.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
@@ -322,7 +323,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     tagUpEvents.push({runnerId:runnerThird.id,base:3,retouched:true,advancedTo:4});
     score(runnerThird,batter,true);tracePath(runnerThird,3,[4],true);
     if(runnerSecond&&Math.random()<.35){bases[2]=runnerSecond;tracePath(runnerSecond,2,[3],false);tagUpEvents.push({runnerId:runnerSecond.id,base:2,retouched:true,advancedTo:3});}
-   }else if(outcome==="OUT"&&outs<3&&bases.some(Boolean)&&Math.random()<.12){
+   }else if(outcome==="OUT"&&battedBall==="ground"&&outs<3&&bases.some(Boolean)&&Math.random()<.12){
     if(outEvents.length)outEvents[outEvents.length-1].cause="sacrifice_bunt";
     // Toque de sacrificio: el bateador es out; los corredores avanzan una base.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
@@ -330,7 +331,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     if(runnerThird){score(runnerThird,batter,true);tracePath(runnerThird,3,[4],true);}
     if(runnerSecond){bases[2]=runnerSecond;tracePath(runnerSecond,2,[3],false);}
     if(runnerFirst){bases[1]=runnerFirst;tracePath(runnerFirst,1,[2],false);}
-   }else if(outcome==="OUT"&&bases[0]&&outs<3&&Math.random()<.32){
+   }else if(outcome==="OUT"&&battedBall==="ground"&&bases[0]&&outs<3&&Math.random()<.32){
     // Doble play: se retira al corredor de primera además del bateador.
     const doubledRunner=bases[0];bases[0]=null;
     recordOut(false,{runner:doubledRunner,cause:"double_play"});
@@ -386,7 +387,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   const basesAfter=bases.map(runner=>runner?.id||null),scoredIds=scoredRunnerIds.splice(0);
   const runnerIds=[...new Set([...basesBefore,...basesAfter,...scoredIds].filter(Boolean))];
   const runnerEvents=runnerIds.map(runnerId=>{const from=basesBefore.indexOf(runnerId),to=basesAfter.indexOf(runnerId);return {runnerId,fromBase:from<0?null:from+1,toBase:to<0?null:to+1,scored:scoredIds.includes(runnerId),status:scoredIds.includes(runnerId)?"scored":to<0?"removed":from<0?"reached":to>from?"advanced":to<from?"retreated":"held"};});
-  playEvent={batterId:batter?.id||null,outcome,basesBefore,basesAfter,outsBefore,outsAfter:outs,runsScored:runs-runsBefore,scoredRunnerIds:scoredIds,runnerEvents,runnerPathEvents:runnerPathEvents.splice(0),tagUpEvents:tagUpEvents.splice(0),outEvents:outEvents.splice(0),fieldingEvents:fieldingEvents.splice(0),defensiveActionEvents:defensiveActionEvents.splice(0)};
+  playEvent={batterId:batter?.id||null,outcome,battedBall,basesBefore,basesAfter,outsBefore,outsAfter:outs,runsScored:runs-runsBefore,scoredRunnerIds:scoredIds,runnerEvents,runnerPathEvents:runnerPathEvents.splice(0),tagUpEvents:tagUpEvents.splice(0),outEvents:outEvents.splice(0),fieldingEvents:fieldingEvents.splice(0),defensiveActionEvents:defensiveActionEvents.splice(0)};
   if(walkOffAllowed&&half==="B"&&target.homeRuns+runs>target.awayRuns){walkOff=true;break;}
  }
  if(target.stepMode)return {runs,outs,bases,unearnedRunners:Array.from(unearnedRunners),battersProcessed,walkOff,appealEvent,playEvent,completed:outs>=3||walkOff};
