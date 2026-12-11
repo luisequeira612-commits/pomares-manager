@@ -124,3 +124,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El validador rechaza rutas con bases inválidas o duplicadas, bases tocadas/omitidas contradictorias y referencias a bases que no forman parte del recorrido esperado.
 - También rechaza IDs de corredor duplicados en varias rutas, evitando elegir arbitrariamente una trayectoria.
 - La consulta de candidatos aplica las mismas reglas. El cambio es preventivo y de solo lectura: aún no hay acción defensiva jugable ni omisiones generadas por el simulador.
+
+### Entradas malformadas en el buscador de apelaciones — 2026-12-11
+- El buscador de candidatos rechaza colecciones de recorridos ausentes, no iterables o con elementos de tipo incorrecto sin provocar una excepción.
+- Se añadió cobertura automatizada para entradas malformadas. No cambia el resultado de los partidos ni genera omisiones ficticias.
+- La acción defensiva y las omisiones reales continúan pendientes; CI de esta revisión pendiente.
