@@ -455,6 +455,8 @@ test("partido administrado: cada avance resuelve una aparición y conserva outs 
  assert.ok(s.gameSession.lastPlay.runsScored>=0);
  assert.ok(Array.isArray(s.gameSession.lastPlay.runnerEvents));
  assert.ok(Array.isArray(s.gameSession.lastPlay.runnerPathEvents));
+ assert.ok(Array.isArray(s.gameSession.lastPlay.defensiveActionEvents));
+ assert.equal(s.gameSession.lastPlay.defensiveActionEvents.length,0,"el simulador aún no registra acciones físicas defensivas");
  for(const path of s.gameSession.lastPlay.runnerPathEvents){
   assert.ok(path.runnerId);
   assert.ok(path.basesTouched.length>0||(path.fromBase===3&&path.scored));
