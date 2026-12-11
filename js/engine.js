@@ -275,12 +275,14 @@ function advanceGameSession(state){
  const h=state.teams.find(t=>t.id===s.homeId),a=state.teams.find(t=>t.id===s.awayId);
  if(s.half==="T"&&s.inning>=9&&s.homeRuns>s.awayRuns)return finishSession(state,s);
  const offense=s.half==="T"?a:h,defense=s.half==="T"?h:a;
+ const appeared=new Set(s.appeared);
  const runs=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
-  track:s.track,appeared:new Set(s.appeared),homeRuns:s.homeRuns,awayRuns:s.awayRuns,
+  track:s.track,appeared,homeRuns:s.homeRuns,awayRuns:s.awayRuns,
   homeTeamId:h.id,pitchingState:s.pitchingState
  });
+ s.appeared=Array.from(appeared);
  if(s.half==="T")s.awayRuns+=runs;else s.homeRuns+=runs;
- s.appeared=Array.from(new Set([...s.appeared,...Object.values(s.pitchingState).map(x=>x.pitcherId)]));
+
  const line=s.linescore[s.linescore.length-1];
  if(s.half==="T"){s.linescore.push({inning:s.inning,away:runs,home:0});}
  else if(line&&line.inning===s.inning)line.home=runs;
