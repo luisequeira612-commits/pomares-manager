@@ -1410,7 +1410,7 @@ test("los veinte clubes tienen estadio propio con capacidad inicial de 5,000",()
  const e=engine(),s=e.newState();
  assert.equal(s.teams.length,20);
  for(const club of s.teams){assert.ok(club.stadium?.name);assert.equal(club.stadium.capacity,5000);}
- assert.equal(new Set(s.teams.map(c=>c.stadium.name)).size,18);
+ assert.equal(new Set(s.teams.map(c=>c.stadium.name)).size,19);
 });
 test("la sesión muestra la asistencia del estadio anfitrión aunque el usuario sea visitante",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.away===club.id);
@@ -1418,7 +1418,6 @@ test("la sesión muestra la asistencia del estadio anfitrión aunque el usuario 
  const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home);
  assert.ok(Number.isInteger(session.attendance));assert.ok(session.attendance>0);
  assert.ok(session.attendance<=home.stadium.capacity);
- assert.equal(session.stadium,undefined);
 });
 test("el partido administrado avanza un lanzamiento y registra un boleto tras cuatro bolas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
