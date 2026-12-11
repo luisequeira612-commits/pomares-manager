@@ -236,10 +236,19 @@ function play(state,g){
  if(track){h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);}
  return {home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:inning,winner:hr>ar?h.name:a.name,linescore,series:g.series,game:g.game};
 }
+function ensureFielding(team){
+ if(team.fielding&&Object.keys(team.fielding).length===8){team.removedPlayers=team.removedPlayers||[];return;}
+ const lineup=(team.lineup||[]).map(id=>team.players.find(p=>p.id===id)).filter(Boolean);
+ const find=pos=>lineup.find(p=>p.position===pos)?.id;
+ const outfield=lineup.filter(p=>p.position==="OF");
+ team.fielding={C:find("C"),"1B":find("1B"),"2B":find("2B"),"3B":find("3B"),SS:find("SS"),LF:outfield[0]?.id,CF:outfield[1]?.id,RF:outfield[2]?.id};
+ team.removedPlayers=team.removedPlayers||[];
+}
 function startGameSession(state,g){
  if(state.gameSession&&!state.gameSession.result)throw new Error("Ya hay un partido en curso");
  const home=state.teams.find(t=>t.id===g.home),away=state.teams.find(t=>t.id===g.away);
  if(!home||!away||home.id===away.id)throw new Error("Enfrentamiento inválido");
+ ensureFielding(home);ensureFielding(away);
  const session={homeId:home.id,awayId:away.id,homeRuns:0,awayRuns:0,inning:1,half:"T",linescore:[],appeared:[],pitchingState:{
   [home.id]:{pitcherId:activePitcher(home)?.id,pitches:0,used:[],saveCandidate:null},
   [away.id]:{pitcherId:activePitcher(away)?.id,pitches:0,used:[],saveCandidate:null}
@@ -407,7 +416,7 @@ function simulatePostseasonSeries(s,id){
 }
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){console.warn("No se pudo guardar la partida",e);}}
 function load(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));});s.records=s.records||{players:{},teams:{}};return s;}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));ensureFielding(t);});s.records=s.records||{players:{},teams:{}};return s;}}catch(e){}
   return null;
 }
 window.PM_ENGINE={newState,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
