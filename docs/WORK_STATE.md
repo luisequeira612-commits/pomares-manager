@@ -68,3 +68,6 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 
 ## Criterio de calidad
 No presentar estadísticas como definitivas si no derivan de eventos del partido. No etiquetar la distribución, ratings ni plantillas ficticias como datos oficiales. Mantener la PR en borrador hasta que las pruebas y la experiencia móvil estén revisadas.
+
+
+- GitHub Actions #213: **53/53 pruebas aprobadas**. Se amplió la apelación probabilística por salida anticipada en fly de sacrificio: puede producir un segundo o tercer out; la carrera se conserva únicamente si el corredor ya cruzó home antes de la apelación. Se añadieron dos pruebas deterministas para ambos órdenes temporales cuando la apelación no es el tercer out. La lógica sigue limitada al corredor de tercera en fly de sacrificio: aún no modela el retocado real de bases, las apelaciones por base omitida ni todas las reglas de tercer out.
