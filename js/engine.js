@@ -66,13 +66,13 @@ function activePitcher(team){
 function selectPitcher(team,inning,lead,pitchingState){
  const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team)?.id,pitches:0,used:[],saveCandidate:null});
  const current=team.players.find(p=>p.id===ps.pitcherId);
- const starter=current?.position==="SP"&&!ps.used.length;
+ const starter=current?.position==="SP";
  let next=null;
  if(inning>=9&&lead>0&&lead<=3){
   next=team.players.find(p=>p.position==="CP"&&team.bullpen?.includes(p.id));
  }else if((inning>=7||(inning>=6&&ps.pitches>=22))&&starter){
   next=team.players.find(p=>p.id===team.bullpen?.find(id=>team.players.find(x=>x.id===id)?.position==="RP"));
- }else if(inning>=8&&ps.pitches>=12){
+ }else if(inning>=8&&ps.pitches>=12&&current?.position==="RP"){
   next=team.players.find(p=>p.id===team.bullpen?.find(id=>team.players.find(x=>x.id===id)?.position==="RP"&&!ps.used.includes(id)));
  }
  if(next&&next.id!==ps.pitcherId){
