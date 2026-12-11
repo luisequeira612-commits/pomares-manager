@@ -618,7 +618,7 @@ test("partido administrado: fly de sacrificio permite tag-up de segunda a tercer
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
  session.halfState={outs:0,bases:runners,unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,0];Math.random=()=>values.shift()??.99;
+ const original=Math.random;let values=[.99,.99,0,0,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.outs,1);
  assert.equal(result.runs,1);
@@ -657,6 +657,23 @@ test("partido administrado: apelación por salida anticipada como tercer out anu
  assert.equal(result.runs,0);
  assert.equal(session.halfState.bases[2],null);
  assert.equal(offense.playerStats[runner.id].R||0,0);
+ assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],2);
+ assert.equal(state.teams.find(t=>t.id===g.home).playerStats[pitcherId].IPouts,2);
+});
+
+
+test("partido administrado: la carrera cuenta si el corredor cruza home antes de la apelación",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ const pitcherId=session.pitchingState[g.home].pitcherId;
+ session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,0,0,.99];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.halfCompleted,true);
+ assert.equal(result.runs,1);
+ assert.equal(offense.playerStats[runner.id].R,1);
  assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],2);
  assert.equal(state.teams.find(t=>t.id===g.home).playerStats[pitcherId].IPouts,2);
 });
