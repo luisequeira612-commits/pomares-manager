@@ -635,7 +635,7 @@ function changeGamePitcher(state,teamId,playerId){
  const club=state.teams.find(t=>t.id===teamId),ps=s.pitchingState[teamId],candidate=club?.players.find(p=>p.id===playerId);
  if(!club||!club.bullpen.includes(playerId)||candidate?.role!=="pitcher")throw new Error("El lanzador debe pertenecer al bullpen");
  if(ps.used.includes(playerId)||ps.pitcherId===playerId)throw new Error("Ese relevista ya participó o está en el montículo");
- ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.manual=true;if(s.pendingAtBat)s.pendingAtBat.pitcherId=playerId;ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;
+ ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.manual=true;if(s.pendingAtBat){const batting=state.teams.find(t=>t.id===(s.half==="T"?s.awayId:s.homeId));s.pendingAtBat.pitcherId=playerId;s.pendingAtBat.outcome=chooseSessionOutcome(batting,club,candidate);s.pendingAtBat.pitches=createPitchSequence(s.pendingAtBat.outcome,s.pendingAtBat.balls,s.pendingAtBat.strikes);s.pendingAtBat.pitchIndex=0;}ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;
  const lead=teamId===s.homeId?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
  ps.saveCandidate=club.players.find(p=>p.id===playerId)?.position==="CP"&&s.inning>=9&&lead>0&&lead<=3?playerId:null;
  return true;
@@ -657,6 +657,7 @@ function changeGameBatter(state,teamId,playerId){
  club.lineup[slot]=playerId;club.fielding[position]=playerId;
  club.bench=club.bench.filter(id=>id!==playerId);
  club.removedPlayers=club.removedPlayers||[];club.removedPlayers.push(outgoingId);
+ if(s.pendingAtBat){const defending=state.teams.find(t=>t.id===(s.half==="T"?s.homeId:s.awayId)),pitcher=defending.players.find(p=>p.id===s.pendingAtBat.pitcherId);s.pendingAtBat.batterId=playerId;s.pendingAtBat.outcome=chooseSessionOutcome(club,defending,pitcher);s.pendingAtBat.pitches=createPitchSequence(s.pendingAtBat.outcome,s.pendingAtBat.balls,s.pendingAtBat.strikes);s.pendingAtBat.pitchIndex=0;}
  return {incoming:incoming.name,outgoing:outgoing.name,slot:slot+1,position};
 }
 function changeGameDefender(state,teamId,position,playerId){
@@ -712,10 +713,10 @@ function chooseSessionOutcome(offense,defense,pitcher){
  const error=clamp(.012+(65-quality)*.00035,.004,.035),edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012),x=Math.random();
  if(x<walk)return "BB";if(x<walk+strike)return "SO";if(x<walk+strike+homer)return "HR";if(x<walk+strike+homer+triple)return "3B";if(x<walk+strike+homer+triple+double)return "2B";if(x<walk+strike+homer+triple+double+single+edge)return "1B";if(x<walk+strike+homer+triple+double+single+edge+error)return "ERR";return "OUT";
 }
-function createPitchSequence(outcome){
- if(outcome==="BB")return ["BALL","BALL","BALL","BALL"];
- if(outcome==="SO")return ["STRIKE","STRIKE","STRIKE"];
- const pitches=[],count={balls:0,strikes:0},extra=1+Math.floor(Math.random()*4);
+function createPitchSequence(outcome,initialBalls=0,initialStrikes=0){
+ if(outcome==="BB")return Array(Math.max(1,4-initialBalls)).fill("BALL");
+ if(outcome==="SO")return Array(Math.max(1,3-initialStrikes)).fill("STRIKE");
+ const pitches=[],count={balls:initialBalls,strikes:initialStrikes},extra=1+Math.floor(Math.random()*4);
  for(let i=0;i<extra;i++){
   const r=Math.random(),type=r<.34?"BALL":r<.68?"STRIKE":"FOUL";
   if(type==="BALL"&&count.balls<3){pitches.push(type);count.balls++;}
