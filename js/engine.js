@@ -561,7 +561,7 @@ function applyHomeGameFinance(state,home,away,result){
  if(e.currentSeason.season!==state.season)e.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
  const current=e.currentSeason;current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current[isHome?"homeGames":"awayGames"]++;
  if(state.round===75){e.financialHistory.push({...current});e.financialHistory=e.financialHistory.slice(-20);e.currentSeason=null;}
- result.finance={venue:isHome?"local":"visitante",attendance,gate,merchandise,sponsorship,payroll,upkeep,net,cash:e.cash};return result.finance;
+ result.finance={venue:isHome?"local":"visitante",attendance:Number.isFinite(result.attendance)?result.attendance:attendance,gate,merchandise,sponsorship,payroll,upkeep,net,cash:e.cash};return result.finance;
 }
 function prepareRound(state){
  if(state.roundPrepared)return false;
@@ -613,7 +613,7 @@ function createGameSession(state,g){
  return {homeId:home.id,awayId:away.id,homeRuns:0,awayRuns:0,inning:1,half:"T",linescore:[],appeared:[],pitchingState:{
   [home.id]:{pitcherId:activePitcher(home)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}},
   [away.id]:{pitcherId:activePitcher(away)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}}
- },decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
+ },decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},gameBatting:{},attendance:home.id===state.userTeamId?Math.min(economyReady(state).capacity,Math.round((900+home.wins*35+Math.max(0,home.strength-away.strength)*18)*(0.85+stableRoll(state.season+":"+state.round+":"+home.id)*.3)*clamp(1.15-(economyReady(state).ticketPrice-100)/500,.65,1.2))):null,track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
 }
 function startGameSession(state,g){
  if(state.midseasonBreak&&!state.midseasonBreak.completed)throw new Error("Completa el Festival de Cuadrangulares y el Juego de Estrellas antes de reanudar la liga");
@@ -692,7 +692,7 @@ function finishSession(state,s){
   h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);
   a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);
  }
- s.result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:s.inning,winner:winner.name,linescore:s.linescore,series:s.game.series,game:s.game.game};
+ s.result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:s.inning,winner:winner.name,linescore:s.linescore,series:s.game.series,game:s.game.game,attendance:s.attendance};
  applyHomeGameFinance(state,h,a,s.result);
  state.played[state.round]=[...(state.played[state.round]||[]),s.result];
  state.news.unshift(s.result.away+" "+ar+" – "+hr+" "+s.result.home+". Ganó "+winner.name+".");
@@ -710,7 +710,7 @@ function advanceSingleGameSession(state,s){if(!s||s.result)throw new Error("No h
   strategy:offense.strategy,halfState:s.halfState,stepMode:true
  });
  s.appeared=Array.from(appeared);
- if(event.playEvent)s.lastPlay={...event.playEvent,inning:s.inning,half:s.half};
+ if(event.playEvent){s.lastPlay={...event.playEvent,inning:s.inning,half:s.half};if(event.playEvent.batterId){const line=s.gameBatting[event.playEvent.batterId]||(s.gameBatting[event.playEvent.batterId]={AB:0,H:0,HR:0,BB:0,SO:0});if(event.playEvent.outcome!=="BB")line.AB++;if(["1B","2B","3B","HR"].includes(event.playEvent.outcome))line.H++;if(event.playEvent.outcome==="HR")line.HR++;if(event.playEvent.outcome==="BB")line.BB++;if(event.playEvent.outcome==="SO")line.SO++;}}
  if(event.appealEvent)s.lastPlay={...event.playEvent,...event.appealEvent,inning:s.inning,half:s.half};
  if(s.half==="T")s.awayRuns+=event.runs;else s.homeRuns+=event.runs;
  s.halfState={outs:event.outs,bases:event.bases,unearnedRunners:event.unearnedRunners};
