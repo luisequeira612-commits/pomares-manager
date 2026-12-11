@@ -3,6 +3,16 @@ const $=id=>document.getElementById(id);let state=PM_ENGINE.load()||PM_ENGINE.ne
 const team=id=>state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function next(){return(state.schedule[state.round]||[]).find(g=>g.home===state.userTeamId||g.away===state.userTeamId)||null;}
+function showPlayerProfile(playerId){
+ const found=PM_ENGINE.findPlayer(state,playerId);if(!found)return;
+ const p=found.player,c=found.team,bat=p.careerStats||{},history=(p.seasonHistory||[]).slice().reverse();
+ const avg=PM_STATS.battingAverage(bat),era=PM_STATS.earnedRunAverage(bat);
+ const batting=p.role==="position",pitching=p.role==="pitcher";
+ const careerLine=batting?'<div class="profile-grid"><div><b>'+bat.G+'</b><small>JJ</small></div><div><b>'+bat.H+'</b><small>Hits</small></div><div><b>'+avg.toFixed(3)+'</b><small>AVG</small></div><div><b>'+bat.HR+'</b><small>HR</small></div><div><b>'+bat.RBI+'</b><small>RBI</small></div><div><b>'+bat.SB+'</b><small>BR</small></div><div><b>'+bat["2B"]+'</b><small>2B</small></div><div><b>'+bat["3B"]+'</b><small>3B</small></div><div><b>'+bat.BB+'</b><small>BB</small></div><div><b>'+bat.SO+'</b><small>SO</small></div></div>':'';
+ const pitchLine=pitching?'<div class="profile-grid"><div><b>'+bat.G+'</b><small>JJ</small></div><div><b>'+bat.W+'-'+bat.L+'</b><small>JG-JP</small></div><div><b>'+era.toFixed(2)+'</b><small>ERA</small></div><div><b>'+PM_STATS.innings(bat)+'</b><small>IP</small></div><div><b>'+bat.SO_pitch+'</b><small>SO</small></div><div><b>'+bat.SV+'</b><small>SV</small></div><div><b>'+bat.ER+'</b><small>ER</small></div><div><b>'+bat.BB_allowed+'</b><small>BB</small></div><div><b>'+bat.HA+'</b><small>H permitidos</small></div><div><b>'+bat.HR_allowed+'</b><small>HR permitidos</small></div></div>':'';
+ $("profile-content").innerHTML='<p class="eyebrow">'+(found.active?"JUGADOR ACTIVO":"JUGADOR RETIRADO")+' · '+esc(c.name||"Historial")+'</p><h2>'+esc(p.name)+'</h2><p class="muted">'+esc(p.position)+' · '+p.age+' años · OVR '+p.overall+(p.status==="retired"?" · Retirado tras "+p.retiredAfterSeason:"")+'</p><h3>Estadísticas de por vida</h3>'+(batting?careerLine:pitchLine)+'<h3>Historial por temporada</h3><div class="scroll"><table><thead><tr><th>Año</th><th>Club</th><th>Edad</th><th>JJ</th><th>H</th><th>HR</th><th>AVG / ERA</th></tr></thead><tbody>'+history.map(row=>{const st=row.stats||{},value=batting?(st.AB?(st.H/st.AB).toFixed(3):".000"):(st.IPouts?(st.ER*27/st.IPouts).toFixed(2):"0.00");return '<tr><td>'+row.season+'</td><td>'+esc(row.teamName)+'</td><td>'+row.age+'</td><td>'+st.G+'</td><td>'+st.H+'</td><td>'+st.HR+'</td><td>'+value+'</td></tr>';}).join("")+'</tbody></table></div>';
+ const dialog=$("player-profile");if(dialog.showModal)dialog.showModal();else dialog.setAttribute("open","");
+}
 
 function renderLeagueStats(){
  const leaders=[["AVG","AVG"],["H","Hits"],["HR","HR"],["2B","Dobles"],["3B","Triples"],["SB","Robos"],["CS","Atrapado robando"],["SO","K bateador"],["SO_pitch","K lanzador"],["E","Errores"],["PO","PO defensivos"],["A","Asistencias"],["RBI","RBI"],["R","Carreras"],["BB","BB"],["W","Victorias P"],["SV","Salvamentos"],["ERA","ERA"]];
@@ -54,7 +64,7 @@ function render(){
  $("bullpen").innerHTML=(m.bullpen||[]).map(id=>{const p=byId[id];return p?"<li>"+esc(p.name)+" · "+p.position+" <small>"+p.overall+" OVR</small></li>":"";}).join("");
  $("bench").textContent=(m.bench||[]).map(id=>byId[id]?.name||"").filter(Boolean).join(", ");
  $("roster-summary").textContent=players.length+" jugadores · "+players.filter(p=>p.role==="position").length+" de posición · "+players.filter(p=>p.role==="pitcher").length+" lanzadores";
- $("roster").innerHTML=players.map(p=>"<tr><td>"+esc(p.name)+"</td><td>"+p.position+"</td><td>"+p.age+"</td><td>"+p.overall+"</td><td>"+p.potential+"</td></tr>").join("");
+ $("roster").innerHTML=players.map(p=>"<tr><td><button class=\\"player-link\\" data-player-profile=\\""+esc(p.id)+"\\">"+esc(p.name)+"</button></td><td>"+p.position+"</td><td>"+p.age+"</td><td>"+p.overall+"</td><td>"+p.potential+"</td></tr>").join("");
  $("club-name").textContent=m.name;$("record").textContent=m.wins+"–"+m.losses;
  $("pct").textContent=n?(m.wins/n).toFixed(3).replace(/^0/,""):".000";
  $("place").textContent=(PM_ENGINE.standings(state,m.group).findIndex(t=>t.id===m.id)+1)+"º · Grupo "+m.group;
@@ -79,6 +89,9 @@ function advanceHalf(){
 }
 function relieve(){try{const s=state.gameSession,teamId=s.half==="T"?s.homeId:s.awayId;PM_ENGINE.changeGamePitcher(state,teamId,$("game-pitcher-select").value);render();}catch(err){$("game-result").textContent=err.message;}}
 function substituteDefender(){try{const s=state.gameSession,teamId=s.half==="T"?s.homeId:s.awayId;const result=PM_ENGINE.changeGameDefender(state,teamId,$("game-defense-position").value,$("game-defense-player").value);$("game-result").textContent=result.incoming+" sustituye a "+result.outgoing+" en "+result.position+" y ocupa su puesto al bate.";render();}catch(err){$("game-result").textContent=err.message;}}
+$("roster").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("profile-close").addEventListener("click",()=>$("player-profile").close());
+$("player-profile").addEventListener("click",e=>{if(e.target===$("player-profile"))$("player-profile").close();});
 $("lineup").addEventListener("change",e=>{const control=e.target.closest(".lineup-choice");if(!control)return;try{PM_ENGINE.setLineupSlot(me(),Number(control.dataset.slot),control.value);state.news.unshift("Alineación actualizada: "+me().players.find(p=>p.id===control.value).name+" ocupa el puesto "+(Number(control.dataset.slot)+1)+".");state.news=state.news.slice(0,8);render();}catch(err){$("game-result").textContent=err.message;render();}});
 $("set-starter").addEventListener("click",()=>{try{PM_ENGINE.setStartingPitcher(me(),$("starter-select").value);state.news.unshift("Próximo abridor confirmado: "+me().players.find(p=>p.id===$("starter-select").value).name+".");state.news=state.news.slice(0,8);render();}catch(err){$("game-result").textContent=err.message;}});
 $("play-game").addEventListener("click",playGame);
@@ -88,6 +101,6 @@ $("substitute-defender").addEventListener("click",substituteDefender);
 $("game-defense-position").addEventListener("change",()=>render());
 $("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});
 $("team-select").addEventListener("change",e=>{state.userTeamId=e.target.value;render();});
-$("new-season").addEventListener("click",()=>{if(confirm("¿Iniciar una nueva temporada? Se perderá el progreso guardado.")){const id=state.userTeamId,records=state.records||{players:{},teams:{}};state=PM_ENGINE.newState();state.userTeamId=id;state.records=records;state.season=Number(state.season)+1;$("game-result").textContent="Nueva temporada iniciada.";render();}});
+$("new-season").addEventListener("click",()=>{if(confirm("¿Iniciar la siguiente temporada? Se archivarán las estadísticas, los jugadores envejecerán y los retirados serán reemplazados por novatos. No se borrará el historial.")){try{PM_ENGINE.newSeason(state);$("game-result").textContent="Temporada "+state.season+" iniciada. Se conservaron las carreras y se generaron los reemplazos.";render();}catch(err){$("game-result").textContent=err.message;}}});
 render();
 })();
