@@ -139,3 +139,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Estado de CI — 2026-12-11
 - La ejecución #455 (commit `03c2bd4`) terminó con 93/94 pruebas aprobadas. El único fallo era una comparación estricta entre objetos de distintos contextos VM en el test de robo exitoso, no un fallo de la simulación.
 - La aserción se normalizó mediante JSON en el commit `5b3008a`; se espera una nueva ejecución de CI antes de considerar validada esta etapa.
+
+
+### Validación más reciente — 2026-12-11
+- GitHub Actions #456: éxito sobre `5b3008a`; 94/94 pruebas aprobadas.
+- La PR #1 permanece abierta como borrador. No se ha fusionado.
+- Las apelaciones aún no pueden ejecutarse en partidos: el motor no detecta omisiones reales de bases, por lo que la interfaz no debe ofrecer una apelación ficticia.
