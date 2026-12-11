@@ -439,3 +439,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Cuando existe, corredor y ordinal deben coincidir exactamente con ese segundo out; en un rodado sin doble play no se añade un enlace vacío o ficticio.
 - Esta validación no simula pases ni tiros defensivos y no cambia outs, marcador ni estadísticas.
 - CI de prueba y documentación pendiente.
+
+
+### Integridad de la numeración de outs — 2026-12-11
+- La prueba de rodados exige que cada `outEvent` tenga `outNumber` entero entre 1 y 3 y que no se repita dentro de la jugada.
+- Se comprueba además que `ground_ball_fielded.outNumber` corresponda al evento del bateador (`isBatter`).
+- Esto valida la secuencia de outs ya producida por el motor; no inventa acciones defensivas ni modifica el marcador o las estadísticas.
+- CI de prueba y documentación pendiente.
