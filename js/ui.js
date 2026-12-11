@@ -24,6 +24,24 @@ function renderLeagueStats(){
  const records=state.records||{players:{},teams:{}};
  $("record-book").innerHTML=Object.values(records.players||{}).map(r=>"<tr><td>"+esc(r.label)+"</td><td>"+esc(r.playerName)+"</td><td>"+esc(r.teamName)+"</td><td>"+r.value+"</td><td>"+r.season+"</td></tr>").join("")+Object.values(records.teams||{}).map(r=>"<tr><td>"+esc(r.label)+"</td><td>"+esc(r.teamName)+"</td><td>Equipo</td><td>"+(typeof r.value==="number"&&r.metric==="AVG"?r.value.toFixed(3):r.value)+"</td><td>"+r.season+"</td></tr>").join("");
 }
+
+function careerTotals(player,club){
+ const totals={...(player.careerStats||{})},current=club?.playerStats?.[player.id]||{};
+ Object.keys(current).forEach(k=>totals[k]=(Number(totals[k])||0)+(Number(current[k])||0));
+ return totals;
+}
+function renderLegends(){
+ const retired=(state.retiredPlayers||[]).slice().sort((a,b)=>(b.retiredAfterSeason||0)-(a.retiredAfterSeason||0)||(b.careerStats?.H||0)-(a.careerStats?.H||0));
+ const query=($("retired-search").value||"").trim().toLocaleLowerCase("es");
+ const filtered=retired.filter(p=>(p.name+" "+(p.lastTeamName||"")).toLocaleLowerCase("es").includes(query));
+ $("retired-count").textContent=retired.length+" jugadores retirados en la historia de la liga";
+ $("retired-players").innerHTML=filtered.length?filtered.map(p=>{const s=p.careerStats||{},avg=s.AB?(s.H/s.AB).toFixed(3):".000";return "<tr><td><button class=\"player-link\" data-player-profile=\""+esc(p.id)+"\">"+esc(p.name)+"</button></td><td>"+esc(p.lastTeamName||"—")+"</td><td>"+p.age+"</td><td>"+p.retiredAfterSeason+"</td><td>"+(p.seasonHistory||[]).length+"</td><td>"+(s.H||0)+"</td><td>"+(s.HR||0)+"</td><td>"+avg+"</td></tr>";}).join(""):"<tr><td colspan=\"8\">"+(retired.length?"No hay retirados que coincidan con la búsqueda.":"Todavía no hay jugadores retirados. Cuando termine su carrera, aparecerán aquí.")+"</td></tr>";
+ const all=[];
+ state.teams.forEach(club=>club.players.forEach(p=>all.push({player:p,team:club,stats:careerTotals(p,club)})));
+ (state.retiredPlayers||[]).forEach(p=>all.push({player:p,team:null,stats:careerTotals(p,null)}));
+ const categories=[["H","Hits de por vida",s=>s.H||0],["HR","Jonrones de por vida",s=>s.HR||0],["SB","Robos de por vida",s=>s.SB||0],["RBI","Carreras impulsadas",s=>s.RBI||0],["W","Victorias de lanzador",s=>s.W||0],["SO_pitch","Ponches de lanzador",s=>s.SO_pitch||0],["SV","Salvamentos",s=>s.SV||0],["AVG","Mejor AVG (mín. 1,000 AB)",s=>(s.AB||0)>=1000?(s.H||0)/s.AB:-1],["ERA","Mejor ERA (mín. 300 IP)",s=>(s.IPouts||0)>=900?(s.ER||0)*27/s.IPouts:Infinity]];
+ $("hall-of-fame").innerHTML=categories.map(([key,label,value])=>{const list=all.map(x=>({...x,value:value(x.stats)})).filter(x=>Number.isFinite(x.value)&&x.value>=0).sort((a,b)=>key==="ERA"||key==="AVG"?a.value-b.value:b.value-a.value).slice(0,5);return "<div class=\"hof-category\"><h3>"+label+"</h3><ol>"+(list.length?list.map(x=>"<li><button class=\"player-link\" data-player-profile=\""+esc(x.player.id)+"\">"+esc(x.player.name)+"</button> <span>"+(key==="AVG"?x.value.toFixed(3):key==="ERA"?x.value.toFixed(2):x.value)+"</span></li>").join(""):"<li class=\"muted\">Aún no hay marcas clasificadas.</li>")+"</ol></div>";}).join("");
+}
 function render(){
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
  sel.value=state.userTeamId;$("season").textContent=state.season;
@@ -73,6 +91,7 @@ function render(){
  $("progress").style.width=(state.round/76*100)+"%";$("progress-label").textContent=state.round+" de 76 partidos · "+Math.floor(state.round/4)+" de 19 series";
  if(state.records&&PM_STATS)state.records=PM_STATS.updateRecords(state.records,state.teams,state.season);
  renderLeagueStats();
+ renderLegends();
  PM_ENGINE.save(state);
 }
 function playGame(){
@@ -90,6 +109,9 @@ function advanceHalf(){
 function relieve(){try{const s=state.gameSession,teamId=s.half==="T"?s.homeId:s.awayId;PM_ENGINE.changeGamePitcher(state,teamId,$("game-pitcher-select").value);render();}catch(err){$("game-result").textContent=err.message;}}
 function substituteDefender(){try{const s=state.gameSession,teamId=s.half==="T"?s.homeId:s.awayId;const result=PM_ENGINE.changeGameDefender(state,teamId,$("game-defense-position").value,$("game-defense-player").value);$("game-result").textContent=result.incoming+" sustituye a "+result.outgoing+" en "+result.position+" y ocupa su puesto al bate.";render();}catch(err){$("game-result").textContent=err.message;}}
 $("roster").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("retired-players").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("hall-of-fame").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("retired-search").addEventListener("input",renderLegends);
 $("profile-close").addEventListener("click",()=>$("player-profile").close());
 $("player-profile").addEventListener("click",e=>{if(e.target===$("player-profile"))$("player-profile").close();});
 $("lineup").addEventListener("change",e=>{const control=e.target.closest(".lineup-choice");if(!control)return;try{PM_ENGINE.setLineupSlot(me(),Number(control.dataset.slot),control.value);state.news.unshift("Alineación actualizada: "+me().players.find(p=>p.id===control.value).name+" ocupa el puesto "+(Number(control.dataset.slot)+1)+".");state.news=state.news.slice(0,8);render();}catch(err){$("game-result").textContent=err.message;render();}});
