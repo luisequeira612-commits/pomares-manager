@@ -1128,7 +1128,7 @@ test("apelación defensiva: no acepta base tocada ni base que no fue omitida",()
 });
 test("apelación defensiva: conserva la jugada y reconoce el tercer out sin aplicarlo",()=>{
  const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2],basesTouched:[],missedBases:[2]}]};
- const action={type:"touch_missed_base",fielderId:"f1",runnerId:"r1",base:2,ballControlled:true,baseTouched:true};
+ const action={type:"touch_missed_base",runnerId:"r1",ballControl:{fielderId:"f1",sequence:4},baseTouch:{fielderId:"f1",base:2,sequence:5}};
  const before=JSON.stringify({play,action});
  const result=e.validateBaseAppealAction(play,action,["f1"],2);
  assert.equal(result.valid,true);
