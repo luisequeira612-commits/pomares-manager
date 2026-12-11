@@ -239,6 +239,13 @@ test("el motor selecciona relevistas y cerrador según entrada y ventaja",()=>{
  assert.equal(state[club.id].saveCandidate,cp.id);
 });
 
+test("fatiga: el abridor se mantiene hasta el umbral de carga y luego entra un relevista",()=>{
+ const e=engine(),club=e.newState().teams[0],starter=club.rotation[0];
+ const state={[club.id]:{pitcherId:starter,pitches:84,used:[],saveCandidate:null}};
+ assert.equal(e.selectPitcher(club,6,0,state).id,starter);
+ state[club.id].pitches=85;
+ assert.equal(e.selectPitcher(club,6,0,state).position,"RP");
+});
 test("AVG: excluye jugadores sin turnos oficiales aunque alcancen PA por boletos",()=>{
  const s=statsModule(),teams=[{id:"x",name:"Club X",wins:10,losses:0,players:[{id:"x1",name:"Solo Boletos",role:"position"}],playerStats:{x1:{PA:40,AB:0,H:0,BB:40}}}];
  assert.equal(s.leaderboard(teams,"AVG").length,0);
