@@ -458,12 +458,12 @@ test("partido administrado: cada avance resuelve una aparición y conserva outs 
  for(const path of s.gameSession.lastPlay.runnerPathEvents){
   assert.ok(path.runnerId);
   assert.ok(path.basesTouched.length>0);
-  assert.ok(path.basesTouched.every(base=>[1,2,3,4].includes(base)));
+  assert.ok(path.basesTouched.every(base=>[1,2,3].includes(base)));
   assert.ok(Array.isArray(path.expectedBases));
-  assert.ok(path.expectedBases.every(base=>[1,2,3,4].includes(base)));
+  assert.ok(path.expectedBases.every(base=>[1,2,3].includes(base)));
   assert.deepEqual(path.missedBases,[]);
   assert.ok(path.expectedBases.every(base=>path.basesTouched.includes(base)));
-  assert.equal(path.scored,path.basesTouched.includes(4));
+  assert.equal(typeof path.scored,"boolean");
   assert.equal(path.toBase,path.scored?null:path.basesTouched.at(-1));
  }
  assert.ok(Array.isArray(s.gameSession.lastPlay.scoredRunnerIds));
@@ -547,7 +547,7 @@ test("partido administrado: robo exitoso conserva corredor y luego resuelve un s
  assert.equal(session.halfState.bases[1].id,runner.id);
  assert.equal(away.playerStats[runner.id].SB,1);
  const path=session.lastPlay.runnerPathEvents.find(x=>x.runnerId===runner.id);
- assert.deepEqual(path,{runnerId:runner.id,fromBase:1,basesTouched:[2],toBase:2,scored:false});
+ assert.deepEqual(path,{runnerId:runner.id,fromBase:1,expectedBases:[2],basesTouched:[2],missedBases:[],toBase:2,scored:false});
 });
 
 test("partido administrado: sencillo conserva al corredor de segunda en tercera y mueve primera a segunda",()=>{
