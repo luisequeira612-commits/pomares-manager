@@ -51,7 +51,7 @@ function management(players){
   rotation:rotation.map(p=>p.id),
   bullpen:bullpen.map(p=>p.id),
   nextStarter:0,
-  playerStats:Object.fromEntries(players.map(p=>[p.id,{G:0,PA:0,AB:0,H:0,"2B":0,"3B":0,HR:0,R:0,RBI:0,SB:0,CS:0,BB:0,SO:0,TB:0,E:0,IPouts:0,ER:0,UER:0,HA:0,HR_allowed:0,BB_allowed:0,SO_pitch:0,W:0,L:0,SV:0,GS:0}]))
+  playerStats:Object.fromEntries(players.map(p=>[p.id,{G:0,PA:0,AB:0,H:0,"2B":0,"3B":0,HR:0,R:0,RBI:0,SB:0,CS:0,BB:0,SO:0,TB:0,E:0,PO:0,A:0,IPouts:0,ER:0,UER:0,HA:0,HR_allowed:0,BB_allowed:0,SO_pitch:0,W:0,L:0,SV:0,GS:0}]))
  };
 }
 function newState(){
@@ -126,7 +126,20 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const recordOut=(isStrikeout=false,detail=null)=>{
   outs++;if(target.pitchingState?.[defense.id]&&pitcherId){const ps=target.pitchingState[defense.id];ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[pitcherId]=(ps.outsByPitcher[pitcherId]||0)+1;}if(target.track&&pitcherId)stat(defense,pitcherId,"IPouts");
   if(isStrikeout&&target.track&&pitcherId)stat(defense,pitcherId,"SO_pitch");
-  if(detail)outEvents.push({runnerId:detail.runner?.id||null,cause:detail.cause||"batter_out",isBatter:!detail.runner,outNumber:outs,pitcherId:pitcherId||null});
+  if(detail){
+   outEvents.push({runnerId:detail.runner?.id||null,cause:detail.cause||"batter_out",isBatter:!detail.runner,outNumber:outs,pitcherId:pitcherId||null});
+   if(target.track){
+    const position=detail.cause==="strikeout"||detail.cause==="caught_stealing"||detail.cause==="out_at_home"?"C":detail.cause==="double_play"?"1B":null;
+    const fielderId=position?defense.fielding?.[position]:null;
+    const fallback=Object.entries(defense.fielding||{}).find(([pos])=>pos==="1B")?.[1]||Object.values(defense.fielding||{})[0];
+    const credited=fielderId||fallback;
+    if(credited){stat(defense,credited,"PO");fieldingEvents.push({fielderId:credited,position:Object.entries(defense.fielding||{}).find(([,id])=>id===credited)?.[0]||null,cause:"putout",outNumber:outs});}
+    if(detail.cause==="double_play"){
+     const middle=defense.fielding?.SS||defense.fielding?.["2B"];
+     if(middle&&middle!==credited){stat(defense,middle,"A");fieldingEvents.push({fielderId:middle,position:Object.entries(defense.fielding||{}).find(([,id])=>id===middle)?.[0]||null,cause:"assist",outNumber:outs});}
+    }
+   }
+  }
  };
  while(outs<3&&(!target.stepMode||battersProcessed<1)){
   const stealFrom=bases[1]&&bases[2]===null?1:(bases[0]&&bases[1]===null?0:-1);
