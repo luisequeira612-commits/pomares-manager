@@ -309,3 +309,7 @@ Se añadió una prueba de diez temporadas consecutivas para comprobar que un jug
 
 ### Entrenamiento a lo largo de varias temporadas — 2026-12-11
 Se incorporó una prueba comparativa de seis temporadas para verificar que el campo de entrenamiento nivel 5 genere una ventaja acumulada frente al nivel 0 en jugadores equivalentes, sin permitir que OVR o atributos superen el potencial. No se modificó el balance de progresión; se valida el efecto ya existente. CI pendiente.
+
+
+### Aislamiento del entrenamiento entre franquicias — 2026-12-11
+Se añadió una prueba multitemporada para comprobar que el bonus de entrenamiento solo beneficia al club controlado: tras seis temporadas, su media de OVR debe superar la del escenario sin mejora, mientras las otras 19 franquicias mantienen la misma media. CI pendiente.
