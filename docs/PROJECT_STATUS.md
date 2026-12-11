@@ -177,3 +177,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Ajuste de pruebas tras endurecer el validador — 2026-12-11
 - CI #470 falló porque un test de tercer out conservaba el formato antiguo de evidencia booleana. Se actualizó el fixture para usar control y toque con secuencia y defensor.
 - No se modificó el motor para aceptar el formato obsoleto. Nueva CI pendiente.
+
+
+### Verificación de apelaciones — 2026-12-11
+- CI #474: éxito; 97 pruebas pasan.
+- La revisión de `halfInning` confirma que los eventos defensivos actuales son créditos estadísticos de putout/asistencia/error, no evidencia de control de pelota ni de toque de base.
+- Se mantiene bloqueada la integración de apelaciones en el partido y en la interfaz hasta que el simulador modele esas acciones físicas con orden verificable. No se inferirán a partir de créditos estadísticos.
