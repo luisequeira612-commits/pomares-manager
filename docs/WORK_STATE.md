@@ -756,3 +756,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La interfaz de finanzas muestra nombre y capacidad del estadio del club, con separador de miles y la unidad «espectadores». El panel del partido muestra lo mismo para el estadio anfitrión, también si el usuario juega de visitante.
 - El catálogo contiene únicamente los 19 recintos solicitados. No se altera el calendario ni la estructura de equipos.
 - Pruebas añadidas: asociación exacta de los 20 clubes, 19 IDs únicos, aforos exactos, referencia compartida Bóer/Dantos, ampliación sobre base de 15,000, migración de partidas antiguas y ausencia de Jaguar Stadium. GitHub Actions **#756** aprobó **135/135 pruebas y 0 fallos** en el commit de implementación `dec506b4d193f1b55f785386448c54100a0ae72a`; la actualización posterior de documentación no cambia el código probado.
+
+
+## Economía por franquicia, premios deportivos y límite de estadios — 2026-12-11
+
+- Cada una de las 20 franquicias dispone ahora de un presupuesto independiente, historial financiero, ingresos, gastos y niveles de instalaciones. Las partidas anteriores migran conservando la economía del club controlado; los demás clubes reciben un presupuesto inicial compatible.
+- Los ingresos/gastos de nómina, mantenimiento y patrocinio se calculan para ambos clubes en cada encuentro; taquilla y merchandising corresponden únicamente al equipo local. La economía del usuario sigue disponible mediante el objeto de compatibilidad `state.economy`.
+- Al cerrar una temporada, los veinte clubes reciben un incentivo económico escalonado por su posición final. El campeón nacional recibe un bono adicional y el subcampeón un bono menor. El registro de temporada impide entregar dos veces los premios.
+- La IA puede invertir en su estadio durante el cierre de temporada, según recursos disponibles, posición deportiva, capacidad pendiente y prioridad probabilística estable. Solo se permite una ampliación por estadio y temporada; los clubes no están obligados a invertir todos los años.
+- El límite de capacidad de cualquier estadio es **50,000 espectadores**. Cada ampliación añade 1,000 plazas, con costos crecientes. Bóer y Dantos comparten capacidad, nivel de ampliación y fecha de última mejora, sin poder duplicar inversiones en el mismo recinto durante una temporada.
+- El calendario de 76 fechas alterna las localías de Bóer y Dantos para que nunca jueguen ambos como locales el mismo día; cada uno conserva 38 partidos de local y 38 de visitante.
+- Pruebas añadidas para el máximo de 50,000, premios, presupuestos separados, estadio compartido y equilibrio de localías. La validación de CI queda pendiente.
