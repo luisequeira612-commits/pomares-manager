@@ -101,3 +101,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Trazabilidad defensiva de errores
 - Las jugadas de error (`ERR`) conservan un evento defensivo con ID del fildeador, posición asignada y causa `error`, además de incrementar su estadística `E`.
 - La pantalla de partido muestra el nombre y la posición del defensor al que se acredita el error. Esto evita atribuir errores de forma anónima y deja la base preparada para ampliar las estadísticas defensivas.
+
+
+### Estadísticas defensivas básicas
+- El registro individual de cada jugador incorpora PO (outs completados) y A (asistencias), además de E (errores).
+- Los eventos de out guardan las acciones defensivas acreditadas. Los ponches, atrapados robando y outs en home acreditan el out al catcher; el modelo actual acredita los outs restantes al primera base por defecto. En el doble play se añade una asistencia al campocorto o segunda base y el out del corredor al primera base.
+- La interfaz muestra los outs defensivos y las asistencias en el resumen de la jugada. Esta atribución es una primera aproximación del simulador: todavía no modela trayectorias de batazos ni decisiones detalladas de fildeo.
