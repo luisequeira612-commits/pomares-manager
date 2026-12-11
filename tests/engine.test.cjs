@@ -1069,14 +1069,15 @@ test("el balance anual archiva 76 partidos, ingresos desglosados y gastos",()=>{
  assert.ok(report.sponsorship>0);assert.ok(report.merchandise>0);assert.ok(report.payroll>0);
  assert.equal(s.economy.currentSeason,null);
 });
-test("la economía y los contratos sobreviven dos temporadas completas",()=>{
+test("la economía y los contratos sobreviven tres temporadas completas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),player=club.players[0];
  e.offerContract(s,player.id,130000,4);
  const starting=s.economy.cash;
  simulateFullSeason(e,s);const first=s.economy.financialHistory.at(-1);
  e.newSeason(s);simulateFullSeason(e,s);const second=s.economy.financialHistory.at(-1);
- assert.equal(s.economy.financialHistory.length,2);
- assert.equal(first.homeGames+first.awayGames,76);assert.equal(second.homeGames+second.awayGames,76);
+ e.newSeason(s);simulateFullSeason(e,s);const third=s.economy.financialHistory.at(-1);
+ assert.equal(s.economy.financialHistory.length,3);
+ assert.equal(first.homeGames+first.awayGames,76);assert.equal(second.homeGames+second.awayGames,76);assert.equal(third.homeGames+third.awayGames,76);
  assert.ok(Number.isFinite(s.economy.cash));assert.ok(s.economy.cash>0);assert.ok(s.economy.cash!==starting);
- assert.ok(player.contractYears<=4&&player.contractYears>=2);
+ assert.ok(player.contractYears<=4&&player.contractYears>=1);
 });
