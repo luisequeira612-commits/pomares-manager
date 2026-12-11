@@ -636,7 +636,8 @@ test("partido administrado: apelación por salida anticipada como tercer out anu
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
  const original=Math.random;let values=[.99,.99,0,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
- assert.equal(result.outs,3);
+ assert.equal(result.halfCompleted,true);
+ assert.equal(result.outs,0);
  assert.equal(result.runs,0);
  assert.equal(session.halfState.bases[2],null);
  assert.equal(offense.playerStats[runner.id].R||0,0);
