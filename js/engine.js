@@ -714,9 +714,16 @@ function chooseSessionOutcome(offense,defense,pitcher){
  if(x<walk)return "BB";if(x<walk+strike)return "SO";if(x<walk+strike+homer)return "HR";if(x<walk+strike+homer+triple)return "3B";if(x<walk+strike+homer+triple+double)return "2B";if(x<walk+strike+homer+triple+double+single+edge)return "1B";if(x<walk+strike+homer+triple+double+single+edge+error)return "ERR";return "OUT";
 }
 function createPitchSequence(outcome,initialBalls=0,initialStrikes=0){
- if(outcome==="BB")return Array(Math.max(1,4-initialBalls)).fill("BALL");
- if(outcome==="SO")return Array(Math.max(1,3-initialStrikes)).fill("STRIKE");
- const pitches=[],count={balls:initialBalls,strikes:initialStrikes},extra=1+Math.floor(Math.random()*4);
+ const pitches=[],count={balls:initialBalls,strikes:initialStrikes};
+ if(outcome==="BB"){
+  while(count.balls<4){const r=Math.random();if(r<.22&&count.strikes<2){pitches.push("STRIKE");count.strikes++;}else if(r<.38&&count.strikes<2){pitches.push("FOUL");count.strikes++;}else{pitches.push("BALL");count.balls++;}}
+  return pitches;
+ }
+ if(outcome==="SO"){
+  while(count.strikes<3){const r=Math.random();if(r<.24&&count.balls<3){pitches.push("BALL");count.balls++;}else if(r<.42&&count.strikes<2){pitches.push("FOUL");count.strikes++;}else{pitches.push("STRIKE");count.strikes++;}}
+  return pitches;
+ }
+ const extra=1+Math.floor(Math.random()*4);
  for(let i=0;i<extra;i++){
   const r=Math.random(),type=r<.34?"BALL":r<.68?"STRIKE":"FOUL";
   if(type==="BALL"&&count.balls<3){pitches.push(type);count.balls++;}
