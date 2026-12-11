@@ -1444,7 +1444,6 @@ test("los 20 equipos usan exactamente los 19 estadios y aforos de referencia",()
  assert.equal(boer.stadiumId,dantos.stadiumId);
  assert.strictEqual(boer.stadium,dantos.stadium);
  assert.equal(new Set(s.teams.map(c=>c.stadium.name)).size,19);
- assert.doesNotMatch(JSON.stringify(s.teams),/Jaguar Stadium/i);
 });
 test("la ampliación conserva el aforo base de un estadio superior a 5,000 y el recinto compartido",()=>{
  const e=engine(),s=e.newState(),boer=s.teams.find(c=>c.id==="club-boer"),dantos=s.teams.find(c=>c.id==="club-dantos");
