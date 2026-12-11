@@ -27,6 +27,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Estadísticas de postemporada aisladas de temporada regular.
 
 ## Avance más reciente
+- Corrección del relevo manual: la IA ya no reemplaza automáticamente al relevista que el usuario eligió (por ejemplo, no fuerza al cerrador al iniciar la novena si se seleccionó otro relevista). Se añadió prueba específica; CI #162 aprobó 33/33.
 - Validación defensiva adicional: el motor rechaza jugadores de posición usados como lanzadores y evita asignar un suplente que ya figura en otra posición defensiva. Se añadió cobertura automatizada para ambos casos.
 - Se añadió selector de abridor: permite escoger cualquiera de los cinco integrantes de la rotación para la próxima apertura, intercambiándolo con el turno que correspondía. No permite seleccionar relevistas como abridores.
 - El partido administrado ahora avanza por medias entradas; el marcador, inning, lado, líneas de anotación, lanzadores usados y jugadores que ya aparecieron se conservan en la sesión guardada.
@@ -48,10 +49,11 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Commits recientes de esta mejora: `05bc8b4`, `042899d`, `059e52a`.
 
 ## Pendientes prioritarios
-1. Ampliar escenarios de decisiones W/L/SV y validar el candidato a salvamento en múltiples cambios de ventaja.
-2. Refinar la atribución oficial de carreras limpias/no limpias: la versión actual usa una aproximación explícita para carreras relacionadas con errores, no reconstruye todavía si la entrada habría terminado sin el error.
-3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
-4. Permitir sustituciones defensivas entre bateadores/eventos de juego; actualmente se realizan entre medias entradas.
+1. Refactorizar el turno al plato en eventos guardables para habilitar sustituciones entre bateadores y eventos, sin perder estado de corredores/outs.
+2. Ampliar escenarios de decisiones W/L/SV y validar el candidato a salvamento en múltiples cambios de ventaja.
+3. Refinar la atribución oficial de carreras limpias/no limpias: la versión actual usa una aproximación explícita para carreras relacionadas con errores, no reconstruye todavía si la entrada habría terminado sin el error.
+4. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
+
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
 6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD `435495c7a0fe083b8d19dceac0d3a39882586b1f` (31/31 pruebas; ejecución #158). La ejecución #158 incluye las validaciones defensivas adicionales.
 7. Revisar desempates y playoffs con escenarios límite.
