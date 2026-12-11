@@ -71,3 +71,6 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 
 
 - GitHub Actions #213: **53/53 pruebas aprobadas**. Se amplió la apelación probabilística por salida anticipada en fly de sacrificio: puede producir un segundo o tercer out; la carrera se conserva únicamente si el corredor ya cruzó home antes de la apelación. Se añadieron dos pruebas deterministas para ambos órdenes temporales cuando la apelación no es el tercer out. La lógica sigue limitada al corredor de tercera en fly de sacrificio: aún no modela el retocado real de bases, las apelaciones por base omitida ni todas las reglas de tercer out.
+
+
+- GitHub Actions #216: **53/53 pruebas aprobadas**. Se corrigió el avance del corredor de segunda en el fly de sacrificio: su tag-up ya no queda bloqueado automáticamente por una apelación al corredor de tercera. La prueba adicional #217 falló porque no forzaba el fly y la apelación en el orden previsto; se corrigió la secuencia determinista. GitHub Actions #218: **54/54 pruebas aprobadas**, incluida la verificación de que segunda avanza a tercera mientras la apelación elimina al corredor de tercera antes de home. El modelo sigue siendo probabilístico y no constituye aún un sistema general de apelaciones ni de retocado de bases.
