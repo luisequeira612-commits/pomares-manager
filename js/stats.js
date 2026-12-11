@@ -18,6 +18,9 @@
   totals.ERA=earnedRunAverage(totals);
   totals.IP=innings(totals);
   totals.games=team.wins+team.losses;
+  totals.G=totals.games;totals.W=team.wins||0;totals.L=team.losses||0;
+  totals.PCT=totals.games?totals.W/totals.games:0;
+  totals.RS=Number(team.runsFor)||0;totals.RA=Number(team.runsAgainst)||0;totals.DIF=totals.RS-totals.RA;
   return totals;
  }
  function leaderboard(teams,metric){
