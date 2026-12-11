@@ -1241,7 +1241,11 @@ test("el simulador clasifica las pelotas de los outs como elevadas o rodadas",()
     assert.ok(fielded&&fielded.fielderId&&fielded.position);
     assert.equal(Number.isInteger(fielded.sequence),true);
     assert.equal(fielded.batterId,play.batterId);
-    assert.equal(fielded.outNumber,play.outEvents.find(event=>event.isBatter)?.outNumber);
+    const batterOut=play.outEvents.find(event=>event.isBatter);
+    assert.ok(batterOut);
+    assert.equal(fielded.outNumber,batterOut.outNumber);
+    assert.ok(play.outEvents.every(event=>Number.isInteger(event.outNumber)&&event.outNumber>=1&&event.outNumber<=3));
+    assert.equal(new Set(play.outEvents.map(event=>event.outNumber)).size,play.outEvents.length);
     const doublePlayOut=play.outEvents.find(event=>event.cause==="double_play");
     if(doublePlayOut){
      assert.deepEqual(JSON.parse(JSON.stringify(fielded.additionalOut)),{runnerId:doublePlayOut.runnerId,outNumber:doublePlayOut.outNumber});
