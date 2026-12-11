@@ -116,7 +116,6 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     bases[0]=batter;
    }else bases[0]=batter;
   }else if(outcome==="SO"||outcome==="OUT"){
-   if(target.track&&outcome==="SO")stat(defense,pitcherId,"SO_pitch");
    recordOut(outcome==="SO");
   }else{
    if(target.track){stat(offense,batter.id,"H");stat(defense,pitcherId,"HA");}

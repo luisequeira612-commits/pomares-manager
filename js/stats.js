@@ -27,7 +27,8 @@
    const games=team.wins+team.losses;
    if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1);
    if(metric==="ERA")return stats.IPouts>0&&stats.IPouts>=games*3;
-   return true;
+   if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1)&&stats.AB>0;
+   return (Number(stats[metric])||0)>0;
   }).map(({player,team,stats})=>({...player,teamName:team.name,value:metric==="AVG"?battingAverage(stats):metric==="ERA"?earnedRunAverage(stats):Number(stats[metric])||0,rawStats:stats}));
   const lower=metric==="ERA";
   return eligible.sort((a,b)=>lower?a.value-b.value:b.value-a.value||a.name.localeCompare(b.name));
