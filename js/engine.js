@@ -214,11 +214,49 @@ function aiStadiumInvestment(state){
   if(club.id===state.userTeamId){state.economy=f;state.news.unshift("La directiva amplió el estadio a "+stadium.capacity.toLocaleString("es-NI")+" espectadores.");}
  });
 }
+function aiPlayerMarket(state,rankByClub={}){
+ const signed=[];
+ state.teams.forEach(club=>{
+  if(club.id===state.userTeamId)return;
+  const finance=clubFinanceReady(club),rank=Number(rankByClub[club.id]??19),success=(19-rank)/19;
+  const available=(state.freeAgents||[]).filter(p=>p&&p.bornAs==="academy"&&p.age<=30);
+  if(!available.length)return;
+  const chance=.07+success*.13;
+  if(stableRoll(state.season+":"+club.id+":ai-market")>=chance)return;
+  const reserves=[...(club.bench||[]),...(club.bullpen||[])];
+  const outgoing=club.players.filter(p=>reserves.includes(p.id)).sort((a,b)=>a.overall-b.overall||a.potential-b.potential);
+  const options=[];
+  outgoing.forEach(old=>{
+   const candidate=available.filter(p=>p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8))
+    .sort((a,b)=>b.overall-a.overall||b.potential-a.potential);
+   if(candidate.length)options.push({old,incoming:candidate[0]});
+  });
+  options.sort((a,b)=>(b.incoming.overall-a.incoming.overall)-(b.old.overall-a.old.overall));
+  const choice=options[0];if(!choice)return;
+  const {old,incoming}=choice;
+  const price=Math.round(((Number(incoming.overall)||30)*18000+(Number(incoming.potential)||incoming.overall)*7000+Math.max(0,27-(Number(incoming.age)||25))*12000)*Math.max(.65,1-(Number(incoming.age)||25)*.006));
+  if(finance.cash<price*1.5)return;
+  const index=club.players.findIndex(p=>p.id===old.id);if(index<0)return;
+  incoming.status="active";incoming.contractYears=2+Math.floor(stableRoll(state.season+":"+incoming.id+":contract")*2);
+  incoming.salary=Math.round(18000+(Number(incoming.overall)||30)*1250+(incoming.role==="pitcher"?4000:0));
+  club.players[index]=incoming;
+  const stats={...(club.playerStats?.[old.id]||{})};club.playerStats=club.playerStats||{};delete club.playerStats[old.id];club.playerStats[incoming.id]={};
+  Object.assign(club,management(club.players));
+  state.freeAgents=state.freeAgents.filter(p=>p.id!==incoming.id);
+  finance.cash-=price;finance.lifetimeExpenses+=price;
+  finance.transferHistory=Array.isArray(finance.transferHistory)?finance.transferHistory:[];
+  finance.transferHistory.push({season:state.season,playerId:incoming.id,playerName:incoming.name,price,outgoingPlayerId:old.id,outgoingPlayerName:old.name});
+  finance.transferHistory=finance.transferHistory.slice(-30);
+  signed.push({club:club.name,player:incoming.name,price});
+ });
+ return signed;
+}
 function newSeason(state){
  if(!state||!Array.isArray(state.teams)||state.teams.length!==20)throw new Error("Partida inválida");
  if(state.gameSession&&!state.gameSession.result||state.roundSessions?.some(session=>!session.result))throw new Error("Termina todos los partidos de la jornada antes de iniciar otra temporada");
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
  const awards=calculateSeasonAwards(state);
+ const rankByClub=Object.fromEntries(standings(state).map((club,index)=>[club.id,index]));
  state.teams.forEach(club=>clubFinanceReady(club));
  const economy=economyReady(state);
  awardSeasonEconomy(state);
@@ -298,10 +336,12 @@ function newSeason(state){
    careerReady(prospect);state.freeAgents.push(prospect);
   });
  }
+ const aiSignings=aiPlayerMarket(state,rankByClub);
  state.season=nextSeason;state.schedule=schedule(state.teams);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;
  state.lastArchivedSeason=nextSeason-1;
  const promoted=state.teams.find(t=>t.id===state.userTeamId)?.players.filter(player=>player.promotedFromAcademy).length||0;
  state.news=["Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; "+promoted+" prospecto(s) de la academia ascendieron al primer equipo."];
+ if(aiSignings.length)state.news.unshift("Mercado de temporada: "+aiSignings.map(x=>x.club+" fichó a "+x.player+" ("+formatCordobas(x.price)+")").join("; ")+".");
  return state;
 }
 function findPlayer(state,playerId){
