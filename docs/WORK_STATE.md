@@ -767,3 +767,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El límite de capacidad de cualquier estadio es **50,000 espectadores**. Cada ampliación añade 1,000 plazas, con costos crecientes. Bóer y Dantos comparten capacidad, nivel de ampliación y fecha de última mejora, sin poder duplicar inversiones en el mismo recinto durante una temporada.
 - El calendario de 76 fechas alterna las localías de Bóer y Dantos para que nunca jueguen ambos como locales el mismo día; cada uno conserva 38 partidos de local y 38 de visitante.
 - Pruebas añadidas para el máximo de 50,000, premios, presupuestos separados, estadio compartido y equilibrio de localías. La validación de CI queda pendiente.
+
+- GitHub Actions #765: **139/139 pruebas aprobadas**, incluido el calendario de localías, el límite de 50,000, premios por posición, economías independientes y migración de mejoras de estadios. Commit probado: `da4f83a9276d2472adafefb3b17b63584a167085`.
