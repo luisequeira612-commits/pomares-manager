@@ -739,63 +739,21 @@ test("partido administrado: con dos outs, el fly sin apelación sí permite anot
  assert.equal(session.halfState.bases[2],null);
 });
 
-test("partido administrado: apelación por salida anticipada como tercer out anula la carrera del fly",()=>{
+test("partido administrado: el fly registra el retocado sin inventar apelaciones",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);
- const pitcherId=session.pitchingState[g.home].pitcherId;
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,0];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
- assert.equal(result.halfCompleted,true);
- assert.equal(result.outs,0);
- assert.equal(result.runs,0);
- assert.equal(session.halfState.bases[2],null);
- assert.equal(offense.playerStats[runner.id].R||0,0);
- assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],2);
- assert.equal(state.teams.find(t=>t.id===g.home).playerStats[pitcherId].IPouts,2);
- assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="sacrifice_fly"&&event.outNumber===2&&event.pitcherId===pitcherId));
- assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="appeal_early_departure"&&event.outNumber===3&&event.pitcherId===pitcherId));
-});
-
-
-test("partido administrado: apelación como tercer out anula la carrera aunque home se cruzara primero",()=>{
- const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
- state.userTeamId=g.home;e.startGameSession(state,g);
- const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
- const runner=offense.players.find(p=>p.id===offense.lineup[1]);
- const pitcherId=session.pitchingState[g.home].pitcherId;
- session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,0,0];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
- assert.equal(result.halfCompleted,true);
- assert.equal(result.runs,0);
- assert.equal(offense.playerStats[runner.id].R||0,0);
- assert.equal(session.lastPlay.type,"early_departure");
- assert.equal(session.lastPlay.runnerId,runner.id);
- assert.equal(session.lastPlay.thirdOut,true);
- assert.equal(session.lastPlay.crossedBeforeAppeal,true);
- assert.equal(session.lastPlay.inning,1);
- assert.equal(session.lastPlay.half,"T");
- assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],2);
- assert.equal(state.teams.find(t=>t.id===g.home).playerStats[pitcherId].IPouts,2);
-});
-
-
-test("partido administrado: apelación como segundo out conserva la carrera si home se cruzó primero",()=>{
- const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
- state.userTeamId=g.home;e.startGameSession(state,g);
- const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
- const runner=offense.players.find(p=>p.id===offense.lineup[1]);
- session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,0,0];Math.random=()=>values.shift()??.99;
+ const original=Math.random;let values=[.99,.99,0,.99];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.completed,false);
  assert.equal(result.outs,2);
  assert.equal(result.runs,1);
  assert.equal(offense.playerStats[runner.id].R,1);
  assert.equal(session.halfState.bases[2],null);
+ assert.deepEqual(session.lastPlay.tagUpEvents,[{runnerId:runner.id,base:3,retouched:true,advancedTo:4}]);
+ assert.ok(!session.lastPlay.outEvents.some(event=>event.cause==="appeal_early_departure"));
 });
 
 test("partido administrado: apelación como segundo out impide la carrera si ocurre antes de home",()=>{
