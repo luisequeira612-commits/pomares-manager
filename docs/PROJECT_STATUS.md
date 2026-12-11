@@ -109,3 +109,28 @@ Mantener la PR #1 abierta como borrador hasta completar pruebas funcionales, pla
 3. Aplicar rotación, fatiga y uso de bullpen en el motor.
 4. Registrar estadísticas reales de cada simulación individualmente.
 5. Pruebas de balance y prueba funcional en Android.
+
+
+## Fase 5 — estadísticas, líderes y récords (en desarrollo)
+
+### Requisitos definidos
+- Average de bateo (AVG = hits / turnos oficiales al bate) y ERA de lanzadores (carreras limpias × 27 / outs lanzados). Los innings se almacenan como outs para representar correctamente tercios de entrada.
+- Estadísticas individuales de bateo: AB, H, AVG, HR, 2B, 3B, SB, RBI, R, BB y SO.
+- Estadísticas individuales de pitcheo: IP, ERA, ER, hits y HR permitidos, BB, ponches, victorias, derrotas y salvamentos.
+- Líderes de temporada por categoría individual, con clasificación mínima para AVG (3.1 apariciones al plato por juego del equipo) y ERA (un inning lanzado por juego del equipo).
+- Estadísticas colectivas por club: AVG, hits, HR, dobles, triples, robos, carreras, ERA y récord de victorias/derrotas.
+- Récords históricos individuales y colectivos, conservando titular de la marca, club, temporada y valor. Los récords históricos no se reinician al comenzar una nueva temporada.
+- Los líderes de temporada se calculan con las estadísticas de la campaña actual; los récords históricos comparan campañas y se actualizan solo cuando se supera la marca.
+
+### Primera base técnica
+- Nuevo módulo `js/stats.js` con cálculos AVG/ERA/innings, agregados colectivos, ordenamiento de líderes y actualización de libro de récords.
+- La carga del módulo se añadió antes del motor en `index.html`.
+- La suite incluye pruebas de cálculos, líderes, agregados de equipo y persistencia de récords.
+- Esta primera base todavía no acredita eventos de los partidos: el siguiente paso es conectar cada aparición al plato y cada out de pitcheo con los jugadores correspondientes. No mostrar las estadísticas como resultados reales hasta completar esa conexión.
+
+### Pendientes inmediatos de Fase 5
+1. Conectar el turno al bate y el lanzador activo a la simulación.
+2. Registrar hits, HR, dobles, triples, bases robadas, BB, SO, carreras y RBI por jugador.
+3. Registrar outs lanzados, carreras limpias, hits permitidos, ponches y decisiones del pitcher.
+4. Integrar los líderes y las estadísticas colectivas en la interfaz.
+5. Guardar y comparar récords entre temporadas; añadir pruebas de regresión y validación móvil.
