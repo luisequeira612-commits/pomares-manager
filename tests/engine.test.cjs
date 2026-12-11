@@ -318,3 +318,27 @@ test("alineación defensiva: migra equipos de partidas guardadas sin mapa de pos
  assert.equal(Object.keys(club.fielding).length,8);
  assert.ok(Array.isArray(club.removedPlayers));
 });
+
+test("decisiones de pitcheo: asigna W al pitcher del último cambio de ventaja y L al que lo permitió",()=>{
+ const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
+ const starter=winner.rotation[0],reliever=winner.bullpen[0],losingPitcher=loser.rotation[1];
+ const pitchingState={
+  [winner.id]:{pitcherId:reliever,used:[reliever],outsByPitcher:{[starter]:18,[reliever]:6},saveCandidate:null},
+  [loser.id]:{pitcherId:loser.bullpen[0],used:[],outsByPitcher:{[losingPitcher]:9},saveCandidate:null}
+ };
+ const decision={leadTeamId:winner.id,winningPitcherId:starter,losingPitcherId:losingPitcher};
+ const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true);
+ assert.equal(result.win,starter);assert.equal(result.loss,losingPitcher);
+ assert.equal(winner.playerStats[starter].W,1);assert.equal(loser.playerStats[losingPitcher].L,1);
+});
+test("decisiones de pitcheo: abridor sin cinco entradas cede la victoria al primer relevista efectivo",()=>{
+ const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
+ const starter=winner.rotation[0],firstReliever=winner.bullpen[0],secondReliever=winner.bullpen[1];
+ const pitchingState={
+  [winner.id]:{pitcherId:secondReliever,used:[firstReliever,secondReliever],outsByPitcher:{[starter]:12,[firstReliever]:6,[secondReliever]:3},saveCandidate:null},
+  [loser.id]:{pitcherId:loser.rotation[0],used:[],outsByPitcher:{},saveCandidate:null}
+ };
+ const decision={leadTeamId:winner.id,winningPitcherId:starter,losingPitcherId:loser.rotation[0]};
+ const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true);
+ assert.equal(result.win,firstReliever);
+});
