@@ -29,8 +29,8 @@ Los clubes se basan en participantes del Pomares 2026. Grupos, calendario, ratin
 
 ## Validación y estado de integración
 - PR #1: abierta y en borrador en `feat/playable-foundation`.
-- La última CI confirmada en el historial corresponde a 17/17 pruebas en el commit `659bc9038a2082fdd3709d136ea0bf839de50a20`.
-- Los commits más recientes todavía no tienen un resultado de GitHub Actions visible; no se consideran validados.
+- GitHub Actions #287: **59/59 pruebas aprobadas** en el commit `fef87d1e695fb9d5e90f3eb1cce3e9f2e08cb8b7`, incluyendo cuatro pruebas nuevas de estadísticas y récords.
+- La PR sigue abierta en borrador y sin fusionar; falta validación visual y funcional en Android.
 - No fusionar hasta completar pruebas, revisión del motor y validación móvil.
 
 ## Pendientes prioritarios
@@ -44,3 +44,11 @@ Los clubes se basan en participantes del Pomares 2026. Grupos, calendario, ratin
 
 ## Criterio de calidad
 No presentar estadísticas como definitivas si no derivan de eventos del partido. No etiquetar la distribución, ratings ni plantillas ficticias como datos oficiales. Mantener la PR en borrador hasta completar pruebas y experiencia móvil.
+
+
+## Actualización estadística — 2026-12-11
+- El panel de líderes individuales incluye AVG, hits, HR, dobles, triples, robos, atrapados robando, ponches de bateador/lanzador, ERA, victorias, salvamentos, errores, PO y asistencias.
+- Las estadísticas colectivas agregan AVG, H, extrabases, SB, CS, carreras, RBI, SO, E, PO, A, récord, PCT, carreras a favor/en contra y ERA.
+- La elegibilidad de AVG usa 3.1 PA por juego de equipo y al menos un AB; ERA exige una entrada lanzada por juego de equipo.
+- Los agregados se derivan de estadísticas individuales y del marcador del club. Las pruebas nuevas verifican cálculos, elegibilidad, roles y que los récords históricos no se degraden.
+- CI #287: 59/59 aprobadas. La validación móvil sigue pendiente.
