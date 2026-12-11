@@ -233,6 +233,20 @@ function play(state,g){
  if(track){h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);}
  return {home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:inning,winner:hr>ar?h.name:a.name,linescore,series:g.series,game:g.game};
 }
+function setLineupSlot(team,slot,playerId){
+ if(!team||!Number.isInteger(slot)||slot<0||slot>=9)throw new Error("Puesto de alineación inválido");
+ const player=team.players.find(p=>p.id===playerId);
+ if(!player||player.role!=="position")throw new Error("Solo un jugador de posición puede batear");
+ const current=team.lineup[slot],other=team.lineup.indexOf(playerId);
+ if(other===slot)return true;
+ if(other>=0){team.lineup[other]=current;}
+ else{
+  team.bench=(team.bench||[]).filter(id=>id!==playerId);
+  if(current&&!team.bench.includes(current))team.bench.push(current);
+ }
+ team.lineup[slot]=playerId;
+ return true;
+}
 function standings(s,group=null){
   return s.teams.filter(t=>!group||t.group===group).sort((a,b)=>b.wins-a.wins||a.losses-b.losses||(b.runsFor-b.runsAgainst)-(a.runsFor-a.runsAgainst));
 }
@@ -297,5 +311,5 @@ function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));});s.records=s.records||{players:{},teams:{}};return s;}}catch(e){}
   return null;
 }
-window.PM_ENGINE={newState,play,standings,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
+window.PM_ENGINE={newState,play,standings,setLineupSlot,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
 })();
