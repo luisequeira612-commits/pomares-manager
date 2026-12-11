@@ -326,3 +326,12 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Inspección del flujo: `fieldingEvents` registra putouts, asistencias y errores, pero no registra una acción posterior y deliberada de reclamar una base omitida. La interfaz solo presenta el resumen de la última jugada; no hay control de apelación real.
 - No es correcto inferir una apelación por el mero hecho de que un defensor haya participado en un out. La siguiente etapa debe registrar una acción explícita del defensor sobre la base omitida, asociada al corredor y a la jugada, y comprobar que el defensor pertenece al equipo que está a la defensiva.
 - La posesión/transferencia de la pelota y el momento de la reclamación aún no están modelados. No habilitar la acción ni resolver outs/carreras hasta modelar esos requisitos y sus consecuencias reglamentarias.
+
+
+### Validador de acción defensiva para apelación — 2026-12-11
+- Se añadió `validateBaseAppealAction(play, action, defensivePlayerIds, outs)` al motor y se expuso en `PM_ENGINE`.
+- Solo reconoce acciones explícitas de tipo `touch_missed_base`; exige que `fielderId` pertenezca a la lista de defensores, que la pelota esté controlada y que la base haya sido tocada.
+- Después delega en `validateBaseAppeal`, por lo que la ruta debe demostrar que ese corredor omitió esa base requerida.
+- Devuelve la identidad del defensor, corredor y base, además de `thirdOut` cuando corresponde. Es una validación pura: no registra la acción, no consume la pelota y no modifica outs, bases, carreras ni estadísticas.
+- Tests añadidos para defensor ajeno, pelota no controlada, base no tocada, tipo de acción incorrecto, base tocada/no requerida y tercer out. La CI de estos commits aún debe ejecutarse.
+- Limitación deliberada: aún no se conecta a la interfaz ni al flujo de partido. La pelota/ventana de apelación y la resolución reglamentaria siguen pendientes.
