@@ -256,3 +256,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se eliminó la antigua apelación aleatoria: el motor no debe inventar una apelación defensiva ni decidir al azar si el corredor salió antes de tiempo. El comportamiento actual asume un retocado correcto en el fly de sacrificio.
 - La apelación real por salida anticipada o base omitida todavía no está disponible como decisión/jugada defensiva. Requiere una acción explícita y resolver el tercer out y las carreras anuladas conforme al orden de las acciones; no se simula hasta contar con ese flujo.
 - Prueba determinista: el fly de sacrificio registra el retocado de tercera a home, anota la carrera y no genera un out de apelación ficticio.
+
+
+### Visualización del retocado en el partido — 2026-12-11
+- El panel de partido en curso muestra en el resumen de la última jugada qué corredores retocaron su base y hacia dónde avanzaron tras un elevado.
+- La información proviene directamente de `lastPlay.tagUpEvents`; no se infiere a partir de las bases finales ni altera las estadísticas.
