@@ -90,6 +90,22 @@ function batterAt(team){
  team.battingCursor=((team.battingCursor||0)+1)%lineup.length;
  return team.players.find(p=>p.id===id)||team.players.find(p=>p.role==="position");
 }
+function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingState,decisionState){
+ const previousLead=decisionState.homeRuns-decisionState.awayRuns;
+ if(offenseId===homeTeamId)decisionState.homeRuns++;else decisionState.awayRuns++;
+ const currentLead=decisionState.homeRuns-decisionState.awayRuns;
+ const leaderId=currentLead>0?homeTeamId:currentLead<0?(homeTeamId===offenseId?defenseId:offenseId):null;
+ if(!leaderId){
+  decisionState.leadTeamId=null;decisionState.winningPitcherId=null;decisionState.losingPitcherId=null;
+  if(pitchingState?.[defenseId])pitchingState[defenseId].saveCandidate=null;
+ }else if(leaderId===offenseId&&(previousLead===0||Math.sign(previousLead)!==Math.sign(currentLead))){
+  decisionState.leadTeamId=leaderId;
+  decisionState.winningPitcherId=pitchingState?.[leaderId]?.pitcherId||null;
+  decisionState.losingPitcherId=pitchingState?.[defenseId]?.pitcherId||null;
+  if(pitchingState?.[defenseId])pitchingState[defenseId].saveCandidate=null;
+ }
+ return decisionState;
+}
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  let outs=0,runs=0;const bases=[null,null,null],unearnedRunners=new Set();
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
@@ -98,18 +114,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
  const score=(runner,batter,rbi=true,earned=true)=>{
   runs++;
-  if(target.decisionState){
-   const ds=target.decisionState,previousLead=ds.homeRuns-ds.awayRuns;
-   if(offense.id===target.homeTeamId)ds.homeRuns++;else ds.awayRuns++;
-   const currentLead=ds.homeRuns-ds.awayRuns,leaderId=currentLead>0?target.homeTeamId:currentLead<0?(target.homeTeamId===offense.id?defense.id:offense.id):null;
-   if(!leaderId){if(target.pitchingState?.[defense.id])target.pitchingState[defense.id].saveCandidate=null;}
-   else if(leaderId===offense.id&&(previousLead===0||Math.sign(previousLead)!==Math.sign(currentLead))){
-    ds.leadTeamId=leaderId;
-    ds.winningPitcherId=target.pitchingState?.[leaderId]?.pitcherId||null;
-    ds.losingPitcherId=target.pitchingState?.[defense.id]?.pitcherId||null;
-    if(target.pitchingState?.[defense.id])target.pitchingState[defense.id].saveCandidate=null;
-   }
-  }
+  if(target.decisionState)updatePitchingDecisionOnRun(offense.id,defense.id,target.homeTeamId,target.pitchingState,target.decisionState);
   if(target.track&&runner)stat(offense,runner.id,"R");
   if(target.track&&batter&&rbi)stat(offense,batter.id,"RBI");
   const isEarned=earned&&!unearnedRunners.has(runner?.id);
@@ -434,5 +439,5 @@ function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===2&&Array.isArray(s.teams)&&s.teams.length===20&&Array.isArray(s.schedule)&&s.schedule.length===76){s.teams.forEach((t,i)=>{if(!Array.isArray(t.players))t.players=PM_ROSTERS.build(t,i);if(!Array.isArray(t.lineup)||!Array.isArray(t.rotation)){Object.assign(t,management(t.players));}if(!t.playerStats)Object.assign(t,management(t.players));ensureFielding(t);});s.records=s.records||{players:{},teams:{}};return s;}}catch(e){}
   return null;
 }
-window.PM_ENGINE={newState,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
+window.PM_ENGINE={newState,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher};
 })();
