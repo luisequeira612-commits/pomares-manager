@@ -865,6 +865,23 @@ test("ratings: atributos, OVR y potencial respetan los extremos 0 y 100",()=>{
  assert.ok(p.overall<=100);
  assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
 });
+test("desarrollo: el potencial funciona como techo de crecimiento sin reducir atributos ya superiores",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=20;p.retirementAge=39;p.overall=60;p.potential=60;p.developmentRate=1.3;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+ e.newSeason(s);
+ assert.equal(p.overall,60);
+ assert.ok(Object.values(p.attributes).every(v=>v<=60));
+});
+test("desarrollo: el entrenamiento acelera el progreso, pero no permite superar el potencial",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=20;p.retirementAge=39;p.overall=60;p.potential=65;p.developmentRate=1.3;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+ s.economy.trainingLevel=5;
+ e.newSeason(s);
+ assert.ok(p.overall<=65);
+ assert.ok(Object.values(p.attributes).every(v=>v<=65));
+});
 test("desarrollo: los veteranos declinan gradualmente y no bajan de la valoración mínima",()=>{
  const e=engine(),s=e.newState(),p=s.teams[0].players[0];
  p.age=35;p.retirementAge=39;p.overall=80;p.potential=90;
