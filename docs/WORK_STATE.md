@@ -319,3 +319,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La ejecución #460 detectó una aserción adicional con `assert.deepEqual` sobre `missedBases`, un arreglo procedente del contexto VM. El resultado real era `[]`, pero la comparación estricta de realms distintos falló.
 - Se normalizó esa comprobación mediante `JSON.stringify` en el test, sin cambiar el motor ni el contrato de las rutas.
 - Commit de prueba: `0e703fb`. La nueva ejecución de CI queda pendiente; no se considera validada hasta que termine.
+
+
+### CI #461 aprobada y diseño de apelación defensiva — 2026-12-11
+- La ejecución #461 sobre el cambio de prueba `0e703fb` terminó con éxito. La corrección de `missedBases` elimina el falso negativo cross-realm; no se modificó el motor.
+- Inspección del flujo: `fieldingEvents` registra putouts, asistencias y errores, pero no registra una acción posterior y deliberada de reclamar una base omitida. La interfaz solo presenta el resumen de la última jugada; no hay control de apelación real.
+- No es correcto inferir una apelación por el mero hecho de que un defensor haya participado en un out. La siguiente etapa debe registrar una acción explícita del defensor sobre la base omitida, asociada al corredor y a la jugada, y comprobar que el defensor pertenece al equipo que está a la defensiva.
+- La posesión/transferencia de la pelota y el momento de la reclamación aún no están modelados. No habilitar la acción ni resolver outs/carreras hasta modelar esos requisitos y sus consecuencias reglamentarias.
