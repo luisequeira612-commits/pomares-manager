@@ -189,7 +189,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
      // La apelación es una jugada de tiempo: si el corredor ya cruzó home,
      // la carrera cuenta; si aún no lo había hecho, el tercer out la anula.
      const crossedBeforeAppeal=Math.random()<.5;
-     if(crossedBeforeAppeal)score(runnerThird,batter,true);
+     if(crossedBeforeAppeal&&outs<2)score(runnerThird,batter,true);
      recordOut();
     }else score(runnerThird,batter,true);
     if(runnerSecond&&Math.random()<.35)bases[2]=runnerSecond;
