@@ -285,7 +285,9 @@ function changeGamePitcher(state,teamId,playerId){
  const club=state.teams.find(t=>t.id===teamId),ps=s.pitchingState[teamId];
  if(!club||!club.bullpen.includes(playerId))throw new Error("El lanzador debe pertenecer al bullpen");
  if(ps.used.includes(playerId)||ps.pitcherId===playerId)throw new Error("Ese relevista ya participó o está en el montículo");
- ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;ps.saveCandidate=null;
+ ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;
+ const lead=teamId===s.homeId?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
+ ps.saveCandidate=club.players.find(p=>p.id===playerId)?.position==="CP"&&s.inning>=9&&lead>0&&lead<=3?playerId:null;
  return true;
 }
 function changeGameDefender(state,teamId,position,playerId){
