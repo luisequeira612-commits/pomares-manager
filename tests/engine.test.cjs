@@ -1031,3 +1031,52 @@ test("se puede fichar un prospecto de academia y enviar un suplente al mercado l
  assert.ok(s.freeAgents.some(p=>p.name===result.replaced));
  assert.equal(s.freeAgents.some(p=>p.id===prospect.id),false);
 });
+
+test("los ingresos y gastos se registran tanto en juegos de local como de visitante",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ const home=s.schedule[0].find(g=>g.home===club.id),away=s.schedule[1].find(g=>g.away===club.id);
+ const local=e.play(s,home).finance,visitante=e.play(s,away).finance;
+ assert.equal(local.venue,"local");assert.ok(local.attendance>0);assert.ok(local.gate>0);
+ assert.equal(visitante.venue,"visitante");assert.equal(visitante.attendance,0);assert.equal(visitante.gate,0);
+ assert.ok(local.sponsorship>0&&visitante.sponsorship>0);
+ assert.ok(local.payroll>0&&visitante.payroll>0);
+ assert.ok(local.upkeep>0&&visitante.upkeep>0);
+});
+test("la política de precios limita las entradas y afecta la asistencia",()=>{
+ const e=engine(),base=e.newState(),club=base.teams.find(t=>t.id===base.userTeamId),game=base.schedule[0].find(g=>g.home===club.id);
+ const cheap=JSON.parse(JSON.stringify(base)),expensive=JSON.parse(JSON.stringify(base));
+ assert.equal(e.setTicketPrice(cheap,60),60);assert.equal(e.setTicketPrice(expensive,250),250);
+ const low=e.play(cheap,game).finance,high=e.play(expensive,game).finance;
+ assert.ok(low.attendance>high.attendance);assert.ok(low.gate>0&&high.gate>0);
+ assert.throws(()=>e.setTicketPrice(base,20),/entre 60 y 250/);
+});
+test("los contratos controlan salario anual y duración y se renuevan al expirar",()=>{
+ const e=engine(),s=e.newState(),player=s.teams.find(t=>t.id===s.userTeamId).players[0];
+ const result=e.offerContract(s,player.id,120000,3);
+ assert.equal(result.salary,120000);assert.equal(player.contractYears,3);
+ assert.throws(()=>e.offerContract(s,player.id,1,3),/salario debe estar/);
+ assert.throws(()=>e.offerContract(s,player.id,120000,6),/debe durar/);
+ player.age=20;player.retirementAge=39;
+ player.contractYears=1;const salary=player.salary;e.newSeason(s);
+ assert.equal(player.contractYears,2);assert.ok(player.salary>=salary);
+});
+test("el balance anual archiva 76 partidos, ingresos desglosados y gastos",()=>{
+ const e=engine(),s=e.newState();simulateFullSeason(e,s);
+ const report=s.economy.financialHistory.at(-1);
+ assert.ok(report);assert.equal(report.season,s.season);assert.equal(report.homeGames,38);assert.equal(report.awayGames,38);
+ assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship);
+ assert.equal(report.profit,report.revenue-report.payroll-report.upkeep);
+ assert.ok(report.sponsorship>0);assert.ok(report.merchandise>0);assert.ok(report.payroll>0);
+ assert.equal(s.economy.currentSeason,null);
+});
+test("la economía y los contratos sobreviven dos temporadas completas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),player=club.players[0];
+ e.offerContract(s,player.id,130000,4);
+ const starting=s.economy.cash;
+ simulateFullSeason(e,s);const first=s.economy.financialHistory.at(-1);
+ e.newSeason(s);simulateFullSeason(e,s);const second=s.economy.financialHistory.at(-1);
+ assert.equal(s.economy.financialHistory.length,2);
+ assert.equal(first.homeGames+first.awayGames,76);assert.equal(second.homeGames+second.awayGames,76);
+ assert.ok(Number.isFinite(s.economy.cash));assert.ok(s.economy.cash!==starting);
+ assert.ok(player.contractYears<=4&&player.contractYears>=2);
+});
