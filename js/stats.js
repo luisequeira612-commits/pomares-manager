@@ -13,7 +13,7 @@
  function teamTotals(team){
   const rows=team.players.map(p=>team.playerStats?.[p.id]||{});
   const totals={};
-  for(const key of ["PA","AB","H","HR","2B","3B","SB","RBI","R","BB","SO","IPouts","ER","W","L","SV","SO_pitch","HA","HR_allowed","BB_allowed"])totals[key]=sum(rows,key);
+  for(const key of ["PA","AB","H","HR","2B","3B","SB","RBI","R","BB","SO","E","IPouts","ER","UER","W","L","SV","SO_pitch","HA","HR_allowed","BB_allowed"])totals[key]=sum(rows,key);
   totals.AVG=battingAverage(totals);
   totals.ERA=earnedRunAverage(totals);
   totals.IP=innings(totals);
@@ -42,7 +42,7 @@
   ["RBI","Más carreras impulsadas","batting"],["SO","Más ponches de un bateador","batting"],["SO_pitch","Más ponches de un lanzador","pitching"],
   ["W","Más victorias de un lanzador","pitching"],["SV","Más salvamentos","pitching"],["ERA","Mejor ERA","pitching"]
  ];
- const teamRecordMetrics=[["H","Más hits de un equipo"],["HR","Más cuadrangulares de un equipo"],["2B","Más dobles de un equipo"],["3B","Más triples de un equipo"],["SB","Más bases robadas de un equipo"],["R","Más carreras anotadas por un equipo"],["SO","Más ponches de un equipo"],["W","Más victorias de un equipo"],["AVG","Mejor average colectivo"],["ERA","Mejor ERA colectivo"]];
+ const teamRecordMetrics=[["H","Más hits de un equipo"],["HR","Más cuadrangulares de un equipo"],["2B","Más dobles de un equipo"],["3B","Más triples de un equipo"],["SB","Más bases robadas de un equipo"],["R","Más carreras anotadas por un equipo"],["SO","Más ponches de un equipo"],["E","Más errores defensivos"],["W","Más victorias de un equipo"],["AVG","Mejor average colectivo"],["ERA","Mejor ERA colectivo"]];
  function updateRecords(book,teams,season){
   const next=book||{players:{},teams:{}};
   next.players=next.players||{};next.teams=next.teams||{};
