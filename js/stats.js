@@ -25,9 +25,8 @@
   const rows=playerRows(teams).filter(x=>pitching?x.player.role==="pitcher":x.player.role==="position");
   const eligible=rows.filter(({team,stats})=>{
    const games=team.wins+team.losses;
-   if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1);
+   if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1)&&(Number(stats.AB)||0)>0;
    if(metric==="ERA")return stats.IPouts>0&&stats.IPouts>=games*3;
-   if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1)&&stats.AB>0;
    return (Number(stats[metric])||0)>0;
   }).map(({player,team,stats})=>({...player,teamName:team.name,value:metric==="AVG"?battingAverage(stats):metric==="ERA"?earnedRunAverage(stats):Number(stats[metric])||0,rawStats:stats}));
   const lower=metric==="ERA";
