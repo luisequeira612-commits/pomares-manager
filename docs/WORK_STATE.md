@@ -390,3 +390,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La CI #516 mostró que los fixtures de doble play y toque todavía elegían valores dentro del rango de hit, por lo que el motor no registraba outs. El cambio previo a `.7` no garantizaba un rodado: el límite de sencillos depende de atributos y ajuste de fuerza.
 - Se desplazó el valor de resultado a `.85`, fuera del rango de hit para estos rosters, y se separaron las llamadas posteriores: el doble play evita primero el toque y luego activa la eliminación del corredor; los fixtures de toque activan directamente esa rama.
 - No se modificó el motor ni se consumieron llamadas aleatorias nuevas. La nueva ejecución de CI queda pendiente.
+
+
+### CI #520: clasificación de elevado/rodado en fixtures — 2026-12-11
+- CI #520 ejecutó 100 pruebas: 97 aprobadas y 3 fallidas (doble play y dos toques de sacrificio). El análisis del orden de llamadas confirmó que el primer valor aleatorio corresponde al conteo de lanzamientos, el segundo a `x` (resultado del turno), y los siguientes a las probabilidades de toque/doble play.
+- Los fixtures usaban `x=0.85`, valor que clasificaba el batazo como elevado; por eso no se ejecutaban las ramas de rodado, toque y doble play. Se corrigieron a `x=0.75`, conservando los valores posteriores para que cada rama se active de forma determinista.
+- No se cambió el motor. La validación de la nueva secuencia queda pendiente.
