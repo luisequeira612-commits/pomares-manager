@@ -253,3 +253,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La prueba determinista comprueba que ese segundo out corresponde al corredor de primera y al out número 2.
 - Es una relación entre el fildeo registrado y el resultado de la jugada; no afirma qué defensor recibió un pase ni quién lanzó a una base. No añade transferencias, tiros ni asistencias ficticias.
 - Validación CI pendiente.
+
+
+### Integridad del enlace del doble play — 2026-12-11
+- La prueba ahora verifica que `ground_ball_fielded.additionalOut` solo se incluya cuando la jugada registra un out `double_play` real.
+- El corredor y número de out enlazados deben coincidir con el evento de eliminación; los rodados sin doble play no reciben ese campo.
+- No se infieren pases, tiros ni defensores adicionales. Sin cambios en marcador, outs o estadísticas.
+- CI pendiente.
