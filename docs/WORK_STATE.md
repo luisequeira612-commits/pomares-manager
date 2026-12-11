@@ -30,6 +30,8 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Se añadió selector de abridor: permite escoger cualquiera de los cinco integrantes de la rotación para la próxima apertura, intercambiándolo con el turno que correspondía. No permite seleccionar relevistas como abridores.
 - El partido administrado ahora avanza por medias entradas; el marcador, inning, lado, líneas de anotación, lanzadores usados y jugadores que ya aparecieron se conservan en la sesión guardada.
 - Entre medias entradas se puede introducir manualmente un relevista del bullpen del equipo controlado por el usuario; solo se permite cuando ese equipo está defendiendo y el relevista no ha participado.
+- Se pueden hacer sustituciones defensivas en C, 1B, 2B, 3B, SS y los tres jardines usando jugadores elegibles de la banca. El sustituto ocupa el mismo puesto al bate; el jugador retirado no puede reingresar.
+- La alineación y el equipo controlado quedan bloqueados mientras hay un partido administrado en curso; las partidas guardadas antiguas reciben una alineación defensiva inicial al cargar/iniciar partido.
 - Al terminar el partido administrado, se simulan los otros nueve juegos de la fecha para mantener sincronizado el calendario de 10 encuentros.
 - Se añadió editor del orden al bate directamente en la tabla de alineación: elegir un suplente sustituye al titular y lo envía a la banca; elegir a otro titular intercambia sus puestos. Se valida que no haya duplicados ni lanzadores en la alineación.
 - Prueba automatizada para sustitución, intercambio, tamaño de banca y validación de rol.
@@ -47,7 +49,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 1. Revisar decisiones de pitcher y salvamentos cuando se pierde y recupera la ventaja.
 2. Refinar la atribución oficial de carreras limpias/no limpias: la versión actual usa una aproximación explícita para carreras relacionadas con errores, no reconstruye todavía si la entrada habría terminado sin el error.
 3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
-4. Añadir sustituciones defensivas por posición y cambios de jugadores de campo durante el partido; actualmente los relevos manuales se hacen entre medias entradas, no entre bateadores.
+4. Permitir sustituciones defensivas entre bateidores/eventos de juego; ahora se realizan entre medias entradas.
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
 6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (25/25 pruebas).
 7. Revisar desempates y playoffs con escenarios límite.
