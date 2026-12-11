@@ -44,7 +44,7 @@ function renderLegends(){
 }
 function renderAwards(){
  const history=(state.awardsHistory||[]).slice().sort((a,b)=>b.season-a.season);
- $("season-awards").innerHTML=history.length?history.map(year=>"<div class=\\"award-season\\"><h3>Temporada "+year.season+"</h3><div class=\\"award-grid\\">"+(year.awards||[]).map(a=>"<article class=\\"award-card\\"><b>"+esc(a.label)+"</b><button class=\\"player-link\\" data-player-profile=\\""+esc(a.playerId)+"\\">"+esc(a.playerName)+"</button><small>"+esc(a.teamName)+"</small></article>").join("")+"</div></div>").join(""):"<p class=\\"muted\\">Los premios aparecerán aquí al finalizar cada temporada.</p>";
+ $("season-awards").innerHTML=history.length?history.map(year=>"<div class=\"award-season\"><h3>Temporada "+year.season+"</h3><div class=\"award-grid\">"+(year.awards||[]).map(a=>"<article class=\"award-card\"><b>"+esc(a.label)+"</b><button class=\"player-link\" data-player-profile=\""+esc(a.playerId)+"\">"+esc(a.playerName)+"</button><small>"+esc(a.teamName)+"</small></article>").join("")+"</div></div>").join(""):"<p class=\"muted\">Los premios aparecerán aquí al finalizar cada temporada.</p>";
 }
 function render(){
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
