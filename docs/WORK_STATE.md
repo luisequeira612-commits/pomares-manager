@@ -304,4 +304,12 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Corrección de prueba cross-realm para robo exitoso — 2026-12-11
 - CI del commit `03c2bd4` ejecutó 94 pruebas: 93 pasaron y una falló porque el test comparaba directamente un objeto creado dentro del contexto VM con un objeto del contexto Node.
 - Se cambió esa aserción a comparación JSON, siguiendo el patrón usado en otras pruebas cross-realm. No se modificó la lógica del robo ni del recorrido.
-- Commit de la prueba: `5b3008a`. CI de esta corrección pendiente.
+- Commit de la prueba: `5b3008a`. La ejecución #456 terminó correctamente: las 94 pruebas pasaron.
+
+
+### CI aprobada y límite actual del sistema de apelaciones — 2026-12-11
+- La ejecución #456, sobre el commit `5b3008a`, terminó con éxito: 94 pruebas aprobadas, 0 fallidas.
+- La corrección fue únicamente de la aserción cross-realm del test de robo exitoso; no alteró el comportamiento del motor.
+- El sistema de apelaciones sigue siendo deliberadamente de solo validación: consulta rutas con `missedBases` ya verificadas, pero el simulador todavía inicializa esa lista vacía y no detecta omisiones reales.
+- Próxima tarea segura: diseñar y registrar una acción defensiva verificable (quién reclama, corredor, base, jugada y momento), sin cambiar marcador, carreras ni outs hasta implementar y probar la resolución reglamentaria completa.
+- No habilitar botones de apelación mientras no exista una omisión real registrada.
