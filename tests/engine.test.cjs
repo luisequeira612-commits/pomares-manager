@@ -815,3 +815,49 @@ test("partido administrado: apelación sobre corredor de tercera no bloquea el t
  assert.equal(session.halfState.bases[2].id,runnerSecond.id);
  assert.equal(offense.playerStats[runnerThird.id].R||0,0);
 });
+
+test("las carreras de los jugadores se acumulan y conservan historial temporada a temporada",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[0],id=player.id;
+ club.playerStats[id].H=1200;club.playerStats[id].AB=3800;club.playerStats[id].G=900;
+ const originalAge=player.age;
+ e.newSeason(s);
+ const still=s.teams.flatMap(x=>x.players).find(p=>p.id===id);
+ assert.ok(still);
+ assert.equal(still.careerStats.H,1200);
+ assert.equal(still.careerStats.AB,3800);
+ assert.equal(still.seasonHistory.length,1);
+ assert.equal(still.seasonHistory[0].season,2027);
+ assert.equal(still.age,originalAge+1);
+ assert.equal(s.season,2028);
+ assert.equal(s.teams[0].playerStats[id].H,0);
+ assert.throws(()=>e.newSeason({...s,lastArchivedSeason:2028}));
+});
+test("los lanzadores acumulan outs y carreras limpias para una ERA de por vida correcta",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],pitcher=club.players.find(p=>p.role==="pitcher");
+ club.playerStats[pitcher.id].IPouts=900;club.playerStats[pitcher.id].ER=100;
+ e.newSeason(s);
+ const career=s.teams[0].players.find(p=>p.id===pitcher.id).careerStats;
+ assert.equal(career.IPouts,900);assert.equal(career.ER,100);
+ assert.equal((career.ER*27/career.IPouts).toFixed(2),"3.00");
+});
+test("jugador que supera su edad de retiro se archiva y su plaza recibe un regen joven",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],veteran=club.players[0],oldId=veteran.id;
+ veteran.age=35;veteran.retirementAge=36;
+ const before=club.players.length;
+ e.newSeason(s);
+ assert.equal(club.players.length,before);
+ assert.equal(club.players.some(p=>p.id===oldId),false);
+ const retired=s.retiredPlayers.find(p=>p.id===oldId);
+ assert.ok(retired);assert.equal(retired.status,"retired");
+ const regen=club.players.find(p=>p.bornAs==="regen");
+ assert.ok(regen);assert.ok(regen.age>=18&&regen.age<=22);
+ assert.equal(regen.role,veteran.role);assert.equal(regen.position,veteran.position);
+ assert.equal(e.findPlayer(s,oldId).active,false);
+});
+test("los jugadores jóvenes mantienen identidad y sus temporadas anteriores tras el regen",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[1],id=player.id;
+ player.age=22;player.retirementAge=39;club.playerStats[id].H=12;e.newSeason(s);
+ const next=e.findPlayer(s,id);
+ assert.ok(next&&next.active);assert.equal(next.player.seasonHistory[0].stats.H,12);
+ assert.equal(next.player.careerStats.H,12);
+});
