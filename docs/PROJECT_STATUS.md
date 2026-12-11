@@ -165,3 +165,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La validación reutiliza la ruta verificada del corredor y distingue el tercer out, pero no aplica el out ni altera el estado del partido.
 - Se añadieron pruebas para las condiciones de la acción y para garantizar que la función no modifica la jugada. CI pendiente.
 - No hay botón ni apelaciones automáticas en el juego todavía; falta modelar posesión de pelota, ventana temporal y resolución reglamentaria.
+
+
+### Evidencia ordenada en apelaciones defensivas — 2026-12-11
+- `validateBaseAppealAction` ahora exige eventos `ballControl` y `baseTouch` con secuencias enteras no negativas, ambos atribuidos al mismo defensor del equipo defensivo.
+- Rechaza la acción si el control ocurre después del toque, si los defensores difieren o si falta evidencia. Luego verifica que la base figure como omitida en la ruta del corredor.
+- Pruebas anteriores de la acción defensiva (CI #467) y documentación (CI #468) pasaron. Los nuevos commits están pendientes de CI.
+- Aún falta que el motor genere esos eventos y establezca la ventana reglamentaria. No se conecta a la UI ni se aplican outs/carreras.
