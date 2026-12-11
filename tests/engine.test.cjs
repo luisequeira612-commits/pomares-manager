@@ -1106,6 +1106,40 @@ test("la economía y los contratos sobreviven tres temporadas completas",()=>{
 });
 
 
+test("matriz económica: precios, instalaciones al máximo y nómina exigente",()=>{
+ const e=engine(),base=e.newState();
+ const scenarios=[
+  {name:"precio bajo",price:60,stadium:0,academy:0,training:0,salaryFactor:1},
+  {name:"precio estándar",price:120,stadium:0,academy:0,training:0,salaryFactor:1},
+  {name:"precio alto",price:250,stadium:0,academy:0,training:0,salaryFactor:1},
+  {name:"organización desarrollada",price:120,stadium:5,academy:5,training:5,salaryFactor:1},
+  {name:"nómina exigente",price:120,stadium:0,academy:0,training:0,salaryFactor:1.6}
+ ];
+ const reports={};
+ scenarios.forEach(config=>{
+  const s=JSON.parse(JSON.stringify(base)),club=s.teams.find(t=>t.id===s.userTeamId);
+  e.setTicketPrice(s,config.price);
+  Object.assign(s.economy,{stadiumLevel:config.stadium,academyLevel:config.academy,trainingLevel:config.training,capacity:3000+config.stadium*1200});
+  club.players.forEach(p=>{p.salary=Math.round(p.salary*config.salaryFactor);});
+  simulateFullSeason(e,s);
+  const report=s.economy.financialHistory.at(-1);
+  assert.equal(report.homeGames,38,config.name+" debe contabilizar 38 juegos locales");
+  assert.equal(report.awayGames,38,config.name+" debe contabilizar 38 juegos visitantes");
+  assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship,config.name+" debe cuadrar ingresos");
+  assert.equal(report.profit,report.revenue-report.payroll-report.upkeep,config.name+" debe cuadrar gastos");
+  assert.ok(Number.isFinite(s.economy.cash),config.name+" debe mantener saldo numérico");
+  reports[config.name]=report;
+ });
+ assert.ok(reports["precio bajo"].gate>0);
+ assert.ok(reports["precio estándar"].gate>0);
+ assert.ok(reports["precio alto"].gate>0);
+ assert.ok(reports["organización desarrollada"].upkeep>reports["precio estándar"].upkeep);
+ assert.ok(reports["organización desarrollada"].payroll===reports["precio estándar"].payroll);
+ assert.ok(reports["nómina exigente"].payroll>reports["precio estándar"].payroll);
+ assert.ok(reports["nómina exigente"].profit<reports["precio estándar"].profit);
+ assert.ok(reports["organización desarrollada"].gate>=reports["precio estándar"].gate);
+});
+
 test("formatea importes en córdobas nicaragüenses",()=>{
  assert.equal(engine().formatCordobas(2500000),"C$ 2,500,000");
  assert.equal(engine().formatCordobas(120),"C$ 120");
