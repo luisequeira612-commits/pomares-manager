@@ -184,9 +184,13 @@ function newSeason(state){
    prospect.overall=Math.round(Object.values(prospect.attributes).reduce((sum,value)=>sum+value,0)/keys.length);
    const potentialRoll=Math.random();
    let generatedPotential;
-   if(potentialRoll<.02+academyLevel*.025)generatedPotential=90+Math.floor(Math.random()*11);
-   else if(potentialRoll<.15+academyLevel*.04)generatedPotential=75+Math.floor(Math.random()*15);
-   else generatedPotential=50+Math.floor(Math.random()*21);
+   const legendaryChance=.0002+academyLevel*.00056;
+   const eliteChance=.005+academyLevel*.01;
+   const highChance=.08+academyLevel*.02;
+   if(potentialRoll<legendaryChance)generatedPotential=99+Math.floor(Math.random()*2);
+   else if(potentialRoll<legendaryChance+eliteChance)generatedPotential=90+Math.floor(Math.random()*9);
+   else if(potentialRoll<legendaryChance+eliteChance+highChance)generatedPotential=80+Math.floor(Math.random()*10);
+   else generatedPotential=60+Math.floor(Math.random()*11);
    prospect.potential=clamp(Math.max(prospect.overall,generatedPotential),prospect.overall,100);
    prospect.developmentRate=clamp(.9+academyLevel*.07+Math.random()*.2,.7,1.7);
    careerReady(prospect);state.freeAgents.push(prospect);
