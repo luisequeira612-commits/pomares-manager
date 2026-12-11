@@ -26,6 +26,7 @@ function render(){
  if(ps){if(ps.champion){$("postseason").innerHTML="<strong>Campeón: "+esc(team(ps.champion).name)+"</strong>";}else{$("postseason").innerHTML=ps.series.map(s=>'<div class="playoff-series"><b>'+esc(s.round)+' · '+esc(s.group)+'</b><p>'+esc(team(s.highSeed).name)+' '+s.highWins+' – '+s.lowWins+' '+esc(team(s.lowSeed).name)+'</p><small>'+(s.winner?"Ganador: "+esc(team(s.winner).name):"Al mejor de "+s.bestOf+" · "+s.games.length+" partidos")+'</small><button data-series="'+s.id+'" '+(s.winner?"disabled":"")+'>'+(s.winner?"Serie terminada":"Simular serie completa")+'</button></div>').join("");}}else{$("postseason").innerHTML="Sin clasificados todavía";}
  $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':'Temporada completada';
  const session=state.gameSession&&!state.gameSession.result?state.gameSession:null;
+ $("team-select").disabled=!!session;$("set-starter").disabled=!!session;
  $("play-game").disabled=!g||!!session;$("play-game").textContent=session?"Partido en curso":"Iniciar partido";
  $("simulate-day").disabled=!g||!!session;
  $("advance-half").disabled=!session;
@@ -43,7 +44,7 @@ function render(){
  const m=me(),table=PM_ENGINE.standings(state),n=m.wins+m.losses;
  const players=m.players||[];
  const byId=Object.fromEntries(players.map(p=>[p.id,p]));
- $("lineup").innerHTML=(m.lineup||[]).map((id,i)=>{const p=byId[id];const options=players.filter(x=>x.role==="position").map(x=>'<option value="'+esc(x.id)+'" '+(x.id===id?"selected":"")+'>'+esc(x.name)+' · '+x.position+'</option>').join("");return p?"<tr><td>"+(i+1)+"</td><td><select class=\"lineup-choice\" data-slot=\""+i+"\">"+options+"</select></td><td>"+p.position+"</td><td>"+p.overall+"</td></tr>":"";}).join("");
+ $("lineup").innerHTML=(m.lineup||[]).map((id,i)=>{const p=byId[id];const options=players.filter(x=>x.role==="position").map(x=>'<option value="'+esc(x.id)+'" '+(x.id===id?"selected":"")+'>'+esc(x.name)+' · '+x.position+'</option>').join("");return p?"<tr><td>"+(i+1)+"</td><td><select class=\"lineup-choice\" data-slot=\""+i+"\" "+(session?"disabled":"")+">"+options+"</select></td><td>"+p.position+"</td><td>"+p.overall+"</td></tr>":"";}).join("");
  $("rotation").innerHTML=(m.rotation||[]).map((id,i)=>{const p=byId[id];return p?"<li>"+(i+1)+". "+esc(p.name)+" <small>"+p.overall+" OVR</small></li>":"";}).join("");
  const starterSelect=$("starter-select");
  if(starterSelect){starterSelect.innerHTML=(m.rotation||[]).map(id=>{const p=byId[id];return p?'<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.overall+' OVR</option>':"";}).join("");starterSelect.value=m.rotation?.[(m.nextStarter||0)%Math.max(1,m.rotation.length)]||"";}
