@@ -38,7 +38,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 - Se conectó selección de relevistas a partir de entradas avanzadas y carga estimada de pitcheos; la simulación estima 3–6 pitcheos por aparición al plato y usa umbrales de 85 para abridores y 30 para relevistas largos.
 - El cerrador puede entrar en novena con ventaja de tres carreras o menos.
 - Se registran apariciones de relevistas y aperturas. Las decisiones W/L ahora siguen el último cambio de ventaja: el lanzador del equipo ganador en ese momento puede recibir la victoria, y el lanzador que permitió la carrera de ventaja recibe la derrota. Si el abridor ganador no completó 15 outs, se asigna la victoria al primer relevista que registró outs.
-- Si el equipo pierde la ventaja y queda empatado, se invalida el candidato a salvamento; también se limpia si el relevista con el salvamento pendiente es retirado.
+- Si el equipo pierde la ventaja y queda empatado, se invalida el candidato a salvamento. El cerrador introducido manualmente en novena con ventaja de una a tres carreras también queda registrado como candidato; la igualdad posterior invalida ese salvamento.
 - Se añadieron pruebas para verificar la selección de relevista/cerrador y el umbral de fatiga del abridor.
 - Se incorporaron errores defensivos: una jugada puede permitir que el bateador llegue a primera sin hit; se acredita E al defensor, no H al bateador.
 - Las carreras anotadas directamente por el error y las anotadas posteriormente por un corredor que llegó por error se registran como no limpias (UER), separadas de ER para calcular la ERA.
@@ -52,7 +52,7 @@ Rama: `feat/playable-foundation`. PR #1 abierta como borrador; no fusionar hasta
 3. Afinar probabilidades de errores, hits y outs con muestras grandes y pruebas reproducibles.
 4. Permitir sustituciones defensivas entre bateadores/eventos de juego; actualmente se realizan entre medias entradas.
 5. Persistencia/migración robusta de partidas guardadas al cambiar el esquema de estadísticas.
-6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (30/30 pruebas; ejecución #153). Las pruebas de atribución W/L, elegibilidad del abridor y sustituciones defensivas están superadas en la ejecución #153 (30/30).
+6. Validar el flujo visual en Android; CI de motor e interfaz superada en el HEAD actual (31/31 pruebas; ejecución #156). Las pruebas de atribución W/L, elegibilidad del abridor y sustituciones defensivas están superadas en la ejecución #156 (31/31).
 7. Revisar desempates y playoffs con escenarios límite.
 
 ## Criterio de calidad
