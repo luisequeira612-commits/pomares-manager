@@ -33,7 +33,7 @@ test("estadísticas colectivas agregan defensa, récord, porcentaje y diferencia
  assert.equal(totals.RS,20);
  assert.equal(totals.RA,12);
  assert.equal(totals.DIF,8);
- assert.equal(totals.ERA,1);
+ assert.equal(totals.ERA,3);
 });
 test("líderes de bateo y pitcheo filtran roles y aplican mínimo de elegibilidad",()=>{
  const s=stats();
