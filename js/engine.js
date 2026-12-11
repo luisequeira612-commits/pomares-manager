@@ -598,6 +598,7 @@ function simulateAllStarGame(state){
   for(const key of ["A","B"]){const advantage=(strength(key)-strength(key==="A"?"B":"A"))/35;row[key]=clamp(Math.floor(Math.random()*3+advantage),0,4);scores[key]+=row[key];}
   linescore.push(row);if(inning>30)break;
  }
+ if(scores.A===scores.B){const winner=Math.random()<.5?"A":"B";scores[winner]++;linescore.push({inning:linescore.length+1,A:winner==="A"?1:0,B:winner==="B"?1:0});}
  const candidates=["A","B"].flatMap(key=>groups[key].map(x=>({...x,group:key})));
  const mvp=candidates.map(x=>{const club=state.teams.find(t=>t.id===x.teamId),p=club.players.find(y=>y.id===x.playerId);return {...x,score:allStarCandidateScore(p,club)+Math.random()*20};}).sort((a,b)=>b.score-a.score)[0];
  candidates.forEach(x=>{const club=state.teams.find(t=>t.id===x.teamId),p=club.players.find(y=>y.id===x.playerId);p.allStarSelections=(p.allStarSelections||0)+1;});
