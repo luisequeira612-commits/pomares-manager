@@ -418,3 +418,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 
 - Ajuste de la prueba de doble play: ahora suma los créditos `PO` de los dos outs, sin exigir que ambos correspondan al mismo defensor. Con el fildeador del rodado registrado explícitamente, los dos outs pueden acreditarse a defensores distintos; la prueba sigue exigiendo dos putouts y una asistencia.
 - La primera CI de este ajuste detectó esa expectativa antigua (99/100 pruebas); no fue un fallo del simulador sino una aserción que asumía un único fildeador para ambos outs. Corrección y validación CI pendientes.
+
+
+### Referencia del fildeo de rodados al out del bateador — 2026-12-11
+- `ground_ball_fielded` ahora incluye `batterId` y `outNumber`, enlazando el fildeo registrado con el out del bateador de esa misma jugada.
+- La prueba comprueba que el ID del bateador coincide con `lastPlay.batterId` y que `outNumber` coincide con el out marcado como `isBatter`.
+- El evento sigue describiendo únicamente que un defensor fildeó el rodado. No registra transferencia, tiro, recepción en otra base ni asistencia adicional; el segundo out del doble play permanece como resultado separado del motor.
+- CI de motor, pruebas y documentación pendiente.
