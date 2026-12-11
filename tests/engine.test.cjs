@@ -377,3 +377,14 @@ test("salvamento: el cerrador manual entra como candidato solo con ventaja de tr
  e.updatePitchingDecisionOnRun(g.away,g.home,g.home,s.gameSession.pitchingState,s.gameSession.decisionState);
  assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,null);
 });
+
+test("sustituciones en vivo: rechaza jugadores de posición como lanzadores y duplicados defensivos",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;
+ e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.home),benchPosition=club.bench[0],pitcher=club.bullpen[0];
+ club.bullpen.push(benchPosition);
+ assert.throws(()=>e.changeGamePitcher(s,club.id,benchPosition),/bullpen/);
+ club.fielding.C=benchPosition;
+ assert.throws(()=>e.changeGameDefender(s,club.id,"LF",benchPosition),/otra posición/);
+});
