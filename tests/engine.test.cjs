@@ -978,7 +978,7 @@ test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
  const before=e.economyReady(s).cash,result=e.play(s,game);
  assert.ok(result.finance);assert.ok(result.finance.attendance>0);assert.ok(result.finance.gate>0);
  assert.equal(s.economy.cash,before+result.finance.net);
- assert.equal(s.economy.lifetimeRevenue,result.finance.gate);
+ assert.equal(s.economy.lifetimeRevenue,result.finance.gate+result.finance.merchandise+result.finance.sponsorship);
 });
 test("la academia mejora el potencial de los nuevos regens del club",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],veteran=club.players[0];
