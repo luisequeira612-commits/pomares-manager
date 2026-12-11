@@ -367,3 +367,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - CI #479 encontró que la nueva prueba marcaba la base 2 como `basesTouched` y al mismo tiempo esperaba el rechazo por falta de omisión verificada. El validador respondió correctamente `base_was_touched`; el fixture era contradictorio.
 - Se corrigió el fixture para representar una base no tocada y sin omisión registrada (`missedBases: []`). No se relajó el validador ni se modificó la lógica de juego.
 - Corrección de prueba en commit `a087458`; CI de confirmación pendiente.
+
+### Contrato explícito para acciones físicas defensivas — 2026-12-11
+- Cada `playEvent` de la simulación paso a paso ahora incluye `defensiveActionEvents: []`, también los eventos de robo que terminan el medio inning.
+- La colección permanece vacía deliberadamente: el simulador aún no calcula capturas, control de pelota ni contactos físicos con bases. No se deriva evidencia de `fieldingEvents`, `outEvents` ni `tagUpEvents`.
+- Se añadió una prueba que exige que el registro exista y permanezca vacío mientras esas acciones no estén simuladas. No habilita apelaciones ni cambia marcador o estadísticas.
