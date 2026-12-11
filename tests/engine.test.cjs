@@ -461,7 +461,7 @@ test("partido administrado: cada avance resuelve una aparición y conserva outs 
   assert.ok(path.basesTouched.every(base=>[1,2,3].includes(base)));
   assert.ok(Array.isArray(path.expectedBases));
   assert.ok(path.expectedBases.every(base=>[1,2,3].includes(base)));
-  assert.deepEqual(path.missedBases,[]);
+  assert.equal(JSON.stringify(path.missedBases),"[]");
   assert.ok(path.expectedBases.every(base=>path.basesTouched.includes(base)));
   assert.equal(typeof path.scored,"boolean");
   assert.equal(path.toBase,path.scored?null:path.basesTouched.at(-1));
