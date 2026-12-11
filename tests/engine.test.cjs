@@ -889,3 +889,25 @@ test("desarrollo: la tasa de progresión es individual, estable y compatible con
  assert.notEqual(a.developmentRate,b.developmentRate);
  const saved=a.developmentRate;e.newSeason(s);assert.equal(a.developmentRate,saved);
 });
+
+test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Guantes de Oro",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher");
+ const hs=club.playerStats[hitter.id],ps=club.playerStats[pitcher.id];
+ Object.assign(hs,{G:70,PA:300,AB:260,H:100,HR:25,RBI:80,R:75,SB:10,BB:30,SO:35,PO:90,A:25,E:1});
+ Object.assign(ps,{G:30,IPouts:300,ER:25,W:15,SO_pitch:100,BB_allowed:20,SV:5});
+ const awards=e.calculateSeasonAwards(s),labels=awards.map(a=>a.label);
+ for(const label of ["Jugador Más Valioso","Mejor Lanzador","Novato del Año","Campeón de Bateo","Líder de Jonrones"])assert.ok(labels.includes(label),label);
+ assert.ok(labels.some(x=>x.startsWith("Guante de Oro · ")));
+ assert.ok(hitter.awards.length>0||pitcher.awards.length>0);
+ assert.equal(s.awardsHistory.length,1);
+});
+test("los premios se archivan al cerrar temporada y siguen en la ficha del jugador",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position");
+ Object.assign(club.playerStats[hitter.id],{G:70,PA:300,AB:260,H:100,HR:25,RBI:80});
+ const id=hitter.id;e.newSeason(s);
+ const profile=e.findPlayer(s,id);
+ assert.ok(s.awardsHistory.length===1);
+ assert.ok(Array.isArray(profile.player.awards));
+ assert.equal(s.awardsHistory[0].season,2027);
+});
