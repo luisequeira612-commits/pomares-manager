@@ -62,3 +62,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La renovación de plantilla no se ejecuta dos veces sobre la misma temporada. Se mantiene el historial de los retirados para que sus fichas sigan consultables.
 
 - GitHub Actions #298: **63/63 pruebas aprobadas** en `3e1e28d24df9a982036746c972bdee0f8ec5136c`. Incluye pruebas de archivo de temporadas, acumulación de carrera, ERA histórica, retiro/regeneración y continuidad de identidad; también valida sintaxis de la interfaz.
+
+
+### Salón de la Fama y archivo de retirados — 2026-12-11
+- Nueva sección permanente de historia de liga: archivo consultable de todos los jugadores retirados, búsqueda por nombre/último club y acceso a la ficha individual completa.
+- Clasificaciones históricas de carrera: hits, HR, robos, RBI, victorias de lanzador, ponches y salvamentos; AVG con mínimo de 1,000 AB y ERA con mínimo de 300 IP. Se incluyen jugadores activos y retirados, sumando la temporada actual a las campañas archivadas.
+- El archivo usa `retiredPlayers` y las estadísticas de carrera de cada ID; no se eliminan leyendas al regenerar plantillas ni al comenzar nuevas temporadas.
