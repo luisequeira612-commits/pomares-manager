@@ -316,6 +316,8 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);s.userTeamId=g.away;
  const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home),away=s.teams.find(t=>t.id===g.away);
  assert.equal(session.inning,1);assert.equal(session.half,"T");
+ assert.equal(s.roundSessions.length,10);
+ assert.equal(s.roundSessions.filter(item=>!item.result).length,10);
  assert.doesNotThrow(()=>JSON.stringify(s.gameSession));
  assert.throws(()=>e.changeGamePitcher(s,away.id,away.bullpen[0]));
  let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
@@ -324,14 +326,17 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  assert.equal(e.changeGamePitcher(s,away.id,reliever),true);
  assert.equal(s.gameSession.pitchingState[away.id].pitcherId,reliever);
  assert.throws(()=>e.changeGamePitcher(s,away.id,reliever));
- let result=null,steps=0;
- while(!result&&steps<300){result=e.advanceGameSession(s).result||null;steps++;}
- assert.ok(result,"el partido debe terminar en un número razonable de medias entradas");
+ let result=null,roundResult=null,steps=0;
+ while(!roundResult?.roundCompleted&&steps<300){const advanced=e.advanceGameSession(s);if(advanced.result&&!result)result=advanced.result;roundResult=advanced;steps++;}
+ assert.ok(result,"el partido del usuario debe terminar en un número razonable de jugadas");
+ assert.ok(roundResult?.roundCompleted,"los diez partidos deben terminar y cerrar la fecha");
+ assert.equal(s.round,1);
+ assert.equal(s.roundSessions.length,10);
  assert.notEqual(result.homeRuns,result.awayRuns);
  assert.equal(result.linescore.reduce((n,row)=>n+row.away,0),result.awayRuns);
  assert.equal(result.linescore.reduce((n,row)=>n+row.home,0),result.homeRuns);
  assert.equal(home.wins+home.losses,1);assert.equal(away.wins+away.losses,1);
- assert.equal(s.played[0].length,1);
+ assert.equal(s.played[0].length,10);
  assert.ok(away.playerStats[reliever].G>=1);
 });
 test("partido interactivo: no permite avanzar sin sesión ni cambiar lanzador después del final",()=>{
