@@ -296,7 +296,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   else if(x<singleEnd)outcome="1B";
   else if(x<singleEnd+errorChance)outcome="ERR";
   else outcome="OUT";
-  const battedBall=outcome==="OUT"?(Math.random()<.45?"fly":"ground"):null;
+  const battedBall=outcome==="OUT"?(x<singleEnd+errorChance+.45*(1-singleEnd-errorChance)?"fly":"ground"):null;
   if(target.track){
    if(outcome!=="BB")stat(offense,batter.id,"AB");
    if(outcome==="BB")stat(offense,batter.id,"BB");
@@ -316,7 +316,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(outcome==="OUT"&&battedBall==="fly"){
     const outfielders=Object.entries(defense.fielding||{}).filter(([pos,id])=>["LF","CF","RF"].includes(pos)&&fielders.some(f=>f.id===id));
     const candidates=outfielders.length?outfielders:fielders.map(f=>[Object.entries(defense.fielding||{}).find(([,id])=>id===f.id)?.[0]||null,f.id]);
-    if(candidates.length){[flyPosition,flyFielder]=candidates[Math.floor(Math.random()*candidates.length)];}
+    if(candidates.length){[flyPosition,flyFielder]=candidates[Math.floor(x*candidates.length)%candidates.length];}
     if(flyFielder)defensiveActionEvents.push({type:"fly_ball_caught",fielderId:flyFielder,position:flyPosition,sequence:++defensiveActionSequence});
    }
    recordOut(outcome==="SO",{cause:outcome==="SO"?"strikeout":battedBall==="fly"?"flyout":"batter_out",fielderId:flyFielder,position:flyPosition});
