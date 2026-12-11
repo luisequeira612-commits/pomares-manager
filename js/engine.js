@@ -126,7 +126,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const recordOut=(isStrikeout=false,detail=null)=>{
   outs++;if(target.pitchingState?.[defense.id]&&pitcherId){const ps=target.pitchingState[defense.id];ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[pitcherId]=(ps.outsByPitcher[pitcherId]||0)+1;}if(target.track&&pitcherId)stat(defense,pitcherId,"IPouts");
   if(isStrikeout&&target.track&&pitcherId)stat(defense,pitcherId,"SO_pitch");
-  if(detail)outEvents.push({runnerId:detail.runner?.id||null,cause:detail.cause||"batter_out",isBatter:!detail.runner});
+  if(detail)outEvents.push({runnerId:detail.runner?.id||null,cause:detail.cause||"batter_out",isBatter:!detail.runner,outNumber:outs,pitcherId:pitcherId||null});
  };
  while(outs<3&&(!target.stepMode||battersProcessed<1)){
   const stealFrom=bases[1]&&bases[2]===null?1:(bases[0]&&bases[1]===null?0:-1);
