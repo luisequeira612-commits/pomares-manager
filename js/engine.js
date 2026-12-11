@@ -681,7 +681,6 @@ function finishSession(state,s){
 }
 function advanceSingleGameSession(state,s){if(!s||s.result)throw new Error("No hay un partido activo");
  const h=state.teams.find(t=>t.id===s.homeId),a=state.teams.find(t=>t.id===s.awayId);
- if(s.half==="T"&&s.inning>=9&&s.homeRuns>s.awayRuns)return {result:finishSession(state,s),completed:true};
  const offense=s.half==="T"?a:h,defense=s.half==="T"?h:a;
  const appeared=new Set(s.appeared);
  s.halfState=s.halfState||{outs:0,bases:[null,null,null],unearnedRunners:[]};
