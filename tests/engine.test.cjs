@@ -1193,6 +1193,29 @@ test("apelaciones: rechaza IDs de corredor con más de una ruta ambigua",()=>{
 });
 
 
+test("las acciones defensivas se registran aunque las estadísticas estén desactivadas",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;state.trackStats=false;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),defense=state.teams.find(t=>t.id===g.home);
+ const batter=offense.players.find(p=>p.id===offense.lineup[0]),pitcher=defense.players.find(p=>p.id===session.pitchingState[g.home].pitcherId);
+ const fielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean);
+ const quality=[...fielders,pitcher].reduce((n,p)=>n+(p.attributes?.defense||60),0)/Math.max(1,[...fielders,pitcher].length);
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const contact=batter.attributes.contact||60,power=batter.attributes.power||60,control=pitcher.attributes.control||60,velocity=pitcher.attributes.velocity||60,movement=pitcher.attributes.movement||60;
+ const walk=clamp(.075+(65-control)*.0007,.035,.12),strike=clamp(.19+(velocity-65)*.001+(movement-65)*.0007-(contact-65)*.0008,.12,.31);
+ const homer=clamp(.025+(power-65)*.0012-(movement-65)*.00025,.012,.065),triple=clamp(.012+((batter.attributes.speed||60)-65)*.00035,.004,.03),double=clamp(.065+(power-65)*.00065,.035,.11),single=clamp(.17+(contact-65)*.001,.12,.23);
+ const edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012),singleEnd=walk+strike+homer+triple+double+single+edge;
+ const errorChance=clamp(.012+(65-quality)*.00035,.004,.035),x=singleEnd+errorChance/2;
+ const expectedFielder=fielders[Math.floor(x*fielders.length)]?.id,original=Math.random;Math.random=()=>x;
+ try{e.advanceGameSession(state);}finally{Math.random=original;}
+ const action=session.lastPlay.defensiveActionEvents.find(item=>item.type==="fielding_error");
+ assert.ok(action);
+ assert.equal(action.fielderId,expectedFielder);
+ assert.equal(action.sequence,1);
+ assert.equal(session.lastPlay.fieldingEvents.length,0);
+ assert.equal(defense.playerStats[expectedFielder].E,0);
+});
+
 test("apelaciones: descarta colecciones de recorridos malformadas sin lanzar errores",()=>{
  const e=engine();
  for(const play of [null,{}, {runnerPathEvents:null}, {runnerPathEvents:{}}, {runnerPathEvents:"ruta"}, {runnerPathEvents:[null,undefined,4,"ruta"]}]){
