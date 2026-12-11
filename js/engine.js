@@ -198,6 +198,7 @@ function awardSeasonEconomy(state){
 function aiStadiumInvestment(state){
  state.teams.forEach(club=>{
   const f=clubFinanceReady(club),stadium=club.stadium;
+  if(club.id===state.userTeamId||state.teams.some(t=>t.id===state.userTeamId&&t.stadiumId===club.stadiumId))return;
   if(!stadium||(Number(stadium.capacity)||5000)>=50000||stadium.lastUpgradeSeason===state.season)return;
   const cost=stadiumUpgradeCost(stadium.upgradeLevel||0);
   if(f.cash<cost*1.65)return;
