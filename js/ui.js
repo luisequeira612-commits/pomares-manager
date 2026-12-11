@@ -61,7 +61,7 @@ function playGame(){
 }
 function advanceHalf(){
  try{const result=PM_ENGINE.advanceGameSession(state);
-  if(result.result){state.round++;$("game-result").textContent="Final ("+result.innings+" entradas): "+result.away+" "+result.awayRuns+" – "+result.homeRuns+" "+result.home+". Ganador: "+result.winner;}
+  if(result.result){const games=state.schedule[state.round]||[];const rest=games.filter(g=>!(g.home===state.gameSession.homeId&&g.away===state.gameSession.awayId)).map(g=>PM_ENGINE.play(state,g));state.played[state.round].push(...rest);state.round++;$("game-result").textContent="Final ("+result.innings+" entradas): "+result.away+" "+result.awayRuns+" – "+result.homeRuns+" "+result.home+". Ganador: "+result.winner;}
   else $("game-result").textContent="Media entrada completada. Marcador: "+result.awayRuns+" – "+result.homeRuns+". Puedes hacer un relevo antes de continuar.";
   render();
  }catch(err){$("game-result").textContent=err.message;}
