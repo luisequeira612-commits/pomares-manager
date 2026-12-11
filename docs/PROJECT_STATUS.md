@@ -52,3 +52,11 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La elegibilidad de AVG usa 3.1 PA por juego de equipo y al menos un AB; ERA exige una entrada lanzada por juego de equipo.
 - Los agregados se derivan de estadísticas individuales y del marcador del club. Las pruebas nuevas verifican cálculos, elegibilidad, roles y que los récords históricos no se degraden.
 - CI #287: 59/59 aprobadas. La validación móvil sigue pendiente.
+
+
+### Carrera histórica y renovación de plantillas — 2026-12-11
+- Cada jugador activo mantiene un ID permanente, estadísticas acumuladas de por vida y un historial temporada por temporada. AVG y ERA de carrera se calculan desde AB/H e IPouts/ER acumulados, nunca promediando promedios anuales.
+- La ficha individual se abre tocando el nombre del jugador en el roster. Presenta totales de carrera, estado activo/retirado y línea por temporada.
+- Al iniciar nueva temporada se archiva una sola vez la campaña anterior, se reinician únicamente las estadísticas de temporada y se conserva el historial. Los jugadores envejecen y reciben una progresión/degradación moderada de atributos.
+- Edad de retiro variable entre 36 y 39 años. Cada retiro se conserva en el archivo histórico y genera un novato de 18–22 años en el mismo rol/posición; el club mantiene 25 jugadores. La edad exacta evita que todos se retiren al mismo tiempo.
+- La renovación de plantilla no se ejecuta dos veces sobre la misma temporada. Se mantiene el historial de los retirados para que sus fichas sigan consultables.
