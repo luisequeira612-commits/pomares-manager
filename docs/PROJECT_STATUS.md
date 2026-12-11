@@ -195,3 +195,7 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 ### Registro de acciones defensivas — 2026-12-11
 - `playEvent.defensiveActionEvents` existe como colección explícita en todos los tipos de jugada paso a paso, pero permanece vacía hasta que el motor simule acciones físicas verificables.
 - Se evita convertir créditos de fildeo, outs o tag-up en evidencia ficticia. Prueba de contrato añadida; CI pendiente.
+
+### Primera acción defensiva en el registro de jugada — 2026-12-11
+- Las jugadas con resultado `ERR` ahora registran una acción `fielding_error` con defensor, posición y orden de secuencia.
+- La acción se conserva aunque las estadísticas estén desactivadas; no se confunde con control de pelota, toque de base ni una apelación. Prueba de regresión añadida; CI pendiente.
