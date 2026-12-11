@@ -1048,7 +1048,7 @@ test("la política de precios limita las entradas y afecta la asistencia",()=>{
  assert.equal(e.setTicketPrice(cheap,60),60);assert.equal(e.setTicketPrice(expensive,250),250);
  const low=e.play(cheap,game).finance,high=e.play(expensive,game).finance;
  assert.ok(low.attendance>high.attendance);assert.ok(low.gate>0&&high.gate>0);
- assert.throws(()=>e.setTicketPrice(base,20),/entre 60 y 250/);
+ assert.throws(()=>e.setTicketPrice(base,20),/entre C\\$ 60 y C\\$ 250/);
 });
 test("los contratos controlan salario anual y duración y se renuevan al expirar",()=>{
  const e=engine(),s=e.newState(),player=s.teams.find(t=>t.id===s.userTeamId).players[0];
@@ -1084,8 +1084,8 @@ test("la economía y los contratos sobreviven tres temporadas completas",()=>{
 
 
 test("formatea importes en córdobas nicaragüenses",()=>{
- assert.equal(PM_ENGINE.formatCordobas(2500000),"C$ 2,500,000");
- assert.equal(PM_ENGINE.formatCordobas(120),"C$ 120");
- assert.equal(PM_ENGINE.formatCordobas(85000),"C$ 85,000");
- assert.equal(PM_ENGINE.formatCordobas(-1500),"C$ -1,500");
+ assert.equal(engine().formatCordobas(2500000),"C$ 2,500,000");
+ assert.equal(engine().formatCordobas(120),"C$ 120");
+ assert.equal(engine().formatCordobas(85000),"C$ 85,000");
+ assert.equal(engine().formatCordobas(-1500),"C$ -1,500");
 });
