@@ -113,3 +113,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El motor expone un validador puro para comprobar corredor, base requerida, omisión verificada y conteo de outs.
 - El resultado identifica si la apelación válida sería el tercer out, sin alterar el estado del partido.
 - No hay todavía una acción defensiva jugable ni generación de omisiones reales; por tanto, no se anuncian apelaciones por base omitida como funcionalidad terminada.
+
+
+### Detección de oportunidades de apelación — 2026-12-11
+- Se expone una consulta de solo lectura que devuelve las oportunidades de apelación verificadas, incluyendo si constituirían el tercer out.
+- No se muestran acciones en la interfaz ni se altera el marcador mientras el motor no produzca omisiones reales y no exista una resolución reglamentaria completa.
