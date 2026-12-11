@@ -277,3 +277,7 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 
 ### Próxima ampliación prevista de atributos — 2026-12-11
 Se planifican tres atributos adicionales en escala 0–100, para una fase posterior: `stealing` (habilidad de robo de bases, diferenciada de la velocidad física), `plateDiscipline` (criterio en el plato, con efectos en swings, boletos y ponches) y `arm` (brazo defensivo, con efectos en tiros y control del avance de corredores). Todavía no forman parte de las plantillas ni del motor; se incorporarán junto con fórmulas y pruebas específicas, evitando atributos decorativos sin impacto real.
+
+
+### Ficha individual y atributos — 2026-12-11
+La ficha del jugador ahora presenta sus atributos específicos en escala 0–100 y el OVR sobre 100. Se muestran contacto, poder, velocidad y defensa para bateadores; velocidad de lanzamiento, control, movimiento y resistencia para lanzadores. Los futuros atributos de robo, disciplina y brazo siguen pendientes de implementación funcional.
