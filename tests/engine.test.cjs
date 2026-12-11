@@ -582,6 +582,7 @@ test("partido administrado: fly de sacrificio anota desde tercera y suma un solo
  assert.equal(result.runs,1);
  assert.equal(session.halfState.bases[2],null);
  assert.equal(offense.playerStats[runner.id].R,1);
+ assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="sacrifice_fly"&&event.isBatter));
 });
 test("partido administrado: toque de sacrificio mueve de primera a segunda y registra un out",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
@@ -594,6 +595,7 @@ test("partido administrado: toque de sacrificio mueve de primera a segunda y reg
  assert.equal(result.outs,1);
  assert.equal(session.halfState.bases[0],null);
  assert.equal(session.halfState.bases[1].id,runner.id);
+ assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="sacrifice_bunt"&&event.isBatter));
 });
 test("partido administrado: toque de sacrificio con bases llenas anota desde tercera y mueve los otros corredores",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
