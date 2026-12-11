@@ -567,6 +567,7 @@ test("partido administrado: tercer out al intentar anotar desde primera en un do
  assert.equal(session.halfState.bases[1],null);
  assert.equal(offense.playerStats[runner.id].R,0);
  assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],1);
+ assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="out_at_home"&&event.runnerId===runner.id&&!event.isBatter));
 });
 
 test("partido administrado: fly de sacrificio anota desde tercera y suma un solo out",()=>{
