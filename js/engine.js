@@ -357,10 +357,10 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(outcome==="2B"&&target.track)stat(offense,batter.id,"2B");
    if(outcome==="3B"&&target.track)stat(offense,batter.id,"3B");
    if(outcome==="HR"){
-    for(let i=0;i<3;i++){const runner=bases[i];if(runner){score(runner,batter);tracePath(runner,i+1,Array.from({length:4-i},(_,j)=>i+2+j),true);}}
+    for(let i=0;i<3;i++){const runner=bases[i];if(runner){score(runner,batter);tracePath(runner,i+1,Array.from({length:3-i},(_,j)=>i+2+j),true);}}
     score(batter,batter,true);tracePath(batter,0,[1,2,3,4],true);bases[0]=bases[1]=bases[2]=null;
    }else if(outcome==="3B"){
-    for(let i=0;i<3;i++){const runner=bases[i];if(runner){score(runner,batter);tracePath(runner,i+1,[4],true);}}
+    for(let i=0;i<3;i++){const runner=bases[i];if(runner){score(runner,batter);tracePath(runner,i+1,Array.from({length:3-i},(_,j)=>i+2+j),true);}}
     tracePath(batter,0,[1,2,3],false);bases[0]=null;bases[1]=null;bases[2]=batter;
    }else if(outcome==="2B"){
     const runnerFirst=bases[0],runnerSecond=bases[1],runnerThird=bases[2];
