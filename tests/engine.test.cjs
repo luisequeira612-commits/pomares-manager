@@ -1046,7 +1046,7 @@ test("el entrenamiento del club no altera la progresión de las otras franquicia
   assert.equal(average(comparison),average(club),"las demás franquicias no reciben el bonus del club controlado");
  }
 });
-test("los niveles del campo de entrenamiento ofrecen progresión gradual y ordenada",()=>{
+test("los niveles del campo de entrenamiento ofrecen progresión gradual durante seis temporadas",()=>{
  const e=engine(),averages=[];
  for(let level=0;level<=5;level++){
   const s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
@@ -1055,11 +1055,12 @@ test("los niveles del campo de entrenamiento ofrecen progresión gradual y orden
    Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
   });
   s.economy.trainingLevel=level;
-  e.newSeason(s);
+  for(let season=0;season<6;season++)e.newSeason(s);
   averages.push(club.players.reduce((sum,p)=>sum+p.overall,0)/club.players.length);
+  assert.ok(club.players.every(p=>p.overall<=p.potential),"el entrenamiento no debe superar el potencial");
  }
  for(let level=1;level<averages.length;level++){
-  assert.ok(averages[level]>=averages[level-1],"un nivel superior no debe reducir el progreso promedio");
+  assert.ok(averages[level]>=averages[level-1],"un nivel superior no debe reducir el progreso promedio tras seis temporadas");
  }
  assert.ok(averages[5]>averages[0],"el nivel 5 debe superar al nivel 0 en el promedio del mismo roster");
 });
