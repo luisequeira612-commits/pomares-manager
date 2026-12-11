@@ -184,7 +184,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     bases[0]=runnerFirst;bases[1]=null;bases[2]=null;
     // Con dos outs, una apelación por salida anticipada puede ser el tercer out:
     // el corredor no llega a anotar porque la defensa completa la apelación.
-    const appealed=outs===2&&Math.random()<.05;
+    const appealed=Math.random()<.05;
     if(appealed){
      // La apelación es una jugada de tiempo: si el corredor ya cruzó home,
      // la carrera cuenta; si aún no lo había hecho, el tercer out la anula.
