@@ -403,3 +403,33 @@ La prueba de fichaje de academia se ajustó para comprobar la condición funcion
 - **Hall of Fame:** los managers retirados que alcancen méritos sobresalientes podrán ser inducidos; los criterios deben ser transparentes y basados en victorias/títulos, no solo en edad. Los registros de la partida empiezan en cero y crecen únicamente con temporadas simuladas.
 - **Prioridad de implementación:** modelo persistente y migración; registro exacto de W/L y campeonatos; evaluación infrecuente de despidos y reemplazos; retiro/regens; líderes históricos y Salón de la Fama; interfaz y pruebas multitemporada.
 - El sistema de managers es independiente del mercado de jugadores: despedir o contratar un manager no abre ni amplía la ventana de fichajes de jugadores.
+
+## Propuestas adicionales aprobadas y descartadas — 2026-12-11
+
+**Aprobadas para el plan, todavía no implementadas:**
+1. Estrategias de juego: enfoques agresivo, equilibrado y conservador con efectos verificables en las decisiones de partido.
+2. Rotación de lanzadores: gestión de abridores, relevistas, cerrador y descanso/fatiga.
+3. Alineaciones y orden al bate: selección de titulares, suplentes y secuencia ofensiva.
+4. Lesiones: gravedad, riesgo, rehabilitación y recuperación.
+5. Premios individuales: MVP, mejor lanzador, novato del año, mejor bateador, guante de oro y otros reconocimientos con historial.
+6. Asistencia y popularidad: afluencia vinculada a resultados, rivalidades, estrellas, capacidad y precios.
+7. Ingresos adicionales: camisetas, comida, publicidad, patrocinios y acuerdos comerciales, en córdobas.
+8. Mejoras del estadio: instalaciones, iluminación, marcador, graderías y comodidad, con costos y beneficios.
+9. Expectativas de la directiva: objetivos por club y consecuencias deportivas/económicas de cumplirlos o incumplirlos.
+10. Rivalidades históricas: enfrentamientos y estadísticas acumuladas entre clubes.
+11. Récords históricos dinámicos: marcas de temporada y carrera para jugadores, equipos y managers, derivadas de eventos reales del simulador.
+12. Prensa y noticias: noticias generadas únicamente a partir de acontecimientos registrados en la partida.
+13. Juego de Estrellas: selección de los mejores jugadores y evento de exhibición con estadísticas separadas de la competición oficial.
+14. Retiro de números: posibilidad de retirar números de jugadores legendarios por club.
+15. Museo del equipo: archivo de leyendas, títulos, managers y temporadas memorables.
+16. Scouting avanzado: informes de prospectos con distintos niveles de precisión, sin revelar siempre el potencial exacto.
+
+**Descartadas por decisión del usuario:**
+- Roles y especialidades adicionales para jugadores.
+- Personalidad de jugadores con efectos en el vestuario.
+- Mentoría entre jugadores.
+- Equipos de desarrollo o reserva separados.
+
+**Sin decidir:** ninguna.
+
+**Regla de alcance:** estas decisiones autorizan incluir las propuestas aprobadas en el plan de diseño, no su implementación inmediata. No implementar ninguna sin aprobación explícita posterior y no reintroducir las propuestas descartadas salvo que el usuario cambie expresamente su decisión. Desarrollar los sistemas aprobados por etapas, con pruebas y documentación, sin agruparlos en un cambio masivo.
