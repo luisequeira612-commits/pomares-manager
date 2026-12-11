@@ -1196,7 +1196,7 @@ test("apelaciones: descarta colecciones de recorridos malformadas sin lanzar err
 test("apelaciones: créditos de fildeo y tag-up no prueban una base omitida",()=>{
  const e=engine();
  const play={
-  runnerPathEvents:[{runnerId:"r1",fromBase:1,expectedBases:[2],basesTouched:[2],missedBases:[]}],
+  runnerPathEvents:[{runnerId:"r1",fromBase:1,expectedBases:[2],basesTouched:[],missedBases:[]}],
   fieldingEvents:[{fielderId:"f1",cause:"putout",outNumber:1},{fielderId:"f2",cause:"assist",outNumber:1},{fielderId:"f3",cause:"error"}],
   tagUpEvents:[{runnerId:"r1",base:1,retouched:true,advancedTo:2}]
  };
