@@ -70,9 +70,9 @@ function selectPitcher(team,inning,lead,pitchingState){
  let next=null;
  if(inning>=9&&lead>0&&lead<=3){
   next=team.players.find(p=>p.position==="CP"&&team.bullpen?.includes(p.id));
- }else if((inning>=7||(inning>=6&&ps.pitches>=22))&&starter){
+ }else if((inning>=7||(inning>=6&&ps.pitches>=85))&&starter){
   next=team.players.find(p=>p.id===team.bullpen?.find(id=>team.players.find(x=>x.id===id)?.position==="RP"));
- }else if(inning>=8&&ps.pitches>=12&&current?.position==="RP"){
+ }else if(inning>=8&&ps.pitches>=30&&current?.position==="RP"){
   next=team.players.find(p=>p.id===team.bullpen?.find(id=>team.players.find(x=>x.id===id)?.position==="RP"&&!ps.used.includes(id)));
  }
  if(next&&next.id!==ps.pitcherId){
@@ -116,7 +116,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    }
   }
   const batter=batterAt(offense),bs=batter?.attributes||{},ps=pitcher?.attributes||{};
-  if(target.pitchingState?.[defense.id])target.pitchingState[defense.id].pitches+=4;
+  if(target.pitchingState?.[defense.id])target.pitchingState[defense.id].pitches+=3+Math.floor(Math.random()*4);
   if(target.track&&batter){stat(offense,batter.id,"PA");if(!target.appeared.has(batter.id)){target.appeared.add(batter.id);stat(offense,batter.id,"G");}}
   const contact=(bs.contact||60),power=(bs.power||60),control=(ps.control||60),velocity=(ps.velocity||60),movement=(ps.movement||60);
   const walk=clamp(.075+(65-control)*.0007,.035,.12);
