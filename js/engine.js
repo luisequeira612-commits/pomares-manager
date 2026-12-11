@@ -638,6 +638,25 @@ function changeGamePitcher(state,teamId,playerId){
  ps.saveCandidate=club.players.find(p=>p.id===playerId)?.position==="CP"&&s.inning>=9&&lead>0&&lead<=3?playerId:null;
  return true;
 }
+function changeGameBatter(state,teamId,playerId){
+ const s=state.gameSession;if(!s||s.result)throw new Error("No hay un partido activo");
+ const batting=s.half==="T"?s.awayId:s.homeId;
+ if(teamId!==state.userTeamId)throw new Error("Solo puedes gestionar tu propio equipo");
+ if(teamId!==batting)throw new Error("Tu equipo debe estar bateando para hacer un cambio de bateador");
+ const club=state.teams.find(t=>t.id===teamId),incoming=club?.players.find(p=>p.id===playerId);
+ if(!club||!incoming||incoming.role!=="position"||!club.bench.includes(playerId))throw new Error("El bateador debe estar disponible en la banca");
+ const lineup=club.lineup||[],slot=(club.battingCursor||0)%lineup.length,outgoingId=lineup[slot],outgoing=club.players.find(p=>p.id===outgoingId);
+ if(!outgoing||outgoingId===playerId)throw new Error("No se encontró un bateador sustituible");
+ const position=Object.entries(club.fielding||{}).find(([,id])=>id===outgoingId)?.[0];
+ if(!position)throw new Error("El jugador saliente no tiene una posición defensiva asignada");
+ const compatible=position==="LF"||position==="CF"||position==="RF"?incoming.position==="OF":incoming.position===position;
+ if(!compatible)throw new Error("El bateador debe poder cubrir la posición "+position);
+ if(Object.entries(club.fielding||{}).some(([pos,id])=>pos!==position&&id===playerId))throw new Error("El jugador ya ocupa otra posición defensiva");
+ club.lineup[slot]=playerId;club.fielding[position]=playerId;
+ club.bench=club.bench.filter(id=>id!==playerId);
+ club.removedPlayers=club.removedPlayers||[];club.removedPlayers.push(outgoingId);
+ return {incoming:incoming.name,outgoing:outgoing.name,slot:slot+1,position};
+}
 function changeGameDefender(state,teamId,position,playerId){
  const s=state.gameSession;if(!s||s.result)throw new Error("No hay un partido activo");
  const defending=s.half==="T"?s.homeId:s.awayId;
@@ -980,5 +999,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,facilityUpgrade,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,facilityUpgrade,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
