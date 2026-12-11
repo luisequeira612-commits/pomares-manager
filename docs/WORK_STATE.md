@@ -775,8 +775,8 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 ## Mercado de jugadores controlado por la IA — 2026-12-11
 
-- En el cierre de temporada, los clubes rivales pueden fichar prospectos disponibles en la agencia libre, con una probabilidad moderada ponderada por su posición final.
+- En el cierre de temporada, los clubes rivales pueden negociar traspasos entre sus jugadores de reserva, con una probabilidad moderada ponderada por su posición final.
 - La IA solo considera jugadores jóvenes de academia que mejoren claramente a un jugador de reserva de la misma función y posición. No desplaza titulares para realizar estos fichajes.
 - Cada club puede hacer como máximo un fichaje de esta capa por temporada; debe poder pagar el traspaso y conservar una reserva económica equivalente al menos al 50% del precio.
-- Los fichajes descuentan el presupuesto del club, actualizan el roster y sus listas de gestión, asignan contrato/salario, retiran al prospecto del mercado y registran historial financiero/noticia.
+- Los traspasos descuentan el presupuesto del comprador, compensan al vendedor, intercambian jugadores de la misma función y posición, actualizan estadísticas/listas de gestión y registran historial financiero/noticia.
 - El club del usuario queda excluido de las decisiones automáticas; sus fichajes siguen bajo control manual. Pendiente validar la nueva batería de pruebas en CI.
