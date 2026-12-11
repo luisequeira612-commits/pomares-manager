@@ -531,3 +531,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - La prueba compara el promedio del roster completo del club controlado con los seis niveles de campo de entrenamiento (0–5) durante seis temporadas consecutivas. La primera versión, basada en un único jugador, no produjo una diferencia observable entre nivel 0 y nivel 5 y falló correctamente; se amplió la muestra al roster completo para evitar que una sola secuencia oculte el efecto.
 - Verifica que ningún nivel superior reduzca el progreso promedio respecto al anterior, que el nivel 5 supere al nivel 0 y que ningún jugador exceda su potencial.
 - No modifica la fórmula de desarrollo; valida el escalado existente. CI pendiente.
+
+
+### Probabilidades de desarrollo con entrenamiento máximo — 2026-12-11
+- Se limitaron las probabilidades acumuladas de mejora juvenil: la posibilidad de +2 por atributo no supera 35 % y la de obtener alguna mejora no supera 95 % por temporada.
+- Esto evita que una tasa individual alta combinada con entrenamiento máximo convierta la mejora de todos los atributos en algo prácticamente automático. El entrenamiento conserva su ventaja relativa dentro de esos límites.
+- Se añadió una prueba determinista que comprueba que, incluso con nivel 5 y tasa individual 1.3, no todos los atributos de un jugador joven mejoran necesariamente en la misma temporada.
+- Pendiente validar la CI del motor y ambas actualizaciones documentales.
