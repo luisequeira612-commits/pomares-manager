@@ -223,3 +223,10 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El reintento de CI #523 terminó correctamente: el job `test` y `node --test` concluyeron `success`; el fallo previo de la comparación de nómina no se reprodujo.
 - Para evitar que la comparación entre nómina estándar y exigente dependa de temporadas con resultados deportivos distintos, la prueba de matriz ahora simula cada escenario con la misma secuencia pseudoaleatoria reiniciada. Así los resultados de los partidos y los ingresos variables quedan comparables, mientras que la nómina sigue siendo el factor modificado.
 - El helper de prueba restaura `Math.random` en un bloque `finally`; no cambia el motor ni el comportamiento del juego. La validación CI de este ajuste está pendiente.
+
+
+### Registro de rodados fildeados — 2026-12-11
+- Las jugadas que terminan en out por rodado ahora registran `ground_ball_fielded` en `defensiveActionEvents`, con fildeador, posición y secuencia local de la jugada. Se priorizan posiciones del cuadro (C, 1B, 2B, 3B, SS y P); si no hay un defensor elegible, se usa un defensor disponible.
+- La selección reutiliza el valor aleatorio ya empleado para determinar el resultado del bateador; no consume aleatoriedad adicional ni desplaza decisiones posteriores.
+- El evento documenta que un defensor fildeó el rodado, pero no pretende simular trayectoria, transferencia, tiro ni atribuciones completas de asistencia/putout. No habilita apelaciones.
+- Se amplió la prueba de clasificación de batazos para exigir un evento de rodado fildeado en outs por ground. Validación CI pendiente.
