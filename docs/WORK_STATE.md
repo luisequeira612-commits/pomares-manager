@@ -454,3 +454,11 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - Se actualizaron las pruebas de plantillas y progresión, incluyendo escenarios en los extremos 0 y 100.
 - La escala no convierte el OVR en sustituto de los atributos: el motor continúa consultando habilidades específicas como velocidad, contacto, poder, control y defensa.
 - CI pendiente; no se afirma validación local.
+
+
+### Hoja de ruta: atributos adicionales de jugadores — 2026-12-11
+- Se reservan para una fase posterior tres atributos nuevos, también en escala 0–100: `stealing` (habilidad específica para robar bases), `plateDiscipline` (disciplina/criterio en el plato) y `arm` (fuerza y eficacia del brazo defensivo).
+- `stealing` debe complementar `speed`, no duplicarla: velocidad representa capacidad física; robo debe influir en lectura del lanzador, salida, decisión y éxito al intentar avanzar.
+- `plateDiscipline` debe influir en decisiones de swing, boletos y ponches, sin garantizar resultados automáticos.
+- `arm` debe influir en tiros defensivos y control del avance de corredores, con aplicación según posición y tipo de jugada.
+- Por ahora es una decisión de diseño/documentación: no añadir estos campos a plantillas ni fórmulas hasta implementar y probar sus efectos en el motor.
