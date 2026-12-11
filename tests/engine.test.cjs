@@ -1026,6 +1026,26 @@ test("el entrenamiento máximo produce una ventaja acumulada sin saltarse el pot
  assert.ok(b.overall>a.overall,"seis temporadas de entrenamiento máximo deben producir una mejora acumulada");
  assert.ok(b.overall<=99);assert.ok(Object.values(b.attributes).every(v=>v<=99));
 });
+test("el entrenamiento del club no altera la progresión de las otras franquicias",()=>{
+ const e=engine(),normal=e.newState(),upgraded=JSON.parse(JSON.stringify(normal));
+ for(const s of [normal,upgraded]){
+  s.teams.forEach(club=>club.players.forEach(p=>{
+   p.age=20;p.retirementAge=99;p.potential=100;p.developmentRate=1.3;
+   Object.keys(p.attributes||{}).forEach(k=>p.attributes[k]=60);
+   p.overall=60;
+  }));
+ }
+ upgraded.economy.trainingLevel=5;
+ for(let season=0;season<6;season++){e.newSeason(normal);e.newSeason(upgraded);}
+ const userId=normal.userTeamId;
+ const average=club=>club.players.reduce((sum,p)=>sum+p.overall,0)/club.players.length;
+ const baseline=normal.teams.find(t=>t.id===userId),trained=upgraded.teams.find(t=>t.id===userId);
+ assert.ok(average(trained)>average(baseline),"el club con entrenamiento máximo debe progresar más");
+ for(const club of normal.teams.filter(t=>t.id!==userId)){
+  const comparison=upgraded.teams.find(t=>t.id===club.id);
+  assert.equal(average(comparison),average(club),"las demás franquicias no reciben el bonus del club controlado");
+ }
+});
 test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadísticas",()=>{
  const e=engine(),s=e.newState(),buyer=s.teams[0],listing=e.marketListings(s,100)[0],seller=s.teams.find(t=>t.id===listing.teamId);
  assert.ok(listing);assert.ok(listing.price>0);
