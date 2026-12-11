@@ -1108,20 +1108,22 @@ test("apelación por base omitida: valida entradas y outs sin modificar la jugad
 });
 
 
-test("apelación defensiva: exige defensor, pelota controlada y toque de la base omitida",()=>{
+test("apelación defensiva: exige evidencia ordenada de control y toque por el mismo defensor",()=>{
  const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
- const action={type:"touch_missed_base",fielderId:"f1",runnerId:"r1",base:2,ballControlled:true,baseTouched:true};
- assert.equal(JSON.stringify(e.validateBaseAppealAction(play,action,["f1","f2"],1)),JSON.stringify({valid:true,reason:null,thirdOut:false,runnerId:"r1",base:2,fielderId:"f1"}));
- assert.equal(e.validateBaseAppealAction(play,action,["other"],1).reason,"fielder_not_on_defense");
- assert.equal(e.validateBaseAppealAction(play,{...action,ballControlled:false},["f1"],1).reason,"ball_not_controlled");
- assert.equal(e.validateBaseAppealAction(play,{...action,baseTouched:false},["f1"],1).reason,"base_not_touched");
+ const action={type:"touch_missed_base",runnerId:"r1",ballControl:{fielderId:"f1",sequence:4},baseTouch:{fielderId:"f1",base:2,sequence:5}};
+ assert.equal(JSON.stringify(e.validateBaseAppealAction(play,action,["f1","f2"],1)),JSON.stringify({valid:true,reason:null,thirdOut:false,runnerId:"r1",base:2,fielderId:"f1",controlSequence:4,touchSequence:5}));
+ assert.equal(e.validateBaseAppealAction(play,action,["other"]).reason,"fielder_not_on_defense");
+ assert.equal(e.validateBaseAppealAction(play,{...action,ballControl:{...action.ballControl,sequence:6}},["f1"],1).reason,"ball_controlled_after_base_touch");
+ assert.equal(e.validateBaseAppealAction(play,{...action,baseTouch:{...action.baseTouch,fielderId:"f2"}},["f1","f2"],1).reason,"different_fielders");
+ assert.equal(e.validateBaseAppealAction(play,{...action,baseTouch:{...action.baseTouch,sequence:-1}},["f1"],1).reason,"invalid_action_sequence");
+ assert.equal(e.validateBaseAppealAction(play,{...action,baseTouch:null},["f1"],1).reason,"missing_action_evidence");
  assert.equal(e.validateBaseAppealAction(play,{...action,type:"ordinary_putout"},["f1"],1).reason,"invalid_appeal_action_type");
 });
 test("apelación defensiva: no acepta base tocada ni base que no fue omitida",()=>{
  const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
- const action={type:"touch_missed_base",fielderId:"f1",runnerId:"r1",base:3,ballControlled:true,baseTouched:true};
+ const action={type:"touch_missed_base",runnerId:"r1",ballControl:{fielderId:"f1",sequence:4},baseTouch:{fielderId:"f1",base:3,sequence:5}};
  assert.equal(e.validateBaseAppealAction(play,action,["f1"],1).reason,"base_was_touched");
- assert.equal(e.validateBaseAppealAction(play,{...action,base:1},["f1"],1).reason,"base_not_required");
+ assert.equal(e.validateBaseAppealAction(play,{...action,baseTouch:{...action.baseTouch,base:1}},["f1"],1).reason,"base_not_required");
  assert.equal(e.validateBaseAppealAction(null,action,["f1"],1).reason,"runner_not_in_play");
 });
 test("apelación defensiva: conserva la jugada y reconoce el tercer out sin aplicarlo",()=>{
