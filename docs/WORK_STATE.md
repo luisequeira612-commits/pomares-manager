@@ -754,5 +754,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las ampliaciones existentes suman 1,000 plazas por nivel sobre la capacidad base del estadio del club del usuario, respetando el mínimo de 5,000 y el máximo de cinco niveles. En el caso de Bóer/Dantos, el estadio compartido refleja el aforo ampliado en ambos clubes.
 - Las partidas v2 existentes se migran al catálogo canónico al cargarse; se conserva el nivel de ampliación y se reconstruye la referencia compartida de Bóer/Dantos.
 - La interfaz de finanzas muestra nombre y capacidad del estadio del club, con separador de miles y la unidad «espectadores». El panel del partido muestra lo mismo para el estadio anfitrión, también si el usuario juega de visitante.
-- No se incorpora Jaguar Stadium de la UAM. No se altera el calendario ni la estructura de equipos.
+- El catálogo contiene únicamente los 19 recintos solicitados. No se altera el calendario ni la estructura de equipos.
 - Pruebas añadidas: asociación exacta de los 20 clubes, 19 IDs únicos, aforos exactos, referencia compartida Bóer/Dantos, ampliación sobre base de 15,000, migración de partidas antiguas y ausencia de Jaguar Stadium. CI de esta revisión pendiente.
