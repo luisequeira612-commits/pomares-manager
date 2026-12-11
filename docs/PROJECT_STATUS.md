@@ -145,3 +145,9 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - GitHub Actions #456: éxito sobre `5b3008a`; 94/94 pruebas aprobadas.
 - La PR #1 permanece abierta como borrador. No se ha fusionado.
 - Las apelaciones aún no pueden ejecutarse en partidos: el motor no detecta omisiones reales de bases, por lo que la interfaz no debe ofrecer una apelación ficticia.
+
+
+### Corrección de prueba cross-realm — 2026-12-11
+- CI #460 llegó a 93/94: falló una comparación estricta de `missedBases` entre el contexto VM y Node, aunque ambos mostraban `[]`.
+- El test se ajustó a comparación JSON en el commit `0e703fb`; no se modificó el motor. CI de esta corrección pendiente.
+- Las apelaciones siguen sin estar habilitadas: el simulador aún no produce omisiones reales verificadas.
