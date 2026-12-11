@@ -61,7 +61,26 @@ function newState(){
 
 const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
 function emptyCareerStats(){return Object.fromEntries(STAT_KEYS.map(k=>[k,0]));}
-function careerReady(player){player.careerStats=player.careerStats||emptyCareerStats();player.seasonHistory=Array.isArray(player.seasonHistory)?player.seasonHistory:[];player.retirementAge=player.retirementAge||36+(String(player.id).split("").reduce((n,c)=>n+c.charCodeAt(0),0)%4);return player;}
+function stableRoll(text){let h=2166136261;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
+function careerReady(player){player.careerStats=player.careerStats||emptyCareerStats();player.seasonHistory=Array.isArray(player.seasonHistory)?player.seasonHistory:[];player.retirementAge=player.retirementAge||36+(String(player.id).split("").reduce((n,c)=>n+c.charCodeAt(0),0)%4);player.potential=Math.max(Number(player.overall)||20,Math.min(99,Number(player.potential)||Number(player.overall)||60));player.developmentRate=Number.isFinite(player.developmentRate)?clamp(player.developmentRate,.7,1.3):.8+stableRoll(player.id+":development")*.5;return player;}
+function developPlayer(player,season){
+ const age=Number(player.age)||18,attrs=player.attributes||{},keys=Object.keys(attrs);
+ if(!keys.length)return;
+ const before=Number(player.overall)||Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length);
+ const potential=Number(player.potential)||before,rate=Number(player.developmentRate)||1;
+ keys.forEach(key=>{
+  const value=Number(attrs[key])||20,roll=stableRoll(player.id+":"+season+":"+key);
+  let change=0;
+  if(age<=23&&before<potential){const gap=potential-before;change=roll<.18*rate?2:roll<.72*rate?1:0;if(gap<=2)change=Math.min(change,1);}
+  else if(age<=26&&before<potential){change=roll<.12*rate?1:0;}
+  else if(age>=35){change=roll<.72?-(age>=37?2:1):0;}
+  else if(age>=31){change=roll<.42? -1:0;}
+  else if(age>=27){change=roll<.12?1:roll>.9?-1:0;}
+  const cap=age<=26?Math.min(99,potential+8):99;
+  attrs[key]=clamp(value+change,20,cap);
+ });
+ player.overall=Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length);
+}
 function newSeason(state){
  if(!state||!Array.isArray(state.teams)||state.teams.length!==20)throw new Error("Partida inválida");
  if(state.gameSession&&!state.gameSession.result)throw new Error("Termina el partido en curso antes de iniciar otra temporada");
@@ -85,10 +104,7 @@ function newSeason(state){
     players.push(replacement);
    }else{
     player.status="active";
-    const attrs=player.attributes||{};
-    if(player.age<=25){for(const key of Object.keys(attrs))attrs[key]=Math.min(99,attrs[key]+(player.potential>player.overall?1:0));}
-    else if(player.age>=32){for(const key of Object.keys(attrs))attrs[key]=Math.max(20,attrs[key]-(player.age>=35?2:1));}
-    player.overall=Math.round(Object.values(attrs).reduce((sum,value)=>sum+value,0)/Math.max(1,Object.keys(attrs).length));
+    developPlayer(player,nextSeason);
     players.push(player);
    }
   });
