@@ -1159,6 +1159,22 @@ test("un potencial de 99–100 es extraordinariamente raro",()=>{
  const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
  assert.ok(prospects.every(p=>p.potential>=99&&p.potential<=100));
 });
+
+test("un nivel superior de academia aumenta las probabilidades de potencial excepcional",()=>{
+ const generate=(level,roll)=>{
+  const e=engine(),s=e.newState();s.economy.academyLevel=level;
+  const original=Math.random;Math.random=()=>roll;
+  try{e.newSeason(s);}finally{Math.random=original;}
+  return s.freeAgents.filter(p=>p.bornAs==="academy");
+ };
+ const normalLevel=generate(1,.02),maxLevel=generate(5,.02);
+ assert.ok(normalLevel.every(p=>p.potential>=80&&p.potential<=89));
+ assert.ok(maxLevel.every(p=>p.potential>=90&&p.potential<=98));
+ const lowAcademyLegendaryRoll=generate(1,.0025),maxAcademyLegendaryRoll=generate(5,.0025);
+ assert.ok(lowAcademyLegendaryRoll.every(p=>p.potential>=90&&p.potential<=98));
+ assert.ok(maxAcademyLegendaryRoll.every(p=>p.potential>=99&&p.potential<=100));
+});
+
 test("la academia asciende al mejor prospecto compatible para cubrir un retiro",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  s.economy.academyLevel=2;
