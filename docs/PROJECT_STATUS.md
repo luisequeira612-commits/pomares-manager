@@ -129,3 +129,8 @@ No presentar estadísticas como definitivas si no derivan de eventos del partido
 - El buscador de candidatos rechaza colecciones de recorridos ausentes, no iterables o con elementos de tipo incorrecto sin provocar una excepción.
 - Se añadió cobertura automatizada para entradas malformadas. No cambia el resultado de los partidos ni genera omisiones ficticias.
 - La acción defensiva y las omisiones reales continúan pendientes; CI de esta revisión pendiente.
+
+### Normalización de recorrido para apelaciones — 2026-12-11
+- La traza de recorrido separa las bases apelables (1.ª, 2.ª y 3.ª) del cruce de home. El estado `scored` conserva si el corredor anotó.
+- Se ajustaron las pruebas de corredores que anotan y las rutas de robo para usar el mismo contrato de datos.
+- No se generan omisiones ni se habilitan apelaciones todavía; CI pendiente de esta revisión.
