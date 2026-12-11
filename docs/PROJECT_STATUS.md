@@ -374,3 +374,7 @@ Se añadió una prueba para los seis niveles de campo de entrenamiento. En un es
 - Verifica que todos mantienen potencial válido, igual o superior al OVR y nunca mayor de 100.
 - Es una prueba de producción acumulada; no altera las probabilidades de talento ni el motor.
 - CI pendiente.
+
+
+### Identidad persistente de prospectos de academia — 2026-12-11
+Se reforzó la prueba de producción multitemporada para exigir IDs únicos y confirmar que todos los prospectos anteriores continúen disponibles tras cada nueva temporada. La prueba original de producción sostenida pasó en CI #628–#630; esta ampliación queda pendiente de CI.
