@@ -1594,7 +1594,7 @@ function priorPlayerReputation(player){
  }else{
   const average=Number(prior.average)||0,hr=Number(prior.homeRuns)||0,hits=Number(prior.hits)||0;
   if(seasons>=6&&games>=150&&((average>=.300&&hits>=180)||hr>=48))return {tier:"legend",label:"Leyenda de circuitos anteriores",score:4};
-  if(seasons>=4&&games>=85&&((average>=.275&&hits>=100)||hr>=25||Number(records.singleSeasonHomeRuns)>=14))return {tier:"standout",label:"Bateador destacado",score:3};
+  if(seasons>=4&&games>=85&&((average>=.275&&hits>=100)||hr>=25||Number(records.singleSeasonHomeRuns)>=5))return {tier:"standout",label:"Bateador destacado",score:3};
   if(seasons>=3&&games>=60)return {tier:"veteran",label:"Bateador veterano",score:2};
  }
  return {tier:"experienced",label:"Experiencia en otros circuitos",score:1};
