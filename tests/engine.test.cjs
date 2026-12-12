@@ -2684,3 +2684,17 @@ test("antecedentes ficticios: títulos previos de managers son limitados y balan
  const titleCount=s.teams.filter(club=>club.currentManager.priorCareer.titles>0).length;
  assert.ok(titleCount<=8,"los títulos previos no deben ser habituales entre los managers iniciales");
 });
+
+test("antecedentes ficticios: reputación de jugadores tiene una distribución equilibrada",()=>{
+ const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
+ const counts={legend:0,standout:0,veteran:0,experienced:0,newcomer:0};
+ for(const player of players){
+  const reputation=e.priorPlayerReputation(player);
+  counts[reputation.tier]=(counts[reputation.tier]||0)+1;
+  const altered=e.priorPlayerReputation({...player,overall:1,potential:100});
+  assert.equal(altered.tier,reputation.tier,"la reputación previa no debe depender del OVR ni del potencial");
+ }
+ assert.ok(counts.legend<=Math.ceil(players.length*.15),"las leyendas deben ser excepcionales");
+ assert.ok(counts.standout<=Math.ceil(players.length*.45),"los destacados no deben dominar las plantillas");
+ assert.ok(counts.veteran>0&&counts.newcomer>0,"deben existir veteranos y jugadores sin trayectoria previa");
+});
