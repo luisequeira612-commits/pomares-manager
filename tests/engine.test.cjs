@@ -2090,10 +2090,12 @@ test("el partido administrado avanza un lanzamiento y registra un boleto tras cu
  assert.deepEqual(JSON.parse(JSON.stringify(session.lastPitchEvent)),{type:"BALL",balls:1,strikes:0,batterId,pitcherId});
  assert.equal(session.gameBatting[batterId],undefined);
  assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],1);
+ assert.equal(session.pitchingState[home.id].ballsByPitcher[pitcherId],1);
  e.advanceGameSession(s,{pitchByPitch:true});e.advanceGameSession(s,{pitchByPitch:true});e.advanceGameSession(s,{pitchByPitch:true});
  assert.equal(session.lastPlay.outcome,"BB");
  assert.equal(session.gameBatting[batterId].BB,1);
  assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],4);
+ assert.equal(session.pitchingState[home.id].ballsByPitcher[pitcherId],4);
  assert.equal(session.pendingAtBat,null);
 });
 test("dos fouls con dos strikes no producen el tercer strike",()=>{
@@ -2855,6 +2857,8 @@ test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alt
  assert.match(source,/renderGamecast\(\);/);
  assert.match(source,/half\.bases/);
  assert.match(source,/gameBatting/);
+ assert.match(source,/lastPlay\?\.batterId/);
+ assert.match(source,/ballsThrown/);
 });
 test("Gamecast: el motor acumula errores defensivos por equipo durante el partido",()=>{
  const source=fs.readFileSync("js/engine.js","utf8");
