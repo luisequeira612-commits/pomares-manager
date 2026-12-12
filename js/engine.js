@@ -1046,7 +1046,7 @@ function finishSession(state,s){
  const winner=hr>ar?h:a,loser=hr>ar?a:h;
  applyPitchingWorkload([h,a],s.pitchingState);
  winner.wins++;loser.losses++;
- recordManagerGame(state,h,a,winner);
+ if(s.track)recordManagerGame(state,h,a,winner);
  if(s.track){
   awardPitchingDecisions(winner,loser,s.pitchingState,s.decisionState,true);
   h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);
