@@ -607,3 +607,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Sustituciones defensivas por lesión: cambio automático a un suplente compatible con mejor defensa disponible, conservando el turno de bateo; sin suplente, el jugador lesionado se retira de la asignación. Prueba añadida; se corrigió una expectativa demasiado específica sobre si el lanzamiento de relevo sería bola o strike. Nueva CI pendiente.
 
 - Relevo automático por lesión: los turnos pendientes cambian a un lanzador sano y mantienen el conteo de bolas/strikes; no se cargan lanzamientos al pitcher lesionado. Prueba añadida; CI pendiente.
+
+- Persistencia de lesiones durante partidos: prueba añadida para guardar/cargar el turno pendiente y comprobar que un lanzador lesionado sea sustituido correctamente al reanudar. CI pendiente.
