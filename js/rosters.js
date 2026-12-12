@@ -84,7 +84,7 @@ function ratingDistribution(players){
 function validateRatings(teams){
  const players=teams.flatMap(t=>t.players||[]),distribution=ratingDistribution(players),counts=Object.fromEntries(distribution.map(x=>[x.range,x.count]));
  const teamReports=teams.map(team=>{
-  const players=team.players||[],starters=players.filter((p,i)=>starterSlots.includes(i));
+  const players=team.players||[],lineup=(team.lineup||[]).map(id=>players.find(p=>p.id===id)).filter(Boolean),rotation=(team.rotation||[]).map(id=>players.find(p=>p.id===id)).filter(Boolean),closer=players.find(p=>p.position==="CP"),starters=[...lineup,...rotation,...(closer?[closer]:[])];
   const average=starters.reduce((sum,p)=>sum+p.overall,0)/(starters.length||1);
   return {team:team.name,average:Number(average.toFixed(2)),high85:players.filter(p=>p.overall>=85).length,starters:starters.length};
  });
