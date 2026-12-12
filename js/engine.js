@@ -240,8 +240,13 @@ function aiPlayerSaleTerms(club,player){
 function aiPlayerOfferDecision(club,player,offer){
  const terms=aiPlayerSaleTerms(club,player),overall=Number(player.overall)||0,potential=Number(player.potential)||overall,age=Number(player.age)||25,contract=Math.max(0,Number(player.contractYears)||0);
  const important=overall>=78||(age<=25&&potential>=82&&overall>=65)||(contract>=4&&overall>=70);
- const minimumOffer=Math.round(terms.askingPrice*(important?1.22:1));
- return {accepted:!terms.protected&&Number(offer)>=minimumOffer,important,minimumOffer,askingPrice:terms.askingPrice};
+ const hasDepthData=Array.isArray(club.bench)||Array.isArray(club.bullpen);
+ const reserveIds=[...(club.bench||[]),...(club.bullpen||[])];
+ const sameRoleDepth=hasDepthData?new Set(reserveIds).size?reserveIds.filter(id=>club.players?.some(p=>p.id===id&&p.role===player.role&&p.position===player.position)).length:0:0;
+ const scarcity=hasDepthData&&sameRoleDepth<=1;
+ const premium=(important?0.22:0)+(scarcity?0.15:0);
+ const minimumOffer=Math.round(terms.askingPrice*(1+premium));
+ return {accepted:!terms.protected&&Number(offer)>=minimumOffer,important,scarcity,minimumOffer,askingPrice:terms.askingPrice};
 }
 function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set();
