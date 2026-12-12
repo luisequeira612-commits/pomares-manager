@@ -846,6 +846,25 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
  if(!owner)return null;
  const injury=injurePlayer(owner,candidate.id,severity,reason);
  const record={...injury,teamId:owner.id,teamName:owner.name,reason};
+ if(reason==="lesión durante una jugada defensiva"){
+  const fieldingEntry=Object.entries(owner.fielding||{}).find(([,id])=>id===candidate.id);
+  if(fieldingEntry){
+   const [position]=fieldingEntry;
+   const compatible=p=>p&&p.role==="position"&&playerAvailable(p)&&(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position);
+   const replacement=(owner.bench||[]).map(id=>owner.players.find(p=>p.id===id)).filter(compatible).sort((a,b)=>(b.attributes?.defense||0)-(a.attributes?.defense||0))[0];
+   if(replacement){
+    owner.fielding[position]=replacement.id;
+    const slot=owner.lineup.indexOf(candidate.id);
+    if(slot>=0)owner.lineup[slot]=replacement.id;
+    owner.bench=owner.bench.filter(id=>id!==replacement.id);
+    owner.removedPlayers=owner.removedPlayers||[];owner.removedPlayers.push(candidate.id);
+    record.replacementPlayerId=replacement.id;record.replacementPlayerName=replacement.name;record.replacedPosition=position;
+   }else{
+    delete owner.fielding[position];
+    owner.removedPlayers=owner.removedPlayers||[];owner.removedPlayers.push(candidate.id);
+   }
+  }
+ }
  if(reason==="molestia al correr las bases"&&Array.isArray(event.bases)){
   const baseIndex=event.bases.findIndex(runner=>runner?.id===candidate.id);
   if(baseIndex>=0){
