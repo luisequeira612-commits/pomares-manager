@@ -1,3 +1,11 @@
+## Rediseño UX/UI — 2026-12-12
+- Rama de trabajo: `feat/manager-ui-redesign`, separada de la PR #1.
+- Se añadió navegación responsive con sidebar en escritorio, menú inferior en móvil y menú lateral móvil.
+- Se separaron las vistas de inicio, plantilla, finanzas, mercado, liga y noticias reutilizando los nodos e IDs existentes.
+- Dashboard prioriza franquicia, próximo partido, presupuesto resumido, estado de plantilla y noticias recientes.
+- La capa de rediseño no modifica el motor de partidos ni el esquema de guardado.
+- CI y validación real en Android pendientes. La publicación principal no se cambia hasta revisión y aprobación.
+
 # Estado del proyecto — Pomares Manager
 
 Última actualización: 2026-12-11
