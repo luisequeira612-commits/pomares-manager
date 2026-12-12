@@ -1372,7 +1372,8 @@ test("partido administrado: tercer out al intentar anotar desde primera en un do
  batter.overall=99;batter.attributes.contact=99;batter.attributes.power=99;
  session.halfState={outs:2,bases:[runner,null,null],unearnedRunners:[]};
  const pitcherId=session.pitchingState[g.home].pitcherId;
- const original=Math.random;let values=[.99,.39,.1,.01];Math.random=()=>values.shift()??.99;
+ session.pendingAtBat={batterId:offense.lineup[0],pitcherId,outcome:"2B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ const original=Math.random;let values=[.99,.39,.01];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.halfCompleted,true);
  assert.equal(result.battersProcessed,1);
