@@ -868,3 +868,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Ajuste de aserciones de noticias: el caso de sustitución defensiva natural comprueba «Fue sustituido por», mientras que el escenario de suplente no natural comprueba «cubierto de emergencia por». La implementación generaba correctamente ambos mensajes; una aserción había quedado asociada al escenario equivocado. CI de corrección pendiente.
 
 - Integridad estadística en sustitución defensiva: la prueba de lesión de un defensor ahora conserva y compara OVR, estadísticas individuales y presencia del jugador en el roster antes/después de la sustitución. La lesión y el cambio de posición no deben borrar ni modificar su historial. CI pendiente.
+
+- Sustituciones defensivas encadenadas: se añade una prueba que provoca dos lesiones defensivas consecutivas en una misma franquicia y verifica que cada baja recibe un suplente distinto, ambos salen de la banca, los dos lesionados conservan sus lesiones y no se duplican asignaciones en el campo. CI pendiente.
