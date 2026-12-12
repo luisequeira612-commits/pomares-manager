@@ -201,11 +201,6 @@ function renderGamecast(){
  $("gc-count-text").textContent=balls+"–"+strikes+"–"+outs;
  const venue=home.stadium||{};$("gc-venue").textContent=(venue.name||("Estadio de "+home.name))+" · "+(venue.city||"Nicaragua")+" · Asistencia "+(Number(s.attendance)||0).toLocaleString("es-NI");
  updateGamecastPlayFlash(s);
- const sessions=Array.isArray(state.roundSessions)?state.roundSessions:[];
- const otherGames=sessions.filter(item=>item&&(item.homeId!==s.homeId||item.awayId!==s.awayId));
- $("gc-round-progress").textContent=sessions.filter(item=>item?.result).length+" / "+sessions.length+" FINALES";
- const otherScores=$("gc-other-scores");
- if(otherScores)otherScores.innerHTML=otherGames.map(item=>{const h=team(item.homeId),a=team(item.awayId);if(!h||!a)return "";return '<article class="gc-other-game"><small>'+(item.result?"FINAL":"ENT "+item.inning+" · "+(item.half==="T"?"ALTA":"BAJA"))+'</small><b>'+gamecastTeamAbbr(a)+' <strong>'+(item.result?item.result.awayRuns:item.awayRuns)+'</strong></b><b>'+gamecastTeamAbbr(h)+' <strong>'+(item.result?item.result.homeRuns:item.homeRuns)+'</strong></b></article>';}).join("")||'<p class="gc-no-games">Los demás resultados aparecerán aquí.</p>';
 }
 function roundHasStarted(){const sessions=[...(state.roundSessions||[]),...(state.gameSession?[state.gameSession]:[])];return sessions.some(item=>item.inning!==1||item.half!=="T"||item.lastPlay||Number(item.homeRuns)||Number(item.awayRuns)||Object.values(item.pitchingState||{}).some(ps=>Number(ps.pitches)>0||Object.values(ps.pitchesByPitcher||{}).some(Number)));}
 function setGamecastMode(active){gamecastMode=!!active;document.body.classList.toggle("gamecast-mode",gamecastMode);const screen=$("gamecast-screen");if(screen)screen.setAttribute("aria-hidden",gamecastMode?"false":"true");}
