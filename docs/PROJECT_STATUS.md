@@ -713,3 +713,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las fichas distinguen expresamente antecedentes anteriores y estadísticas oficiales de Pomares Manager. La experiencia externa no modifica las habilidades deportivas ni los resultados de los equipos.
 - El Salón de la Fama oficial y el palmarés de la partida permanecen vacíos al iniciar; solo se llenan con logros obtenidos dentro de esa partida.
 - Pruebas añadidas para los 500 jugadores, separación de estadísticas oficiales y antecedentes de managers; CI pendiente.
+
+- La pantalla de récords incluye una tabla separada de marcas ficticias de circuitos anteriores (top 3 por categoría de bateo/lanzamiento); nunca se incorpora al libro de récords oficiales ni al palmarés.
