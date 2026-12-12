@@ -47,3 +47,27 @@
 .news-tools{display:grid;grid-template-columns:1fr;gap:6px;margin:12px 0}.news-tools label{font-size:12px;color:var(--muted)}.news-tools select,.news-tools input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0e1b14;color:var(--text);font:inherit}.press-feed{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px}.press-item{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1c14}.press-item p{margin:8px 0;line-height:1.5}.press-item small{color:var(--muted)}.press-category{display:inline-block;padding:3px 8px;border:1px solid #45634f;border-radius:20px;color:var(--lime);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.press-empty{padding:14px;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
 
 .press-headlines{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.press-headline{display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#102017}.press-headline span{font-size:10px;letter-spacing:.06em;color:var(--lime);font-weight:700}.press-headline b{font-size:14px;line-height:1.3}.press-headline strong{font-size:20px;font-variant-numeric:tabular-nums}.press-headline small{font-size:11px;color:var(--muted);line-height:1.35}.press-latest{grid-column:1/-1}.press-latest b{font-weight:600;font-size:13px}
+
+
+/* Ficha del jugador más compacta para reducir scroll en móvil */
+.profile-dialog {
+ width:min(620px,calc(100% - 18px));
+ max-height:min(88dvh,760px);
+ padding:13px;
+ border-radius:13px;
+}
+.profile-close { min-height:36px; padding:8px 11px; }
+.profile-dialog h2 { font-size:21px; margin:2px 0 4px; }
+.profile-dialog h3 { font-size:14px; margin:13px 0 7px; }
+.profile-dialog p { margin-top:5px; margin-bottom:7px; }
+.profile-grid { gap:5px; }
+.profile-grid>div { padding:7px 4px; border-radius:8px; }
+.profile-grid b { font-size:16px; }
+.profile-grid small { font-size:9px; line-height:1.2; }
+@media(max-width:480px) {
+ .profile-dialog { width:calc(100% - 14px); max-height:90dvh; padding:10px; }
+ .profile-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+ .profile-grid>div { padding:6px 3px; }
+ .profile-grid b { font-size:15px; }
+ .profile-dialog h3 { margin:11px 0 6px; }
+}
