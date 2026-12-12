@@ -860,8 +860,10 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
     owner.removedPlayers=owner.removedPlayers||[];owner.removedPlayers.push(candidate.id);
     record.replacementPlayerId=replacement.id;record.replacementPlayerName=replacement.name;record.replacedPosition=position;
    }else{
-    delete owner.fielding[position];
-    owner.removedPlayers=owner.removedPlayers||[];owner.removedPlayers.push(candidate.id);
+    // Sin un suplente compatible, conserva la asignación defensiva para no dejar un hueco.
+    // El jugador sigue marcado como lesionado y no podrá volver a ser elegido al bate.
+    record.replacementUnavailable=true;
+    record.replacedPosition=position;
    }
   }
  }
