@@ -3057,7 +3057,7 @@ test("Gamecast: elimina los resultados de otros partidos de la transmisión comp
  assert.ok(html.includes("id=\"simulate-to-final\""));
  assert.doesNotMatch(html,/gc-other-games|gc-other-scores|gc-round-progress/);
  assert.doesNotMatch(ui,/gc-other-scores|gc-round-progress|gc-other-game/);
- assert.match(ui,/\$\("simulate-to-final"\)\.addEventListener\("click"/);
+ assert.match(ui,/\$\("simulate-to-final"\)\?\.addEventListener\("click"/);
 });
 
 
