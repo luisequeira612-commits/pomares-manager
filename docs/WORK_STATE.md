@@ -842,3 +842,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Octava etapa de lesiones: si el lanzador que tiene un turno pendiente se lesiona, el siguiente lanzamiento lo realiza un relevista sano. El motor actualiza el pitcher del turno, vuelve a calcular la secuencia de lanzamientos conservando bolas y strikes, y evita acreditar lanzamientos al pitcher lesionado. Prueba automatizada añadida; CI pendiente.
 
 - Novena etapa de lesiones: prueba de integración para guardar y reanudar una jornada con un lanzador lesionado y un turno pendiente. Verifica persistencia de lesión, reconexión de `gameSession` con su objeto dentro de `roundSessions`, relevo sano tras cargar y continuidad del conteo. CI pendiente.
+
+- Décima etapa de lesiones: prueba de integración sobre las diez sesiones simultáneas. Se lesiona el lanzador de un partido distinto al del usuario, se guarda y carga la jornada completa y se comprueba que el relevo ocurra solo en la sesión afectada, sin perder las otras nueve ni duplicar enfrentamientos. CI pendiente.
