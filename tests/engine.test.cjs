@@ -15,6 +15,29 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("managers: el Salón de la Fama exige méritos de campeonato o una carrera histórica",()=>{
+ const e=engine(),s=e.newState(),a=s.teams[0].currentManager,b=s.teams[1].currentManager,c=s.teams[2].currentManager;
+ a.career={games:200,wins:100,losses:100,championships:3};
+ b.career={games:700,wins:400,losses:300,championships:0};
+ c.career={games:599,wins:350,losses:249,championships:2};
+ const inducted=e.managerHallOfFame(s);
+ assert.ok(inducted.some(manager=>manager.id===a.id));
+ assert.ok(inducted.some(manager=>manager.id===b.id));
+ assert.ok(!inducted.some(manager=>manager.id===c.id));
+ assert.equal(e.managerCareerLeaders(s)[0].id,b.id);
+});
+test("managers: el historial reúne managers activos y archivados sin duplicarlos",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],active=club.currentManager;
+ const archived={...active,id:"manager-legacy-test",name:"Manager histórico",clubId:club.id,clubName:club.name,status:"retired",career:{games:650,wins:360,losses:290,championships:1}};
+ s.managerArchive.push(archived);
+ const history=e.managerCareerHistory(s);
+ assert.equal(history.filter(manager=>manager.id===active.id).length,1);
+ const former=history.find(manager=>manager.id===archived.id);
+ assert.ok(former);
+ assert.equal(former.current,false);
+ assert.equal(former.clubName,club.name);
+ assert.equal(e.managerHallOfFame(s).some(manager=>manager.id===archived.id),true);
+});
 test("managers: despide en pretemporada solo al incumplir claramente el objetivo",()=>{
  const e=engine(),s=e.newState(),group=s.teams.filter(t=>t.group==="A"),target=group[0],safe=group[9];
  target.currentManager.objective={targetRank:1,competition:"group",season:s.season};
