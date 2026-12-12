@@ -158,7 +158,7 @@ function renderPress(){
 }
 
 function gamecastTeamAbbr(club){const parts=String(club?.abbr||club?.shortName||club?.name||"—").split(/\s+/);return (parts.length===1?parts[0].slice(0,3):parts.map(part=>part[0]).join("").slice(0,3)).toUpperCase();}
-function gamecastHandLabel(value){const hand=String(value||"").trim().toLowerCase();if(!hand)return "";if(["r","right","right-handed","derecho","derecha"].includes(hand))return "Derecho";if(["l","left","left-handed","zurdo","zurda"].includes(hand))return "Zurdo";if(["s","switch","ambidextrous","ambidiestro"].includes(hand))return "Ambidiestro";return "";}
+function gamecastHandLabel(value){const hand=String(value||"").trim().toLowerCase();if(!hand)return "";if(["r","d","right","right-handed","derecho","derecha"].includes(hand))return "Derecho";if(["l","z","left","left-handed","zurdo","zurda"].includes(hand))return "Zurdo";if(["s","a","switch","ambidextrous","ambidiestro"].includes(hand))return "Ambidiestro";return "";}
 function gamecastLights(id,count,max){const node=$(id);if(!node)return;node.innerHTML=Array.from({length:max},(_,i)=>'<i class="'+(i<count?'is-on':'')+'"></i>').join("");}
 function gamecastPlayLabel(session){
  const p=session?.lastPlay;if(!p)return "";
