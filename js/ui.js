@@ -154,7 +154,7 @@ function renderGamecast(){
  const pStats=defending.playerStats?.[pitcher?.id]||{},bStats=batting.playerStats?.[batter?.id]||{},bGame=s.gameBatting?.[batter?.id]||{};
  const outsP=Number(ps.outsByPitcher?.[pitcher?.id])||0,pitches=Number(ps.pitchesByPitcher?.[pitcher?.id])||0;
  const inningsP=(outsP/3).toFixed(0)+(outsP%3?'.'+(outsP%3):'');
- const pEra=PM_STATS.earnedRunAverage(pStats).toFixed(2),bAvg=PM_STATS.battingAverage(bStats).toFixed(3);
+ const pEra=PM_STATS.earnedRunAverage(pStats).toFixed(2),bAvg=PM_STATS.battingAverage(bStats).toFixed(3),bObp=(Number(bStats.AB)+Number(bStats.BB))?((Number(bStats.H||0)+Number(bStats.BB||0))/(Number(bStats.AB||0)+Number(bStats.BB||0))).toFixed(3):".000";
  $("gc-inning-label").textContent=(top?"TOP ":"BOTTOM ")+s.inning+(s.inning===1?"ST":s.inning===2?"ND":s.inning===3?"RD":"TH");
  $("gc-pitcher-avatar").textContent=(pitcher?.name||"P").trim().charAt(0).toUpperCase();
  $("gc-pitcher-name").textContent=pitcher?.name||"Lanzador no disponible";
@@ -163,7 +163,7 @@ function renderGamecast(){
  $("gc-batter-avatar").textContent=(batter?.name||"B").trim().charAt(0).toUpperCase();
  $("gc-batter-name").textContent=batter?.name||"Bateador no disponible";
  $("gc-batter-hand").textContent="Batea: "+(batter?.bats||batter?.batHand||batter?.hand||"Mano no registrada");
- $("gc-batter-stats").innerHTML='<b>HOY</b> '+(bGame.H||0)+'-'+(bGame.AB||0)+' · HR '+(bGame.HR||0)+' · RBI '+(bGame.RBI||0)+'<br><b>TEMP.</b> AVG '+bAvg+' · OBP '+(bStats.OBP?Number(bStats.OBP).toFixed(3):"—")+' · HR '+(bStats.HR||0)+' · RBI '+(bStats.RBI||0);
+ $("gc-batter-stats").innerHTML='<b>HOY</b> '+(bGame.H||0)+'-'+(bGame.AB||0)+' · HR '+(bGame.HR||0)+' · RBI '+(bGame.RBI||0)+'<br><b>TEMP.</b> AVG '+bAvg+' · OBP '+bObp+' · HR '+(bStats.HR||0)+' · RBI '+(bStats.RBI||0);
  $("gc-batting-team").textContent=batting.name.toUpperCase()+" AL BATE";
  $("gc-field-status").textContent=s.result?"FINAL":(s.lastPitchEvent?.type==="IN_PLAY"?"BOLA EN JUEGO":"EN JUEGO");
  const bases=half.bases||[],runnerAt=(base)=>{const id=bases.length>=4?bases[base]:bases[base-1];return id?batting.players.find(p=>p.id===id)?.name||"Corredor":"";};
