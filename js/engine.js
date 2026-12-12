@@ -295,7 +295,7 @@ function managerReady(team,season){
 }
 function newState(userTeamId=null){
   const sharedStadiums={};const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady),stadiumId=TEAM_STADIUM_IDS[t.id],stadium=stadiumForTeam(t.id,0,sharedStadiums),club={...t,stadiumId,stadium,wins:0,losses:0,runsFor:0,runsAgainst:0,strategy:"balanced",players,...management(players)};club.finance=freshClubFinance(stadium);club.currentManager=createManager(club,PM_DATA.season);club.managerSequence=1;return club;});
-  const userClub=teams[0];
+  const userClub=teams.find(t=>t.id===userTeamId)||teams[0];
   const state={version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},roundSessions:[],records:{players:{},teams:{}},managerArchive:[],userTeamId:userClub.id,economy:userClub.finance,midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],freeAgents:[],news:[],newsSequence:0};addNews(state,"¡Comienza la temporada!",{round:null});return state;
 }
 
