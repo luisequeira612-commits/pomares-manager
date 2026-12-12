@@ -3216,6 +3216,7 @@ test("récords: se actualizan al cerrar la temporada y solo se anuncian nuevas m
  assert.equal(s.records.players.H.value,200);
  assert.equal(s.records.players.H.season,previousSeason);
  assert.equal(s.records.players.HR.season,previousSeason-1);
- assert.ok(s.newsArchive.some(item=>item.message.includes("récord histórico")&&item.playerIds.includes(player.id)));
- assert.ok(!s.newsArchive.some(item=>item.message.includes("Jonrones")&&item.message.includes("50")));
+ const allNews=[...(s.news||[]),...(s.newsArchive||[])];
+ assert.ok(allNews.some(item=>item.message.includes("récord histórico")&&item.playerIds.includes(player.id)));
+ assert.ok(!allNews.some(item=>item.message.includes("Jonrones")&&item.message.includes("50")));
 });
