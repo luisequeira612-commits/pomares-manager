@@ -564,3 +564,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 - Implementada la renovación automática de contratos vencidos en franquicias rivales: duración diferenciada por edad y potencial, ajuste salarial moderado e historial por equipo.
 - El equipo del usuario conserva el sistema actual de contratos. Pruebas nuevas añadidas; CI pendiente.
+
+
+## Protección y valoración de jugadores en el mercado IA — 2026-12-11
+
+- Se añadieron criterios de protección para figuras y prospectos de potencial excepcional; la IA no los ofrece automáticamente en traspasos.
+- Los precios de salida consideran OVR, potencial, edad y años restantes de contrato. Se añadieron pruebas de protección y valoración; CI pendiente.
