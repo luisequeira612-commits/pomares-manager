@@ -3051,7 +3051,8 @@ test("liga: organiza clasificación compacta en dos grupos y elimina secciones d
  for(const panel of ["league-panel-classification","league-panel-leaders","league-panel-awards","league-panel-history"])assert.ok(html.includes('id="'+panel+'"'));
  assert.ok(html.includes('id="standings-a"'));assert.ok(html.includes('id="standings-b"'));
  assert.ok(html.includes('id="league-leaders"'));assert.ok(html.includes('id="season-awards-current"'));assert.ok(html.includes('id="league-palmares"'));
- assert.doesNotMatch(html,/postseason|start-playoffs|Festival de Cuadrangulares|Juego de Estrellas|event-history|hall-of-fame|retired-players/);
+ assert.ok(html.includes('id="postseason-panel"'));
+ assert.doesNotMatch(html,/event-history|hall-of-fame|retired-players/);
  assert.ok(ui.includes('data-leader-group'));assert.ok(ui.includes('data-leader-metric'));assert.ok(ui.includes('slice(0,10)'));
  assert.ok(ui.includes('renderLeaguePalmares();renderAwards();'));assert.ok(ui.includes("is-user-team"));assert.ok(ui.includes('standings-"+group.toLowerCase()'));
  assert.ok(css.includes(".league-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"));assert.ok(css.includes('.league-tab-panel[hidden]'));
@@ -3070,10 +3071,11 @@ test("liga: los manejadores toleran paneles retirados del HTML",()=>{
 
 test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar estadísticas",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
- assert.ok(html.includes("Lenta · 7 s"));
- assert.ok(html.includes("Normal · 5,5 s"));
- assert.ok(html.includes("Rápida · 3,5 s"));
- assert.ok(ui.includes('simulationSpeed==="slow"?7000:simulationSpeed==="fast"?3500:5500'));
+ assert.ok(html.includes("Lenta · 1,5 s"));
+ assert.ok(html.includes("Normal · 0,8 s"));
+ assert.ok(html.includes("Rápida · 0,3 s"));
+ assert.ok(ui.includes('simulationSpeed==="slow"?1500:simulationSpeed==="fast"?300:800'));
+ assert.ok(ui.includes("renderGamecast();renderLiveScoreboard();"));
 });
 
 test("festival: permite simular automáticamente todas las rondas y archiva un único campeón",()=>{
@@ -3128,4 +3130,68 @@ test("Juego de Estrellas: la simulación automática y la interactiva comparten 
 test("Juego de Estrellas: el marcador por entrada muestra Grupo A antes de Grupo B",()=>{
  const ui=fs.readFileSync("js/ui.js","utf8");
  assert.ok(ui.includes('const lines=session.linescore.map(row=>"<span>"+row.inning+": "+row.home+"–"+row.away+"</span>").join(" ");'));
+});
+
+test("economía: el estado financiero del club es la fuente de verdad",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ club.finance.cash=123456;s.economy={cash:999999};
+ const finance=e.economyReady(s);
+ assert.equal(finance.cash,123456);
+ assert.equal(s.economy,club.finance);
+});
+test("demanda de entradas: el precio óptimo queda por debajo de C$ 250",()=>{
+ const e=engine();
+ assert.ok(e.ticketDemandFactor(140)*140>e.ticketDemandFactor(250)*250);
+});
+test("cambios en vivo: el motor rechaza relevistas, bateadores y defensores lesionados",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ const game=s.schedule[0].find(item=>item.home===club.id||item.away===club.id);
+ e.startGameSession(s,game);
+ const reliever=club.bullpen[0];club.players.find(p=>p.id===reliever).injury={gamesRemaining:2,label:"Leve"};
+ s.gameSession.half=game.home===club.id?"T":"B";
+ assert.throws(()=>e.changeGamePitcher(s,club.id,reliever),/lesionado/i);
+ const bench=club.bench[0];club.players.find(p=>p.id===bench).injury={gamesRemaining:2,label:"Leve"};
+ s.gameSession.half=game.home===club.id?"B":"T";
+ assert.throws(()=>e.changeGameBatter(s,club.id,bench),/lesionado/i);
+ s.gameSession.half=game.home===club.id?"T":"B";
+ assert.throws(()=>e.changeGameDefender(s,club.id,"LF",bench),/lesionado/i);
+});
+test("mercado: permite elegir quién sale y conserva alineación y rotación",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ const outgoing=club.players.find(p=>p.role==="position"&&club.bench.includes(p.id));
+ const incoming={...outgoing,id:"test-free-agent",name:"Agente de prueba",bornAs:"free-agent",freeAgent:true};
+ s.freeAgents.push(incoming);
+ const lineup=JSON.stringify(club.lineup),rotation=JSON.stringify(club.rotation);
+ const result=e.buyPlayer(s,incoming.id,outgoing.id);
+ assert.equal(result.replaced,outgoing.name);
+ assert.ok(club.players.some(p=>p.id===incoming.id));
+ assert.ok(club.bench.includes(incoming.id));
+ assert.ok(!club.bench.includes(outgoing.id));
+ assert.equal(JSON.stringify(club.lineup),lineup);
+ assert.equal(JSON.stringify(club.rotation),rotation);
+});
+test("playoffs: avanzan la rotación y conservan victorias de temporada regular para la asistencia",()=>{
+ const e=engine(),s=e.newState();
+ for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});
+ s.round=76;e.startPlayoffs(s);
+ const q=s.postseason.series[0],high=s.teams.find(t=>t.id===q.highSeed),low=s.teams.find(t=>t.id===q.lowSeed);
+ const highWins=high.wins,lowWins=low.wins,highStarter=high.nextStarter,lowStarter=low.nextStarter;
+ const fatigueBefore=[high,low].map(t=>t.players.filter(p=>p.role==="pitcher").reduce((n,p)=>n+(p.pitchingFatigue||0),0));
+ const original=Math.random;let seed=123456789;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ try{e.simulatePostseasonGame(s,q.id);}finally{Math.random=original;}
+ assert.equal(high.wins,highWins);assert.equal(low.wins,lowWins);
+ assert.equal(high.nextStarter,(highStarter+1)%high.rotation.length);
+ assert.equal(low.nextStarter,(lowStarter+1)%low.rotation.length);
+ const fatigueAfter=[high,low].map(t=>t.players.filter(p=>p.role==="pitcher").reduce((n,p)=>n+(p.pitchingFatigue||0),0));
+ assert.ok(fatigueAfter.some((value,index)=>value>fatigueBefore[index]));
+});
+test("UI: la postemporada, guardado y actualizaciones en vivo no requieren render completo por lanzamiento",()=>{
+ const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8"),nav=fs.readFileSync("js/manager-navigation.js","utf8"),engineSource=fs.readFileSync("js/engine.js","utf8");
+ assert.ok(html.includes('id="postseason-panel"'));
+ assert.ok(html.includes('id="export-save"'));assert.ok(html.includes('id="import-save"'));
+ assert.ok(ui.includes('data-postseason-action="start"'));assert.ok(ui.includes('data-postseason-action="series"'));
+ assert.ok(ui.includes('setSelectOptions('));assert.ok(ui.includes('if(primary?.result||result.roundCompleted)PM_ENGINE.save(state);'));
+ assert.ok(!ui.includes('PM_ENGINE.save(state);render();}catch(err){stopAutoplay();'));
+ assert.ok(engineSource.includes('function save(s){try{normalizeNews(s);localStorage.setItem(KEY,JSON.stringify(s));'));
+ assert.ok(nav.includes('document.body.style.visibility="";'));
 });
