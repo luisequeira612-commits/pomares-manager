@@ -400,7 +400,6 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
 .league-empty-state p{margin:6px 0 0;color:#aebfae;font-size:12px}
 #season-awards-current,#season-awards{min-width:0}
 #season-awards-current .award-season,#season-awards .award-season{margin:0 0 12px}
-#event-history{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 #league-palmares .palmares-summary{margin-bottom:10px}
 #hall-of-fame{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 #retired-search{max-width:320px}
@@ -448,3 +447,10 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
  .standings-table th:nth-child(n+3),.standings-table td:nth-child(n+3){width:27px}
  .standings-table .league-you-tag{display:none}
 }
+
+/* Ninguna tabla de Liga debe ensanchar su panel */
+.league-table-scroll{width:100%;max-width:100%;overflow-x:hidden;overflow-y:visible}
+.league-table{width:100%;max-width:100%;table-layout:fixed;white-space:normal}
+.league-table th,.league-table td{overflow-wrap:anywhere;word-break:normal}
+.league-wide-table{font-size:9px}
+.league-wide-table th,.league-wide-table td{padding:4px 2px;font-size:9px}
