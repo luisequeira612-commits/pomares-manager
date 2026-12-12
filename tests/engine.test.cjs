@@ -15,6 +15,12 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+function ratingsModule(){
+ const context={window:{}};
+ vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
+ vm.runInNewContext(fs.readFileSync("js/rosters.js","utf8"),context);
+ return context.window.PM_ROSTERS;
+}
 test("una nueva partida permite elegir cualquiera de los 20 equipos como club del usuario",()=>{
  const e=engine(),initial=e.newState(),chosen=initial.teams[12].id,s=e.newState(chosen);
  assert.equal(s.userTeamId,chosen);
@@ -817,16 +823,21 @@ test("los cuatro clubes caribeños generan plantillas masculinas multiétnicas s
  }
 });
 
-test("las plantillas iniciales reservan los potenciales de élite para casos excepcionales",()=>{
- const s=engine().newState(),players=s.teams.flatMap(club=>club.players);
+test("ratings: distribución exacta, potenciales y equilibrio competitivo de los 20 equipos",()=>{
+ const s=engine().newState(),players=s.teams.flatMap(club=>club.players),validator=ratingsModule().validateRatings(s.teams);
  assert.equal(players.length,500);
- assert.ok(players.every(player=>player.potential>=player.overall));
- assert.ok(players.every(player=>player.overall>94||player.potential<=94),"solo un OVR superior a 94 puede superar ese techo");
- const elite=players.filter(player=>player.overall>=90);
- assert.equal(elite.length,5,"solo debe haber cinco jugadores con OVR 90+ en la liga");
- assert.ok(players.filter(player=>player.overall>=80&&player.overall<=89).length>=60,"debe existir un grupo reducido de jugadores excelentes");
- assert.ok(players.filter(player=>player.overall>=60&&player.overall<=79).length>players.length/2,"la mayoría de la liga debe estar entre 60 y 79");
- assert.ok(players.every(player=>player.overall>=50&&player.overall<=93),"los OVR iniciales deben mantenerse en una escala realista");
+ const expected={"90-99":4,"85-89":13,"80-84":35,"75-79":80,"70-74":100,"65-69":100,"60-64":80,"50-59":70,"40-49":18};
+ for(const row of validator.distribution)assert.equal(row.count,expected[row.range],"Distribución "+row.range);
+ assert.equal(players.filter(p=>p.overall>=95).length,1,"como máximo una superestrella puede tener OVR 95+");
+ assert.equal(players.filter(p=>p.overall>=85).length,17);
+ assert.ok(players.every(p=>p.overall>=40&&p.overall<=99));
+ assert.ok(players.every(p=>p.potential>=p.overall&&p.potential<=99));
+ assert.equal(players.filter(p=>p.age>=18&&p.age<=23&&p.overall<=65&&p.potential>=90).length,3,"debe haber exactamente tres prospectos de potencial 90+");
+ assert.ok(players.filter(p=>p.overall>=90).every(p=>p.potential-p.overall<=1),"las estrellas deben estar cerca de su techo");
+ for(const club of s.teams)assert.ok(club.players.filter(p=>p.overall>=85).length<=1,club.name+" no puede tener más de un jugador 85+");
+ assert.ok(validator.teamReports.every(x=>x.starters===15));
+ assert.ok(validator.starterAverageRange<=4,"los promedios titulares deben quedar dentro de ±2 puntos");
+ assert.equal(validator.valid,true,validator.errors.join("; "));
 });
 
 test("cada club inicia con alineación, banca, rotación y bullpen coherentes",()=>{
