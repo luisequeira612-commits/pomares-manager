@@ -2817,3 +2817,14 @@ test("Gamecast: el motor acumula errores defensivos por equipo durante el partid
  assert.match(source,/gameFielding:\{\[home\.id\]:\{E:0\},\[away\.id\]:\{E:0\}\}/);
  assert.match(source,/s\.gameFielding\[defense\.id\]\.E\+=/);
 });
+
+test("Gamecast: acumula la línea individual de pitcheo del partido",()=>{
+ const source=fs.readFileSync("js/engine.js","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
+ assert.match(source,/s\.gamePitching/);
+ assert.match(source,/day\.HA\+=/);
+ assert.match(source,/day\.ER\+=/);
+ assert.match(source,/day\.BB\+=/);
+ assert.match(source,/day\.K\+=/);
+ assert.match(ui,/pGame\.IPouts/);
+ assert.match(ui,/pGame\.HA/);
+});
