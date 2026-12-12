@@ -1574,5 +1574,21 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={evaluateManagerChanges,managerTargetRank,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,managerCareerHistory,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+function priorPlayerReputation(player){
+ const prior=player?.priorCareer||{},seasons=Number(prior.seasons)||0,games=Number(prior.games)||0,records=prior.records||{};
+ if(!seasons||!games)return {tier:"newcomer",label:"Sin trayectoria previa destacada",score:0};
+ if(player.role==="pitcher"){
+  const era=Number(prior.era)||9,wins=Number(prior.wins)||0,so=Number(prior.strikeouts)||0;
+  if(seasons>=6&&games>=150&&era<=3.5&&(wins>=35||so>=260))return {tier:"legend",label:"Leyenda de circuitos anteriores",score:4};
+  if(seasons>=4&&games>=85&&era<=4.15&&(wins>=18||so>=130||Number(records.singleSeasonStrikeouts)>=65))return {tier:"standout",label:"Lanzador destacado",score:3};
+  if(seasons>=3&&games>=60)return {tier:"veteran",label:"Lanzador veterano",score:2};
+ }else{
+  const average=Number(prior.average)||0,hr=Number(prior.homeRuns)||0,hits=Number(prior.hits)||0;
+  if(seasons>=6&&games>=150&&((average>=.300&&hits>=180)||hr>=48))return {tier:"legend",label:"Leyenda de circuitos anteriores",score:4};
+  if(seasons>=4&&games>=85&&((average>=.275&&hits>=100)||hr>=25||Number(records.singleSeasonHomeRuns)>=14))return {tier:"standout",label:"Bateador destacado",score:3};
+  if(seasons>=3&&games>=60)return {tier:"veteran",label:"Bateador veterano",score:2};
+ }
+ return {tier:"experienced",label:"Experiencia en otros circuitos",score:1};
+}
+window.PM_ENGINE={evaluateManagerChanges,managerTargetRank,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,priorPlayerReputation,managerCareerHistory,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
