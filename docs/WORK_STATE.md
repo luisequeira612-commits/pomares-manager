@@ -797,3 +797,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las franquicias rivales ya no ponen a la venta automáticamente cualquier reserva: la IA protege jugadores franquicia con OVR 85+ y prospectos de hasta 23 años con OVR 70+ y potencial 88+.
 - Los jugadores disponibles reciben un precio de salida calculado por nivel actual, potencial, edad y duración contractual. Potencial alto y contratos largos elevan la exigencia económica.
 - Los clubes compradores deben poder cubrir el precio de venta y mantener una reserva presupuestaria del 50%. Las pruebas verifican protección y valoración; CI pendiente.
+
+- Corrección adicional: el mercado que ve el usuario también oculta jugadores protegidos de clubes rivales y muestra el mismo precio de salida calculado para los traspasos de IA. Se añadió una prueba específica; CI pendiente.
