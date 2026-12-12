@@ -961,8 +961,8 @@ test("los playoffs registran estadísticas individuales separadas y las archivan
  const archived=s.retiredPlayers.find(player=>player.id===tracked.id)||s.teams.flatMap(team=>team.players).find(player=>player.id===tracked.id);
  assert.ok(archived,"el jugador debe seguir en el registro tras el cambio de temporada");
  assert.equal(archived.postseasonHistory.at(-1).season,s.season-1);
- assert.deepEqual(archived.postseasonHistory.at(-1).stats,oldStats);
- assert.deepEqual(archived.postseasonStats,{});
+ assert.equal(JSON.stringify(archived.postseasonHistory.at(-1).stats),JSON.stringify(oldStats));
+ assert.equal(JSON.stringify(archived.postseasonStats),JSON.stringify({}));
 });
 
 test("los partidos de playoffs no contaminan las estadísticas de temporada regular",()=>{
