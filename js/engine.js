@@ -851,7 +851,8 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
   if(fieldingEntry){
    const [position]=fieldingEntry;
    const compatible=p=>p&&p.role==="position"&&playerAvailable(p)&&(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position);
-   const replacement=(owner.bench||[]).map(id=>owner.players.find(p=>p.id===id)).filter(compatible).sort((a,b)=>(b.attributes?.defense||0)-(a.attributes?.defense||0))[0];
+   const reserves=(owner.bench||[]).map(id=>owner.players.find(p=>p.id===id)).filter(p=>p&&p.role==="position"&&playerAvailable(p));
+   const replacement=reserves.filter(compatible).sort((a,b)=>(b.attributes?.defense||0)-(a.attributes?.defense||0))[0]||reserves.sort((a,b)=>(b.attributes?.defense||0)-(a.attributes?.defense||0))[0];
    if(replacement){
     owner.fielding[position]=replacement.id;
     const slot=owner.lineup.indexOf(candidate.id);
@@ -859,6 +860,7 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
     owner.bench=owner.bench.filter(id=>id!==replacement.id);
     owner.removedPlayers=owner.removedPlayers||[];owner.removedPlayers.push(candidate.id);
     record.replacementPlayerId=replacement.id;record.replacementPlayerName=replacement.name;record.replacedPosition=position;
+    if(!compatible(replacement))record.emergencyReplacement=true;
    }else{
     // Sin un suplente compatible, conserva la asignación defensiva para no dejar un hueco.
     // El jugador sigue marcado como lesionado y no podrá volver a ser elegido al bate.
