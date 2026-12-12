@@ -836,6 +836,8 @@ test("ratings: distribución exacta, potenciales y equilibrio competitivo de los
  assert.ok(players.filter(p=>p.overall>=90).every(p=>p.potential-p.overall<=1),"las estrellas deben estar cerca de su techo");
  for(const club of s.teams)assert.ok(club.players.filter(p=>p.overall>=85).length<=1,club.name+" no puede tener más de un jugador 85+");
  assert.ok(validator.teamReports.every(x=>x.starters===15));
+ assert.ok(validator.teamReports.every(x=>x.ace80<=1),"cada equipo puede tener como máximo un abridor de 80+");
+ assert.ok(validator.teamReports.every(x=>x.benchAverage>0&&x.weightedAverage>0));
  assert.ok(validator.starterAverageRange<=4,"los promedios titulares deben quedar dentro de ±2 puntos");
  assert.equal(validator.valid,true,validator.errors.join("; "));
 });
