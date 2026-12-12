@@ -15,6 +15,27 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("lesiones: el motor omite bateadores y lanzadores lesionados",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const starter=club.players.find(p=>p.role==="pitcher"&&p.position==="SP");
+ const batter=club.players.find(p=>p.role==="position"&&club.lineup.includes(p.id));
+ const nextBatterId=club.lineup[(club.lineup.indexOf(batter.id)+1)%club.lineup.length];
+ e.injurePlayer(club,starter.id,"moderate");
+ e.injurePlayer(club,batter.id,"minor");
+ assert.notEqual(e.selectPitcher(club,1,0,{[club.id]:{pitcherId:starter.id,pitches:0,used:[],pitchesByPitcher:{}}})?.id,starter.id);
+ const selected=e.play(s,{home:club.id,away:s.teams[1].id});
+ assert.ok(selected);
+ assert.equal(club.playerStats[batter.id]?.PA||0,0);
+ assert.ok((club.playerStats[nextBatterId]?.PA||0)>0);
+});
+test("lesiones: impide alinear o seleccionar manualmente a un jugador lesionado",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players.find(p=>p.role==="position");
+ e.injurePlayer(club,player.id,"minor");
+ assert.throws(()=>e.setLineupSlot(club,0,player.id),/lesionado/);
+ const pitcher=club.players.find(p=>p.role==="pitcher"&&p.position==="SP");
+ e.injurePlayer(club,pitcher.id,"minor");
+ assert.throws(()=>e.setStartingPitcher(club,pitcher.id),/lesionado/);
+});
 test("lesiones: gravedad, duración y recuperación se conservan por jugador",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],player=club.players.find(p=>p.role==="position");
  const originalOverall=player.overall,originalStats=club.playerStats[player.id];
