@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10251d"><title>Pomares Manager — Béisbol Nica</title><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/manager-ui.css"><script defer src="js/data.js"></script><script defer src="js/facilities-config.js"></script><script defer src="js/rosters.js"></script><script defer src="js/stats.js"></script><script defer src="js/engine.js"></script><script defer src="js/ui.js"></script><script defer src="js/manager-navigation.js"></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1317"><title>Pomares Manager — Béisbol Nica</title><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/manager-ui.css"><script defer src="js/data.js"></script><script defer src="js/facilities-config.js"></script><script defer src="js/rosters.js"></script><script defer src="js/stats.js"></script><script defer src="js/engine.js"></script><script defer src="js/ui.js"></script><script defer src="js/manager-navigation.js"></script></head>
 <body><header><div class="brand"><b>PM</b><span><strong>Pomares Manager</strong><small>BÉISBOL NICA</small></span></div><span>Temporada <span id="season">2027</span></span></header><div id="gamecast-screen" class="gamecast-screen" aria-label="Vista de partido">
  <div class="gc-screen-topbar"><div><span class="gc-live-dot"></span><b>POMARES MANAGER</b><small>TRANSMISIÓN EN VIVO</small></div><button id="gc-exit" class="gc-exit-button" type="button">← Volver al club</button></div>
  <div id="gamecast-screen-content" class="gc-screen-content">
@@ -20,13 +20,32 @@
    <div class="gc-diamond">
     <div class="gc-outfield"></div><div class="gc-infield"></div><div class="gc-base gc-base-second"><i></i><span id="gc-runner-2">—</span></div><div class="gc-base gc-base-third"><i></i><span id="gc-runner-3">—</span></div><div class="gc-base gc-base-first"><i></i><span id="gc-runner-1">—</span></div><div class="gc-home-plate"></div><div class="gc-mound"></div>
    </div>
-   <div class="gc-venue" id="gc-venue">Estadio</div>
+
+   <div id="gc-manager-controls" class="gc-transport" role="toolbar" aria-label="Controles del partido">
+    <div class="gc-live-actions">
+     <button id="autoplay-toggle" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true">Ⅱ</span><span class="gc-action-label">Pausar</span></button>
+     <button id="next-at-bat" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true">⏭</span><span class="gc-action-label">Mi turno</span></button>
+     <button id="simulate-to-final" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true">⏩</span><span class="gc-action-label">Al final</span></button>
+    </div>
+    <div class="gc-speed-control" role="group" aria-label="Velocidad de simulación"><button type="button" data-speed="slow">Lenta</button><button type="button" data-speed="normal" class="is-active">Normal</button><button type="button" data-speed="fast">Rápida</button></div>
+    <select id="simulation-speed" class="sr-only" aria-label="Velocidad de simulación"><option value="slow">Lenta · 1,5 s</option><option value="normal" selected>Normal · 0,8 s</option><option value="fast">Rápida · 0,3 s</option></select>
+   </div>   <div class="gc-venue" id="gc-venue">Estadio</div>
   </section>
   
  </div>
 </div>
   <section id="gc-final-panel" class="gc-final-panel" hidden><div><small>FINAL DEL PARTIDO</small><h2 id="gc-final-score">—</h2><p id="gc-final-detail">El encuentro ha terminado.</p></div><div class="gc-final-actions"><button id="gc-final-return" type="button">Volver al club</button><button id="gc-final-summary" class="secondary" type="button">Ver resumen de la jornada</button></div></section>
-  <section class="gc-manager-dock"><div class="gc-panel-heading"><b>CONTROLES DEL MANAGER</b><span>CAMBIOS DURANTE EL PARTIDO</span></div><div id="gc-manager-controls" class="gc-manager-controls"><label for="simulation-speed">Velocidad de simulación</label><select id="simulation-speed"><option value="slow">Lenta · 1,5 s</option><option value="normal" selected>Normal · 0,8 s</option><option value="fast">Rápida · 0,3 s</option></select><div class="gc-live-actions"><button id="autoplay-toggle" type="button" class="secondary">Pausar</button><button id="simulate-to-final" type="button" class="secondary">Simular hasta el final de mi partido</button><button id="next-at-bat" type="button" class="secondary">Ir a mi próximo turno al bate</button></div><p id="game-attendance" class="muted">La asistencia del estadio anfitrión aparecerá durante el partido.</p><p id="game-live-stats" class="muted">AVG, actuación del bateador y ERA del lanzador aparecerán durante el partido.</p><div id="reliever-controls"><label for="game-pitcher-select">Relevista disponible</label><select id="game-pitcher-select"></select><button id="relieve-pitcher" class="secondary" disabled>Hacer cambio de lanzador</button></div><p id="changes-hint" class="muted"></p><div class="substitution-controls"><label for="game-batter-select">Bateador de la banca</label><select id="game-batter-select"></select><button id="substitute-batter" class="secondary" disabled>Hacer cambio de bateador</button></div><div class="defense-controls"><label for="game-defense-position">Posición que vas a sustituir</label><select id="game-defense-position"></select><label for="game-defense-player">Jugador de la banca</label><select id="game-defense-player"></select><button id="substitute-defender" class="secondary" disabled>Sustituir jugador defensivo</button></div></div></section>
+  <section class="gc-manager-dock" aria-label="Acciones del manager"><button id="changes-open" class="gc-changes-open" type="button">Cambios <span id="changes-count" class="gc-changes-count">0</span></button></section>
+  <dialog id="changes-sheet" class="gc-changes-sheet" aria-labelledby="changes-title">
+   <div class="gc-sheet-header"><h2 id="changes-title">Cambios del partido</h2><button id="changes-close" class="secondary" type="button" aria-label="Cerrar cambios">✕</button></div>
+   <div class="gc-sheet-content">
+    <section class="gc-change-section" id="reliever-controls"><h3>Relevista</h3><label for="game-pitcher-select">Lanzador disponible</label><select id="game-pitcher-select"></select><button id="relieve-pitcher" class="secondary" type="button" disabled>Hacer cambio de lanzador</button></section>
+    <p id="changes-hint" class="muted"></p>
+    <section id="substitution-controls" class="gc-change-section substitution-controls"><h3>Bateador emergente</h3><label for="game-batter-select">Bateador de la banca</label><select id="game-batter-select"></select><button id="substitute-batter" class="secondary" type="button" disabled>Hacer cambio de bateador</button></section>
+    <section id="defense-controls" class="gc-change-section defense-controls"><h3>Defensa</h3><label for="game-defense-position">Posición que vas a sustituir</label><select id="game-defense-position"></select><label for="game-defense-player">Jugador de la banca</label><select id="game-defense-player"></select><button id="substitute-defender" class="secondary" type="button" disabled>Sustituir jugador defensivo</button></section>
+    <p id="game-attendance" class="muted">La asistencia del estadio anfitrión aparecerá durante el partido.</p><p id="game-live-stats" class="muted">AVG, actuación del bateador y ERA del lanzador aparecerán durante el partido.</p>
+   </div>
+  </dialog>
  </div>
 </div><main>
 <section class="hero"><p class="eyebrow">LIGA NICARAGÜENSE · MODO GERENTE</p><h1>Tu equipo.<br><em>Tu campeonato.</em></h1><p>Construye tu club, juega la temporada y lucha por el título.</p></section>
