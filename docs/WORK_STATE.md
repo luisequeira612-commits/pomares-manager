@@ -1090,3 +1090,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La sala de prensa combina noticias recientes e históricas, permite filtrar por temporada y mantiene los filtros por categoría, equipo, jugador y texto.
 - La normalización migra registros antiguos sin inventar temporada ni participantes; mantiene secuencia e identificadores para evitar duplicados.
 - Se añadieron pruebas de retención, descarte de noticias ordinarias y persistencia de metadatos al normalizar. CI pendiente; no se ha realizado prueba visual en Android.
+
+
+## Premios enlazados con la prensa y las fichas — 2026-12-12
+- Al cerrar la temporada, cada premio individual se publica como noticia estructurada con jugador, equipo, temporada y etapa.
+- La ficha de cada jugador reúne noticias recientes e históricas donde aparece como participante, junto con premios y estadísticas de carrera.
+- Se corrigió la migración de noticias antiguas para conservar el orden cronológico original (la más reciente primero).
+- Prueba añadida para comprobar que un premio genera una noticia vinculada al jugador correcto.
+- Validación GitHub Actions pendiente para el commit actual; no se ha probado visualmente en Android.
