@@ -175,7 +175,7 @@ function updateGamecastPlayFlash(session){
  if(session._lastFlashStamp===stamp)return;
  session._lastFlashStamp=stamp;node.textContent=gamecastPlayLabel(session);node.classList.remove("is-visible");void node.offsetWidth;node.classList.add("is-visible");
 }
-function gamecastRunnerName(occupant,offense){
+function gamecastRunnerFullName(occupant,offense){
  const players=offense?.players||[];
  const id=typeof occupant==="string"||typeof occupant==="number"?occupant:occupant?.id??occupant?.playerId??occupant?.runnerId;
  let runner=id!=null?players.find(player=>String(player.id)===String(id)):null;
@@ -184,7 +184,25 @@ function gamecastRunnerName(occupant,offense){
   else if(occupant.player?.name)runner=occupant.player;
  }
  if(!runner&&typeof occupant==="string")runner=players.find(player=>player.name===occupant);
- const name=String(runner?.name||"").trim();if(!name)return "";const parts=name.split(/\s+/).filter(Boolean);return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
+ return String(runner?.name||"").trim();
+}
+function gamecastRunnerLabel(fullName){
+ const parts=String(fullName||"").trim().split(/\s+/).filter(Boolean);
+ if(!parts.length)return "";
+ const surname=parts.length>=4?parts[parts.length-2]:parts[parts.length-1];
+ return surname.length>10?surname.slice(0,9)+"…":surname;
+}
+function setGamecastRunner(base,fullName){
+ const text=$("gc-runner-"+base),tag=$("gc-tag-"+base),shape=$("gc-base-shape-"+base);
+ if(!text||!tag)return;
+ const label=gamecastRunnerLabel(fullName),occupied=!!label;
+ text.textContent=label;
+ shape?.classList.toggle("occupied",occupied);
+ tag.classList.toggle("is-visible",occupied);
+ if(!occupied){tag.removeAttribute("aria-label");tag.removeAttribute("role");return;}
+ const width=Math.round(label.length*8.9+16),side=tag.dataset.side,x=side==="left"?-width:side==="top"?-width/2:0,bg=tag.querySelector(".gc-tag-bg");
+ bg.setAttribute("x",x);bg.setAttribute("width",width);text.setAttribute("x",x+width/2);
+ tag.setAttribute("role","img");tag.setAttribute("aria-label","Corredor en "+({1:"primera",2:"segunda",3:"tercera"})[base]+": "+fullName);
 }
 function renderGamecast(){
  const view=$("gamecast-view"),s=state.gameSession;
@@ -225,7 +243,7 @@ function renderGamecast(){
  $("gc-batting-team").textContent=batting.name.toUpperCase()+" AL BATE";
  $("gc-field-status").textContent=s.result?"FINAL":(s.lastPitchEvent?.type==="IN_PLAY"?"BOLA EN JUEGO":"EN JUEGO");
  const bases=Array.isArray(half.bases)?half.bases:[],occupantAt=base=>bases.length>=4?bases[base]:bases[base-1];
- [1,2,3].forEach(base=>{const el=$("gc-runner-"+base);if(!el)return;const name=gamecastRunnerName(occupantAt(base),batting);el.textContent=name;el.parentElement?.classList.toggle("occupied",!!name);});
+ [1,2,3].forEach(base=>setGamecastRunner(base,gamecastRunnerFullName(occupantAt(base),batting)));
  const pitch=pending?(s.lastPitchEvent||pending):{},balls=Number(pitch.balls)||0,strikes=Number(pitch.strikes)||0,outs=Number(half.outs)||0;
  gamecastLights("gc-balls",balls,4);gamecastLights("gc-strikes",strikes,3);gamecastLights("gc-outs",outs,3);
  $("gc-count-text").textContent=balls+"-"+strikes+" · "+outs+" out";
@@ -323,7 +341,9 @@ function render(){
  updateAutoplayButton();
  const changeCount=["game-pitcher-select","game-batter-select","game-defense-player"].reduce((n,id)=>n+Array.from($(id)?.options||[]).filter(o=>!o.disabled).length,0);if($("changes-count"))$("changes-count").textContent=String(changeCount);
 }
-function updateAutoplayButton(){const toggle=$("autoplay-toggle");if(!toggle)return;const icon=toggle.querySelector(".gc-action-icon"),label=toggle.querySelector(".gc-action-label");if(icon)icon.textContent=autoplayRunning?"Ⅱ":"▶";if(label)label.textContent=autoplayRunning?"Pausar":"Reanudar";}
+const GC_ICON_PAUSE='<svg viewBox="0 0 24 24" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const GC_ICON_PLAY='<svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>';
+function updateAutoplayButton(){const toggle=$("autoplay-toggle");if(!toggle)return;const icon=toggle.querySelector(".gc-action-icon"),label=toggle.querySelector(".gc-action-label");if(icon)icon.innerHTML=autoplayRunning?GC_ICON_PAUSE:GC_ICON_PLAY;if(label)label.textContent=autoplayRunning?"Pausar":"Reanudar";}
 function stopAutoplay(){if(autoplayTimer!==null){clearTimeout(autoplayTimer);autoplayTimer=null;}autoplayRunning=false;updateAutoplayButton();}
 function describePlay(session){const p=session.lastPlay;if(!p)return 'La entrada continúa.';const batting=team((p.half||session.half)==='T'?session.awayId:session.homeId),defending=team((p.half||session.half)==='T'?session.homeId:session.awayId),batter=batting.players.find(x=>x.id===p.batterId);const names={BB:"BASE POR BOLAS",SO:"PONCHE",HR:"CUADRANGULAR", "3B":"TRIPLE","2B":"DOBLE","1B":"HIT",ERR:"ALCANZA POR ERROR",OUT:"OUT",SB:"ROBA UNA BASE",CS:"ATRAPADO ROBANDO"};let text=(batter?.name||'Un corredor')+' '+(names[p.outcome]||'participa en la jugada');const movements=(p.runnerEvents||[]).filter(ev=>ev.runnerId!==p.batterId).map(ev=>{const runner=batting.players.find(x=>x.id===ev.runnerId);if(!runner)return '';const action=ev.status==='scored'?'anota':ev.status==='advanced'?'avanza a '+ev.toBase+'B':ev.status==='removed'?'es puesto out':'se mantiene en base';return runner.name+' '+action;}).filter(Boolean);if(movements.length)text+='; '+movements.join(', ');const outs=(p.outEvents||[]).map(ev=>{const runner=ev.runnerId?batting.players.find(x=>x.id===ev.runnerId):batter;return (runner?.name||'Un corredor')+(ev.cause==='double_play'?' es eliminado en doble play':ev.cause==='caught_stealing'?' es atrapado robando':ev.cause==='out_at_home'?' es puesto out en home':ev.cause==='strikeout'?' es ponchado':' es retirado');});if(outs.length)text+='; '+outs.join(', ');const errors=(p.fieldingEvents||[]).filter(ev=>ev.cause==='error').map(ev=>{const f=defending.players.find(x=>x.id===ev.fielderId);return 'error de '+(f?.name||'la defensa')+(ev.position?' en '+ev.position:'');});if(errors.length)text+='; '+errors.join(', ');if(p.runsScored)text+='; '+p.runsScored+(p.runsScored===1?' carrera anotada':' carreras anotadas');return text+'.';}
 function renderFinalGamePanel(){
