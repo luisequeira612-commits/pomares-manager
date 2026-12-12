@@ -802,9 +802,31 @@ function applyHomeGameFinance(state,home,away,result){
  });
  if(userFinance)result.finance=userFinance;return userFinance;
 }
+const INJURY_LEVELS={minor:{games:2,label:"Leve"},moderate:{games:6,label:"Moderada"},severe:{games:14,label:"Grave"}};
+function playerAvailable(player){return !player?.injury||Number(player.injury.gamesRemaining)<=0;}
+function injurePlayer(team,playerId,severity="minor",reason="game"){
+ const player=team?.players?.find(item=>item.id===playerId),profile=INJURY_LEVELS[severity];
+ if(!player||!profile)throw new Error("Jugador o gravedad de lesión no válida");
+ const previous=player.injury;
+ const rank={minor:1,moderate:2,severe:3};
+ const selected=previous&&rank[previous.severity]>rank[severity]?previous.severity:severity;
+ const duration=Math.max(previous?.gamesRemaining||0,INJURY_LEVELS[selected].games);
+ player.injury={severity:selected,label:INJURY_LEVELS[selected].label,gamesRemaining:duration,reason:String(reason||"game"),startedAt:previous?.startedAt||null};
+ return {...player.injury,playerId:player.id,playerName:player.name};
+}
+function recoverPlayerInjuries(teams){
+ let recovered=0;
+ (teams||[]).forEach(team=>(team.players||[]).forEach(player=>{
+  if(!player.injury)return;
+  player.injury.gamesRemaining=Math.max(0,(Number(player.injury.gamesRemaining)||0)-1);
+  if(player.injury.gamesRemaining===0){delete player.injury;recovered++;}
+ }));
+ return recovered;
+}
 function prepareRound(state){
  if(state.roundPrepared)return false;
  state.teams.forEach(team=>team.players.filter(p=>p.role==="pitcher").forEach(p=>{p.pitchingFatigue=clamp((Number(p.pitchingFatigue)||0)-8,0,100);}));
+ recoverPlayerInjuries(state.teams);
  state.roundPrepared=true;return true;
 }
 function applyPitchingWorkload(teams,pitchingState){
@@ -1298,5 +1320,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={playerAvailable,injurePlayer,recoverPlayerInjuries,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
