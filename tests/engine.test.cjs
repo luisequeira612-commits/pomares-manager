@@ -189,7 +189,7 @@ test("managers: cada franquicia inicia con una identidad persistente y estadíst
   assert.ok(manager.name);
   assert.ok(manager.age>=18);
   assert.ok(manager.retirementAge>=65&&manager.retirementAge<=70);
-  assert.deepEqual(JSON.parse(JSON.stringify(manager.career)),{games:0,wins:0,losses:0,championships:0});
+  assert.equal(manager.career.games,0);assert.equal(manager.career.wins,0);assert.equal(manager.career.losses,0);assert.equal(manager.career.championships,0);assert.equal(manager.career.seasonsManaged.length,0);assert.equal(manager.career.championshipSeasons.length,0);assert.ok(manager.priorCareer.games>0);
   assert.equal(manager.status,"active");
  }
 });
