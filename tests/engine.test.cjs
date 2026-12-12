@@ -42,6 +42,21 @@ test("managers: despido durante la temporada requiere un récord verdaderamente 
  assert.equal(s.managerArchive[0].departureReason,"rendimiento desastroso durante la temporada");
  assert.equal(e.evaluateManagerChanges(s,"midseason").length,0);
 });
+test("managers: el retiro ocurre al alcanzar la edad individual y conserva su historial",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],old=club.currentManager;
+ s.round=76;old.age=old.retirementAge-1;old.career.games=120;old.career.wins=70;old.career.losses=50;
+ const oldId=old.id,retirementAge=old.retirementAge;
+ e.newSeason(s);
+ assert.notEqual(club.currentManager.id,oldId);
+ assert.equal(club.currentManager.appointedSeason,s.season);
+ assert.equal(club.currentManager.age<retirementAge,true);
+ const archived=s.managerArchive.find(manager=>manager.id===oldId);
+ assert.ok(archived);
+ assert.equal(archived.status,"retired");
+ assert.equal(archived.departureReason,"retiro por edad");
+ assert.equal(archived.career.games,120);
+ assert.equal(club.currentManager.objective.season,s.season);
+});
 test("managers: un récord razonable no provoca despidos a mitad de temporada",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  s.round=55;club.wins=25;club.losses=30;
