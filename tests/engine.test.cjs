@@ -2596,7 +2596,8 @@ test("historia previa: jugadores tienen antecedentes ficticios separados de sus 
  const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
  assert.equal(players.length,500);
  for(const player of players){
-  assert.ok(player.priorCareer&&Number.isInteger(player.priorCareer.seasons));\n  assert.ok(player.priorCareer.records&&typeof player.priorCareer.records==="object");
+  assert.ok(player.priorCareer&&Number.isInteger(player.priorCareer.seasons));
+  assert.ok(player.priorCareer.records&&typeof player.priorCareer.records==="object");
   assert.equal(player.careerStats.G,0);
   assert.equal(player.careerStats.H,0);
   assert.equal(player.careerStats.HR,0);
