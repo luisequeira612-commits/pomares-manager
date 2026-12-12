@@ -1862,3 +1862,23 @@ test("mercado IA: no negocia con el equipo del usuario ni gasta sin presupuesto"
  assert.deepEqual(seller.players.map(p=>p.id),sellerIds);
  assert.equal(buyer.players.some(p=>p.id===incoming.id),false);
 });
+
+test("renovación IA: premia potencial joven con aumento y contrato largo",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId),player=club.players[0];
+ player.age=22;player.overall=55;player.potential=90;player.salary=80000;
+ const renewed=e.aiRenewContract(club,player,s.season);
+ assert.equal(renewed.years,3);
+ assert.ok(renewed.salary>80000);
+ assert.equal(player.contractYears,3);
+ assert.equal(club.finance.contractHistory.at(-1).playerId,player.id);
+});
+test("renovación IA: contratos cortos para veteranos y registros separados por franquicia",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId),user=s.teams.find(t=>t.id===s.userTeamId);
+ const player=club.players[0];player.age=36;player.overall=70;player.potential=75;player.salary=100000;
+ const userHistory=user.finance.contractHistory||[];
+ const renewed=e.aiRenewContract(club,player,s.season);
+ assert.equal(renewed.years,1);
+ assert.ok(renewed.salary>=100000);
+ assert.equal(user.finance.contractHistory||[],userHistory);
+ assert.equal(club.finance.contractHistory.length,1);
+});
