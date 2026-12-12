@@ -558,3 +558,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se actualizan ambas plantillas, estadísticas, economía, historial de traspasos y noticias. Pruebas añadidas; CI pendiente.
 
 - GitHub Actions #783 validó la capa de mercado entre clubes: **142/142 pruebas aprobadas**, cero fallos, en `613091682a4a6144842ad3f9dfe9800c1256aaba`.
+
+
+## Renovación de contratos de IA — 2026-12-11
+
+- Implementada la renovación automática de contratos vencidos en franquicias rivales: duración diferenciada por edad y potencial, ajuste salarial moderado e historial por equipo.
+- El equipo del usuario conserva el sistema actual de contratos. Pruebas nuevas añadidas; CI pendiente.
