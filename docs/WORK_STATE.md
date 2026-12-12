@@ -931,4 +931,4 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Cada manager obtiene un perfil calculado desde sus tres habilidades: especialista en bullpen, estratega ofensivo, formador de talento o manager equilibrado cuando no existe una ventaja clara.
 - El nivel de especialidad se expresa como En desarrollo, Competente, Avanzado o Élite según su habilidad principal. No añade nuevas bonificaciones ni altera la simulación: describe de forma legible las habilidades ya existentes.
 - Los perfiles se normalizan también en partidas guardadas antiguas y se conservan en el archivo cuando el manager sale del club.
-- La ficha del club muestra especialidad y nivel junto a récord y habilidades. Pruebas de perfiles, equilibrio, migración y archivo añadidas; CI pendiente.
+- La ficha del club muestra especialidad y nivel junto a récord y habilidades. Pruebas de perfiles, equilibrio, migración y archivo añadidas. GitHub Actions #983: 195/195 pruebas aprobadas.
