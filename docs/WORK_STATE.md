@@ -1,3 +1,13 @@
+## Integración y publicación inicial — 2026-12-12
+- PR #2 (rediseño responsive) fusionada en `feat/playable-foundation` mediante squash: `81fdec8eb7bc97ada13cf5e1e6fca80a7cd1b654`.
+- La PR #1 tenía conflictos porque `main` había avanzado con cinco commits sobre versiones iniciales de archivos también ampliados en la rama. Se compararon esos cambios; la rama de la fundación ya contenía las correcciones equivalentes y pruebas más completas. Se creó un merge commit de reconciliación conservando el árbol validado y uniendo ambas historias.
+- PR #1 fusionada en `main` mediante squash: `4e12125091b65f550d32a9a0216001732eddeab4`.
+- Validación del head previo a la fusión: GitHub Actions **213/213 pruebas aprobadas, 0 fallos**, y sintaxis de navegación aprobada.
+- Después de fusionar, GitHub Actions en `main`: Engine tests y Deploy playable preview finalizaron con éxito.
+- URL publicada: https://luisequeira612-commits.github.io/pomares-manager/
+- Pendiente: prueba manual del usuario en Android de navegación, alineación, fichajes, finanzas, simulación y guardado/carga. La automatización de motor no sustituye esa prueba real.
+- Ninguna PR queda abierta para esta primera entrega; PR #1 y PR #2 están cerradas como fusionadas.
+
 ## Segunda fase del rediseño UX/UI — 2026-12-12
 - Plantilla: el orden al bate se presenta como nueve tarjetas compactas con turno, selector de jugador, posición y OVR. Se mejora la lectura de rotación, bullpen y banca. Los selectores conservan la clase `.lineup-choice`, el atributo `data-slot` y el listener existente del motor.
 - Finanzas: presupuesto arriba; taquilla/instalaciones y balance económico se agrupan en desplegables; contratos quedan separados.
