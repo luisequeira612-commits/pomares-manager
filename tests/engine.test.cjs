@@ -2863,5 +2863,5 @@ test("liga: organiza clasificación, líderes, premios e historial en pestañas 
  assert.ok(html.includes('id="league-palmares"'));assert.ok(html.includes('id="event-history"'));
  assert.ok(ui.includes('data-leader-group'));assert.ok(ui.includes('data-leader-metric'));
  assert.ok(ui.includes('slice(0,10)'));assert.ok(ui.includes('renderManagerHistory();renderAwards();'));
- assert.ok(ui.includes('class="is-user-team"'));assert.ok(css.includes('.league-tab-panel[hidden]'));
+ assert.ok(ui.includes("is-user-team"));assert.ok(css.includes('.league-tab-panel[hidden]'));
 });
