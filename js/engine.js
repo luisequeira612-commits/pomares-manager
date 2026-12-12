@@ -1628,7 +1628,7 @@ function simulatePostseasonGame(s,id){
    Object.entries(delta).forEach(([key,amount])=>{line[key]=(Number(line[key])||0)+amount;});
   });
  });
- recordManagerGame(s,h,a,result.winner===h.name?h:a);
+ // play() ya registra el resultado del manager; no volver a acreditarlo aquí.
  const highName=s.teams.find(t=>t.id===q.highSeed).name;
  if(result.winner===highName)q.highWins++;else q.lowWins++;
  q.games.push(result);
