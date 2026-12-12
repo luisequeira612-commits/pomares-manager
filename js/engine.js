@@ -1266,6 +1266,8 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
  const appeared=new Set(s.appeared);
  s.halfState=s.halfState||{outs:0,bases:[null,null,null],unearnedRunners:[]};
  s.playSequence=(s.playSequence||0)+1;s.lastPlay=null;
+ const gamePitcherId=s.lastPitchEvent?.pitcherId||s.pendingAtBat?.pitcherId||s.pitchingState?.[defense.id]?.pitcherId;
+ const pitchingBefore={...(defense.playerStats?.[gamePitcherId]||{})};
  let event;
  if(pitchByPitch){
   const lead=defense.id===h.id?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
@@ -1315,6 +1317,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   });
  }
  if(event.playEvent)maybeInjureDuringPlay(state,s,offense,defense,event);
+ if(gamePitcherId){const after=defense.playerStats?.[gamePitcherId]||{},line=s.gamePitching||(s.gamePitching={});line[gamePitcherId]=line[gamePitcherId]||{HA:0,ER:0,BB:0,K:0,IPouts:0};const day=line[gamePitcherId];day.HA+=(Number(after.HA)||0)-(Number(pitchingBefore.HA)||0);day.ER+=(Number(after.ER)||0)-(Number(pitchingBefore.ER)||0);day.BB+=(Number(after.BB_allowed)||0)-(Number(pitchingBefore.BB_allowed)||0);day.K+=(Number(after.SO_pitch)||0)-(Number(pitchingBefore.SO_pitch)||0);day.IPouts+=(Number(after.IPouts)||0)-(Number(pitchingBefore.IPouts)||0);}
  s.appeared=Array.from(appeared);
  if(event.playEvent){s.lastPlay={...event.playEvent,inning:s.inning,half:s.half};s.gameFielding=s.gameFielding||{[h.id]:{E:0},[a.id]:{E:0}};s.gameFielding[defense.id]=s.gameFielding[defense.id]||{E:0};s.gameFielding[defense.id].E+=(event.playEvent.fieldingEvents||[]).filter(item=>item.cause==="error").length;if(event.playEvent.batterId){const line=s.gameBatting[event.playEvent.batterId]||(s.gameBatting[event.playEvent.batterId]={AB:0,H:0,HR:0,BB:0,SO:0});if(event.playEvent.outcome!=="BB")line.AB++;if(["1B","2B","3B","HR"].includes(event.playEvent.outcome))line.H++;if(event.playEvent.outcome==="HR")line.HR++;if(event.playEvent.outcome==="BB")line.BB++;if(event.playEvent.outcome==="SO")line.SO++;}}
  if(event.appealEvent)s.lastPlay={...event.playEvent,...event.appealEvent,inning:s.inning,half:s.half};
