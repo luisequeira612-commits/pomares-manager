@@ -130,7 +130,7 @@ function createManager(team,season,sequence=1){
 }
 function replaceManager(state,club,reason,appointedSeason=state.season){
  const outgoing=managerReady(club,state.season),sequence=(Number(club.managerSequence)||1)+1;
- outgoing.status="dismissed";outgoing.departedSeason=state.season;outgoing.departureReason=reason;
+ outgoing.status="dismissed";outgoing.clubId=club.id;outgoing.clubName=club.name;outgoing.departedSeason=state.season;outgoing.departureReason=reason;
  outgoing.finalSeasonRecord={wins:Number(club.wins)||0,losses:Number(club.losses)||0,groupRank:standings(state,club.group).findIndex(team=>team.id===club.id)+1};
  state.managerArchive=Array.isArray(state.managerArchive)?state.managerArchive:[];
  state.managerArchive.push({...outgoing,career:{...outgoing.career},objective:{...outgoing.objective}});
@@ -467,7 +467,7 @@ function newSeason(state){
   const manager=managerReady(club,state.season);
   if(manager.appointedSeason<nextSeason)manager.age++;
   if(manager.age>=manager.retirementAge){
-   manager.status="retired";manager.departedSeason=state.season;manager.departureReason="retiro por edad";
+   manager.status="retired";manager.clubId=club.id;manager.clubName=club.name;manager.departedSeason=state.season;manager.departureReason="retiro por edad";
    state.managerArchive.push({...manager,career:{...manager.career},objective:{...manager.objective}});
    club.managerSequence=(Number(club.managerSequence)||1)+1;
    club.currentManager=createManager(club,nextSeason,club.managerSequence);
