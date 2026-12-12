@@ -184,7 +184,18 @@ function render(){
  $("standings").innerHTML=table.map((t,i)=>{const p=t.wins+t.losses;return'<tr><td>'+(i+1)+'</td><td>'+esc(t.name)+' <small>('+t.group+')</small></td><td>'+p+'</td><td>'+t.wins+'</td><td>'+t.losses+'</td><td>'+(p?(t.wins/p).toFixed(3).replace(/^0/,""):".000")+'</td></tr>';}).join("");
  $("news").innerHTML=state.news.map(x=>"<li>"+esc(x)+"</li>").join("");
  $("progress").style.width=(state.round/76*100)+"%";$("progress-label").textContent=state.round+" de 76 partidos · "+Math.floor(state.round/4)+" de 19 series";
- if(state.records&&PM_STATS)state.records=PM_STATS.updateRecords(state.records,state.teams,state.season);
+ if(state.records&&PM_STATS){
+  const previous=JSON.parse(JSON.stringify(state.records));
+  state.records=PM_STATS.updateRecords(state.records,state.teams,state.season);
+  Object.entries(state.records.players||{}).forEach(([metric,record])=>{
+   const oldRecord=previous.players?.[metric];
+   if(record&&(!oldRecord||record.playerId!==oldRecord.playerId||record.season!==oldRecord.season||record.value!==oldRecord.value)){
+    const metricLabel=record.label||metric;
+    const value=metric==="AVG"?Number(record.value).toFixed(3):metric==="ERA"?Number(record.value).toFixed(2):record.value;
+    PM_ENGINE.addNews(state,"¡Nuevo récord histórico de la liga! "+record.playerName+" ("+record.teamName+") establece "+metricLabel.toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord histórico",teamIds:record.teamId?[record.teamId]:[],playerIds:[record.playerId]});
+   }
+  });
+ }
  renderLeagueStats();
  renderLegends();
  PM_ENGINE.save(state);
