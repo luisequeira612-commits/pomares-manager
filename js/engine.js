@@ -248,6 +248,12 @@ function aiPlayerOfferDecision(club,player,offer){
  const minimumOffer=Math.round(terms.askingPrice*(1+premium));
  return {accepted:!terms.protected&&Number(offer)>=minimumOffer,important,scarcity,minimumOffer,askingPrice:terms.askingPrice};
 }
+function aiMarketBudgetTerms(rank,askingPrice,cash){
+ const normalizedRank=Math.max(0,Math.min(19,Number(rank)||0)),success=(19-normalizedRank)/19;
+ const reserveMultiplier=Number((1.8-success*.55).toFixed(3));
+ const minimumCash=Math.ceil(Math.max(0,Number(askingPrice)||0)*reserveMultiplier);
+ return {reserveMultiplier,minimumCash,canAfford:Number(cash)>=minimumCash};
+}
 function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set();
  const clubs=state.teams.filter(club=>club.id!==state.userTeamId);
@@ -262,8 +268,8 @@ function aiPlayerMarket(state,rankByClub={}){
    clubs.filter(seller=>seller.id!==buyer.id&&!usedClubs.has(seller.id)).forEach(seller=>{
     const sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
     seller.players.filter(p=>sellerReserve.includes(p.id)&&p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8)).forEach(incoming=>{
-     const terms=aiPlayerSaleTerms(seller,incoming),price=terms.askingPrice,decision=aiPlayerOfferDecision(seller,incoming,price);
-     if(decision.accepted&&finance.cash>=price*1.5)options.push({seller,old,incoming,price,marketValue:terms.marketValue});
+     const terms=aiPlayerSaleTerms(seller,incoming),price=terms.askingPrice,decision=aiPlayerOfferDecision(seller,incoming,price),budget=aiMarketBudgetTerms(rankByClub[buyer.id]??19,price,finance.cash);
+     if(decision.accepted&&budget.canAfford)options.push({seller,old,incoming,price,marketValue:terms.marketValue});
     });
    });
   });
@@ -1250,5 +1256,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSaleTerms,aiPlayerOfferDecision,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
