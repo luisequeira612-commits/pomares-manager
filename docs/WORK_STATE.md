@@ -828,3 +828,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - CI pendiente.
 
 - Segunda etapa del sistema de lesiones: el motor evita seleccionar como abridores, relevistas o bateadores a jugadores lesionados; si el lanzador previsto no está disponible, busca un pitcher sano. El turno al bate salta jugadores lesionados y continúa con el siguiente disponible. Se bloquea introducir lesionados mediante cambios manuales, alineación o selección de abridor. Pruebas añadidas; CI pendiente.
+
+- Tercera etapa de lesiones: la selección de abridores y relevistas descarta lesionados; si el pitcher activo deja de estar disponible, el motor busca un relevista sano. `batterAt` recorre la alineación y omite lesionados, recurriendo a banca sana si hace falta. Las sesiones pitch-by-pitch también validan al lanzador y bateador pendientes, sustituyendo un turno pendiente si el jugador queda lesionado. La resolución de una jugada ya no acepta como pitcher forzado a un jugador lesionado. Se añadieron pruebas específicas; CI pendiente.
