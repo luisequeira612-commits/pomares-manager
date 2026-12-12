@@ -944,6 +944,27 @@ test("un partido acredita estadísticas reales de bateo y pitcheo sin duplicar j
   assert.equal(total(pit,"W")+total(pit,"L"),1);
  }
 });
+test("los playoffs registran estadísticas individuales separadas y las archivan al iniciar otra temporada",()=>{
+ const e=engine(),s=e.newState();s.round=76;
+ for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((team,index)=>{team.wins=60-index*5;team.losses=16+index*5;});
+ e.startPlayoffs(s);
+ const series=s.postseason.series[0],clubs=[s.teams.find(t=>t.id===series.highSeed),s.teams.find(t=>t.id===series.lowSeed)];
+ const regularBefore=JSON.stringify(clubs.map(team=>team.playerStats));
+ const original=Math.random;Math.random=()=>.99;
+ try{e.simulatePostseasonGame(s,series.id);}finally{Math.random=original;}
+ assert.equal(JSON.stringify(clubs.map(team=>team.playerStats)),regularBefore,"los playoffs no deben modificar estadísticas regulares");
+ const postseasonPlayers=clubs.flatMap(team=>team.players).filter(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
+ assert.ok(postseasonPlayers.length>0,"debe haber jugadores con estadísticas de playoffs");
+ assert.ok(postseasonPlayers.some(player=>(player.postseasonStats.PA||0)>0||(player.postseasonStats.IPouts||0)>0));
+ const tracked=postseasonPlayers[0],oldStats={...tracked.postseasonStats};
+ e.newSeason(s);
+ const archived=s.retiredPlayers.find(player=>player.id===tracked.id)||s.teams.flatMap(team=>team.players).find(player=>player.id===tracked.id);
+ assert.ok(archived,"el jugador debe seguir en el registro tras el cambio de temporada");
+ assert.equal(archived.postseasonHistory.at(-1).season,s.season-1);
+ assert.deepEqual(archived.postseasonHistory.at(-1).stats,oldStats);
+ assert.deepEqual(archived.postseasonStats,{});
+});
+
 test("los partidos de playoffs no contaminan las estadísticas de temporada regular",()=>{
  const e=engine(),s=e.newState();s.round=76;
  for(const group of ["A","B"]){s.teams.filter(t=>t.group===group).forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});}
