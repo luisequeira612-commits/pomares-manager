@@ -537,7 +537,7 @@ function activePitcher(team){
  return team.players?.find(p=>p.id===preferred&&playerAvailable(p))||team.players?.find(p=>p.role==="pitcher"&&p.position==="SP"&&playerAvailable(p))||team.players?.find(p=>p.role==="pitcher"&&playerAvailable(p))||null;
 }
 function managerBullpenFatigueThreshold(manager){const skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100);return clamp(70+(60-skill)*.22,64,76);}
-function managerDevelopmentBonus(manager){return clamp((Number(manager?.skills?.playerDevelopment)||60)-60,-25,40)*.0009;}
+function managerDevelopmentBonus(manager){return Math.max(0,clamp((Number(manager?.skills?.playerDevelopment)||60)-60,0,40)*.0009;}
 function selectPitcher(team,inning,lead,pitchingState){
  const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team)?.id,pitches:0,used:[],saveCandidate:null,pitchesByPitcher:{}});
  let current=team.players.find(p=>p.id===ps.pitcherId);
