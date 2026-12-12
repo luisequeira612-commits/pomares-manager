@@ -850,3 +850,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Prueba de calibración de frecuencia: se comprueba que una colisión con tirada 0.2% no produce lesión, una tirada inferior al umbral sí puede producirla y la sobrecarga del pitcher solo se evalúa desde 95/100 de fatiga. Las lesiones permanecen raras y no alteran atributos ni estadísticas. CI pendiente.
 
 - Prueba de recuperación por jornada: confirma que las lesiones descuentan una sola fecha aunque se preparen los diez partidos, que el contador no se descuenta otra vez al guardar/cargar una jornada activa y que vuelve a avanzar al comenzar la fecha siguiente. CI pendiente.
+
+- Prueba de duración y plantilla: se verifica que lesiones leves, moderadas y graves duren exactamente 2, 6 y 14 fechas; que los jugadores sigan en el roster, sin cambios de OVR ni estadísticas, y que vuelvan a estar disponibles al completar su recuperación. Cada jornada simula diez preparaciones para detectar descuentos múltiples. CI pendiente.
