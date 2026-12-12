@@ -1822,6 +1822,17 @@ test("la IA no invierte automáticamente en el estadio del club controlado por e
  assert.equal(club.stadium.capacity,capacity);assert.equal(club.stadium.upgradeLevel,level);
 });
 
+test("mercado IA: presupuesto de fichajes depende del rendimiento deportivo",()=>{
+ const e=engine(),price=1000000;
+ const contender=e.aiMarketBudgetTerms(0,price,1300000);
+ const rebuilding=e.aiMarketBudgetTerms(19,price,1300000);
+ assert.equal(contender.reserveMultiplier,1.25);
+ assert.equal(contender.canAfford,true);
+ assert.equal(rebuilding.reserveMultiplier,1.8);
+ assert.equal(rebuilding.canAfford,false);
+ assert.equal(e.aiMarketBudgetTerms(19,price,1800000).canAfford,true);
+});
+
 test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensación económica",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
  const clubs=s.teams.filter(t=>t.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map((club,index)=>[club.id,index])),buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-market")<.07+(19-rankMap[club.id])/19*.13&&[...(club.bench||[]),...(club.bullpen||[])].length);
