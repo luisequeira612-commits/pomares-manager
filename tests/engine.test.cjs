@@ -88,6 +88,26 @@ test("lesiones: un lanzador lesionado durante un turno es reemplazado sin atribu
  assert.equal(session.pendingAtBat.balls+session.pendingAtBat.strikes,3);
  assert.equal(session.lastPitchEvent.pitcherId,session.pendingAtBat.pitcherId);
 });
+test("lesiones: la lesión y el turno pendiente sobreviven guardar y reanudar",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),game=s.schedule[s.round][0];
+ e.startGameSession(s,game);
+ const session=s.gameSession,defense=s.teams.find(t=>t.id===session.homeId),ps=session.pitchingState[defense.id];
+ const pitcher=defense.players.find(p=>p.id===ps.pitcherId);
+ e.injurePlayer(defense,pitcher.id,"moderate","game");
+ session.half="T";
+ session.pendingAtBat={batterId:s.teams.find(t=>t.id===session.awayId).lineup[0],pitcherId:pitcher.id,outcome:"BB",pitches:["BALL","BALL","BALL"],pitchIndex:0,balls:1,strikes:1,pitchCount:1};
+ e.save(s);
+ const loaded=e.load(),resumed=loaded.gameSession,loadedDefense=loaded.teams.find(t=>t.id===defense.id);
+ assert.ok(loadedDefense.players.find(p=>p.id===pitcher.id).injury);
+ assert.equal(resumed,loaded.roundSessions.find(item=>item.homeId===game.home&&item.awayId===game.away));
+ assert.equal(resumed.pendingAtBat.pitcherId,pitcher.id);
+ e.advanceGameSession(loaded,{pitchByPitch:true});
+ assert.notEqual(resumed.pendingAtBat?.pitcherId,pitcher.id);
+ assert.equal(resumed.lastPitchEvent.pitcherId,resumed.pendingAtBat.pitcherId);
+ assert.equal(resumed.pendingAtBat.balls+resumed.pendingAtBat.strikes,3);
+});
 test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
  const session={pitchingState:{}};
