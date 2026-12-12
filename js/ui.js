@@ -129,7 +129,7 @@ function renderPress(){
  $("press-feed").innerHTML=visible.length?visible.map(item=>{const entry=item.entry,details=[];if(Number.isInteger(entry?.season))details.push("Temporada "+entry.season);if(Number.isInteger(entry?.round))details.push("Jornada "+entry.round);if(entry?.stage)details.push(entry.stage);details.push("Registro "+(entries.length-item.index));const relatedTeams=(entry?.teamIds||[]).map(id=>teamNames.get(id)).filter(Boolean),relatedPlayers=(entry?.playerIds||[]).map(id=>playerNames.get(id)).filter(Boolean);const context=[relatedTeams.length?"Equipos: "+relatedTeams.join(", "):"",relatedPlayers.length?"Jugadores: "+relatedPlayers.join(", "):""].filter(Boolean);return '<li class="press-item"><span class="press-category">'+esc(item.category[1])+'</span><p>'+esc(item.message)+'</p>'+(context.length?'<small class="press-context">'+esc(context.join(" · "))+'</small>':"")+'<small>'+esc(details.join(" · "))+'</small></li>';}).join(""):'<li class="press-empty">No hay noticias que coincidan con esta búsqueda.</li>';
 }
 
-function gamecastTeamAbbr(club){return String(club?.abbr||club?.shortName||club?.name||"—").split(/\\s+/).map(part=>part[0]).join("").slice(0,3).toUpperCase();}
+function gamecastTeamAbbr(club){return String(club?.abbr||club?.shortName||club?.name||"—").split(/\s+/).map(part=>part[0]).join("").slice(0,3).toUpperCase();}
 function gamecastLights(id,count,max){const node=$(id);if(!node)return;node.innerHTML=Array.from({length:max},(_,i)=>'<i class="'+(i<count?'is-on':'')+'"></i>').join("");}
 function renderGamecast(){
  const view=$("gamecast-view"),s=state.gameSession;
