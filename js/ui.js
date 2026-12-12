@@ -101,10 +101,14 @@ function renderPress(){
  };
  const ranked=state.teams.slice().sort((a,b)=>{const ap=(a.wins||0)+(a.losses||0),bp=(b.wins||0)+(b.losses||0),ar=ap?(a.wins||0)/ap:0,br=bp?(b.wins||0)/bp:0;return br-ar||(b.wins||0)-(a.wins||0)||a.name.localeCompare(b.name,"es");});
  const best=ranked[0],userClub=state.teams.find(t=>t.id===state.userTeamId),record=t=>(t?.wins||0)+"-"+(t?.losses||0);
+ const streaks=state.teams.map(team=>({team,streak:PM_ENGINE.teamCurrentStreak(state,team.id)})).filter(item=>item.streak.count>=2).sort((a,b)=>b.streak.count-a.streak.count||a.team.name.localeCompare(b.team.name,"es"));
+ const userStreak=userClub?PM_ENGINE.teamCurrentStreak(state,userClub.id):null;
  const latest=entries[0],latestMessage=latest?.message??latest??"";
  const headlineCards=[];
  if(best&&(best.wins||best.losses))headlineCards.push('<article class="press-headline"><span>MEJOR RÉCORD</span><b>'+esc(best.name)+'</b><strong>'+record(best)+'</strong><small>Balance actual de temporada</small></article>');
  if(userClub)headlineCards.push('<article class="press-headline"><span>TU FRANQUICIA</span><b>'+esc(userClub.name)+'</b><strong>'+record(userClub)+'</strong><small>Victorias y derrotas</small></article>');
+ if(userClub&&userStreak?.count)headlineCards.push('<article class="press-headline"><span>RACHA ACTUAL · TU EQUIPO</span><b>'+esc(userClub.name)+'</b><strong>'+userStreak.count+' '+(userStreak.type==="W"?"victoria(s)":"derrota(s)")+'</strong><small>En los últimos '+userStreak.played+' partidos completados</small></article>');
+ if(streaks.length){const leader=streaks[0];headlineCards.push('<article class="press-headline"><span>RACHA DESTACADA</span><b>'+esc(leader.team.name)+'</b><strong>'+leader.streak.count+' '+(leader.streak.type==="W"?"victorias":"derrotas")+'</strong><small>Secuencia consecutiva actual</small></article>');}
  if(latest)headlineCards.push('<article class="press-headline press-latest"><span>ÚLTIMO ACONTECIMIENTO</span><b>'+esc(latestMessage)+'</b><small>'+(Number.isInteger(latest.season)?"Temporada "+latest.season:"Archivo sin temporada identificada")+'</small></article>');
  $("press-headlines").innerHTML=headlineCards.join("");
  const visible=entries.map((entry,index)=>{const message=String(entry?.message??entry??"");return {entry,message,index,category:classify(entry)};}).filter(item=>(filter==="all"||item.category[0]===filter)&&(!query||item.message.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").includes(query)));
