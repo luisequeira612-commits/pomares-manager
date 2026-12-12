@@ -2647,3 +2647,33 @@ test("prensa: conserva noticias anteriores al iniciar una nueva temporada",()=>{
  assert.ok(start);assert.equal(start.season,s.season);assert.equal(start.category,"league");
  assert.ok(s.news.every(item=>typeof item==="object"&&typeof item.message==="string"));
 });
+
+test("rachas: calcula la secuencia consecutiva desde resultados de jornadas completas",()=>{
+ const e=engine(),s=e.newState(),team=s.teams[0];
+ const outcomes=["W","W","L"];
+ outcomes.forEach((outcome,round)=>{
+  s.played[round]=s.schedule[round].map(game=>{
+   const home=game.home===team.id,away=game.away===team.id;
+   if(!home&&!away)return {homeRuns:2,awayRuns:1};
+   const won=outcome==="W";
+   const homeWon=home?won:!won;
+   return {homeRuns:homeWon?4:1,awayRuns:homeWon?1:4};
+  });
+ });
+ const streak=e.teamCurrentStreak(s,team.id);
+ assert.equal(streak.type,"L");
+ assert.equal(streak.count,1);
+ assert.deepEqual(JSON.parse(JSON.stringify(streak.lastResults)),["W","W","L"]);
+ assert.equal(streak.played,3);
+});
+test("rachas: no cuenta una jornada parcial ni inventa rachas sin resultados",()=>{
+ const e=engine(),s=e.newState(),team=s.teams[0];
+ s.played[0]=s.schedule[0].slice(0,9).map(()=>({homeRuns:5,awayRuns:1}));
+ const empty=e.teamCurrentStreak(s,team.id);
+ assert.equal(empty.count,0);
+ assert.equal(empty.type,null);
+ s.played[0]=s.schedule[0].map(game=>({homeRuns:game.home===team.id?5:1,awayRuns:game.away===team.id?5:1}));
+ const streak=e.teamCurrentStreak(s,team.id);
+ assert.equal(streak.count,1);
+ assert.equal(streak.type,"W");
+});
