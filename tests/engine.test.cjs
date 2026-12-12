@@ -2573,7 +2573,7 @@ test("managers: registra temporadas dirigidas una sola vez y deriva hitos de car
  const e=engine(),s=e.newState(),club=s.teams[0],rival=s.teams[1],manager=club.currentManager;
  e.recordManagerGame(s,club,rival,club);
  e.recordManagerGame(s,club,rival,rival);
- assert.deepEqual(manager.career.seasonsManaged,[s.season]);
+ assert.equal(JSON.stringify(manager.career.seasonsManaged),JSON.stringify([s.season]));
  manager.career.wins=250;manager.career.championships=1;manager.career.championshipSeasons=[s.season];
  const history=e.managerCareerHistory(s).find(item=>item.id===manager.id);
  assert.equal(history.seasonsManagedCount,1);
