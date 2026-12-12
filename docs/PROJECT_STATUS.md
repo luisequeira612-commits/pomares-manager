@@ -1,3 +1,8 @@
+## Validación CI del rediseño — 2026-12-12
+- GitHub Actions #1178: **213/213 pruebas aprobadas**, 0 fallos.
+- La comprobación sintáctica `node --check js/manager-navigation.js` también pasó.
+- La prueba manual en Android y la revisión visual de todas las vistas siguen pendientes. PR #2 continúa como borrador, sin fusionar.
+
 ## Rediseño UX/UI — 2026-12-12
 - Rama de trabajo: `feat/manager-ui-redesign`, separada de la PR #1.
 - Se añadió navegación responsive con sidebar en escritorio, menú inferior en móvil y menú lateral móvil.
