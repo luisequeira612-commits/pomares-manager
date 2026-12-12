@@ -520,6 +520,7 @@ function newSeason(state){
  if(!state||!Array.isArray(state.teams)||state.teams.length!==20)throw new Error("Partida inválida");
  if(state.gameSession&&!state.gameSession.result||state.roundSessions?.some(session=>!session.result))throw new Error("Termina todos los partidos de la jornada antes de iniciar otra temporada");
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
+ if(state.round===76){
  const previousRecords=JSON.parse(JSON.stringify(state.records||{players:{},teams:{}}));
  state.records=PM_STATS.updateRecords(state.records||{players:{},teams:{}},state.teams,state.season);
  Object.entries(state.records.players||{}).forEach(([metric,record])=>{
@@ -536,6 +537,7 @@ function newSeason(state){
    addNews(state,"¡Nuevo récord histórico colectivo de la liga! "+record.teamName+" establece "+String(record.label||metric).toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord colectivo",teamIds:record.teamId?[record.teamId]:[],playerIds:[]});
   }
  });
+ }
  const awards=calculateSeasonAwards(state);
  evaluateManagerChanges(state,"preseason");
  const rankByClub=Object.fromEntries(standings(state).map((club,index)=>[club.id,index]));
