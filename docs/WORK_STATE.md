@@ -1120,3 +1120,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Verificado mediante prueba automatizada que los récords individuales y colectivos conservan poseedor, equipo, valor y temporada al cerrar campaña e iniciar la siguiente.
 - La misma prueba comprueba que las noticias históricas de ambos tipos sobreviven al límite de noticias recientes, al cambio de temporada y al ciclo de guardar/cargar.
 - newSeason() no reinicializa el libro state.records; el cambio de campaña reinicia calendario y estadísticas de temporada, no el registro histórico.
+
+
+## Noticias de récord sin duplicados — 2026-12-12
+- La comparación de marcas se centralizó en `PM_STATS.recordChanged`, usada por la interfaz para récords individuales y colectivos.
+- Una marca sin cambios no genera otra noticia al volver a renderizar; cambios de poseedor, temporada o valor sí se detectan.
+- La normalización de acentos de `isHistoricNews` permite archivar titulares reales con «récord» y otras tildes.
+- GitHub Actions #1142 aprobó las 212 pruebas, incluida la persistencia entre temporadas y guardado/carga.
