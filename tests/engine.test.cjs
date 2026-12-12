@@ -1875,10 +1875,10 @@ test("renovación IA: premia potencial joven con aumento y contrato largo",()=>{
 test("renovación IA: contratos cortos para veteranos y registros separados por franquicia",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId),user=s.teams.find(t=>t.id===s.userTeamId);
  const player=club.players[0];player.age=36;player.overall=70;player.potential=75;player.salary=100000;
- const userHistory=user.finance.contractHistory||[];
+ const userHistoryLength=(user.finance.contractHistory||[]).length;
  const renewed=e.aiRenewContract(club,player,s.season);
  assert.equal(renewed.years,1);
  assert.ok(renewed.salary>=100000);
- assert.equal(user.finance.contractHistory||[],userHistory);
+ assert.equal((user.finance.contractHistory||[]).length,userHistoryLength);
  assert.equal(club.finance.contractHistory.length,1);
 });
