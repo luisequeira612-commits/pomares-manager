@@ -107,7 +107,7 @@ function renderPress(){
  const headlineCards=[];
  if(best&&(best.wins||best.losses))headlineCards.push('<article class="press-headline"><span>MEJOR RÉCORD</span><b>'+esc(best.name)+'</b><strong>'+record(best)+'</strong><small>Balance actual de temporada</small></article>');
  if(userClub)headlineCards.push('<article class="press-headline"><span>TU FRANQUICIA</span><b>'+esc(userClub.name)+'</b><strong>'+record(userClub)+'</strong><small>Victorias y derrotas</small></article>');
- if(userClub&&userStreak?.count)headlineCards.push('<article class="press-headline"><span>RACHA ACTUAL · TU EQUIPO</span><b>'+esc(userClub.name)+'</b><strong>'+userStreak.count+' '+(userStreak.type==="W"?"victoria(s)":"derrota(s)")+'</strong><small>En los últimos '+userStreak.played+' partidos completados</small></article>');
+ if(userClub&&userStreak?.count)headlineCards.push('<article class="press-headline"><span>RACHA ACTUAL · TU EQUIPO</span><b>'+esc(userClub.name)+'</b><strong>'+userStreak.count+' '+(userStreak.type==="W"?"victoria(s)":"derrota(s)")+'</strong><small>Secuencia consecutiva vigente</small></article>');
  if(streaks.length){const leader=streaks[0];headlineCards.push('<article class="press-headline"><span>RACHA DESTACADA</span><b>'+esc(leader.team.name)+'</b><strong>'+leader.streak.count+' '+(leader.streak.type==="W"?"victorias":"derrotas")+'</strong><small>Secuencia consecutiva actual</small></article>');}
  if(latest)headlineCards.push('<article class="press-headline press-latest"><span>ÚLTIMO ACONTECIMIENTO</span><b>'+esc(latestMessage)+'</b><small>'+(Number.isInteger(latest.season)?"Temporada "+latest.season:"Archivo sin temporada identificada")+'</small></article>');
  $("press-headlines").innerHTML=headlineCards.join("");
