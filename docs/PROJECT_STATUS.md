@@ -572,3 +572,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los precios de salida consideran OVR, potencial, edad y años restantes de contrato. Se añadieron pruebas de protección y valoración; CI pendiente.
 
 - Corrección adicional: el mercado que ve el usuario también oculta jugadores protegidos de clubes rivales y muestra el mismo precio de salida calculado para los traspasos de IA. Se añadió una prueba específica; CI pendiente.
+
+- La IA vendedora ahora puede rechazar una oferta estándar por un jugador no protegido pero deportivamente importante. El mínimo exigido sube un 22% sobre el precio de salida en los casos definidos por OVR, potencial/edad o duración contractual; los jugadores ordinarios mantienen el precio base. Prueba añadida; CI #799 pendiente.
