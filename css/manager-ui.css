@@ -533,3 +533,20 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
 @media(max-width:359px) {
  .app-view[data-view="inicio"] .app-dashboard-grid { grid-template-columns:1fr; }
 }
+
+/* Consulta de plantillas desde la clasificación */
+.team-roster-link{display:inline;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:#8dbb76;text-underline-offset:3px}
+.team-roster-link:hover{color:#c9edaa}
+.team-profile-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+.team-profile-summary>div{min-width:0;padding:9px 6px;background:#20372a;border:1px solid #34513d;border-radius:9px;text-align:center}
+.team-profile-summary b,.team-profile-summary small{display:block}
+.team-profile-summary b{font-size:17px}
+.team-profile-summary small{font-size:10px;color:#b9cbbd}
+.team-roster-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 5px}
+.team-roster-filters button{padding:7px 11px;font-size:12px}
+.team-roster-filters button.is-active{background:#426b37;border-color:#9acb4e;color:#fff}
+.team-roster-scroll{max-height:48dvh;overflow:auto}
+.team-roster-scroll .league-table{font-size:11px}
+.team-roster-scroll .league-table th,.team-roster-scroll .league-table td{padding:7px 6px}
+.team-roster-scroll .player-link{font-size:inherit}
+@media(max-width:420px){.team-profile-summary{gap:5px}.team-profile-summary>div{padding:8px 3px}.team-profile-summary b{font-size:15px}.team-roster-scroll .league-table{font-size:10px}.team-roster-scroll .league-table th,.team-roster-scroll .league-table td{padding:6px 4px}}
