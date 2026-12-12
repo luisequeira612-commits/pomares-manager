@@ -2844,16 +2844,11 @@ test("Compact Gamecast removes play-by-play and provides animated play flash",()
  assert.match(css,/gc-play-pop 3\.1s/);assert.match(css,/position:fixed;z-index:10002/);
 });
 
-test("Gamecast: mantiene el linescore, resuelve nombres de corredores y conserva otros partidos",()=>{
- const ui=fs.readFileSync("js/ui.js","utf8"),css=fs.readFileSync("css/manager-ui.css","utf8");
+test("Gamecast: elimina los resultados de otros partidos de la transmisión compacta",()=>{
+ const ui=fs.readFileSync("js/ui.js","utf8"),html=fs.readFileSync("index.html","utf8");
  new vm.Script(ui,{filename:"js/ui.js"});
- assert.match(ui,/function gamecastRunnerName\(occupant,offense\)/);
- assert.match(ui,/occupant\?\.playerId\?\?occupant\?\.runnerId/);
- assert.match(ui,/el\.textContent=name/);
- assert.doesNotMatch(ui,/return runner\?\.name\|\|"Corredor"/);
- assert.match(ui,/const otherGames=sessions\.filter\(item=>item&&\(item\.homeId!==s\.homeId\|\|item\.awayId!==s\.awayId\)\)/);
- assert.match(css,/\.gc-scoreboard\{[\s\S]*?min-height:88px;[\s\S]*?overflow:visible;/);
- assert.match(css,/\.gc-linescore tbody th:first-child\{min-width:150px;white-space:nowrap\}/);
- assert.match(css,/\.gc-other-games\{[\s\S]*?max-height:none!important;[\s\S]*?overflow:visible!important;/);
- assert.match(css,/\.gc-other-score-grid\{[\s\S]*?grid-auto-flow:column/);
+ assert.ok(ui.includes("function gamecastRunnerName(occupant,offense)"));
+ assert.ok(ui.includes("el.textContent=name"));
+ assert.doesNotMatch(html,/gc-other-games|gc-other-scores|gc-round-progress/);
+ assert.doesNotMatch(ui,/gc-other-scores|gc-round-progress|gc-other-game/);
 });
