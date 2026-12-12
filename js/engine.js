@@ -204,7 +204,7 @@ function replaceManager(state,club,reason,appointedSeason=state.season){
  state.managerArchive.push({...outgoing,career:{...outgoing.career},objective:{...outgoing.objective}});
  club.managerSequence=sequence;club.currentManager=selectManagerCandidate(club,appointedSeason,sequence);
  club.managerChangeSeason=state.season;
- addNews(state,club.name+" cambia de manager: "+outgoing.name+" deja el cargo. Motivo: "+reason+".",{teamIds:[club.id]});
+ addNews(state,club.name+" cambia de manager: "+outgoing.name+" deja el cargo. Motivo: "+reason+".",{teamIds:[club.id],round:state.round>0&&state.round<76?state.round:null,stage:state.round>=76?"pretemporada":"temporada regular"});
  return club.currentManager;
 }
 function evaluateManagerChanges(state,stage="midseason"){
@@ -1063,7 +1063,7 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
  let injuryNews=candidate.name+" ("+owner.name+") sufrió una lesión "+injury.label.toLowerCase()+": "+reason+".";
  if(record.replacementPlayerName)injuryNews+=record.emergencyReplacement?" Fue cubierto de emergencia por "+record.replacementPlayerName+".":" Fue sustituido por "+record.replacementPlayerName+".";
  else if(record.replacementUnavailable)injuryNews+=" No había un reemplazo defensivo disponible; el puesto queda asignado provisionalmente.";
- addNews(state,injuryNews,{teamIds:[owner.id],playerIds:[candidate.id,...(record.replacementPlayerId?[record.replacementPlayerId]:[])]});
+ addNews(state,injuryNews,{teamIds:[owner.id],playerIds:[candidate.id,...(record.replacementPlayerId?[record.replacementPlayerId]:[])],round:state.round+1,stage:"temporada regular"});
  return record;
 }
 function recoverPlayerInjuries(teams){
