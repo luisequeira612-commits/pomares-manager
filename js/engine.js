@@ -238,12 +238,15 @@ function aiRenewContract(club,player,season){
  const finance=clubFinanceReady(club),overall=Number(player.overall)||40,potential=Math.max(overall,Number(player.potential)||overall),age=Number(player.age)||25;
  const growthGap=potential-overall,performance=aiPlayerSeasonPerformance(player),baseRaise=age>=34?.015:Math.min(.10,.035+growthGap*.0015+(player.role==="pitcher"?.01:0));
  const performanceAdjustment=performance.available?Math.max(-.02,Math.min(.025,(performance.score-50)*.0007)):0;
- const raise=Math.max(0,baseRaise+performanceAdjustment);
+ const annualPayroll=(club.players||[]).reduce((sum,p)=>sum+Math.max(0,Number(p.salary)||0),0);
+ const cashRatio=annualPayroll>0?finance.cash/annualPayroll:1;
+ const financialAdjustment=cashRatio<.15?-.015:cashRatio<.35?-.0075:cashRatio>1.5?.005:0;
+ const raise=Math.max(0,Math.min(.12,baseRaise+performanceAdjustment+financialAdjustment));
  const current=Math.max(18000,Number(player.salary)||80000),salary=Math.round(current*(1+raise));
  const years=age>=34?1:age<=24&&growthGap>=15?3:age<=30&&performance.available&&performance.score>=75?3:age>=26&&performance.available&&performance.score<35?1:2;
  player.salary=salary;player.contractYears=years;
  finance.contractHistory=Array.isArray(finance.contractHistory)?finance.contractHistory:[];
- finance.contractHistory.push({season,playerId:player.id,playerName:player.name,previousSalary:current,newSalary:salary,years,overall,potential,performanceScore:performance.available?performance.score:null});
+ finance.contractHistory.push({season,playerId:player.id,playerName:player.name,previousSalary:current,newSalary:salary,years,overall,potential,performanceScore:performance.available?performance.score:null,cashRatio:Number(cashRatio.toFixed(3)),financialAdjustment});
  finance.contractHistory=finance.contractHistory.slice(-50);
  return {player:player.name,salary,years};
 }
