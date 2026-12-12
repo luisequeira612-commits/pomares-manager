@@ -132,6 +132,24 @@ test("lesiones: una baja en uno de los diez partidos no afecta las otras sesione
  assert.equal(new Set(loaded.roundSessions.map(item=>item.homeId+"-"+item.awayId)).size,10);
  assert.ok(loaded.roundSessions.every(item=>item.result||item.playSequence>0));
 });
+
+test("lesiones: respeta los umbrales reducidos y la fatiga extrema del lanzador",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const runner=offense.players.find(p=>p.role==="position");
+ const session={pitchingState:{}};
+ const collision={playEvent:{batterId:runner.id,outcome:"CS",outEvents:[{runnerId:runner.id,cause:"caught_stealing"}]}};
+ assert.equal(e.maybeInjureDuringPlay(s,session,offense,defense,collision,.002),null);
+ assert.equal(runner.injury,undefined);
+ assert.ok(e.maybeInjureDuringPlay(s,session,offense,defense,collision,.001));
+ const pitcher=defense.players.find(p=>p.role==="pitcher");
+ const fatigueSession={pitchingState:{[defense.id]:{pitcherId:pitcher.id}}};
+ pitcher.pitchingFatigue=94.99;
+ const ordinaryPlay={playEvent:{batterId:runner.id,outcome:"OUT",pitcherId:pitcher.id}};
+ assert.equal(e.maybeInjureDuringPlay(s,fatigueSession,offense,defense,ordinaryPlay,0),null);
+ assert.equal(pitcher.injury,undefined);
+ pitcher.pitchingFatigue=95;
+ assert.ok(e.maybeInjureDuringPlay(s,fatigueSession,offense,defense,ordinaryPlay,0));
+});
 test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
  const session={pitchingState:{}};
