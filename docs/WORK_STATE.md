@@ -817,3 +817,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Duración de renovaciones IA según rendimiento: además del potencial y edad, una temporada excelente (puntuación >=75) puede asegurar 3 años a jugadores de hasta 30 años; un rendimiento muy bajo (<35) reduce a 1 año la renovación de jugadores desde 26 años. Se mantienen las reglas especiales para veteranos y jóvenes de alto potencial. Prueba actualizada; CI pendiente.
 
 - Renovaciones IA según solvencia: el aumento salarial ahora considera el efectivo disponible frente a la nómina anual estimada. Con liquidez inferior al 15% de nómina se reduce 1.5 puntos porcentuales; entre 15% y 35%, 0.75 puntos; con efectivo superior a 1.5 nóminas se añade 0.5 puntos. El ajuste se limita a 0–12% total y queda registrado en el historial contractual. Prueba añadida; CI pendiente.
+
+
+## Primera base del sistema de lesiones — 2026-12-11
+
+- Se incorporó un estado de lesión persistente por jugador, con tres niveles: leve (2 fechas), moderada (6) y grave (14). La lesión conserva motivo y duración restante sin modificar atributos, OVR ni estadísticas.
+- Se añadieron funciones de disponibilidad, aplicación y recuperación. La recuperación avanza una sola vez por fecha preparada, respetando el bloqueo `roundPrepared` para no descontar dos veces en la misma jornada.
+- Las lesiones más leves no reducen la duración de una lesión previa más grave. Se añadieron pruebas para gravedad, duración, recuperación, disponibilidad y validación de entradas.
+- Esta es la infraestructura inicial: todavía falta generar lesiones a partir de eventos de juego y retirar automáticamente a los lesionados de alineaciones/rotaciones antes de considerar el sistema completo.
+- CI pendiente.
