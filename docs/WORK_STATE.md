@@ -854,3 +854,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Prueba de duración y plantilla: se verifica que lesiones leves, moderadas y graves duren exactamente 2, 6 y 14 fechas; que los jugadores sigan en el roster, sin cambios de OVR ni estadísticas, y que vuelvan a estar disponibles al completar su recuperación. Cada jornada simula diez preparaciones para detectar descuentos múltiples. CI pendiente.
 
 - Prueba de distribución de gravedad: verifica los límites de 86% leve, 12% moderada y 2% grave, junto con sus duraciones respectivas (2, 6 y 14 fechas). Se mantiene la rareza de las lesiones y la gravedad severa no se vuelve frecuente. CI pendiente.
+
+- Sustitución defensiva sin reserva: si no existe suplente compatible, el motor conserva provisionalmente la asignación de la posición en vez de borrar la plaza del campo. El jugador queda lesionado/no disponible y el evento registra que no había reemplazo; así se evita una defensa con huecos. Prueba automatizada añadida; CI pendiente.
