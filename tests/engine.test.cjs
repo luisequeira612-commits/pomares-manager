@@ -772,7 +772,7 @@ test("la interfaz ofrece reiniciar explícitamente una partida en 2027",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
  assert.ok(html.includes('id="new-game"'));
  assert.ok(ui.includes('$("new-game").addEventListener("click"'));
- assert.ok(ui.includes("state=PM_ENGINE.newState()"));
+ assert.ok(ui.includes("state=PM_ENGINE.newState(selectedTeamId)"));
  assert.ok(ui.includes("Se borrará el guardado actual de este navegador"));
 });
 
