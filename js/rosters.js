@@ -79,7 +79,7 @@ function potentialFor(teamIndex,playerIndex,age,overall){
  const roll=hash((teamIndex+1)*431+iSeed(playerIndex)+83);
  if(eliteProspects.has(teamIndex+":"+playerIndex))return 90+Math.floor(roll*10);
  if(overall>=90)return Math.min(99,overall+Math.floor(roll*2));
- const bonus=age<=23?4+Math.floor(roll*12):age<=29?2+Math.floor(roll*6):Math.floor(roll*4);
+ const bonus=age<=23?10+Math.floor(roll*15):age<=29?2+Math.floor(roll*6):Math.floor(roll*4);
  return Math.max(overall,Math.min(89,overall+bonus));
 }
 function iSeed(value){return value*59+7;}
