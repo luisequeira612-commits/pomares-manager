@@ -1833,6 +1833,13 @@ test("mercado IA: presupuesto de fichajes depende del rendimiento deportivo",()=
  assert.equal(e.aiMarketBudgetTerms(19,price,1800000).canAfford,true);
 });
 
+test("mercado IA: prioriza la posición donde el club tiene menor nivel titular",()=>{
+ const e=engine(),club={players:[{id:"starter-ss",role:"position",position:"SS",overall:58},{id:"starter-c",role:"position",position:"C",overall:82},{id:"bench-ss",role:"position",position:"SS",overall:45},{id:"bench-c",role:"position",position:"C",overall:60}],lineup:["starter-ss","starter-c"],rotation:[],bullpen:[]};
+ assert.equal(e.aiClubPositionNeed(club,club.players[2]),13);
+ assert.equal(e.aiClubPositionNeed(club,club.players[3]),22);
+ assert.equal(e.aiClubPositionNeed(club,{id:"bench-2b",role:"position",position:"2B",overall:50}),30);
+});
+
 test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensación económica",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
  const clubs=s.teams.filter(t=>t.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map((club,index)=>[club.id,index])),buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-market")<.07+(19-rankMap[club.id])/19*.13&&[...(club.bench||[]),...(club.bullpen||[])].length);
