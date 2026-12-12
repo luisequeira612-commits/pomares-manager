@@ -1878,7 +1878,7 @@ test("la academia mejora el potencial de los nuevos regens del club",()=>{
 test("el campo de entrenamiento acelera el desarrollo sin exceder el potencial",()=>{
  const e=engine(),normal=e.newState(),upgraded=e.newState();
  for(const s of [normal,upgraded]){const p=s.teams[0].players[0];p.age=20;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);}
- upgraded.economy.trainingLevel=5;
+ upgraded.teams.find(club=>club.id===upgraded.userTeamId).finance.trainingLevel=5;upgraded.economy=upgraded.teams.find(club=>club.id===upgraded.userTeamId).finance;
  e.newSeason(normal);e.newSeason(upgraded);
  const a=normal.teams[0].players[0],b=upgraded.teams[0].players[0];
  assert.ok(b.overall>=a.overall);assert.ok(b.overall<=100);
