@@ -150,8 +150,8 @@ function managerProfile(manager){
 const MANAGER_FIRST_NAMES=["Arturo","Bernardo","Camilo","Damián","Esteban","Federico","Gustavo","Héctor","Ismael","Joaquín","Leonardo","Mauricio","Nicolás","Octavio","Patricio","Ramiro","Salvador","Tomás","Valentín","Wilfredo"];
 const MANAGER_LAST_NAMES=["Aguilera","Báez","Cabrera","Córdoba","Espinal","Figueroa","Gaitán","Huerta","Larios","Montalván","Narváez","Orellana","Pastrán","Quintana","Rosales","Salinas","Toruño","Urbina","Valdivia","Zúñiga"];
 function managerPriorCareer(seed){
- const seasons=4+Math.floor(stableRoll(seed+":prior-seasons")*11),games=seasons*(22+Math.floor(stableRoll(seed+":prior-games")*25)),winPct=.39+stableRoll(seed+":prior-win")*.27;
- return {competition:"Circuitos regionales y torneos anteriores",seasons,games,wins:Math.round(games*winPct),losses:games-Math.round(games*winPct),titles:Math.floor(stableRoll(seed+":prior-titles")*4),note:"Estos antecedentes pertenecen a competiciones anteriores y no cuentan para Pomares Manager."};
+ const seasons=4+Math.floor(stableRoll(seed+":prior-seasons")*11),games=seasons*(22+Math.floor(stableRoll(seed+":prior-games")*25)),winPct=.39+stableRoll(seed+":prior-win")*.27,titleRoll=stableRoll(seed+":prior-titles"),titles=titleRoll<.82?0:titleRoll<.94?1:titleRoll<.985?2:3;
+ return {competition:"Circuitos regionales y torneos anteriores",seasons,games,wins:Math.round(games*winPct),losses:games-Math.round(games*winPct),titles,note:"Estos antecedentes pertenecen a competiciones anteriores y no cuentan para Pomares Manager."};
 }
 function createManager(team,season,sequence=1,candidateIndex=0){
  const seed=team.id+":"+season+":manager:"+sequence+":candidate:"+candidateIndex;
