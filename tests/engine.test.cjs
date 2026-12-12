@@ -2698,3 +2698,20 @@ test("antecedentes ficticios: reputación de jugadores tiene una distribución e
  assert.ok(counts.standout<=Math.ceil(players.length*.45),"los destacados no deben dominar las plantillas");
  assert.ok(counts.veteran>0&&counts.newcomer>0,"deben existir veteranos y jugadores sin trayectoria previa");
 });
+
+test("antecedentes ficticios: reconocimientos previos dependen del rendimiento histórico",()=>{
+ const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
+ for(const player of players){
+  const prior=player.priorCareer,awards=player.priorAchievements||[];
+  if(awards.includes("Selección estelar de circuito regional")){
+   assert.ok(prior.seasons>=3&&prior.games>=60);
+   if(player.role==="pitcher")assert.ok(prior.era<=3.8&&prior.strikeouts>=100);
+   else assert.ok(prior.average>=.275&&prior.hits>=60);
+  }
+  if(awards.some(a=>a.includes("destacado en torneo previo"))){
+   assert.ok(prior.seasons>=3&&prior.games>=60);
+   if(player.role==="pitcher")assert.ok(prior.era<=4&&prior.strikeouts>=75);
+   else assert.ok(prior.average>=.27&&(prior.hits>=60||prior.homeRuns>=8));
+  }
+ }
+});
