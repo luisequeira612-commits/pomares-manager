@@ -3235,9 +3235,9 @@ test("récords: se actualizan al cerrar la temporada y solo se anuncian nuevas m
 
 
 test("Gamecast: las etiquetas distinguen jonrones, dobles y triples con carreras",()=>{
- const ui=fs.readFileSync("js/ui.js","utf8"),match=ui.match(/function gamecastPlayLabel\\(p\\)\\{[\\s\\S]*?\\n\\}/);
- assert.ok(match,"La función pura gamecastPlayLabel debe estar disponible en ui.js");
- const label=vm.runInNewContext(match[0]+";gamecastPlayLabel",{});
+ const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf("function gamecastPlayLabel(p){"),end=ui.indexOf("\n}\nwindow.PM_GAMECAST_PLAY_LABEL",start);
+ assert.ok(start>=0&&end>start,"La función pura gamecastPlayLabel debe estar disponible en ui.js");
+ const label=vm.runInNewContext(ui.slice(start,end+2)+";gamecastPlayLabel",{});
  assert.equal(label({outcome:"HR",runsScored:1}),"¡JONRÓN!");
  assert.equal(label({outcome:"HR",runsScored:2}),"¡JONRÓN DE 2 CARRERAS!");
  assert.equal(label({outcome:"HR",runsScored:3}),"¡JONRÓN DE 3 CARRERAS!");
@@ -3251,7 +3251,7 @@ test("Gamecast: conserva el número de jornada y limita noticias individuales a 
  const e=engine(),s=e.newState(),game=s.schedule[s.round][0],session=e.startGameSession(s,game);
  assert.equal(session.roundNumber,s.round+1);
  const source=fs.readFileSync("js/engine.js","utf8");
- assert.match(source,/if\\(h\\.id===state\\.userTeamId\\|\\|a\\.id===state\\.userTeamId\\)addNews/);
- assert.match(source,/function standings\\(s,group=null\\)/);
- assert.match(source,/function teamCurrentStreak\\(state,teamId\\)/);
+ assert.ok(source.includes("if(h.id===state.userTeamId||a.id===state.userTeamId)addNews"));
+ assert.ok(source.includes("function standings(s,group=null)"));
+ assert.ok(source.includes("function teamCurrentStreak(state,teamId)"));
 });
