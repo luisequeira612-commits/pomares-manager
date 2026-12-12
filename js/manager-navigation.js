@@ -38,6 +38,8 @@
   document.body.append(backdrop);
 
   originalHeader.insertAdjacentHTML("afterbegin", '<button type="button" class="app-menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>');
+  const oldBrand = $(".brand",originalHeader);
+  if (oldBrand) oldBrand.outerHTML = '<div class="app-topbar-club"><small>CAMPEONATO GERMÁN POMARES</small><strong id="topbar-club">Mi franquicia</strong></div>';
   originalHeader.classList.add("app-topbar");
 
   const clubPicker = $(".app-club-picker", sidebar);
@@ -144,8 +146,8 @@
     const title = $(".eyebrow",orgPanel);
     if (title) title.textContent = "MI FRANQUICIA";
   }
-  dashboard.insertBefore(summary, $(".next-game",dashboard) || dashboard.children[1] || null);
   const nextGame = sectionFor("game-title");
+  dashboard.insertBefore(summary, nextGame || dashboard.children[1] || null);
   if (nextGame) nextGame.classList.add("app-next-game");
 
   const progressPanel = sectionFor("progress");
