@@ -811,6 +811,19 @@ test("los cuatro clubes caribeños generan plantillas masculinas multiétnicas s
   assert.ok(regionalCount>=17,id+" debe tener mayoría clara de apellidos regionales");
   assert.ok(club.players.some(p=>chinese.includes(p.name.split(" ").slice(1).join(" "))),id+" debe admitir apellidos chinos");
  }
+ const nonCaribbean=s.teams.filter(club=>!ids.includes(club.id));
+ for(const club of nonCaribbean){
+  assert.ok(club.players.every(player=>!regional.includes(player.name.split(" ").slice(1).join(" "))),club.id+" no debe usar apellidos exclusivos de los clubes caribeños");
+ }
+});
+
+test("las plantillas iniciales reservan los potenciales de élite para casos excepcionales",()=>{
+ const s=engine().newState(),players=s.teams.flatMap(club=>club.players);
+ assert.equal(players.length,500);
+ assert.ok(players.every(player=>player.overall>=35&&player.overall<=88));
+ assert.ok(players.every(player=>player.potential>=player.overall&&player.potential<=94));
+ assert.ok(players.filter(player=>player.potential>=90).length<=8,"los potenciales 90+ deben ser muy escasos en toda la liga");
+ assert.ok(players.filter(player=>player.potential>=95).length===0,"el potencial 95–100 queda reservado para casos extraordinarios");
 });
 
 test("cada club inicia con alineación, banca, rotación y bullpen coherentes",()=>{
