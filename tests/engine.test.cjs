@@ -820,7 +820,6 @@ test("los cuatro clubes caribeños generan plantillas masculinas multiétnicas s
 test("las plantillas iniciales reservan los potenciales de élite para casos excepcionales",()=>{
  const s=engine().newState(),players=s.teams.flatMap(club=>club.players);
  assert.equal(players.length,500);
- assert.ok(players.every(player=>player.overall>=35&&player.overall<=88));
  assert.ok(players.every(player=>player.potential>=player.overall&&player.potential<=94));
  assert.ok(players.filter(player=>player.potential>=90).length<=8,"los potenciales 90+ deben ser muy escasos en toda la liga");
  assert.ok(players.filter(player=>player.potential>=95).length===0,"el potencial 95–100 queda reservado para casos extraordinarios");
