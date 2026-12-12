@@ -448,6 +448,7 @@ function selectPitcher(team,inning,lead,pitchingState){
  if(!playerAvailable(current)){
   const replacement=team.players.find(p=>p.role==="pitcher"&&playerAvailable(p)&&!ps.used.includes(p.id));
   if(replacement){ps.pitcherId=replacement.id;ps.pitches=0;ps.used.push(replacement.id);current=replacement;}
+  else current=null;
  }
  const starter=current?.position==="SP";
  let next=null;
@@ -1113,6 +1114,7 @@ function setLineupSlot(team,slot,playerId){
  if(!team||!Number.isInteger(slot)||slot<0||slot>=9)throw new Error("Puesto de alineación inválido");
  const player=team.players.find(p=>p.id===playerId);
  if(!player||player.role!=="position")throw new Error("Solo un jugador de posición puede batear");
+ if(!playerAvailable(player))throw new Error("Un jugador lesionado no puede entrar en la alineación");
  if(team.removedPlayers?.includes(playerId))throw new Error("Un jugador sustituido no puede volver al partido");
  const current=team.lineup[slot],other=team.lineup.indexOf(playerId);
  if(other===slot)return true;
