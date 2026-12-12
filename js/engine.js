@@ -1624,7 +1624,7 @@ function simulatePostseasonGame(s,id){
  const h=s.teams.find(t=>t.id===homeId),a=s.teams.find(t=>t.id===awayId);
  const temp={trackStats:false,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats)),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats)),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
- h.nextStarter=temp.teams[0].nextStarter;a.nextStarter=temp.teams[1].nextStarter;
+ h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);
  recordManagerGame(s,h,a,result.winner===h.name?h:a);
  const highName=s.teams.find(t=>t.id===q.highSeed).name;
  if(result.winner===highName)q.highWins++;else q.lowWins++;
