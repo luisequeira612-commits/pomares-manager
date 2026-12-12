@@ -584,3 +584,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los clubes vendedores valoran más a sus prospectos jóvenes: edad máxima 24 y potencial mínimo 80 activa una prima de 5% a 20% sobre el precio de salida, escalada por potencial. Se conserva sin cambios la protección absoluta de jugadores franquicia y prospectos excepcionales. Prueba automatizada añadida; CI pendiente.
 
 - Las renovaciones de contratos de IA ahora consideran el rendimiento de la última temporada: bateadores por promedio, jonrones y boletos; lanzadores por ERA y ponches, con ajuste por volumen de juego. Esto modula el aumento salarial (hasta -2 o +2.5 puntos porcentuales) sin alterar contratos cuando faltan estadísticas fiables. Se registra la puntuación en el historial y se añadió prueba automatizada; CI pendiente.
+
+- La IA considera también la sucesión generacional al priorizar fichajes: una posición con titular de 31+ años y poco potencial disponible recibe hasta 18 puntos extra de necesidad, además de la brecha de nivel con la reserva. Así puede preparar reemplazos sin esperar al declive del titular. Prueba automatizada añadida; CI pendiente.
