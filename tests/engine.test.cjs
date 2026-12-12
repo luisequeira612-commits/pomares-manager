@@ -2861,6 +2861,20 @@ test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alt
  assert.match(source,/ballsThrown/);
 });
 
+test("Gamecast: un suplente de emergencia ocupa el puesto del bateador lesionado y sale de la banca",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.away===s.userTeamId);
+ const session=e.startGameSession(s,game),offense=s.teams.find(team=>team.id===session.awayId);
+ const unavailable=[...offense.lineup],replacementId=offense.bench.find(id=>offense.players.find(player=>player.id===id)?.role==="position");
+ assert.ok(replacementId);
+ for(const playerId of unavailable)e.injurePlayer(offense,playerId,"severe");
+ const original=Math.random;Math.random=()=>.99;
+ try{e.advanceGameSession(s,{pitchByPitch:true});}finally{Math.random=original;}
+ assert.equal(session.pendingAtBat?.batterId,replacementId);
+ assert.ok(offense.lineup.includes(replacementId));
+ assert.ok(!offense.bench.includes(replacementId));
+ assert.equal(offense.battingCursor,1);
+});
+
 test("Gamecast: el hit conserva como corredor al mismo bateador reservado al iniciar el turno",()=>{
  const e=engine(),s=e.newState(),game=e.startGameSession(s,s.schedule[0][0]);
  const offense=s.teams.find(team=>team.id===game.awayId),expected=offense.players.find(player=>player.id===offense.lineup[offense.battingCursor||0]);offense.battingCursor=1;
