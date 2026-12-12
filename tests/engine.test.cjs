@@ -2587,7 +2587,7 @@ test("managers: normaliza temporadas y títulos duplicados sin alterar las cifra
  manager.career.seasonsManaged=[2025,2025,2026];
  manager.career.championshipSeasons=[2025,2025];
  const history=e.managerCareerHistory(s).find(item=>item.id===manager.id);
- assert.deepEqual(history.career.seasonsManaged,[2025,2026]);
- assert.deepEqual(history.career.championshipSeasons,[2025]);
+ assert.equal(JSON.stringify(history.career.seasonsManaged),JSON.stringify([2025,2026]));
+ assert.equal(JSON.stringify(history.career.championshipSeasons),JSON.stringify([2025]));
  assert.equal(history.seasonsManagedCount,2);
 });
