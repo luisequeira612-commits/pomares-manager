@@ -603,3 +603,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Lesiones automáticas: eventos de riesgo pueden producir lesiones infrecuentes durante las sesiones de los diez partidos; se registran en noticias y marcador del partido. Se muestran en roster y sesión. Sin cambios a atributos ni estadísticas históricas. CI pendiente.
 
 - Sustitución automática: un corredor que se lesiona al llegar a base es reemplazado por un suplente sano de la banca cuando existe; si no hay, se retira de las bases. Prueba añadida, CI pendiente.
+
+- Sustituciones defensivas por lesión: cambio automático a un suplente compatible con mejor defensa disponible, conservando el turno de bateo; sin suplente, el jugador lesionado se retira de la asignación. Prueba añadida; CI pendiente.
