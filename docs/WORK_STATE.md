@@ -1,3 +1,23 @@
+## Eventos de mitad de temporada: experiencia interactiva o simulación — 2026-12-12
+
+Decisión funcional confirmada por el usuario:
+- El Juego de Estrellas y el Festival de Cuadrangulares deben poder jugarse en modo interactivo o resolverse mediante simulación automática.
+- La elección es independiente para cada evento: el usuario puede ver uno y simular el otro.
+- En modo interactivo, el Juego de Estrellas se presenta como un Gamecast de béisbol: avance jugada a jugada y entrada por entrada, con marcador por entrada, cuenta/outs, corredores, bateador, lanzador, acciones y estadísticas del evento. No debe resolverse el marcador completo al pulsar «Disputar».
+- En modo simulado, el motor completa el evento sin requerir acciones del usuario y presenta resultado, líneas por entrada, estadísticas y MVP.
+- El Festival de Cuadrangulares debe permitir seguir cada turno y cada swing en vivo, con opción de simular automáticamente cada duelo/evento. La experiencia debe mostrar el bracket, participante activo, cuadrangulares y outs; conservar desempates y resultados de cada ronda.
+- Ambos eventos deben poder pausarse/continuarse tras guardar y cargar la partida, sin duplicar estadísticas, premios, noticias ni campeones.
+- Las exhibiciones no alteran las estadísticas oficiales de temporada regular ni el récord de victorias/derrotas de los clubes.
+- La pausa de mitad de temporada no se levanta hasta que ambos eventos estén completados, independientemente del modo elegido.
+- No se deben volver a insertar paneles de estos eventos en la vista Liga compacta; su acceso corresponde al flujo de temporada/centro de eventos.
+Estado técnico observado en main tras PR #15: el Festival ya tiene acciones manuales de swing/take, pero carece de una ruta de simulación automática y el Juego de Estrellas se resuelve íntegramente con `simulateAllStarGame()`. La próxima implementación debe unificar ambos bajo sesiones de evento persistentes y reutilizar la lógica de sesión/Gamecast existente cuando sea posible, sin contabilizar las exhibiciones como partidos de liga.
+
+## Estabilización de la vista Liga — 2026-12-12
+- PR #15 («Fix handlers for removed League panels») fusionada mediante squash: `ff942d65977eaf4fe34ad1f3bd34163603ae3800`.
+- CI de la rama PR #15: ejecución #48947322193 terminó en success.
+- Validación post-merge en main: Engine tests #48947638612 en curso; Deploy playable preview #48947638628 en cola al momento de esta actualización.
+- La corrección mantiene seguros los listeners de paneles retirados y conserva `midseason-event`, que pertenece al flujo de temporada y no al historial compacto de Liga.
+
 ## Integración y publicación inicial — 2026-12-12
 - PR #2 (rediseño responsive) fusionada en `feat/playable-foundation` mediante squash: `81fdec8eb7bc97ada13cf5e1e6fca80a7cd1b654`.
 - La PR #1 tenía conflictos porque `main` había avanzado con cinco commits sobre versiones iniciales de archivos también ampliados en la rama. Se compararon esos cambios; la rama de la fundación ya contenía las correcciones equivalentes y pruebas más completas. Se creó un merge commit de reconciliación conservando el árbol validado y uniendo ambas historias.
