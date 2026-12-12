@@ -1273,7 +1273,7 @@ test("partido administrado: tercer out por caught stealing cierra la entrada sin
  session.halfState={outs:2,bases:[runner,null,null],unearnedRunners:[]};
  const cursor=away.battingCursor||0,pitcherId=session.pitchingState[home.id].pitcherId;
  const original=Math.random;let values=[0,.99];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ let result;try{result=e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=original;}
  assert.equal(result.halfCompleted,true);
  assert.equal(result.battersProcessed,0);
  assert.equal(away.battingCursor||0,cursor);
@@ -1910,7 +1910,7 @@ test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
 
 test("la Academia genera 2–5 prospectos por franquicia y mejora el potencial medio",()=>{
  const e=engine(),s=e.newState(),user=s.teams.find(t=>t.id===s.userTeamId),original=Math.random;
- try{for(const level of [1,5,10]){s.economy.academyLevel=level;const before=s.freeAgents.filter(p=>p.academyTeamId===user.id).length;Math.random=()=>.99;e.newSeason(s);const prospects=s.freeAgents.filter(p=>p.academyTeamId===user.id),fresh=prospects.slice(before);assert.equal(fresh.length,level===1?2:level===5?3:5);assert.ok(fresh.every(p=>p.age>=18&&p.age<=23));assert.ok(fresh.every(p=>p.overall>=40&&p.overall<=65&&p.potential>=p.overall&&p.potential<=99));}}
+ try{for(const level of [1,5,10]){s.economy.academyLevel=level;const all=()=>s.teams.flatMap(t=>t.players||[]).concat(s.freeAgents).filter(p=>p.bornAs==="academy"&&p.academyTeamId===user.id),before=new Set(all().map(p=>p.id));Math.random=()=>.99;e.newSeason(s);const fresh=all().filter(p=>!before.has(p.id));assert.equal(fresh.length,level===1?2:level===5?3:5);assert.ok(fresh.every(p=>p.age>=18&&p.age<=23));assert.ok(fresh.every(p=>p.overall>=40&&p.overall<=65&&p.potential>=p.overall&&p.potential<=99));}}
  finally{Math.random=original;}
 });
 test("la Academia respeta el máximo global de tres prospectos con potencial 90+",()=>{
