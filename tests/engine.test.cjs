@@ -282,7 +282,7 @@ test("lesiones: una colisión puede generar lesión y noticia sin alterar atribu
  assert.equal(runner.overall,before.overall);
  assert.equal(JSON.stringify(offense.playerStats[runner.id]),before.stats);
  assert.equal(session.lastInjuryEvent.playerId,runner.id);
- assert.ok(s.news.some(item=>item.includes(runner.name)&&item.includes("lesión")));
+ assert.ok(s.news.some(item=>item.message.includes(runner.name)&&item.message.includes("lesión")));
 });
 test("lesiones: un corredor lesionado es sustituido automáticamente en las bases",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.id===offense.lineup[0]);
@@ -307,7 +307,7 @@ test("lesiones: un defensor lesionado es sustituido por el mejor suplente compat
  assert.equal(defense.fielding[selected.position],injury.replacementPlayerId);
  assert.equal(defense.lineup[slot],injury.replacementPlayerId);
  assert.ok(!defense.bench.includes(injury.replacementPlayerId));
- assert.match(s.news[0],/Fue sustituido por/);
+ assert.match(s.news[0].message,/Fue sustituido por/);assert.equal(s.news[0].category,"injuries");
  assert.ok(defense.removedPlayers.includes(selected.id));
  assert.equal(selected.player.overall,before.overall);
  assert.equal(JSON.stringify(defense.playerStats[selected.id]),before.stats);
@@ -324,7 +324,7 @@ test("lesiones: usa un suplente de emergencia si no hay reserva de la posición 
  const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,0,.2);
  assert.ok(injury);
  assert.equal(injury.emergencyReplacement,true);
- assert.match(s.news[0],/cubierto de emergencia por/);
+ assert.match(s.news[0].message,/cubierto de emergencia por/);
  assert.notEqual(defense.fielding[selected.position],injured.id);
  assert.equal(defense.lineup[defense.lineup.indexOf(injury.replacementPlayerId)],injury.replacementPlayerId);
  assert.ok(!defense.bench.includes(injury.replacementPlayerId));
@@ -342,7 +342,7 @@ test("lesiones: conserva la posición defensiva si no existe suplente compatible
  assert.equal(defense.fielding[selected.position],injured.id);
  assert.ok(e.playerAvailable(injured)===false);
  assert.ok(!defense.removedPlayers?.includes(injured.id));
- assert.match(s.news[0],/puesto queda asignado provisionalmente/);
+ assert.match(s.news[0].message,/puesto queda asignado provisionalmente/);
 });
 
 test("lesiones: nunca usa lanzadores como sustitutos defensivos de emergencia",()=>{
@@ -2624,7 +2624,7 @@ test("historia: solo jugadores retirados y managers retirados pueden figurar en 
 test("prensa: migra noticias antiguas sin inventar temporada y conserva su orden",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}},e=engine(storage),s=e.newState();
  s.news=["Noticia más reciente","Noticia anterior"];e.save(s);const loaded=e.load();
- assert.deepEqual(loaded.news.map(item=>item.message),["Noticia más reciente","Noticia anterior"]);
+ assert.deepEqual(JSON.parse(JSON.stringify(loaded.news.map(item=>item.message))),["Noticia más reciente","Noticia anterior"]);
  assert.ok(loaded.news.every(item=>item.legacy&&item.season===null&&item.round===null));
  assert.ok(loaded.news[0].createdOrder>loaded.news[1].createdOrder);assert.notEqual(loaded.news[0].id,loaded.news[1].id);
 });
