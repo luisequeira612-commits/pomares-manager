@@ -2617,3 +2617,6 @@ test("historia: solo jugadores retirados y managers retirados pueden figurar en 
  assert.equal(e.managerHallOfFame(s)[0].id,"manager-retired-hof");
  assert.equal(e.managerHallOfFame(s).some(manager=>manager.id===active.id),false);
 });
+
+
+test("prensa: conserva noticias anteriores al iniciar una nueva temporada",()=>{const e=engine(),s=e.newState();s.news=["Noticia archivada de la temporada anterior"];e.newSeason(s);assert.ok(s.news.includes("Noticia archivada de la temporada anterior"));assert.ok(s.news.some(item=>item.includes("Comienza la temporada")));});
