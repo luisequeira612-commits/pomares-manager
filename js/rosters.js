@@ -58,6 +58,13 @@ function buildRatingPlan(){
   const x=benchState[best],slot=x.slots[0];
   assign(best,slot,values[n],benchState);
  }
+ // Conserva un jardinero OF en la banca: el DH sale de un infielder suplente.
+ for(let t=0;t<20;t++){
+  let bestSlot=9;
+  for(let slot=10;slot<=13;slot++)if(plan.get(t+":"+slot)>plan.get(t+":"+bestSlot))bestSlot=slot;
+  const outfieldValue=plan.get(t+":8"),infieldValue=plan.get(t+":"+bestSlot);
+  if(outfieldValue>infieldValue){plan.set(t+":8",infieldValue);plan.set(t+":"+bestSlot,outfieldValue);}
+ }
  return plan;
 }
 const ratingPlan=buildRatingPlan();
