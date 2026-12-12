@@ -870,3 +870,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Integridad estadística en sustitución defensiva: la prueba de lesión de un defensor ahora conserva y compara OVR, estadísticas individuales y presencia del jugador en el roster antes/después de la sustitución. La lesión y el cambio de posición no deben borrar ni modificar su historial. CI pendiente.
 
 - Sustituciones defensivas encadenadas: se añade una prueba que provoca dos lesiones defensivas consecutivas en una misma franquicia y verifica que cada baja recibe un suplente distinto, ambos salen de la banca, los dos lesionados conservan sus lesiones y no se duplican asignaciones en el campo. CI pendiente.
+
+- Agotamiento de banca defensiva: nueva prueba recorre las posiciones titulares y provoca lesiones sucesivas hasta agotar los suplentes. Comprueba que cada reemplazo se usa una sola vez, que no se asignan lanzadores, que los jugadores lesionados siguen indisponibles y que las posiciones sin reserva conservan su asignación provisional sin duplicar jugadores en el campo. CI pendiente.
