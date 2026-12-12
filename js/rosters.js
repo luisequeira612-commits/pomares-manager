@@ -21,6 +21,7 @@ function build(team,teamIndex){
   const rating=(offset)=>Math.max(0,Math.min(100,Math.round(team.strength-8+hash((teamIndex+1)*100+i*7+offset)*25)));
   const attributes=isPitcher?{velocity:rating(1),control:rating(2),movement:rating(3),stamina:rating(4)}:{contact:rating(1),power:rating(2),speed:rating(3),defense:rating(4)};
   const overall=Math.round(Object.values(attributes).reduce((s,v)=>s+v,0)/4);
+  const age=18+Math.floor(hash(teamIndex*31+i*13+5)*19);
   return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age,potential:Math.min(100,Math.max(overall,overall+Math.round(hash(teamIndex*43+i*19+8)*19))),overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
  });
 }
