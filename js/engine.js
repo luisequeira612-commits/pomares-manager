@@ -149,7 +149,7 @@ function managerProfile(manager){
 }
 function createManager(team,season,sequence=1,candidateIndex=0){
  const seed=team.id+":"+season+":manager:"+sequence+":candidate:"+candidateIndex;
- const manager={id:"manager-"+team.id+"-"+season+"-"+sequence,name:"Manager de "+team.name,age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",skills:{bullpenManagement:35+Math.floor(stableRoll(seed+":bullpen")*61),offensiveStrategy:35+Math.floor(stableRoll(seed+":offense")*61),playerDevelopment:35+Math.floor(stableRoll(seed+":development")*61)},objective:{targetRank:managerTargetRank(team),competition:"group",season},career:{games:0,wins:0,losses:0,championships:0}};
+ const manager={id:"manager-"+team.id+"-"+season+"-"+sequence,name:"Manager de "+team.name,age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",skills:{bullpenManagement:35+Math.floor(stableRoll(seed+":bullpen")*61),offensiveStrategy:35+Math.floor(stableRoll(seed+":offense")*61),playerDevelopment:35+Math.floor(stableRoll(seed+":development")*61)},objective:{targetRank:managerTargetRank(team),competition:"group",season},career:{games:0,wins:0,losses:0,championships:0,seasonsManaged:[],championshipSeasons:[]}};
  manager.profile=managerProfile(manager);
  return manager;
 }
@@ -201,8 +201,14 @@ function managerCareerHistory(state){
  const unique=new Map();
  all.forEach(manager=>{if(manager?.id)unique.set(manager.id,manager);});
  return [...unique.values()].map(manager=>{
-  const career=manager.career||{},games=Math.max(0,Number(career.games)||0),wins=Math.max(0,Number(career.wins)||0),losses=Math.max(0,Number(career.losses)||0),championships=Math.max(0,Number(career.championships)||0);
-  return {...manager,career:{...career,games,wins,losses,championships},winPct:games?wins/games:0,hallOfFameEligible:championships>=3||(games>=600&&wins>=350&&wins/games>=.55)};
+  const career=manager.career||{},games=Math.max(0,Number(career.games)||0),wins=Math.max(0,Number(career.wins)||0),losses=Math.max(0,Number(career.losses)||0),championships=Math.max(0,Number(career.championships)||0),seasonsManaged=Array.isArray(career.seasonsManaged)?[...new Set(career.seasonsManaged.map(Number).filter(Number.isFinite))].sort((a,b)=>a-b):[],championshipSeasons=Array.isArray(career.championshipSeasons)?[...new Set(career.championshipSeasons.map(Number).filter(Number.isFinite))].sort((a,b)=>a-b):[];
+  const achievements=[];
+  if(wins>=1)achievements.push("Primera victoria");
+  [100,250,500].filter(mark=>wins>=mark).forEach(mark=>achievements.push(mark+" victorias"));
+  if(championships>=1)achievements.push("Campeón nacional");
+  if(championships>=3)achievements.push("Tres veces campeón");
+  if(seasonsManaged.length>=10)achievements.push("Diez temporadas dirigidas");
+  return {...manager,career:{...career,games,wins,losses,championships,seasonsManaged,championshipSeasons},seasonsManagedCount:seasonsManaged.length,achievements,winPct:games?wins/games:0,hallOfFameEligible:championships>=3||(games>=600&&wins>=350&&wins/games>=.55)};
  });
 }
 function managerHallOfFame(state){
@@ -213,7 +219,12 @@ function managerCareerLeaders(state){
 }
 function recordManagerGame(state,home,away,winner){
  if(!state||state.trackStats===false)return false;
- [home,away].forEach(club=>{const manager=managerReady(club,state.season);manager.career.games++;if(club.id===winner.id)manager.career.wins++;else manager.career.losses++;});
+ [home,away].forEach(club=>{
+  const manager=managerReady(club,state.season),career=manager.career;
+  career.games++;
+  if(club.id===winner.id)career.wins++;else career.losses++;
+  if(!career.seasonsManaged.includes(state.season))career.seasonsManaged.push(state.season);
+ });
  return true;
 }
 function managerReady(team,season){
@@ -233,6 +244,7 @@ function managerReady(team,season){
  ["bullpenManagement","offensiveStrategy","playerDevelopment"].forEach(key=>{const fallback=35+Math.floor(stableRoll(skillSeed+":"+key)*61);current.skills[key]=clamp(Number.isFinite(Number(current.skills[key]))?Number(current.skills[key]):fallback,1,100);});
  current.career=current.career&&typeof current.career==="object"?current.career:{};
  ["games","wins","losses","championships"].forEach(key=>current.career[key]=Math.max(0,Number(current.career[key])||0));
+ ["seasonsManaged","championshipSeasons"].forEach(key=>{current.career[key]=Array.isArray(current.career[key])?[...new Set(current.career[key].map(Number).filter(Number.isFinite))].sort((a,b)=>a-b):[];});
  return current;
 }
 function newState(){
@@ -1481,9 +1493,11 @@ function advancePostseason(s){
   const final=p.series[0],championId=final.winner,runnerUpId=championId===final.highSeed?final.lowSeed:final.highSeed;
   const champion=s.teams.find(t=>t.id===championId),runnerUp=s.teams.find(t=>t.id===runnerUpId);
   p.champion=championId;p.round="Campeón";
-  const championManager=managerReady(champion,s.season);championManager.career.championships++;
+  const championManager=managerReady(champion,s.season);
   s.championsHistory=Array.isArray(s.championsHistory)?s.championsHistory:[];
   if(!s.championsHistory.some(item=>item.season===s.season)){
+   championManager.career.championships++;
+   if(!championManager.career.championshipSeasons.includes(s.season))championManager.career.championshipSeasons.push(s.season);
    const championWins=championId===final.highSeed?final.highWins:final.lowWins;
    const runnerUpWins=championId===final.highSeed?final.lowWins:final.highWins;
    s.championsHistory.push({season:s.season,championId,championName:champion.name,runnerUpId,runnerUpName:runnerUp.name,championWins,runnerUpWins});
