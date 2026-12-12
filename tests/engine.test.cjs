@@ -1891,7 +1891,6 @@ test("el entrenamiento máximo produce una ventaja acumulada sin saltarse el pot
   p.age=20;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;
   Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
  }
- upgraded.economy.trainingLevel=5;
  for(let season=0;season<6;season++){e.newSeason(normal);e.newSeason(upgraded);}
  const a=normal.teams[0].players[0],b=upgraded.teams[0].players[0];
  assert.ok(b.overall>a.overall,"seis temporadas de entrenamiento máximo deben producir una mejora acumulada");
@@ -1899,6 +1898,7 @@ test("el entrenamiento máximo produce una ventaja acumulada sin saltarse el pot
 });
 test("el entrenamiento del club no altera la progresión de las otras franquicias",()=>{
  const e=engine(),normal=e.newState(),upgraded=JSON.parse(JSON.stringify(normal));
+ const upgradedClub=upgraded.teams.find(club=>club.id===upgraded.userTeamId);upgradedClub.finance.trainingLevel=5;upgraded.economy=upgradedClub.finance;
  for(const s of [normal,upgraded]){
   s.teams.forEach(club=>club.players.forEach(p=>{
    p.age=20;p.retirementAge=99;p.potential=100;p.developmentRate=1.3;
