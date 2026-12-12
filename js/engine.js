@@ -296,6 +296,7 @@ function managerReady(team,season){
 function newState(userTeamId=null){
   const sharedStadiums={};const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady),stadiumId=TEAM_STADIUM_IDS[t.id],stadium=stadiumForTeam(t.id,0,sharedStadiums),club={...t,stadiumId,stadium,wins:0,losses:0,runsFor:0,runsAgainst:0,strategy:"balanced",players,...management(players)};club.finance=freshClubFinance(stadium);club.currentManager=createManager(club,PM_DATA.season);club.managerSequence=1;return club;});
   const userClub=teams.find(t=>t.id===userTeamId)||teams[0];
+  teams.forEach(club=>{const f=clubFinanceReady(club);if(club.id===userClub.id){f.academyLevel=1;f.trainingLevel=1;}else{f.academyLevel=5+Math.floor(stableRoll(club.id+":ai-academy")*3);f.trainingLevel=5+Math.floor(stableRoll(club.id+":ai-training")*3);}});
   const state={version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},roundSessions:[],records:{players:{},teams:{}},managerArchive:[],userTeamId:userClub.id,economy:userClub.finance,midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],freeAgents:[],news:[],newsSequence:0};addNews(state,"¡Comienza la temporada!",{round:null});return state;
 }
 
@@ -895,8 +896,9 @@ function facilityUpgrade(state,facility){
  if(!config)throw new Error("Mejora no válida");
  const level=Number(e[config.level])||0;
  if(facility==="stadium"&&(Number(club.stadium?.capacity)||5000)>=50000)throw new Error("El estadio ya alcanzó su capacidad máxima de 50,000 espectadores");
- if(facility!=="stadium"&&level>=5)throw new Error(config.label+" ya alcanzó el nivel máximo");
- const cost=facility==="stadium"?stadiumUpgradeCost(club.stadium?.upgradeLevel||level):Math.round(config.base*Math.pow(1.65,level));
+ if(facility!=="stadium"&&level>=PM_FACILITY_CONFIG.maxLevel)throw new Error(config.label+" ya alcanzó el nivel máximo de 10");
+ const nextLevel=level+1;
+ const cost=facility==="stadium"?stadiumUpgradeCost(club.stadium?.upgradeLevel||level):PM_FACILITY_CONFIG[facility==="academy"?"academyCosts":"trainingCosts"][nextLevel];
  if(e.cash<cost)throw new Error("Fondos insuficientes. Necesitas "+formatCordobas(cost)+".");
  e.cash-=cost;e.lifetimeExpenses+=cost;
  if(facility==="stadium"){
