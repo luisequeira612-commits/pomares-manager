@@ -1900,6 +1900,19 @@ test("mercado IA: aumenta la exigencia por potencial y años de contrato",()=>{
  assert.ok(e.aiPlayerSaleTerms(club,prospect).askingPrice>e.aiPlayerSaleTerms(club,basic).askingPrice);
 });
 
+test("mercado IA: rechaza ofertas estándar por jugadores importantes no protegidos",()=>{
+ const e=engine(),club={id:"club-test"};
+ const important={age:28,overall:80,potential:84,contractYears:2};
+ const ordinary={age:28,overall:65,potential:68,contractYears:2};
+ const terms=e.aiPlayerSaleTerms(club,important),decision=e.aiPlayerOfferDecision(club,important,terms.askingPrice);
+ assert.equal(terms.protected,false);
+ assert.equal(decision.important,true);
+ assert.equal(decision.accepted,false);
+ assert.equal(e.aiPlayerOfferDecision(club,important,decision.minimumOffer).accepted,true);
+ const ordinaryTerms=e.aiPlayerSaleTerms(club,ordinary);
+ assert.equal(e.aiPlayerOfferDecision(club,ordinary,ordinaryTerms.askingPrice).accepted,true);
+});
+
 test("mercado visible: no ofrece figuras protegidas y usa el precio de salida",()=>{
  const e=engine(),s=e.newState(),seller=s.teams.find(t=>t.id!==s.userTeamId);
  const reserveId=seller.bench[0],reserve=seller.players.find(p=>p.id===reserveId);
