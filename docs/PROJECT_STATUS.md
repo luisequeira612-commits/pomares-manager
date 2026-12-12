@@ -650,3 +650,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - `load()` migra partidas guardadas antiguas sin manager y conserva los datos de la franquicia; la creación de identidades es determinista por club y temporada.
 - Esta fase no registra todavía resultados, no despide ni contrata managers, no ejecuta retiros y no activa el Salón de la Fama. Esas funciones se implementarán y probarán por separado.
 - Pruebas añadidas para 20 identidades únicas y migración de partidas anteriores. CI pendiente.
+
+
+## Sistema de managers — fase 2: estadísticas oficiales
+- Cada partido oficial de temporada regular registra un juego dirigido para ambos managers y una victoria/derrota según el resultado.
+- Los partidos de playoffs también suman a la trayectoria del manager de cada franquicia; el motor mantiene separados los datos estadísticos de jugadores de temporada regular.
+- Los juegos con `trackStats=false` (exhibiciones/no oficiales) no alteran la trayectoria de managers.
+- Al proclamarse el campeón de la Gran Final, su manager recibe un campeonato en su historial. La condición de serie concluida y el archivo único de campeones evitan contar el título más de una vez.
+- Pruebas añadidas para temporada regular, exclusión de exhibiciones, partidos de playoffs y título nacional. CI pendiente.
