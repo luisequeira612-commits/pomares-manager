@@ -3209,6 +3209,7 @@ test("récords: se actualizan al cerrar la temporada y solo se anuncian nuevas m
  const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[0];
  s.records.players.H={metric:"H",label:"Hits",playerId:"old-player",playerName:"Récord anterior",teamId:club.id,teamName:club.name,value:150,season:s.season-1};
  s.records.players.HR={metric:"HR",label:"Jonrones",playerId:"old-player",playerName:"Récord anterior",teamId:club.id,teamName:club.name,value:50,season:s.season-1};
+ s.records.teams.HR={metric:"HR",label:"Jonrones",teamId:club.id,teamName:club.name,value:50,season:s.season-1};
  club.playerStats[player.id]={G:76,PA:400,AB:300,H:200,HR:50,BB:80,SO:60,TB:350};
  s.round=76;
  const previousSeason=s.season;e.newSeason(s);
@@ -3218,5 +3219,5 @@ test("récords: se actualizan al cerrar la temporada y solo se anuncian nuevas m
  assert.equal(s.records.players.HR.season,previousSeason-1);
  const allNews=[...(s.news||[]),...(s.newsArchive||[])];
  assert.ok(allNews.some(item=>item.message.includes("récord histórico")&&item.playerIds.includes(player.id)));
- assert.ok(!allNews.some(item=>item.message.includes("Jonrones")&&item.message.includes("50")));
+ assert.ok(!allNews.some(item=>item.playerIds?.includes(player.id)&&item.message.toLocaleLowerCase("es").includes("cuadrangulares")));
 });
