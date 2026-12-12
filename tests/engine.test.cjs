@@ -15,6 +15,14 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("una nueva partida permite elegir cualquiera de los 20 equipos como club del usuario",()=>{
+ const e=engine(),initial=e.newState(),chosen=initial.teams[12].id,s=e.newState(chosen);
+ assert.equal(s.userTeamId,chosen);
+ assert.equal(s.teams.length,20);
+ assert.equal(s.season,2027);
+ assert.equal(s.round,0);
+ assert.equal(s.teams.reduce((n,t)=>n+t.wins+t.losses,0),0);
+});
 test("el calendario asigna fechas y horarios reales a las 76 jornadas de 2027",()=>{
  const e=engine(),s=e.newState();
  assert.equal(s.schedule.length,76);
@@ -2842,6 +2850,14 @@ test("récords históricos: no vuelve a anunciar una marca sin cambios y sí det
  assert.equal(changed(team,{...team,value:189},"team"),true);
 });
 
+test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=>{
+ const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
+ assert.match(html,/<button id="new-game"[^>]*>Nueva partida<\/button>/);
+ assert.doesNotMatch(html,/<button id="new-season"/);
+ assert.match(ui,/PM_ENGINE\.newState\(selectedTeamId\)/);
+ assert.match(ui,/¿Empezar una nueva carrera con /);
+ assert.doesNotMatch(ui,/new-season/);
+});
 test("UI: las noticias se renderizan solo en la sala de prensa y mantienen formato estructurado",()=>{
  const source=fs.readFileSync("js/ui.js","utf8");
  assert.doesNotMatch(source,/\$\(["']news["']\)\.innerHTML/);
