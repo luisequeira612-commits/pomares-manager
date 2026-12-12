@@ -135,7 +135,11 @@
   const marketIntro = document.createElement("p");
   marketIntro.className = "muted market-intro";
   marketIntro.textContent = "Jugadores disponibles para reforzar tu franquicia. Las contrataciones se descuentan del presupuesto.";
-  marketView.append(marketIntro);
+  const marketCard = document.createElement("section");
+  marketCard.className = "panel app-market-card";
+  marketCard.innerHTML = '<p class="eyebrow">REFUERZOS</p><h2>Oportunidades de mercado</h2>';
+  marketCard.append(marketIntro);
+  marketView.append(marketCard);
 
   const newsTools = $(".news-tools",newsView);
   if (newsTools) {
@@ -194,7 +198,47 @@
     if (topbarClub) topbarClub.textContent = club;
   };
 
+  const syncFinanceViews = () => {
+    const financeRoot = $("#club-finances");
+    if (!financeRoot) return;
+    const direct = [...financeRoot.children];
+    if (!financeRoot.dataset.uiGrouped && direct.length >= 12) {
+      const [balance,stadium,gate,ticket,facilities,reportTitle,reportSummary,reportBreakdown,lifetime,contracts,marketTitle,marketList,explanation] = direct;
+      const facilitiesDetails = document.createElement("details");
+      facilitiesDetails.className = "app-finance-details";
+      facilitiesDetails.open = true;
+      facilitiesDetails.innerHTML = "<summary>Taquilla e instalaciones</summary>";
+      const facilitiesBody = document.createElement("div");
+      facilitiesBody.className = "app-finance-details-body";
+      [stadium,gate,ticket,facilities].forEach(node=>node&&facilitiesBody.append(node));
+      facilitiesDetails.append(facilitiesBody);
+      const reportDetails = document.createElement("details");
+      reportDetails.className = "app-finance-details";
+      reportDetails.innerHTML = "<summary>Balance e historial económico</summary>";
+      const reportBody = document.createElement("div");
+      reportBody.className = "app-finance-details-body";
+      [reportTitle,reportSummary,reportBreakdown,lifetime].forEach(node=>node&&reportBody.append(node));
+      reportDetails.append(reportBody);
+      financeRoot.replaceChildren(...[balance,facilitiesDetails,reportDetails,contracts].filter(Boolean));
+      financeRoot.dataset.uiGrouped = "true";
+    }
+    const title = [...financeRoot.querySelectorAll("h3")].find(node=>node.textContent.trim()==="Mercado de jugadores");
+    const list = $(".market-list",financeRoot);
+    if (title && list && !marketCard.contains(list)) {
+      marketCard.append(title,list);
+    }
+    const explanation = [...financeRoot.querySelectorAll("p")].find(node=>node.textContent.includes("El estadio aumenta aforo"));
+    if (explanation && !explanation.closest("details")) {
+      const details = document.createElement("details");
+      details.className = "app-finance-details app-finance-help";
+      details.innerHTML = "<summary>Cómo funcionan las instalaciones</summary>";
+      details.append(explanation);
+      financeRoot.append(details);
+    }
+  };
+
   const refreshDashboard = () => {
+    syncFinanceViews();
     const feed = $("#press-feed");
     const target = $(".app-dashboard-news");
     if (feed && target) {
@@ -246,9 +290,6 @@
   backdrop.addEventListener("click",closeSidebar);
 
   const showView = id => {
-    const market = id === "mercado";
-    if (market && financePanel && financePanel.parentElement !== marketView) marketView.append(financePanel);
-    if (id === "finanzas" && financePanel && financePanel.parentElement !== financeView) financeView.append(financePanel);
     Object.entries(viewMap).forEach(([key,view]) => view.classList.toggle("active",key===id));
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
