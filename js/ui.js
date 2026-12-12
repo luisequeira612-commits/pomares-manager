@@ -1,6 +1,6 @@
 (() => {
-const $=id=>document.getElementById(id);
-const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let state=PM_ENGINE.load()||PM_ENGINE.newState();let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal";const commentary=[];
+const $=id=>document.getElementById(id);let state=PM_ENGINE.load()||PM_ENGINE.newState();
+const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal";const commentary=[];
 const team=id=>state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const injuryStatus=p=>p?.injury&&p.injury.gamesRemaining>0?"Lesionado · "+p.injury.label+" · "+p.injury.gamesRemaining+" fecha(s)":"Disponible";
