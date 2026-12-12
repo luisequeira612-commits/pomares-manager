@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 function finishDerby(e,s){const counts={};const original=Math.random;try{Math.random=()=>{const c=e.currentDerbyTurn(s),key=c.player.id,n=counts[key]||0;counts[key]=n+1;return c.match.active===0&&n%2===0?0:.999;};while(s.midseasonBreak?.phase==="derby")e.derbyAction(s,"swing");}finally{Math.random=original;}}
 function finishMidseason(e,s){finishDerby(e,s);let call=0;const original=Math.random;Math.random=()=> (++call%2?0.1:0.9);try{e.simulateAllStarGame(s);}finally{Math.random=original;}}
-function simulateFullSeason(e,s){while(s.round<76){if(s.round===36&&!s.midseasonBreak?.completed)finishMidseason(e,s);const result=e.simulateRound(s);if(!result)throw new Error("La temporada quedó detenida sin evento pendiente");}}
+function simulateFullSeason(e,s){while(s.round<76){if(s.round===40&&!s.midseasonBreak?.completed)finishMidseason(e,s);const result=e.simulateRound(s);if(!result)throw new Error("La temporada quedó detenida sin evento pendiente");}}
 function simulateFullSeasonWithSeed(e,s,seed=123456789){const original=Math.random;let state=seed>>>0;Math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};try{simulateFullSeason(e,s);}finally{Math.random=original;}}
 function engine(storage={getItem(){return null},setItem(){}}){
   const context={PM_DATA:null,window:{},localStorage:storage,console,Math};
@@ -15,6 +15,23 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("el calendario asigna fechas y horarios reales a las 76 jornadas de 2027",()=>{
+ const e=engine(),s=e.newState();
+ assert.equal(s.schedule.length,76);
+ assert.equal(s.schedule[0][0].date,"2027-02-02");
+ assert.equal(s.schedule[0][0].startTime,"18:00");
+ assert.equal(s.schedule[39][0].date,"2027-04-09");
+ assert.equal(s.schedule[40][0].date,"2027-04-20");
+ assert.equal(s.schedule[75][0].date,"2027-06-18");
+ for(const round of s.schedule){
+  assert.equal(round.length,10);
+  assert.equal(new Set(round.flatMap(g=>[g.home,g.away])).size,20);
+  assert.ok(round.every(g=>g.date===round[0].date&&g.startTime==="18:00"));
+ }
+ const session=e.startGameSession(s,s.schedule[0][0]);
+ assert.equal(session.date,"2027-02-02");
+ assert.equal(session.startTime,"18:00");
+});
 test("managers: cada entrenador recibe atributos propios y persistentes",()=>{
  const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
  for(const key of ["bullpenManagement","offensiveStrategy","playerDevelopment"]){
