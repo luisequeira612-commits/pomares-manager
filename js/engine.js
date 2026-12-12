@@ -439,12 +439,16 @@ function stat(team,id,key,amount=1){
  const s=team.playerStats?.[id];if(s)s[key]=(Number(s[key])||0)+amount;
 }
 function activePitcher(team){
- const id=team.rotation?.[(team.nextStarter||0)%Math.max(1,team.rotation.length)]||team.players?.find(p=>p.role==="pitcher")?.id;
- return team.players?.find(p=>p.id===id)||null;
+ const preferred=team.rotation?.[(team.nextStarter||0)%Math.max(1,team.rotation.length)];
+ return team.players?.find(p=>p.id===preferred&&playerAvailable(p))||team.players?.find(p=>p.role==="pitcher"&&p.position==="SP"&&playerAvailable(p))||team.players?.find(p=>p.role==="pitcher"&&playerAvailable(p))||null;
 }
 function selectPitcher(team,inning,lead,pitchingState){
  const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team)?.id,pitches:0,used:[],saveCandidate:null,pitchesByPitcher:{}});
- const current=team.players.find(p=>p.id===ps.pitcherId);
+ let current=team.players.find(p=>p.id===ps.pitcherId);
+ if(!playerAvailable(current)){
+  const replacement=team.players.find(p=>p.role==="pitcher"&&playerAvailable(p)&&!ps.used.includes(p.id));
+  if(replacement){ps.pitcherId=replacement.id;ps.pitches=0;ps.used.push(replacement.id);current=replacement;}
+ }
  const starter=current?.position==="SP";
  let next=null;
  if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=70){next=team.players.find(p=>p.role==="pitcher"&&p.position==="RP"&&team.bullpen?.includes(p.id)&&!ps.used.includes(p.id));}
@@ -461,13 +465,16 @@ function selectPitcher(team,inning,lead,pitchingState){
   ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);
   if(next.position==="CP"&&inning>=9&&lead>0&&lead<=3)ps.saveCandidate=next.id;
  }
- return team.players.find(p=>p.id===ps.pitcherId)||current||activePitcher(team);
+ return team.players.find(p=>p.id===ps.pitcherId&&playerAvailable(p))||current||activePitcher(team);
 }
 function batterAt(team){
  const lineup=team.lineup?.length?team.lineup:team.players.filter(p=>p.role==="position").slice(0,9).map(p=>p.id);
- const id=lineup[(team.battingCursor||0)%lineup.length];
- team.battingCursor=((team.battingCursor||0)+1)%lineup.length;
- return team.players.find(p=>p.id===id)||team.players.find(p=>p.role==="position");
+ const start=(team.battingCursor||0)%lineup.length;
+ for(let offset=0;offset<lineup.length;offset++){
+  const slot=(start+offset)%lineup.length,player=team.players.find(p=>p.id===lineup[slot]);
+  if(player&&playerAvailable(player)){team.battingCursor=(slot+1)%lineup.length;return player;}
+ }
+ return (team.bench||[]).map(id=>team.players.find(p=>p.id===id)).find(p=>p?.role==="position"&&playerAvailable(p))||team.players.find(p=>p.role==="position"&&playerAvailable(p))||null;
 }
 function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingState,decisionState){
  const previousLead=decisionState.homeRuns-decisionState.awayRuns;
@@ -497,7 +504,8 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const tactics=strategyProfile(target.strategy||offense.strategy);
  let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[],tagUpEvents=[],defensiveActionEvents=[],defensiveActionSequence=0;
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
- const pitcher=target.forcedPitcherId?(defense.players.find(p=>p.id===target.forcedPitcherId)||selectPitcher(defense,inning,lead,target.pitchingState)):selectPitcher(defense,inning,lead,target.pitchingState);
+ const forced=target.forcedPitcherId?defense.players.find(p=>p.id===target.forcedPitcherId&&playerAvailable(p)):null;
+ const pitcher=forced||selectPitcher(defense,inning,lead,target.pitchingState);
  const pitcherId=pitcher?.id;
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
  const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id){const destination=scored?4:(basesTouched.at(-1)||fromBase);const expectedBases=Array.from({length:Math.max(0,Math.min(3,destination)-fromBase)},(_,i)=>fromBase+i+1);const touched=[...new Set(basesTouched.filter(base=>Number.isInteger(base)&&base>=1&&base<=3))];runnerPathEvents.push({runnerId:runner.id,fromBase,expectedBases,basesTouched:touched,missedBases:[],toBase:scored?null:destination,scored});}};
@@ -1001,10 +1009,21 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
  let event;
  if(pitchByPitch){
   const lead=defense.id===h.id?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
-  const ps=s.pitchingState[defense.id],pitcher=s.pendingAtBat?(defense.players.find(p=>p.id===s.pendingAtBat.pitcherId)||activePitcher(defense)):selectPitcher(defense,s.inning,lead,s.pitchingState);
+  const ps=s.pitchingState[defense.id];
+  let pitcher=s.pendingAtBat?defense.players.find(p=>p.id===s.pendingAtBat.pitcherId&&playerAvailable(p)):null;
+  if(!pitcher){pitcher=selectPitcher(defense,s.inning,lead,s.pitchingState);if(!pitcher)throw new Error("No hay lanzadores disponibles: todos están lesionados");}
   if(!s.pendingAtBat){
+   const batter=batterAt(offense);
+   if(!batter)throw new Error("No hay bateadores disponibles: todos están lesionados");
    const outcome=chooseSessionOutcome(offense,defense,pitcher);
-   s.pendingAtBat={batterId:offense.lineup?.[(offense.battingCursor||0)%(offense.lineup?.length||1)]||null,pitcherId:pitcher?.id||null,outcome,pitches:createPitchSequence(outcome),pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+   s.pendingAtBat={batterId:batter.id,pitcherId:pitcher.id,outcome,pitches:createPitchSequence(outcome),pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+  }else if(!playerAvailable(offense.players.find(p=>p.id===s.pendingAtBat.batterId))){
+   const replacement=batterAt(offense);
+   if(!replacement)throw new Error("No hay bateadores disponibles: todos están lesionados");
+   s.pendingAtBat.batterId=replacement.id;
+   s.pendingAtBat.outcome=chooseSessionOutcome(offense,defense,pitcher);
+   s.pendingAtBat.pitches=createPitchSequence(s.pendingAtBat.outcome,s.pendingAtBat.balls,s.pendingAtBat.strikes);
+   s.pendingAtBat.pitchIndex=0;
   }
   const pending=s.pendingAtBat,pitch=pending.pitches[pending.pitchIndex++];
   pending.pitchCount++;
