@@ -131,6 +131,21 @@ function renderPress(){
 
 function gamecastTeamAbbr(club){const parts=String(club?.abbr||club?.shortName||club?.name||"—").split(/\s+/);return (parts.length===1?parts[0].slice(0,3):parts.map(part=>part[0]).join("").slice(0,3)).toUpperCase();}
 function gamecastLights(id,count,max){const node=$(id);if(!node)return;node.innerHTML=Array.from({length:max},(_,i)=>'<i class="'+(i<count?'is-on':'')+'"></i>').join("");}
+function gamecastPlayLabel(session){
+ const p=session?.lastPlay;if(!p)return "";
+ if(Number(p.runsScored)>0)return Number(p.runsScored)>1?"¡"+p.runsScored+" CARRERAS!":"¡CARRERA ANOTADA!";
+ const labels={HR:"¡JONRÓN!", "3B":"¡TRIPLE!", "2B":"¡DOBLE!", "1B":"HIT", BB:"BASE POR BOLAS", SO:"STRIKEOUT", ERR:"ERROR DEFENSIVO", SB:"ROBO DE BASE", CS:"ATRAPADO ROBANDO", OUT:"OUT"};
+ if(p.outcome==="OUT"&&p.outEvents?.some(e=>e.cause==="double_play"))return "DOBLE PLAY";
+ if(p.outcome==="OUT"&&p.outEvents?.some(e=>e.cause==="out_at_home"))return "OUT EN HOME";
+ if(p.outcome==="OUT")return "OUT EN JUGADA";
+ return labels[p.outcome]||"JUGADA";
+}
+function updateGamecastPlayFlash(session){
+ const node=$("gc-play-flash");if(!node||!session?.lastPlay)return;
+ const stamp=[session.playSequence,session.lastPlay.inning,session.lastPlay.half,session.lastPlay.batterId,session.lastPlay.outcome].join("-");
+ if(session._lastFlashStamp===stamp)return;
+ session._lastFlashStamp=stamp;node.textContent=gamecastPlayLabel(session);node.classList.remove("is-visible");void node.offsetWidth;node.classList.add("is-visible");
+}
 function renderGamecast(){
  const view=$("gamecast-view"),s=state.gameSession;
  if(!view)return;
@@ -172,8 +187,7 @@ function renderGamecast(){
  gamecastLights("gc-balls",balls,4);gamecastLights("gc-strikes",strikes,3);gamecastLights("gc-outs",outs,3);
  $("gc-count-text").textContent=balls+"–"+strikes+"–"+outs;
  const venue=home.stadium||{};$("gc-venue").textContent=(venue.name||("Estadio de "+home.name))+" · "+(venue.city||"Nicaragua")+" · Asistencia "+(Number(s.attendance)||0).toLocaleString("es-NI");
- const plays=commentary.slice(-36).reverse();
- $("gc-play-list").innerHTML=plays.length?plays.map((line,index)=>'<li><span>'+(s.lastPlay?.inning||s.inning)+'th</span><p>'+esc(line)+'</p></li>').join(""):'<li><span>'+s.inning+'th</span><p>¡Play ball! El partido está en curso.</p></li>';
+ updateGamecastPlayFlash(s);
  const sessions=Array.isArray(state.roundSessions)?state.roundSessions:[];
  $("gc-round-progress").textContent=sessions.filter(item=>item.result).length+" / "+sessions.length+" FINALES";
  $("gc-other-scores").innerHTML=sessions.filter(item=>item!==s).map(item=>{const h=team(item.homeId),a=team(item.awayId);if(!h||!a)return "";return '<article class="gc-other-game"><small>'+(item.result?"FINAL":"ENT "+item.inning+" · "+(item.half==="T"?"ALTA":"BAJA"))+'</small><b>'+gamecastTeamAbbr(a)+' <strong>'+(item.result?item.result.awayRuns:item.awayRuns)+'</strong></b><b>'+gamecastTeamAbbr(h)+' <strong>'+(item.result?item.result.homeRuns:item.homeRuns)+'</strong></b></article>';}).join("")||'<p class="gc-no-games">Los demás resultados aparecerán aquí.</p>';
