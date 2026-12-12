@@ -48,7 +48,7 @@ function management(players){
   const p=positionPlayers.find(x=>x.position==="OF"&&!starters.includes(x));
   if(p)starters.push(p);
  }
- const dh=positionPlayers.filter(p=>!starters.includes(p)).sort((a,b)=>b.overall-a.overall||Number(a.position==="OF")-Number(b.position==="OF"))[0];
+ const dh=positionPlayers.filter(p=>!starters.includes(p)&&p.position!=="OF").sort((a,b)=>b.overall-a.overall)[0]||positionPlayers.filter(p=>!starters.includes(p)).sort((a,b)=>b.overall-a.overall)[0];
  if(dh)starters.push(dh);
  const pitchers=players.filter(p=>p.role==="pitcher");
  const rotation=pitchers.filter(p=>p.position==="SP").slice(0,5);
