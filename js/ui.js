@@ -90,7 +90,7 @@ function renderPress(){
  const entries=Array.isArray(state.news)?state.news.slice(0,40):[];state.news=entries;
  const filter=$("news-filter").value,query=$("news-search").value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
  const labels={injuries:"Lesiones",transfers:"Mercado",management:"Managers",league:"Liga",results:"Resultados",club:"Club"};
- const classify=entry=>{if(entry?.category&&labels[entry.category])return [entry.category,labels[entry.category]];const s=String(entry?.message??entry).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
+ const classify=entry=>{if(entry?.category==="league"&&entry?.stage&&/playoffs|wild card|semifinal|gran final/i.test(entry.stage))return ["league","Postemporada"];if(entry?.category&&labels[entry.category])return [entry.category,labels[entry.category]];const s=String(entry?.message??entry).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
   if(/lesion|lesionado|sufrio una lesion|recupero/.test(s))return ["injuries",labels.injuries];
   if(/fichaje|ficho|traspaso|mercado|contrato|renovo/.test(s))return ["transfers",labels.transfers];
   if(/manager|directiva|objetivo|despido|deja el cargo/.test(s))return ["management",labels.management];
