@@ -1,3 +1,22 @@
+## Segunda fase del rediseño UX/UI — 2026-12-12
+- Plantilla reorganizada en tarjetas visuales para el orden al bate; rotación y bullpen con jerarquía mejorada.
+- Finanzas agrupadas en apartados desplegables y Mercado con vista propia, conservando el listener delegado original de compra.
+- GitHub Actions #48930844081: **213/213 pruebas aprobadas**, 0 fallos; comprobación sintáctica del script aprobada.
+- Validación visual y funcional en Android todavía pendiente. PR #2 abierta como borrador, no fusionada.
+
+## Validación CI del rediseño — 2026-12-12
+- GitHub Actions #1178: **213/213 pruebas aprobadas**, 0 fallos.
+- La comprobación sintáctica `node --check js/manager-navigation.js` también pasó.
+- La prueba manual en Android y la revisión visual de todas las vistas siguen pendientes. PR #2 continúa como borrador, sin fusionar.
+
+## Rediseño UX/UI — 2026-12-12
+- Rama de trabajo: `feat/manager-ui-redesign`, separada de la PR #1.
+- Se añadió navegación responsive con sidebar en escritorio, menú inferior en móvil y menú lateral móvil.
+- Se separaron las vistas de inicio, plantilla, finanzas, mercado, liga y noticias reutilizando los nodos e IDs existentes.
+- Dashboard prioriza franquicia, próximo partido, presupuesto resumido, estado de plantilla y noticias recientes.
+- La capa de rediseño no modifica el motor de partidos ni el esquema de guardado.
+- CI y validación real en Android pendientes. La publicación principal no se cambia hasta revisión y aprobación.
+
 # Estado del proyecto — Pomares Manager
 
 Última actualización: 2026-12-11

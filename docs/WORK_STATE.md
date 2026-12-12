@@ -1,3 +1,27 @@
+## Segunda fase del rediseño UX/UI — 2026-12-12
+- Plantilla: el orden al bate se presenta como nueve tarjetas compactas con turno, selector de jugador, posición y OVR. Se mejora la lectura de rotación, bullpen y banca. Los selectores conservan la clase `.lineup-choice`, el atributo `data-slot` y el listener existente del motor.
+- Finanzas: presupuesto arriba; taquilla/instalaciones y balance económico se agrupan en desplegables; contratos quedan separados.
+- Mercado: vista independiente visualmente. El listado se conserva dentro de `#club-finances` y dentro del contenedor con el listener delegado original, para preservar las acciones de compra y actualización económica. La sección financiera se mueve entre vistas sin recrear el nodo que tiene los listeners.
+- Validación GitHub Actions run #48930844081: sintaxis JavaScript aprobada y **213/213 pruebas, 0 fallos**.
+- Sigue pendiente la prueba funcional real en navegador móvil, especialmente cambiar titular, renovar contrato, mejorar estadio, comprar jugador, simular jornada y guardar/cargar. CI de motor y sintaxis no demuestra esas interacciones DOM.
+- PR #2 sigue en borrador, basada en `feat/playable-foundation`; no fusionada.
+
+## Validación CI del rediseño UX/UI — 2026-12-12
+- GitHub Actions run #1178: éxito. `node --check js/manager-navigation.js` pasó y la suite completa pasó **213/213 pruebas, 0 fallos**.
+- La revisión confirma que el diff del rediseño no modifica `js/engine.js`, `js/stats.js`, plantillas, reglas de liga ni persistencia.
+- PR #2 sigue abierta como borrador y depende de PR #1. La validación en navegador Android sigue pendiente; CI no sustituye la prueba visual ni la comprobación de interacciones reales.
+
+## Rediseño UX/UI modular — 2026-12-12
+- Se abrió la rama independiente `feat/manager-ui-redesign`, basada en `feat/playable-foundation`; no modifica ni fusiona la PR #1.
+- Se añadió una capa de presentación en `css/manager-ui.css` y un organizador de pantallas en `js/manager-navigation.js`. El script reorganiza los nodos existentes después de que `js/ui.js` inicializa el juego, conservando sus IDs, listeners y lógica de simulación.
+- Navegación propuesta: Inicio, Plantilla y alineación, Finanzas e instalaciones, Mercado de jugadores, Liga y Noticias. En escritorio se usa barra lateral; en móvil, navegación inferior y menú lateral desplegable.
+- El Dashboard prioriza el estado del club, próximo partido, finanzas resumidas, plantilla, noticias recientes y progreso de temporada.
+- Plantilla conserva los bloques actuales de alineación, rotación, bullpen y roster; Liga conserva playoffs, tabla, estadísticas, premios, palmarés y registros históricos; Noticias conserva filtros y feed. Los filtros de noticias se pliegan bajo un control desplegable.
+- El Mercado se presenta como una vista independiente reutilizando el listado que ya genera el sistema financiero y manteniendo sus acciones dentro del contenedor que ya escucha los eventos de compra.
+- Se mantienen los IDs existentes y no se modifican `js/engine.js`, `js/stats.js`, datos, reglas ni persistencia.
+- Estado: implementación inicial pendiente de validación automatizada de CI y prueba visual/funcional en Android. No declarar el rediseño terminado hasta comprobar navegación, compra de mercado, noticias, simulación y guardado/carga.
+- La URL publicada continúa apuntando a la versión anterior hasta que estos cambios se integren y desplieguen.
+
 # Estado de trabajo — Pomares Manager
 
 Última actualización: 2026-12-11
