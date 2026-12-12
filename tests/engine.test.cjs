@@ -2786,3 +2786,17 @@ test("récords históricos: no vuelve a anunciar una marca sin cambios y sí det
  assert.equal(changed(team,{...team,teamId:"t2"},"team"),true);
  assert.equal(changed(team,{...team,value:189},"team"),true);
 });
+
+test("UI: las noticias se renderizan solo en la sala de prensa y mantienen formato estructurado",()=>{
+ const source=fs.readFileSync("js/ui.js","utf8");
+ assert.doesNotMatch(source,/\$\(["']news["']\)\.innerHTML/);
+ assert.doesNotMatch(source,/state\.news\.unshift\s*\(/);
+ assert.match(source,/const addNews=\(message,options=\{\}\)=>PM_ENGINE\.addNews\(state,message,options\)/);
+ assert.match(source,/renderLegends\(\);\s*renderPress\(\);/);
+ assert.match(source,/PM_ENGINE\.normalizeNews\(state\)/);
+});
+test("UI: los nodos opcionales no provocan errores al actualizar récords",()=>{
+ const source=fs.readFileSync("js/ui.js","utf8");
+ assert.match(source,/const emptyRecords=\$\("pre-league-records"\);if\(emptyRecords\)emptyRecords\.innerHTML=/);
+ assert.doesNotMatch(source,/\$\("pre-league-records"\)\.innerHTML=/);
+});
