@@ -852,3 +852,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Prueba de recuperación por jornada: confirma que las lesiones descuentan una sola fecha aunque se preparen los diez partidos, que el contador no se descuenta otra vez al guardar/cargar una jornada activa y que vuelve a avanzar al comenzar la fecha siguiente. CI pendiente.
 
 - Prueba de duración y plantilla: se verifica que lesiones leves, moderadas y graves duren exactamente 2, 6 y 14 fechas; que los jugadores sigan en el roster, sin cambios de OVR ni estadísticas, y que vuelvan a estar disponibles al completar su recuperación. Cada jornada simula diez preparaciones para detectar descuentos múltiples. CI pendiente.
+
+- Prueba de distribución de gravedad: verifica los límites de 86% leve, 12% moderada y 2% grave, junto con sus duraciones respectivas (2, 6 y 14 fechas). Se mantiene la rareza de las lesiones y la gravedad severa no se vuelve frecuente. CI pendiente.
