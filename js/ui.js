@@ -216,11 +216,11 @@ function renderGamecast(){
  $("gc-inning-label").textContent=(top?"ALTA ":"BAJA ")+s.inning+".ª";
  $("gc-pitcher-avatar").textContent=(pitcher?.name||"P").trim().charAt(0).toUpperCase();
  $("gc-pitcher-name").textContent=pitcher?.name||"Lanzador no disponible";
- const pitcherHand=gamecastHandLabel(pitcher?.throws||pitcher?.throwHand||pitcher?.hand);$("gc-pitcher-hand").textContent=pitcherHand;$("gc-pitcher-hand").hidden=!pitcherHand;
+ const pitcherHand=gamecastHandLabel(pitcher?.throws||pitcher?.throwHand||pitcher?.hand);$("gc-pitcher-hand").textContent=pitcherHand?"Lanza: "+pitcherHand:"";$("gc-pitcher-hand").hidden=!pitcherHand;
  $("gc-pitcher-stats").innerHTML='<b>HOY</b> IP '+inningsP+' · H '+(pGame.HA||0)+' · ER '+(pGame.ER||0)+' · BB '+(pGame.BB||0)+' · K '+(pGame.K||0)+' · BOLAS '+ballsThrown+' · '+pitches+' LANZAMIENTOS<br><b>TEMP.</b> ERA '+pEra+' · H '+(pStats.HA||0)+' · ER '+(pStats.ER||0)+' · BB '+(pStats.BB_allowed||0)+' · K '+(pStats.SO_pitch||0);
  $("gc-batter-avatar").textContent=(batter?.name||"B").trim().charAt(0).toUpperCase();
  $("gc-batter-name").textContent=batter?.name||"Bateador no disponible";
- const batterHand=gamecastHandLabel(batter?.bats||batter?.batHand||batter?.hand);$("gc-batter-hand").textContent=batterHand;$("gc-batter-hand").hidden=!batterHand;
+ const batterHand=gamecastHandLabel(batter?.bats||batter?.batHand||batter?.hand);$("gc-batter-hand").textContent=batterHand?"Batea: "+batterHand:"";$("gc-batter-hand").hidden=!batterHand;
  $("gc-batter-stats").innerHTML='<b>HOY</b> '+(bGame.H||0)+'-'+(bGame.AB||0)+' · HR '+(bGame.HR||0)+'<br><b>TEMP.</b> AVG '+bAvg+' · OBP '+bObp+' · HR '+(bStats.HR||0)+' · RBI '+(bStats.RBI||0);
  $("gc-batting-team").textContent=batting.name.toUpperCase()+" AL BATE";
  $("gc-field-status").textContent=s.result?"FINAL":(s.lastPitchEvent?.type==="IN_PLAY"?"BOLA EN JUEGO":"EN JUEGO");
