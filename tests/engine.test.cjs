@@ -31,8 +31,8 @@ test("lesiones: el turno al bate salta a un jugador sano",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  const first=club.players.find(p=>p.id===club.lineup[0]);
  e.injurePlayer(club,first.id,"minor");
- const game=e.createGameSession(s,s.schedule[0]);
- e.advanceGameSession(s,game);
+ const game=e.startGameSession(s,s.schedule[0]);
+ e.advanceGameSession(s,{pitchByPitch:true});
  assert.notEqual(game.pendingAtBat?.batterId,first.id);
 });
 test("lesiones: el motor omite bateadores y lanzadores lesionados",()=>{
