@@ -782,3 +782,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El club del usuario queda excluido de las decisiones automáticas; sus fichajes siguen bajo control manual. Pendiente validar la nueva batería de pruebas en CI.
 
 - GitHub Actions #783: **142/142 pruebas aprobadas**, cero fallos. Se validan los traspasos de reservas entre clubes, compensación económica al vendedor, protección del equipo del usuario y límite de una operación por franquicia participante. Commit probado: `613091682a4a6144842ad3f9dfe9800c1256aaba`.
+
+
+## Renovaciones de contratos de la IA — 2026-12-11
+
+- Al vencer un contrato, los clubes rivales ahora ajustan la renovación según edad, potencial, función y salario previo.
+- Los jóvenes con potencial claramente superior al nivel actual pueden recibir contratos de tres temporadas; los jugadores veteranos reciben renovaciones cortas de una temporada; el resto normalmente firma por dos.
+- Los salarios se actualizan con aumentos moderados y cada franquicia registra su propio historial de renovaciones. El equipo del usuario conserva su comportamiento actual y el control de sus contratos.
+- Pruebas añadidas para duración, evolución salarial y separación de historiales. CI pendiente.
