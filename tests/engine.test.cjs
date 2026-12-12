@@ -45,6 +45,31 @@ test("managers: las partidas guardadas antiguas reciben managers sin perder dato
  assert.equal(new Set(loaded.teams.map(t=>t.currentManager.id)).size,20);
  assert.deepEqual(JSON.parse(JSON.stringify(loaded.managerArchive)),[]);
 });
+test("managers: registra victorias y derrotas de temporada regular y excluye exhibiciones",()=>{
+ const e=engine(),s=e.newState(),home=s.teams[0],away=s.teams[1];
+ const beforeHome={...home.currentManager.career},beforeAway={...away.currentManager.career};
+ const result=e.play(s,{home:home.id,away:away.id});
+ const winner=result.winner===home.name?home:away,loser=winner===home?away:home;
+ assert.equal(home.currentManager.career.games,beforeHome.games+1);
+ assert.equal(away.currentManager.career.games,beforeAway.games+1);
+ assert.equal(winner.currentManager.career.wins,1);
+ assert.equal(loser.currentManager.career.losses,1);
+ const totals=s.teams.reduce((n,t)=>n+t.currentManager.career.games,0);
+ s.trackStats=false;
+ e.play(s,{home:home.id,away:away.id});
+ assert.equal(s.teams.reduce((n,t)=>n+t.currentManager.career.games,0),totals);
+});
+test("managers: los partidos de playoffs cuentan en la trayectoria del manager",()=>{
+ const e=engine(),s=e.newState();s.round=76;
+ for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});
+ e.startPlayoffs(s);
+ const q=s.postseason.series[0],home=s.teams.find(t=>t.id===q.highSeed),away=s.teams.find(t=>t.id===q.lowSeed);
+ const before=home.currentManager.career.games+away.currentManager.career.games;
+ e.simulatePostseasonGame(s,q.id);
+ assert.equal(home.currentManager.career.games+away.currentManager.career.games,before+2);
+ assert.equal(home.currentManager.career.games,1);
+ assert.equal(away.currentManager.career.games,1);
+});
 test("lesiones: selección automática evita abridores y relevistas lesionados",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  const starter=club.players.find(p=>p.role==="pitcher"&&p.position==="SP");
@@ -481,6 +506,7 @@ test("el palmarés empieza vacío y archiva campeón, subcampeón y marcador fin
  const record=s.championsHistory[0],final=s.postseason.series[0];
  assert.equal(s.championsHistory.length,1);
  assert.equal(record.championId,final.winner);
+ const championClub=s.teams.find(t=>t.id===final.winner);assert.equal(championClub.currentManager.career.championships,1);
  assert.ok(record.championName);assert.ok(record.runnerUpName);
  assert.equal(record.championWins,4);assert.ok(record.runnerUpWins>=0&&record.runnerUpWins<=3);
  assert.equal(e.advancePostseason(s),false);
