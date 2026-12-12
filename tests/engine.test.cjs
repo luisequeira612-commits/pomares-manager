@@ -29,7 +29,7 @@ test("managers: despide en pretemporada solo al incumplir claramente el objetivo
  assert.equal(s.managerArchive[0].id,oldId);
  assert.equal(s.managerArchive[0].status,"dismissed");
  assert.equal(target.managerChangeSeason,s.season);
- assert.deepEqual(e.evaluateManagerChanges(s,"preseason"),[]);
+ assert.equal(e.evaluateManagerChanges(s,"preseason").length,0);
 });
 test("managers: despido durante la temporada requiere un récord verdaderamente desastroso",()=>{
  const e=engine(),s=e.newState(),group=s.teams.filter(t=>t.group==="B"),target=group[0];
@@ -40,12 +40,12 @@ test("managers: despido durante la temporada requiere un récord verdaderamente 
  assert.ok(changes.some(change=>change.clubId===target.id));
  assert.notEqual(target.currentManager.id,before);
  assert.equal(s.managerArchive[0].departureReason,"rendimiento desastroso durante la temporada");
- assert.deepEqual(e.evaluateManagerChanges(s,"midseason"),[]);
+ assert.equal(e.evaluateManagerChanges(s,"midseason").length,0);
 });
 test("managers: un récord razonable no provoca despidos a mitad de temporada",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  s.round=55;club.wins=25;club.losses=30;
- assert.deepEqual(e.evaluateManagerChanges(s,"midseason"),[]);
+ assert.equal(e.evaluateManagerChanges(s,"midseason").length,0);
  assert.equal(s.managerArchive.length,0);
 });
 test("managers: cada franquicia inicia con una identidad persistente y estadísticas en cero",()=>{
