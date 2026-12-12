@@ -691,3 +691,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se construye un grupo determinista de nueve candidatos y se contrata al que mejor combina sus tres atributos con las necesidades del roster. Las habilidades siguen en escala 35–95 y la identidad/temporada del manager se conserva.
 - La contratación solo se ejecuta cuando ya corresponde un despido excepcional o un retiro por edad; no aumenta la frecuencia de cambios. El manager saliente mantiene su archivo y carrera.
 - Se añadieron pruebas de necesidades de plantilla, selección reproducible, límites de atributos y contratación tras reemplazo. Validación CI pendiente.
+
+## Managers — fase 7: perfiles y especialidades
+- Cada manager obtiene un perfil calculado desde sus tres habilidades: especialista en bullpen, estratega ofensivo, formador de talento o manager equilibrado cuando no existe una ventaja clara.
+- El nivel de especialidad se expresa como En desarrollo, Competente, Avanzado o Élite según su habilidad principal. No añade nuevas bonificaciones ni altera la simulación: describe de forma legible las habilidades ya existentes.
+- Los perfiles se normalizan también en partidas guardadas antiguas y se conservan en el archivo cuando el manager sale del club.
+- La ficha del club muestra especialidad y nivel junto a récord y habilidades. Pruebas de perfiles, equilibrio, migración y archivo añadidas; CI pendiente.
