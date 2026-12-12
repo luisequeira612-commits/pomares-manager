@@ -739,3 +739,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las únicas personas que pueden tener estadísticas o palmarés antes de la primera temporada son figuras históricas ya retiradas: jugadores del Salón de la Fama, managers del Salón de la Fama y jugadores retirados que posean récords históricos. Sus datos deben estar en un archivo histórico separado, no mezclados con las plantillas activas.
 - Los premios, récords, Salón de la Fama y carreras de los jugadores/managers activos se construyen únicamente con lo ocurrido dentro de Pomares Manager.
 - Esta regla sustituye cualquier diseño anterior de generar `priorCareer`, `priorAchievements`, reputación o marcas de circuitos anteriores para jugadores/managers activos. La implementación debe retirar esos antecedentes generados y separar las figuras históricas retiradas.
+
+
+## Implementación del inicio desde cero — 2026-12-12
+- Las plantillas iniciales ya no generan ni almacenan `priorCareer` o `priorAchievements`: los 500 jugadores comienzan sin estadísticas, premios, Guantes de Oro, selecciones ni reputación de circuitos anteriores.
+- Los managers iniciales tampoco reciben una carrera previa ficticia; su balance, títulos y trayectoria comienzan en cero dentro de Pomares Manager.
+- Las fichas de jugadores ya no muestran antecedentes ni marcas de circuitos externos. El Libro de Récords deja de listar marcas previas de jugadores activos y muestra que la liga comienza sin récords.
+- La carga de partidas guardadas elimina esos campos antiguos de jugadores y managers activos, para evitar que partidas creadas con versiones anteriores conserven los antecedentes ficticios.
+- Las estadísticas oficiales, premios, récords y Salón de la Fama se mantienen como historia generada dentro de Pomares Manager. La futura incorporación de leyendas preexistentes deberá hacerse mediante un archivo histórico independiente de retirados, no dentro de las plantillas activas.
+- Prueba añadida para verificar los 500 jugadores y 20 managers sin historia previa y la migración de partidas guardadas. Validación CI de esta fase pendiente al momento de esta actualización.
