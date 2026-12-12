@@ -165,12 +165,12 @@ function selectManagerCandidate(club,season,sequence=1){
  return candidates.sort((a,b)=>managerCandidateFit(club,b)-managerCandidateFit(club,a)||a.id.localeCompare(b.id))[0];
 }
 function newsCategory(message){
- const s=String(message||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es");
+ const s=String(message||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
  if(/lesion|lesionado|sufrio una lesion|recupero/.test(s))return "injuries";
  if(/fichaje|ficho|traspaso|mercado|contrato|renovo/.test(s))return "transfers";
  if(/manager|directiva|objetivo|despido|deja el cargo/.test(s))return "management";
  if(/playoff|serie final|gran final|semifinal|clasifica|eliminatoria/.test(s))return "league";
- if(/gano|resultado|jornada|\\u2013|\\u2014/.test(s))return "results";
+ if(/gano|resultado|jornada|\u2013|\u2014/.test(s))return "results";
  if(/juego de estrellas|festival|cuadrangulares|premio|record|temporada|estadio|academia|patrocinio|asistencia|campeon|subcampeon/.test(s))return "league";
  return "club";
 }
@@ -184,6 +184,7 @@ function normalizeNews(state){
   const message=String(entry?.message??entry?.headline??""),category=entry?.category||newsCategory(message),createdOrder=Number.isInteger(entry?.createdOrder)?entry.createdOrder:fallbackOrder;maxOrder=Math.max(maxOrder,createdOrder);
   return {...entry,id:entry?.id||"news-"+(Number.isInteger(entry?.season)?entry.season:"archive")+"-"+createdOrder,type:entry?.type||newsType(category),category,season:Number.isInteger(entry?.season)?entry.season:null,round:Number.isInteger(entry?.round)?entry.round:null,stage:entry?.stage||null,teamIds:Array.isArray(entry?.teamIds)?entry.teamIds:[],playerIds:Array.isArray(entry?.playerIds)?entry.playerIds:[],message,createdOrder,legacy:!!entry?.legacy};
  });
+ normalized.forEach(entry=>{maxOrder=Math.max(maxOrder,Number(entry.createdOrder)||0);});
  state.news=normalized;state.newsSequence=maxOrder;return normalized;
 }
 function addNews(state,message,metadata={}){
@@ -1478,7 +1479,7 @@ function simulateRound(s){
   const games=s.schedule[s.round],results=games.map(g=>play(s,g));
   s.played[s.round]=results;s.roundSessions=games.map((g,i)=>({homeId:g.home,awayId:g.away,homeRuns:results[i].homeRuns,awayRuns:results[i].awayRuns,inning:results[i].innings,game:g,result:results[i]}));
   s.round++;s.roundPrepared=false;evaluateManagerChanges(s,"midseason");if(s.round===36)startMidseasonBreak(s);
-  addNews(s,"Serie "+results[0].series+", juego "+results[0].game+" completado.",{round:s.round,stage:"temporada regular"});return results;
+  addNews(s,"Serie "+results[0].series+", juego "+results[0].game+" completado.",{category:"results",round:s.round,stage:"temporada regular"});return results;
 }
 
 function playoffSeries(id,group,high,low,bestOf,round){
