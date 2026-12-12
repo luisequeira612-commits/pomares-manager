@@ -984,3 +984,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La carga de partidas guardadas elimina esos campos antiguos de jugadores y managers activos, para evitar que partidas creadas con versiones anteriores conserven los antecedentes ficticios.
 - Las estadísticas oficiales, premios, récords y Salón de la Fama se mantienen como historia generada dentro de Pomares Manager. La futura incorporación de leyendas preexistentes deberá hacerse mediante un archivo histórico independiente de retirados, no dentro de las plantillas activas.
 - Prueba añadida para verificar los 500 jugadores y 20 managers sin historia previa y la migración de partidas guardadas. Validación CI de esta fase pendiente al momento de esta actualización.
+
+## Inicio limpio y presentación histórica — validación
+- Confirmado en la implementación: `js/rosters.js` ya no genera antecedentes previos para los 500 jugadores; `createManager` inicia carreras sin trayectoria previa; `managerReady` elimina cualquier `priorCareer` heredado.
+- `load` limpia `priorCareer`, `priorAchievements` y `priorReputation` de los jugadores activos y elimina antecedentes previos de managers en partidas guardadas antiguas.
+- Las pruebas de inicio limpio comprueban 500 jugadores sin estadísticas/premios previos, 20 managers con carrera en cero, récords y campeones vacíos, y migración de partidas antiguas.
+- GitHub Actions #1045 y #1046: `success`. Se retiró de `index.html` la tabla y el texto de «marcas de circuitos anteriores», y se corrigió la explicación del Salón de la Fama para no mencionar antecedentes ficticios.
+- Pendiente: CI del último ajuste de interfaz; revisión de la separación del archivo de jugadores retirados y de los criterios de récords/Hall of Fame. No se han precargado leyendas inventadas: el Salón de la Fama comienza vacío.
