@@ -580,3 +580,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La capacidad de inversión de la IA ahora depende también del rendimiento deportivo: el primer clasificado puede fichar con una reserva mínima de 1.25× el precio, mientras el último debe conservar 1.8×. La regla limita el gasto de clubes en reconstrucción y permite mayor agresividad a contendientes; prueba automatizada añadida, CI pendiente.
 
 - El mercado de IA prioriza refuerzos para posiciones débiles: compara cada reserva candidata con los titulares de su misma posición y rol, favoreciendo brechas mayores y posiciones sin titular. Solo después desempata por mejora de OVR, potencial y precio. Incluye prueba unitaria; validación CI pendiente.
+
+- Los clubes vendedores valoran más a sus prospectos jóvenes: edad máxima 24 y potencial mínimo 80 activa una prima de 5% a 20% sobre el precio de salida, escalada por potencial. Se conserva sin cambios la protección absoluta de jugadores franquicia y prospectos excepcionales. Prueba automatizada añadida; CI pendiente.
