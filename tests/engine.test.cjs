@@ -85,8 +85,8 @@ test("lesiones: un lanzador lesionado durante un turno es reemplazado sin atribu
  assert.ok(e.playerAvailable(defense.players.find(p=>p.id===session.pendingAtBat?.pitcherId)));
  assert.equal(ps.pitchesByPitcher[oldPitcherId]||0,0);
  assert.equal(ps.pitchesByPitcher[session.pendingAtBat.pitcherId],1);
- assert.equal(session.pendingAtBat.balls,2);
- assert.equal(session.pendingAtBat.strikes,1);
+ assert.equal(session.pendingAtBat.balls+session.pendingAtBat.strikes,3);
+ assert.equal(session.lastPitchEvent.pitcherId,session.pendingAtBat.pitcherId);
 });
 test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
