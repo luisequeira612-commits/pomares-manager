@@ -2591,3 +2591,31 @@ test("managers: normaliza temporadas y títulos duplicados sin alterar las cifra
  assert.equal(JSON.stringify(history.career.championshipSeasons),JSON.stringify([2025]));
  assert.equal(history.seasonsManagedCount,2);
 });
+
+test("historia previa: jugadores tienen antecedentes ficticios separados de sus estadísticas oficiales",()=>{
+ const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
+ assert.equal(players.length,500);
+ for(const player of players){
+  assert.ok(player.priorCareer&&Number.isInteger(player.priorCareer.seasons));
+  assert.equal(player.careerStats.G,0);
+  assert.equal(player.careerStats.H,0);
+  assert.equal(player.careerStats.HR,0);
+  if(player.role==="pitcher")assert.equal(player.careerStats.W,0);
+ }
+ const veteran=players.find(player=>player.age>=30);
+ assert.ok(veteran.priorCareer.games>0);
+});
+test("historia previa: managers tienen nombres y trayectoria externa sin contaminar Pomares ni el Salón de la Fama",()=>{
+ const e=engine(),s=e.newState();
+ for(const club of s.teams){
+  const manager=club.currentManager;
+  assert.ok(manager.name.split(" ").length>=2);
+  assert.ok(manager.priorCareer.seasons>=4);
+  assert.equal(manager.career.games,0);
+  assert.equal(manager.career.wins,0);
+  assert.equal(manager.career.championships,0);
+ }
+ const manager=s.teams[0].currentManager;
+ manager.priorCareer.titles=9;manager.priorCareer.wins=500;
+ assert.equal(e.managerHallOfFame(s).some(item=>item.id===manager.id),false);
+});
