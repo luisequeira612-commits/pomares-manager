@@ -10,7 +10,7 @@ const PM_FACILITY_CONFIG=window.PM_FACILITY_CONFIG||{
  prospectCount:n=>Math.round(2+(clamp(Number(n)||1,1,10)-1)/3),
  fieldBonus:n=>.5*Math.pow((clamp(Number(n)||1,1,10)-1)/9,.72),
  attainmentMean:n=>.85+(clamp(Number(n)||1,1,10)-1)*.12/9,
- baseDevelopmentRate:.13,randomDevelopmentMin:.7,randomDevelopmentMax:1.3,aiLevelMin:5,aiLevelMax:7
+ baseDevelopmentRate:.18,randomDevelopmentMin:.7,randomDevelopmentMax:1.3,aiLevelMin:5,aiLevelMax:7
 };
  const formatCordobas=value=>"C$ "+Math.round(Number(value)||0).toLocaleString("es-NI");
 function schedule(teams){
