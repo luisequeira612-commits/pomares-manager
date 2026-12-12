@@ -730,3 +730,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Añadidas pruebas de coherencia para los 500 jugadores y managers iniciales: relaciones entre juegos, turnos, hits, jonrones, victorias, derrotas y marcas de temporada; también límites de temporadas y títulos externos.
 - Se mantiene la separación entre antecedentes ficticios y estadísticas oficiales de la partida. CI de esta revisión pendiente.
 - Auditoría de reputación previa: el umbral de jonrones de una temporada para clasificar a un bateador como destacado se ajustó de 14 a 5, porque el generador produce temporadas previas de 18–36 partidos y el umbral anterior era prácticamente inalcanzable. Se añadió una prueba de distribución para impedir que las leyendas/destacados dominen las plantillas y para confirmar que cambiar OVR o potencial no altera la reputación. La ejecución de CI de esta revisión está pendiente.
+
+
+## Regla definitiva de historia al iniciar una partida — 2026-12-12
+- La liga de cada partida nueva comienza desde cero: palmarés, premios, estadísticas oficiales y récords de Pomares Manager vacíos.
+- Los 500 jugadores activos de las 20 plantillas iniciales no tienen antecedentes previos de ningún tipo: cero temporadas/juegos/estadísticas de carrera anteriores, cero Guantes de Oro, MVP, selecciones, títulos, récords o reconocimientos regionales. Tampoco se les asigna reputación deportiva por una trayectoria ficticia.
+- Los managers que comienzan dirigiendo los clubes tampoco reciben una carrera ficticia previa ni títulos previos; su carrera oficial empieza en Pomares Manager.
+- Las únicas personas que pueden tener estadísticas o palmarés antes de la primera temporada son figuras históricas ya retiradas: jugadores del Salón de la Fama, managers del Salón de la Fama y jugadores retirados que posean récords históricos. Sus datos deben estar en un archivo histórico separado, no mezclados con las plantillas activas.
+- Los premios, récords, Salón de la Fama y carreras de los jugadores/managers activos se construyen únicamente con lo ocurrido dentro de Pomares Manager.
+- Esta regla sustituye cualquier diseño anterior de generar `priorCareer`, `priorAchievements`, reputación o marcas de circuitos anteriores para jugadores/managers activos. La implementación debe retirar esos antecedentes generados y separar las figuras históricas retiradas.
