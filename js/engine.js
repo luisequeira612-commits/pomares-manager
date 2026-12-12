@@ -324,7 +324,7 @@ function developPlayer(player,season,trainingLevel=1,managerBonus=0){
  const random=.7+stableRoll(player.id+":"+season+":growth")*.6,managerFactor=1+clamp(Number(managerBonus)||0,0,.15);
  let progress=gap*PM_FACILITY_CONFIG.baseDevelopmentRate*(1+bonus)*ageFactor*random*workEthic*managerFactor;
  if(age>=35){const key=keys[Math.floor(stableRoll(player.id+":"+season+":aging-key")*keys.length)];attrs[key]=Math.max(0,(Number(attrs[key])||0)-(age>=37?2:1));}
- else if(gap>0){const increment=Math.min(gap,progress),stagnantKey=keys[Math.floor(stableRoll(player.id+":"+season+":stagnant")*keys.length)];keys.forEach(key=>{if(key!==stagnantKey){const variation=.75+stableRoll(player.id+":"+season+":"+key+":skill")*.5;attrs[key]=clamp((Number(attrs[key])||20)+increment*variation,0,99);}});}
+ else if(gap>0){const increment=Math.min(gap,progress),stagnantKey=keys[Math.floor(stableRoll(player.id+":"+season+":stagnant")*keys.length)];keys.forEach(key=>{if(key!==stagnantKey){const variation=1.2+stableRoll(player.id+":"+season+":"+key+":skill")*.25;attrs[key]=clamp((Number(attrs[key])||20)+increment*variation,0,99);}});}
  player.overall=Math.min(potential,Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length));
 }
 function calculateSeasonAwards(state){
