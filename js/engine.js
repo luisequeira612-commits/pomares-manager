@@ -790,7 +790,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   else if(x<singleEnd+errorChance)outcome="ERR";
   else outcome="OUT";
   if(target.forcedOutcome)outcome=target.forcedOutcome;
-  const battedBall=outcome==="OUT"?(Math.random()<.45?"fly":"ground"):null;
+  const battedBall=outcome==="OUT"?(target.forcedBattedBall||(Math.random()<.45?"fly":"ground")):null;
   if(target.track){
    if(outcome!=="BB")stat(offense,batter.id,"AB");
    if(outcome==="BB")stat(offense,batter.id,"BB");
@@ -1131,7 +1131,7 @@ function play(state,g){
   if(inning>=9&&hr!==ar)break;
   inning++;
  }
- if(track)applyPitchingWorkload([h,a],pitchingState);
+ applyPitchingWorkload([h,a],pitchingState);
  h.runsFor+=hr;h.runsAgainst+=ar;a.runsFor+=ar;a.runsAgainst+=hr;
  if(hr>ar){h.wins++;a.losses++;awardPitchingDecisions(h,a,pitchingState,decisionState,track);}
  else{a.wins++;h.losses++;awardPitchingDecisions(a,h,pitchingState,decisionState,track);}
@@ -1333,7 +1333,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
    track:s.track,appeared,homeRuns:s.homeRuns,awayRuns:s.awayRuns,
    homeTeamId:h.id,pitchingState:s.pitchingState,decisionState:s.decisionState,
-   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedOutcome:pending.outcome,forcedBatterId:pending.batterId,forcedPitcherId:pending.pitcherId,pitchCountRecorded:true
+   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedOutcome:pending.outcome,forcedBattedBall:s.forcedBattedBall,forcedBatterId:pending.batterId,forcedPitcherId:pending.pitcherId,pitchCountRecorded:true
   });
   s.pendingAtBat=null;
  }else{
@@ -1341,7 +1341,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
    track:s.track,appeared,homeRuns:s.homeRuns,awayRuns:s.awayRuns,
    homeTeamId:h.id,pitchingState:s.pitchingState,decisionState:s.decisionState,
-   strategy:offense.strategy,halfState:s.halfState,stepMode:true
+   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedBattedBall:s.forcedBattedBall
   });
  }
  if(event.playEvent&&!s.exhibition)maybeInjureDuringPlay(state,s,offense,defense,event);

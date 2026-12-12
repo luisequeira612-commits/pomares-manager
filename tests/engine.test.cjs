@@ -13,6 +13,8 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/facilities-config.js","utf8"),context);
   vm.runInNewContext(fs.readFileSync("js/rosters.js","utf8"),context);
   context.PM_ROSTERS=context.window.PM_ROSTERS;
+  vm.runInNewContext(fs.readFileSync("js/stats.js","utf8"),context);
+  context.PM_STATS=context.window.PM_STATS;
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
@@ -1369,6 +1371,7 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);runner.attributes.speed=60;
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
+ session.forcedBattedBall="ground";
  const original=Math.random;let values=[0,.75,.5,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.battersProcessed,1);
@@ -1439,6 +1442,7 @@ test("partido administrado: fly de sacrificio anota desde tercera y suma un solo
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[2]);
  runner.attributes.speed=60;
  session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
+ session.forcedBattedBall="fly";
  const original=Math.random;let values=[.99,.99,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.outs,1);
@@ -1456,6 +1460,7 @@ test("partido administrado: toque de sacrificio mueve de primera a segunda y reg
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[1]);
  runner.attributes.speed=60;
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
+ session.forcedBattedBall="ground";
  const original=Math.random;let values=[.99,.75,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.outs,1);
@@ -1473,6 +1478,7 @@ test("partido administrado: toque de sacrificio con bases llenas anota desde ter
  const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
  runners.forEach(p=>p.attributes.speed=60);
  session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ session.forcedBattedBall="ground";
  const original=Math.random;let values=[.99,.75,0];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.outs,1);
@@ -1538,6 +1544,7 @@ test("partido administrado: con dos outs, el fly sin apelación sí permite anot
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
+ session.forcedBattedBall="fly";
  const original=Math.random;let values=[.99,.99,0,.99];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.completed,false);
@@ -1553,6 +1560,7 @@ test("partido administrado: el fly registra el retocado sin inventar apelaciones
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
+ session.forcedBattedBall="fly";
  const original=Math.random;let values=[.99,.99,0,.99];Math.random=()=>values.shift()??.99;
  let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.completed,false);
@@ -2878,12 +2886,12 @@ test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=
  assert.doesNotMatch(html,/<button id="new-season"/);
  assert.match(ui,/PM_ENGINE\.newState\(selectedTeamId\)/);
  assert.match(ui,/¿Empezar una nueva carrera con /);
- assert.doesNotMatch(ui,/new-season/);
+ assert.match(ui,/data-postseason-action="new-season"/);assert.doesNotMatch(html,/id="new-season"/);
 });
 test("Navegación: conserva Nueva partida en la barra lateral después de retirar la barra principal",()=>{
  const source=fs.readFileSync("js/manager-navigation.js","utf8");
  assert.match(source,/const newGame = \$\("#new-game"\)/);
- assert.match(source,/if \(newGame\) \$\("\.app-sidebar-bottom", sidebar\)\.append\(newGame\)/);
+ assert.match(source,/if\(newGame\)sidebarBottom\.append\(newGame\)/);
  assert.doesNotMatch(source,/new-season/);
 });
 
