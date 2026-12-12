@@ -111,6 +111,17 @@ function validateRatings(teams){
  return {valid:errors.length===0,errors,distribution,teamReports,starterAverageRange:averages.length?Number((Math.max(...averages)-Math.min(...averages)).toFixed(2)):0,leagueStarterAverage:Number(leagueAverage.toFixed(2))};
 }
 
+function printRatingsSummary(teams){
+ const report=validateRatings(teams);
+ if(typeof console!=="undefined"){
+  console.log("Distribución OVR de los 500 jugadores:");
+  report.distribution.forEach(row=>console.log(row.range+": "+row.count));
+  console.log("Promedios por equipo (75% titulares / 25% banca y bullpen):");
+  report.teamReports.forEach(row=>console.log(row.team+" | titulares "+row.average+" | banca "+row.benchAverage+" | ponderado "+row.weightedAverage));
+  console.log("Validación: "+(report.valid?"CORRECTA":"CON ERRORES")+(report.errors.length?" — "+report.errors.join("; "):""));
+ }
+ return report;
+}
 function build(team,teamIndex){
  const regional=["club-caribe-norte","club-caribe-sur","club-las-minas","club-zelaya-central"].includes(team.id);
  const fn=regional?caribbeanMaleFirst:firstNames,ln=regional?null:lastNames;
@@ -131,5 +142,5 @@ function build(team,teamIndex){
   return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age,potential,overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
  });
 }
-window.PM_ROSTERS={build,validateRatings:validateRatings,distribution:ratingDistribution};
+window.PM_ROSTERS={build,validateRatings:validateRatings,distribution:ratingDistribution,printRatingsSummary:printRatingsSummary};
 })();
