@@ -950,7 +950,7 @@ test("los playoffs registran estadísticas individuales separadas y las archivan
  e.startPlayoffs(s);
  const series=s.postseason.series[0],clubs=[s.teams.find(t=>t.id===series.highSeed),s.teams.find(t=>t.id===series.lowSeed)];
  const regularBefore=JSON.stringify(clubs.map(team=>team.playerStats));
- const original=Math.random;Math.random=()=>.99;
+ const original=Math.random;let seed=123456789;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  try{e.simulatePostseasonGame(s,series.id);}finally{Math.random=original;}
  assert.equal(JSON.stringify(clubs.map(team=>team.playerStats)),regularBefore,"los playoffs no deben modificar estadísticas regulares");
  const postseasonPlayers=clubs.flatMap(team=>team.players).filter(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
