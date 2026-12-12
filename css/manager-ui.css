@@ -588,3 +588,14 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
  .gc-full-team-name{display:none!important}
  .gc-linescore .is-current-inning{background:var(--accent)!important;color:var(--accent-ink)!important}
 }
+
+/* Tarjeta compacta del manager */
+#manager-info{margin:12px 0 0!important;color:var(--text);font-size:11px}
+.manager-info-card{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--sunken)}
+.manager-info-card>strong{font-size:15px;line-height:1.25;color:var(--text)}
+.manager-info-chips{display:flex;flex-wrap:wrap;gap:5px}
+.manager-info-chips span{padding:4px 7px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:11px}
+.manager-skill{display:grid;grid-template-columns:75px minmax(0,1fr);align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.manager-skill>div{height:5px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.manager-skill i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+.manager-career{font-size:11px;color:var(--muted)}
