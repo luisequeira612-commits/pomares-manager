@@ -658,3 +658,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los juegos con `trackStats=false` (exhibiciones/no oficiales) no alteran la trayectoria de managers.
 - Al proclamarse el campeón de la Gran Final, su manager recibe un campeonato en su historial. La condición de serie concluida y el archivo único de campeones evitan contar el título más de una vez.
 - Pruebas añadidas para temporada regular, exclusión de exhibiciones, partidos de playoffs y título nacional. CI pendiente.
+
+
+## Sistema de managers — fase 3: objetivos y cambios poco frecuentes
+- Cada manager recibe un objetivo de posición en su grupo, derivado de la fortaleza inicial de la franquicia; partidas antiguas reciben un objetivo normalizado al cargarse.
+- Evaluación de pretemporada: solo se despide si el club queda al menos cuatro puestos por debajo del objetivo, termina entre los últimos puestos y registra un porcentaje de victorias bajo (máximo .430), con al menos 60 partidos.
+- Evaluación durante la temporada: solo después de 48 fechas y 45 partidos disputados, si el equipo tiene porcentaje de victorias de .250 o inferior y está entre los dos últimos de su grupo.
+- Cada club solo puede cambiar de manager una vez por temporada. El manager saliente se conserva en `managerArchive` con motivo, temporada y récord final; el nuevo recibe identidad e historial propios.
+- El panel de la franquicia muestra manager actual, récord vitalicio y objetivo. Se añadieron pruebas para despidos excepcionales, permanencia con rendimiento razonable y prevención de duplicados. CI pendiente.
