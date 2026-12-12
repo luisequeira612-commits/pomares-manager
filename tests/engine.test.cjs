@@ -116,6 +116,22 @@ test("managers: las partidas guardadas antiguas reciben managers sin perder dato
  assert.equal(new Set(loaded.teams.map(t=>t.currentManager.id)).size,20);
  assert.deepEqual(JSON.parse(JSON.stringify(loaded.managerArchive)),[]);
 });
+test("managers: guarda y recupera carreras activas y archivadas",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),club=s.teams[0];
+ club.currentManager.career={games:720,wins:410,losses:310,championships:2};
+ const archived={...club.currentManager,id:"manager-archive-roundtrip",name:"Manager archivado",status:"dismissed",clubId:club.id,clubName:club.name,career:{games:650,wins:360,losses:290,championships:3}};
+ s.managerArchive.push(archived);
+ e.save(s);
+ const loaded=e.load(),restored=loaded.teams[0].currentManager,former=loaded.managerArchive.find(manager=>manager.id===archived.id);
+ assert.equal(restored.career.games,720);
+ assert.equal(restored.career.wins,410);
+ assert.ok(former);
+ assert.equal(former.career.championships,3);
+ assert.equal(former.clubName,club.name);
+ assert.ok(e.managerHallOfFame(loaded).some(manager=>manager.id===archived.id));
+});
 test("managers: registra victorias y derrotas de temporada regular y excluye exhibiciones",()=>{
  const e=engine(),s=e.newState(),home=s.teams[0],away=s.teams[1];
  const beforeHome={...home.currentManager.career},beforeAway={...away.currentManager.career};
