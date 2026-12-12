@@ -1013,3 +1013,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La clasificación es de presentación y se deriva del texto del evento registrado. No crea resultados, rumores, fechas ni acontecimientos nuevos.
 - La fuente sigue siendo state.news: el feed refleja únicamente hechos que el motor ya publica. No se inventan fechas exactas; cada entrada muestra su posición en el registro y la temporada.
 - Pendiente: convertir textos en eventos estructurados con tipo, temporada, jornada y participantes; generar titulares y contexto desde esos datos; ampliar la retención y añadir pruebas de clasificación, orden y persistencia. Esta es una primera sala de prensa funcional, no todavía un periódico narrativo completo.
+
+
+## Archivo de noticias entre temporadas
+- La sección conserva hasta 40 registros recientes en lugar de perder la bitácora al cambiar de temporada.
+- El inicio de una nueva campaña agrega su noticia al principio del archivo y mantiene las entradas anteriores; los eventos nuevos siguen insertándose cronológicamente.
+- Se normalizan tildes al clasificar y buscar categorías para que «lesión», «fichó» y «récord» coincidan con sus filtros.
+- Prueba automatizada añadida para comprobar que una noticia de la campaña anterior permanece tras iniciar la siguiente temporada. CI de estos cambios pendiente.
