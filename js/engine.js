@@ -903,9 +903,8 @@ function awardPitchingDecisions(winner,loser,pitchingState,decisionState,track=t
 function economyReady(state){
  const userClub=state.teams?.find(t=>t.id===state.userTeamId);
  if(!userClub)return state.economy||(state.economy={cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0});
- if(state.economy&&userClub.finance&&state.economy!==userClub.finance)userClub.finance=state.economy;
- if(!userClub.finance){userClub.finance=state.economy||freshClubFinance(userClub.stadium);}
- const e=clubFinanceReady(userClub);state.economy=e;
+ if(!userClub.finance)userClub.finance=state.economy||freshClubFinance(userClub.stadium);
+ const e=clubFinanceReady(userClub);state.economy=userClub.finance;
  if(userClub.stadium){syncStadiumFinance(userClub);}else e.capacity=Math.max(5000,Number(e.capacity)||5000);
  return e;
 }
