@@ -149,7 +149,17 @@
   }
   const nextGame = sectionFor("game-title");
   dashboard.insertBefore(summary, nextGame || dashboard.children[1] || null);
-  if (nextGame) nextGame.classList.add("app-next-game");
+  if (nextGame) {
+    nextGame.classList.add("app-next-game");
+    const prepare = document.createElement("button");
+    prepare.type = "button";
+    prepare.className = "secondary";
+    prepare.textContent = "Revisar alineación";
+    prepare.dataset.viewTarget = "plantilla";
+    $("#play-game",nextGame)?.before(prepare);
+    $("#play-game",nextGame)?.classList.add("primary-action");
+    $("#simulate-day",nextGame)?.classList.add("secondary-action");
+  }
 
   const progressPanel = sectionFor("progress");
   if (progressPanel) progressPanel.classList.add("app-progress-card");
