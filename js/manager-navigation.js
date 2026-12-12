@@ -46,7 +46,10 @@
   const teamSelect = $("#team-select");
   const newGame = $("#new-game");
   if (teamSelect) clubPicker.append(teamSelect);
-  if (newGame) $(".app-sidebar-bottom", sidebar).append(newGame);
+  const selectedClubName=$("#selected-club-name");if(selectedClubName)clubPicker.append(selectedClubName);
+  const sidebarBottom=$(".app-sidebar-bottom",sidebar);
+  if(newGame)sidebarBottom.append(newGame);
+  ["export-save","import-save","import-save-file","save-warning"].forEach(id=>{const node=$("#"+id);if(node)sidebarBottom.append(node);});
   $(".toolbar",originalMain)?.remove();
 
   const viewsRoot = document.createElement("div");
