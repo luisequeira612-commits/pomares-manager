@@ -2946,3 +2946,12 @@ test("liga: los manejadores toleran paneles retirados del HTML",()=>{
  assert.ok(ui.includes('const root=$("midseason-event");if(!root)return;'));
  for(const id of ["retired-search","retired-players","hall-of-fame","event-history","midseason-event"])assert.ok(ui.includes('$("'+id+'")?.addEventListener'));
 });
+
+
+test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar estadísticas",()=>{
+ const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
+ assert.ok(html.includes("Lenta · 7 s"));
+ assert.ok(html.includes("Normal · 5,5 s"));
+ assert.ok(html.includes("Rápida · 3,5 s"));
+ assert.ok(ui.includes('simulationSpeed==="slow"?7000:simulationSpeed==="fast"?3500:5500'));
+});
