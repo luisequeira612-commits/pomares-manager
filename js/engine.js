@@ -318,7 +318,7 @@ function careerReady(player){player.careerStats=player.careerStats||emptyCareerS
 function developPlayer(player,season,trainingLevel=1,managerBonus=0){
  const age=Number(player.age)||18,attrs=player.attributes||{},keys=Object.keys(attrs);if(!keys.length)return;
  const before=clamp(Number(player.overall)||Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length),0,99),potential=clamp(Number(player.potential)||before,before,99),level=clamp(Math.round(Number(trainingLevel)||1),1,10),bonus=PM_FACILITY_CONFIG.fieldBonus(level);
- const workEthic=Number.isFinite(Number(player.workEthic))?clamp(Number(player.workEthic),.75,1.25):.85+stableRoll(player.id+":makeup")*.3;player.workEthic=workEthic;
+ const workEthic=Number.isFinite(Number(player.workEthic))?clamp(Number(player.workEthic),.75,1.25):Number.isFinite(Number(player.developmentRate))?clamp(Number(player.developmentRate),.75,1.25):.85+stableRoll(player.id+":makeup")*.3;player.workEthic=workEthic;
  if(!Number.isFinite(Number(player.developmentCeiling))||level>(Number(player.developmentCeilingLevel)||0)){const variation=(stableRoll(player.id+":attainment")-.5)*.04,target=Math.min(potential-1,Math.max(before,Math.round(potential*clamp(PM_FACILITY_CONFIG.attainmentMean(level)+variation,.72,.995))));player.developmentCeiling=Math.max(Number(player.developmentCeiling)||before,target);player.developmentCeilingLevel=level;}
  const ceiling=Math.max(before,Math.min(potential-1,Number(player.developmentCeiling)||potential-1)),gap=Math.max(0,ceiling-before),ageFactor=age<=22?1.5:age<=25?1.4:age<=28?1.25:age<=31?1.1:age<=34?.9:0;
  const random=.7+stableRoll(player.id+":"+season+":growth")*.6,managerFactor=1+clamp(Number(managerBonus)||0,0,.15);
