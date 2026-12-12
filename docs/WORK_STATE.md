@@ -1,3 +1,28 @@
+## Calendario anual y estadísticas acumuladas — decisión de diseño 2026-12-12
+
+### Calendario propuesto
+- La temporada 2027 inicia el **2 de febrero**.
+- La temporada regular contiene exactamente **76 partidos por equipo**, organizados en **19 series de cuatro juegos** contra los otros 19 clubes; cada serie conserva dos juegos en casa y dos fuera.
+- Ritmo recomendado: una serie de cuatro juegos de martes a viernes por semana. Las 19 series ocupan 19 semanas de juego, con descanso/viaje sábado-lunes entre series.
+- La pausa de mitad de temporada se ubica después de la décima serie (40 partidos por club): series 1–10 van del 2 de febrero al 9 de abril; la semana del 13 al 19 de abril queda reservada para Juego de Estrellas y Festival de Cuadrangulares. Ambos eventos mantienen la decisión individual de jugarse o simularse.
+- Con inicio el martes 2 de febrero de 2027, la serie 11 empieza el 20 de abril y la serie 19 va del **15 al 18 de junio de 2027**. Por tanto, el cierre regular calculado es el **18 de junio de 2027**; la fecha exacta de cada jornada debe salir del calendario generado, no de un texto fijo.
+- Playoffs: seis clasificados; Wild Card al mejor de 3, semifinales al mejor de 5 y Gran Final al mejor de 7. Se reserva julio y agosto para la postemporada, descansos y posibles juegos adicionales; objetivo de cierre: **31 de agosto**. No forzar la final a 10 de noviembre: 76 partidos con cuatro juegos por semana no justifican extender la competición hasta entonces.
+- Septiembre a diciembre quedan para descanso, contratos, movimientos de plantilla, premios/cierre de temporada y preparación de la siguiente campaña; enero es la pretemporada inmediata. El calendario debe distinguir fases y fechas reales de partidos, no inventar juegos en días de descanso.
+- Cada juego debe mostrar fecha, hora local del juego y estadio en la previa y Gamecast. La fecha debe derivarse de su registro del calendario y persistir en el guardado.
+- El motor debe conservar la estructura de 76 jornadas actuales (10 juegos por jornada, un juego por club y jornada), pero asignar fechas a las jornadas y vincular las 19 series de cuatro jornadas. No confundir 76 jornadas con 76 partidos totales de la liga.
+
+### Estadísticas regulares + playoffs: una sola línea de temporada
+- La estadística de cada jugador para una temporada combina temporada regular y playoffs; no crear una tabla alternativa de estadísticas de playoffs.
+- Los eventos de partido de postemporada deben actualizar los mismos acumuladores team.playerStats[playerId] que usa la temporada regular. Actualmente simulatePostseasonGame ejecuta play con trackStats:false, por lo que no registra estadísticas individuales de playoffs: corregirlo sin duplicar conteos.
+- AVG, OBP/SLG si existen, ERA, IP y otros porcentajes se recalculan desde sus numeradores/denominadores acumulados; nunca sumar promedios ni ERA.
+- Los líderes, fichas de jugadores, récords de temporada, estadísticas colectivas y archivo de temporada deben consultar ese acumulado combinado.
+- Las victorias/derrotas de clubes de la clasificación regular deben permanecer como resultado de temporada regular para decidir posiciones y clasificados. Los resultados de cada serie de playoffs se conservan en su cuadro/serie; no sumar victorias de postemporada a la clasificación regular. Las decisiones W/L/SV de lanzadores y las estadísticas individuales de actuación sí se acumulan en la línea única de temporada.
+- Al iniciar una nueva temporada, archivar una sola línea combinada por jugador y temporada; no guardar ni mostrar duplicados por fase.
+- Persistencia/migración: partidas existentes deben conservar sus datos; no reconstruir estadísticas de playoffs antiguas que el motor nunca registró ni contarlas dos veces. Añadir pruebas que demuestren que un partido de playoffs suma a los acumuladores existentes una sola vez, que no altera la clasificación regular y que el archivo de temporada conserva el total combinado.
+
+### Estado
+- Especificación documentada; todavía no implementada en el motor ni en la interfaz. Implementar en PRs pequeñas: primero fechas/calendario y pruebas; después acumulación estadística de postemporada y migración/archivo.
+
 ## Inicio de temporada 2027 y nueva partida — 2026-12-12
 - La temporada inicial de toda partida nueva es 2027 (`PM_DATA.season=2027` y `PM_ENGINE.newState()` hereda ese valor).
 - La carga automática conserva el guardado existente y su año; no se debe reescribir una partida guardada de 2028 a 2027 porque alteraría su continuidad e historial.
