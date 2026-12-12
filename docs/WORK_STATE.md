@@ -991,3 +991,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las pruebas de inicio limpio comprueban 500 jugadores sin estadísticas/premios previos, 20 managers con carrera en cero, récords y campeones vacíos, y migración de partidas antiguas.
 - GitHub Actions #1045 y #1046: `success`. Se retiró de `index.html` la tabla y el texto de «marcas de circuitos anteriores», y se corrigió la explicación del Salón de la Fama para no mencionar antecedentes ficticios.
 - Pendiente: CI del último ajuste de interfaz; revisión de la separación del archivo de jugadores retirados y de los criterios de récords/Hall of Fame. No se han precargado leyendas inventadas: el Salón de la Fama comienza vacío.
+
+## Archivo histórico: solo figuras retiradas — 2026-12-12
+- El Salón de la Fama de jugadores ahora se calcula exclusivamente con `state.retiredPlayers`; los jugadores activos no aparecen en los rankings históricos aunque acumulen estadísticas durante temporadas en curso.
+- El Salón de la Fama de managers ahora exige tanto los méritos estadísticos como `status === "retired"`; un manager activo no entra antes de retirarse.
+- Se añadió una prueba que confirma que un manager activo con cifras de Salón de la Fama queda fuera y que un manager retirado que cumple los méritos sí ingresa.
+- GitHub Actions #1047, #1048 y #1049: `success`. Los ajustes nuevos de esta fase (#1050–#1052) están pendientes de terminar CI.
+- Esto no impide que los jugadores activos acumulen estadísticas oficiales de la partida, ni que se registren récords conseguidos en ella; impide presentar a jugadores o managers activos como figuras históricas retiradas.
