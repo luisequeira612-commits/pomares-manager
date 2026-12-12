@@ -601,3 +601,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - UI de lesiones: columna Estado en roster, gravedad y fechas restantes, filtros visuales para no elegir lesionados como abridores/suplentes; motor bloquea abridor lesionado. CI pendiente.
 
 - Lesiones automáticas: eventos de riesgo pueden producir lesiones infrecuentes durante las sesiones de los diez partidos; se registran en noticias y marcador del partido. Se muestran en roster y sesión. Sin cambios a atributos ni estadísticas históricas. CI pendiente.
+
+- Sustitución automática: un corredor que se lesiona al llegar a base es reemplazado por un suplente sano de la banca cuando existe; si no hay, se retira de las bases. Prueba añadida, CI pendiente.
