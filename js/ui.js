@@ -88,8 +88,8 @@ function renderLeaguePalmares(){
 }
 function renderPress(){
  const entries=Array.isArray(state.news)?state.news.slice(0,40):[];state.news=entries;
- const filter=$("news-filter").value,query=$("news-search").value.trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es");
- const classify=message=>{const s=String(message).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es");
+ const filter=$("news-filter").value,query=$("news-search").value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
+ const classify=message=>{const s=String(message).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
   if(/lesion|lesionado|sufrio una lesion|recupero/.test(s))return ["injuries","Lesiones"];
   if(/fichaje|ficho|traspaso|mercado|contrato|renovo/.test(s))return ["transfers","Mercado"];
   if(/manager|directiva|objetivo|despido|deja el cargo/.test(s))return ["management","Managers"];
@@ -105,7 +105,7 @@ function renderPress(){
  if(userClub)headlineCards.push('<article class="press-headline"><span> TU FRANQUICIA</span><b>'+esc(userClub.name)+'</b><strong>'+record(userClub)+'</strong><small>Victorias y derrotas</small></article>');
  if(entries.length)headlineCards.push('<article class="press-headline press-latest"><span>ÚLTIMO ACONTECIMIENTO</span><b>'+esc(entries[0])+'</b><small>Último registro añadido al archivo</small></article>');
  $("press-headlines").innerHTML=headlineCards.join("");
- const visible=entries.map((message,index)=>({message,index,category:classify(message)})).filter(item=>(filter==="all"||item.category[0]===filter)&&(!query||item.message.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es").includes(query)));
+ const visible=entries.map((message,index)=>({message,index,category:classify(message)})).filter(item=>(filter==="all"||item.category[0]===filter)&&(!query||item.message.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").includes(query)));
  $("news-count").textContent=visible.length+" noticia(s) · Archivo de "+entries.length+" registros recientes";
  $("press-feed").innerHTML=visible.length?visible.map(item=>'<li class="press-item"><span class="press-category">'+esc(item.category[1])+'</span><p>'+esc(item.message)+'</p><small>Registro '+(entries.length-item.index)+' · Más reciente primero</small></li>').join(""):'<li class="press-empty">No hay noticias que coincidan con esta búsqueda.</li>';
 }
