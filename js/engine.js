@@ -323,8 +323,8 @@ function developPlayer(player,season,trainingLevel=1,managerBonus=0){
  const ceiling=Math.max(before,Math.min(potential-1,Number(player.developmentCeiling)||potential-1)),gap=Math.max(0,ceiling-before),ageFactor=age<=22?1.25:age<=25?1.05:age<=28?.7:age<=31?.35:.12;
  const random=.7+stableRoll(player.id+":"+season+":growth")*.6,managerFactor=1+clamp(Number(managerBonus)||0,0,.15);
  let progress=gap*.10*(1+bonus)*ageFactor*random*workEthic*managerFactor;if(age>=27)progress=0;
- if(age>=35){if(stableRoll(player.id+":"+season+":aging")<.55){const key=keys[Math.floor(stableRoll(player.id+":"+season+":aging-key")*keys.length)];attrs[key]=Math.max(0,(Number(attrs[key])||0)-(age>=37?2:1));}}
- else if(gap>0){const increment=Math.min(gap,progress);keys.forEach(key=>{attrs[key]=clamp((Number(attrs[key])||20)+increment,0,99);});}
+ if(age>=35){const key=keys[Math.floor(stableRoll(player.id+":"+season+":aging-key")*keys.length)];attrs[key]=Math.max(0,(Number(attrs[key])||0)-(age>=37?2:1));}
+ else if(gap>0){const increment=Math.min(gap,progress),stagnantKey=keys[Math.floor(stableRoll(player.id+":"+season+":stagnant")*keys.length)];keys.forEach(key=>{if(key!==stagnantKey){const variation=.75+stableRoll(player.id+":"+season+":"+key+":skill")*.5;attrs[key]=clamp((Number(attrs[key])||20)+increment*variation,0,99);}});}
  player.overall=Math.min(potential,Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length));
 }
 function calculateSeasonAwards(state){
