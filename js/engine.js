@@ -1070,6 +1070,12 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   const ps=s.pitchingState[defense.id];
   let pitcher=s.pendingAtBat?defense.players.find(p=>p.id===s.pendingAtBat.pitcherId&&playerAvailable(p)):null;
   if(!pitcher){pitcher=selectPitcher(defense,s.inning,lead,s.pitchingState);if(!pitcher)throw new Error("No hay lanzadores disponibles: todos están lesionados");}
+  if(s.pendingAtBat&&s.pendingAtBat.pitcherId!==pitcher.id){
+   s.pendingAtBat.pitcherId=pitcher.id;
+   s.pendingAtBat.outcome=chooseSessionOutcome(offense,defense,pitcher);
+   s.pendingAtBat.pitches=createPitchSequence(s.pendingAtBat.outcome,s.pendingAtBat.balls,s.pendingAtBat.strikes);
+   s.pendingAtBat.pitchIndex=0;
+  }
   if(!s.pendingAtBat){
    const batter=batterAt(offense);
    if(!batter)throw new Error("No hay bateadores disponibles: todos están lesionados");
