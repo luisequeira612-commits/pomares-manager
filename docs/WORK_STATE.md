@@ -912,3 +912,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Pruebas cubren ambos caminos de ingreso, exclusión por méritos insuficientes, managers activos/archivados y ausencia de duplicados. CI pendiente.
 
 - Se añadió una prueba de ida y vuelta de guardado/carga para comprobar que se conservan récords del manager activo, archivo de managers, franquicia y elegibilidad del Salón de la Fama.
+
+
+## Managers — fase 5: atributos y efecto deportivo
+- Cada manager recibe tres atributos persistentes, deterministas y de escala 35–95: gestión del bullpen, estrategia ofensiva y desarrollo de jugadores. Los managers antiguos reciben valores al migrarse, sin perder su carrera.
+- Gestión del bullpen ajusta moderadamente el umbral de fatiga para iniciar relevos automáticos (rango 64–76 frente al valor neutral 70). Las decisiones manuales del usuario mantienen prioridad.
+- Estrategia ofensiva modifica ligeramente la ejecución de robos, avances de corredores y toques, sin cambiar la táctica seleccionada ni la frecuencia base de intentos de robo.
+- Desarrollo de jugadores aplica un ajuste pequeño a la progresión anual de la plantilla; se suma al efecto de las instalaciones de entrenamiento.
+- El panel del club muestra los tres atributos del manager actual. Tests cubren generación, migración/lectura, límites e impacto relativo. CI pendiente.
