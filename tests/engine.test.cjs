@@ -834,6 +834,7 @@ test("ratings: distribución exacta, potenciales y equilibrio competitivo de los
  assert.ok(players.every(p=>p.overall>=40&&p.overall<=99));
  assert.ok(players.every(p=>p.potential>=p.overall&&p.potential<=99));
  assert.equal(players.filter(p=>p.age>=18&&p.age<=23&&p.overall<=65&&p.potential>=90).length,3,"debe haber exactamente tres prospectos de potencial 90+");
+ assert.ok(players.filter(p=>p.age>=18&&p.age<=23&&p.overall<=65&&p.potential>=75&&p.potential<90).length>=10,"debe existir una base de prospectos jóvenes con potencial 75–89");
  assert.ok(players.filter(p=>p.overall>=90).every(p=>p.potential-p.overall<=1),"las estrellas deben estar cerca de su techo");
  for(const club of s.teams)assert.ok(club.players.filter(p=>p.overall>=85).length<=1,club.name+" no puede tener más de un jugador 85+");
  assert.ok(validator.teamReports.every(x=>x.starters===15));
