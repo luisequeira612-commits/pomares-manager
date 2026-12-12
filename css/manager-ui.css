@@ -248,14 +248,6 @@ body { background:var(--ui-bg); color:var(--ui-text); }
 .gc-play-list li:nth-child(even){background:#e4e7e4}
 .gc-play-list li>span{color:#5a6a70;font-weight:800}
 .gc-play-list li p{margin:0;color:#263338;overflow-wrap:anywhere}
-.gc-other-games{border-top:4px solid #92743b;background:#202c31}
-.gc-other-games .gc-panel-heading{background:#172329}
-.gc-other-score-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:#536168}
-.gc-other-game{padding:8px;background:#26353b;min-width:0;font-size:10px}
-.gc-other-game small{display:block;margin-bottom:5px;color:#ffcf65;font-size:8px;font-weight:800}
-.gc-other-game b{display:flex;justify-content:space-between;gap:4px;color:#e8edef;font-size:10px}
-.gc-other-game strong{color:#fff;font-size:13px}
-.gc-no-games{grid-column:1/-1;padding:10px;color:#bdc9cc;font-size:10px}
 .game-controls{margin-top:12px;padding:12px;border:1px solid #42534a;border-radius:8px;background:#15231c}
 .game-controls>p,.game-controls label{font-size:11px}
 .game-controls .round-scoreboard,.game-controls .game-commentary{display:none}
@@ -348,32 +340,6 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
 .gc-main-grid{position:relative;z-index:1;min-width:0}
 .gc-field-panel{overflow:visible}
 .gc-diamond{position:relative;flex-shrink:0}
-.gc-other-games{
- display:block!important;
- position:relative;
- z-index:2;
- flex:0 0 auto;
- height:auto;
- min-height:0;
- max-height:none!important;
- overflow:visible!important;
- visibility:visible;
- opacity:1;
-}
-.gc-other-score-grid{
- display:grid;
- grid-auto-flow:column;
- grid-auto-columns:150px;
- grid-template-columns:none;
- grid-template-rows:1fr;
- min-height:52px;
- max-width:100%;
- overflow-x:auto;
- overflow-y:hidden;
- overscroll-behavior-x:contain;
- scrollbar-width:thin;
-}
-.gc-other-game{min-height:46px;scroll-snap-align:start}
 .gc-play-flash{z-index:4;top:50%;max-width:min(78%,390px);padding:8px 14px}
 .gc-play-flash.is-visible{animation:gc-play-pop 1.9s ease both}
 @media(max-width:600px){
@@ -381,11 +347,8 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
  .gc-score-scroll{overflow-x:auto;overflow-y:visible}
  .gc-linescore{min-width:580px}
  .gc-linescore tbody th:first-child{min-width:145px}
- .gc-other-games{max-height:none!important;overflow:visible!important}
- .gc-other-score-grid{grid-auto-columns:138px;grid-template-columns:none;overflow-x:auto;overflow-y:hidden}
  .gc-field-panel{overflow:visible}
 }
 @media(max-height:760px) and (min-width:601px){
  .gc-scoreboard{min-height:88px;max-height:none;overflow:visible}
- .gc-other-games{max-height:none;overflow:visible}
 }
