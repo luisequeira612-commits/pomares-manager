@@ -2744,3 +2744,29 @@ test("rachas: no cuenta una jornada parcial ni inventa rachas sin resultados",()
  assert.equal(streak.count,1);
  assert.equal(streak.type,"W");
 });
+
+
+test("récords históricos: conserva marcas individuales y colectivas al cerrar temporada y guardar la partida",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),club=s.teams[0],player=club.players[0];
+ s.records.players.H={playerId:player.id,playerName:player.name,teamId:club.id,teamName:club.name,value:212,season:s.season};
+ s.records.teams.HR={teamId:club.id,teamName:club.name,value:188,season:s.season};
+ const individual=e.addNews(s,"¡Nuevo récord histórico individual de hits! "+player.name+" ("+club.name+"): 212, temporada "+s.season+".",{category:"league",season:s.season,stage:"récord histórico",teamIds:[club.id],playerIds:[player.id],round:null});
+ const collective=e.addNews(s,"¡Nuevo récord histórico colectivo de la liga! "+club.name+": 188 jonrones, temporada "+s.season+".",{category:"league",season:s.season,stage:"récord histórico colectivo",teamIds:[club.id],playerIds:[],round:null});
+ for(let i=0;i<41;i++)e.addNews(s,"Actividad rutinaria "+i,{category:"club",season:s.season,round:i+1});
+ assert.ok(s.newsArchive.some(item=>item.id===individual.id));
+ assert.ok(s.newsArchive.some(item=>item.id===collective.id));
+ const expectedRecords=JSON.stringify(s.records);
+ const previousSeason=s.season;
+ e.newSeason(s);
+ assert.equal(s.season,previousSeason+1);
+ assert.equal(JSON.stringify(s.records),expectedRecords);
+ assert.ok(s.newsArchive.some(item=>item.id===individual.id&&item.season===previousSeason&&item.playerIds.includes(player.id)));
+ assert.ok(s.newsArchive.some(item=>item.id===collective.id&&item.season===previousSeason&&item.teamIds.includes(club.id)&&item.playerIds.length===0));
+ e.save(s);
+ const loaded=e.load();
+ assert.ok(loaded);
+ assert.equal(JSON.stringify(loaded.records),expectedRecords);
+ assert.ok(loaded.newsArchive.some(item=>item.id===individual.id&&item.season===previousSeason));
+ assert.ok(loaded.newsArchive.some(item=>item.id===collective.id&&item.season===previousSeason));
+});
