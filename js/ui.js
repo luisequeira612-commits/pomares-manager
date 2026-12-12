@@ -29,6 +29,19 @@ function renderLeagueStats(){
  $("team-statistics").innerHTML=state.teams.map(t=>({team:t,stats:PM_STATS.teamTotals(t)})).sort((a,b)=>b.stats.HR-a.stats.HR).map(({team:t,stats:s})=>"<tr><td>"+esc(t.name)+"</td><td>"+s.AVG.toFixed(3)+"</td><td>"+s.H+"</td><td>"+s.HR+"</td><td>"+s["2B"]+"</td><td>"+s["3B"]+"</td><td>"+s.SB+"</td><td>"+s.R+"</td><td>"+s.RBI+"</td><td>"+s.SO+"</td><td>"+s.E+"</td><td>"+s.PO+"</td><td>"+s.A+"</td><td>"+s.CS+"</td><td>"+t.wins+"-"+t.losses+"</td><td>"+s.PCT.toFixed(3).replace(/^0/,"")+"</td><td>"+s.RS+"</td><td>"+s.RA+"</td><td>"+s.ERA.toFixed(2)+"</td></tr>").join("");
  const records=state.records||{players:{},teams:{}};
  $("record-book").innerHTML=Object.values(records.players||{}).map(r=>"<tr><td>"+esc(r.label)+"</td><td>"+esc(r.playerName)+"</td><td>"+esc(r.teamName)+"</td><td>"+r.value+"</td><td>"+r.season+"</td></tr>").join("")+Object.values(records.teams||{}).map(r=>"<tr><td>"+esc(r.label)+"</td><td>"+esc(r.teamName)+"</td><td>Equipo</td><td>"+(typeof r.value==="number"&&r.metric==="AVG"?r.value.toFixed(3):r.value)+"</td><td>"+r.season+"</td></tr>").join("");
+ const priorPlayers=state.teams.flatMap(team=>team.players.map(player=>({player,team,prior:player.priorCareer||{},records:player.priorCareer?.records||{}})));
+ const priorCategories=[
+  {key:"singleSeasonHomeRuns",label:"Jonrones en una temporada",role:"position"},
+  {key:"singleSeasonHits",label:"Hits en una temporada",role:"position"},
+  {key:"singleSeasonRbi",label:"Carreras impulsadas en una temporada",role:"position"},
+  {key:"singleSeasonWins",label:"Victorias de lanzador en una temporada",role:"pitcher"},
+  {key:"singleSeasonStrikeouts",label:"Ponches en una temporada",role:"pitcher"}
+ ];
+ $("pre-league-records").innerHTML=priorCategories.map(category=>{
+  const leaders=priorPlayers.filter(row=>row.player.role===category.role&&Number(row.records[category.key])>0).sort((a,b)=>Number(b.records[category.key])-Number(a.records[category.key])).slice(0,3);
+  return leaders.map((row,index)=>"<tr><td>"+esc(category.label)+"</td><td><button class=\\"player-link\\" data-player-profile=\\""+esc(row.player.id)+"\\">"+esc(row.player.name)+"</button></td><td>"+esc(row.team.name)+"</td><td>"+row.records[category.key]+"</td><td>"+row.prior.seasons+"</td></tr>").join("");
+ }).join("")||"<tr><td colspan=\\"5\\">No hay marcas previas registradas.</td></tr>";
+
 }
 
 function careerTotals(player,club){
