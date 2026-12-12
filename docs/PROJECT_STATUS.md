@@ -1,3 +1,9 @@
+## Segunda fase del rediseño UX/UI — 2026-12-12
+- Plantilla reorganizada en tarjetas visuales para el orden al bate; rotación y bullpen con jerarquía mejorada.
+- Finanzas agrupadas en apartados desplegables y Mercado con vista propia, conservando el listener delegado original de compra.
+- GitHub Actions #48930844081: **213/213 pruebas aprobadas**, 0 fallos; comprobación sintáctica del script aprobada.
+- Validación visual y funcional en Android todavía pendiente. PR #2 abierta como borrador, no fusionada.
+
 ## Validación CI del rediseño — 2026-12-12
 - GitHub Actions #1178: **213/213 pruebas aprobadas**, 0 fallos.
 - La comprobación sintáctica `node --check js/manager-navigation.js` también pasó.
