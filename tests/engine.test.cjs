@@ -1972,7 +1972,7 @@ test("los prospectos que no ascienden envejecen y se desarrollan en la academia"
  const original=Math.random;Math.random=()=>.99;
  try{
   e.newSeason(s);
-  const prospect=s.freeAgents.find(p=>p.bornAs==="academy"),age=prospect.age,overall=prospect.overall;
+  const prospect=s.freeAgents.find(p=>p.bornAs==="academy"&&p.academyTeamId===s.userTeamId),age=prospect.age,overall=prospect.overall;
   prospect.potential=100;prospect.developmentRate=1.3;
   e.newSeason(s);
   assert.equal(prospect.age,age+1);
@@ -1981,7 +1981,7 @@ test("los prospectos que no ascienden envejecen y se desarrollan en la academia"
 });
 test("se puede fichar un prospecto de academia y enviar un suplente al mercado libre",()=>{
  const e=engine(),s=e.newState();s.economy.academyLevel=2;e.newSeason(s);
- const prospect=s.freeAgents[0],buyer=s.teams.find(t=>t.id===s.userTeamId),before=buyer.players.length,freeBefore=s.freeAgents.length;
+ const buyer=s.teams.find(t=>t.id===s.userTeamId),prospect=s.freeAgents.find(p=>p.bornAs==="academy"&&p.academyTeamId===buyer.id),before=buyer.players.length,freeBefore=s.freeAgents.length;
  const position=prospect.position;
  const outgoingCandidates=buyer.players.filter(p=>p.role===prospect.role&&p.position===position);
  assert.ok(outgoingCandidates.length,"debe existir un jugador de la misma posición para sustituir");
