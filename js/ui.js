@@ -235,11 +235,28 @@ function roundHasStarted(){const sessions=[...(state.roundSessions||[]),...(stat
 function setGamecastMode(active){gamecastMode=!!active;document.body.classList.toggle("gamecast-mode",gamecastMode);const screen=$("gamecast-screen");if(screen)screen.setAttribute("aria-hidden",gamecastMode?"false":"true");}
 function mountGamecastScreen(){const screen=$("gamecast-screen"),content=$("gamecast-screen-content"),view=$("gamecast-view");if(!screen||!content||!view)return;content.insertBefore(view,content.firstChild);const sessionStatus=$("game-session-status"),autoStatus=$("autoplay-status");if(sessionStatus&&autoStatus){const status=document.createElement("div");status.className="gc-session-status";status.append(sessionStatus,autoStatus);content.insertBefore(status,view);}const exit=()=>setGamecastMode(false);["gc-exit","gc-final-return"].forEach(id=>{const button=$(id);if(button&&!button.dataset.bound){button.dataset.bound="1";button.addEventListener("click",exit);}});const summary=$("gc-final-summary");if(summary&&!summary.dataset.bound){summary.dataset.bound="1";summary.addEventListener("click",()=>{setGamecastMode(false);document.getElementById("round-scoreboard")?.scrollIntoView({behavior:"smooth",block:"center"});});}}
 function setLeagueTab(tab){activeLeagueTab=tab;document.querySelectorAll("[data-league-tab]").forEach(button=>{const selected=button.dataset.leagueTab===tab;button.classList.toggle("is-active",selected);button.setAttribute("aria-selected",String(selected));});document.querySelectorAll(".league-tab-panel").forEach(panel=>{panel.hidden=panel.id!=="league-panel-"+tab;});}
+function renderPostseason(){
+ const root=$("postseason-panel");if(!root)return;
+ const postseason=state.postseason;
+ if(!postseason){
+  root.hidden=state.round!==76;
+  root.innerHTML=state.round===76?'<p class="eyebrow">FIN DE TEMPORADA REGULAR</p><h2>Postemporada</h2><p>La temporada regular terminó. Ya puedes iniciar los playoffs.</p><button type="button" data-postseason-action="start">Iniciar playoffs</button>':"";
+  return;
+ }
+ root.hidden=false;
+ const series=(postseason.series||[]).map(q=>{
+  const high=team(q.highSeed),low=team(q.lowSeed),winner=q.winner?team(q.winner):null;
+  const games=(q.games||[]).map((g,i)=>'<li>Juego '+(i+1)+': '+esc(g.away)+' '+g.awayRuns+' – '+g.homeRuns+' '+esc(g.home)+'</li>').join("");
+  return '<article class="postseason-series"><h3>'+esc(q.round||postseason.round)+' · '+esc(q.group||"Nacional")+'</h3><p>'+esc(high?.name||"Equipo")+" "+q.highWins+' – '+q.lowWins+" "+esc(low?.name||"Equipo")+'</p>'+(winner?'<p><b>Clasificado: '+esc(winner.name)+'</b></p>':'')+'<ol>'+games+'</ol>'+(winner?'':'<button type="button" class="secondary" data-postseason-action="game" data-series="'+esc(q.id)+'">Simular juego</button> <button type="button" data-postseason-action="series" data-series="'+esc(q.id)+'">Simular serie</button>')+'</article>';
+ }).join("");
+ const allWon=(postseason.series||[]).length>0&&postseason.series.every(q=>q.winner);
+ root.innerHTML='<p class="eyebrow">POSTEMPORADA · TEMPORADA '+state.season+'</p><h2>'+esc(postseason.round)+'</h2><div class="postseason-series-list">'+series+'</div>'+(postseason.champion?'<p class="postseason-champion"><b>¡Campeón nacional: '+esc(team(postseason.champion)?.name||"Equipo")+'!</b></p><button type="button" data-postseason-action="new-season">Iniciar temporada siguiente</button>':allWon?'<button type="button" data-postseason-action="advance">Avanzar ronda</button>':'');
+}
 function render(){
  const m=me();
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
  sel.value=state.userTeamId;$("season").textContent=state.season;
- renderMidseason();renderClubFinance();renderLeaguePalmares();renderAwards();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
+ renderMidseason();renderPostseason();renderClubFinance();renderLeaguePalmares();renderAwards();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
  $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo+" · "+formatGameDate(g)+" · "+formatGameTime(g.startTime):(state.midseasonBreak&&!state.midseasonBreak.completed?"Pausa de mitad de temporada":"Temporada regular finalizada");
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
  $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':(state.midseasonBreak&&!state.midseasonBreak.completed?'Eventos especiales en curso':'Temporada completada');
@@ -363,6 +380,21 @@ $("midseason-event")?.addEventListener("click",e=>{
  }catch(err){$("game-result").textContent=err.message;}
 });
 $("team-strategy").addEventListener("change",e=>{try{PM_ENGINE.setTeamStrategy(me(),e.target.value);const labels={aggressive:"agresiva",balanced:"equilibrada",conservative:"conservadora"};addNews("Estrategia de "+me().name+" actualizada: "+labels[e.target.value]+".",{category:"club",teamIds:[me().id]});render();}catch(err){$("game-result").textContent=err.message;render();}});
+$("postseason-panel")?.addEventListener("click",e=>{
+ const button=e.target.closest("[data-postseason-action]");if(!button)return;
+ const action=button.dataset.postseasonAction,seriesId=button.dataset.series;
+ try{
+  if(action==="start")PM_ENGINE.startPlayoffs(state);
+  else if(action==="game")PM_ENGINE.simulatePostseasonGame(state,seriesId);
+  else if(action==="series")PM_ENGINE.simulatePostseasonSeries(state,seriesId);
+  else if(action==="advance")PM_ENGINE.advancePostseason(state);
+  else if(action==="new-season"){
+   if(!confirm("¿Iniciar la temporada siguiente? Se archivarán las estadísticas y comenzará una nueva temporada."))return;
+   PM_ENGINE.newSeason(state);
+  }
+  PM_ENGINE.save(state);render();
+ }catch(err){$("game-result").textContent=err.message;render();}
+});
 $("team-select").addEventListener("change",e=>{state.userTeamId=e.target.value;render();});
 $("new-game").addEventListener("click",()=>{const selectedTeamId=$("team-select").value,selectedTeam=state.teams.find(t=>t.id===selectedTeamId);if(!selectedTeam)return;if(confirm("¿Empezar una nueva carrera con "+selectedTeam.name+"? Se borrará la partida actual de este navegador y comenzará una liga nueva en 2027. Se reiniciarán resultados, plantillas, estadísticas, premios, noticias y todo el progreso. Esta acción no se puede deshacer.")){try{stopAutoplay();state=PM_ENGINE.newState(selectedTeamId);PM_ENGINE.save(state);commentary.length=0;setGamecastMode(false);$("game-result").textContent="Nueva carrera iniciada con "+selectedTeam.name+". La liga comienza en 2027.";render();}catch(err){$("game-result").textContent=err.message;}}});
 const leagueHub=$("league-hub");if(leagueHub){leagueHub.addEventListener("click",e=>{const tab=e.target.closest("[data-league-tab]");if(tab){setLeagueTab(tab.dataset.leagueTab);return;}const group=e.target.closest("[data-leader-group]");if(group){activeLeaderGroup=group.dataset.leaderGroup;activeLeaderMetric=({batting:"AVG",pitching:"ERA",defense:"E"})[activeLeaderGroup];renderLeagueStats();return;}const metric=e.target.closest("[data-leader-metric]");if(metric){activeLeaderMetric=metric.dataset.leaderMetric;renderLeagueStats();}});}
