@@ -2863,7 +2863,7 @@ test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alt
 
 test("Gamecast: el hit conserva como corredor al mismo bateador reservado al iniciar el turno",()=>{
  const e=engine(),s=e.newState(),game=e.startGameSession(s,s.schedule[0][0]);
- const offense=s.teams.find(team=>team.id===game.awayId),expected=offense.players.find(player=>player.id===offense.lineup[offense.battingCursor||0]);
+ const offense=s.teams.find(team=>team.id===game.awayId),expected=offense.players.find(player=>player.id===offense.lineup[offense.battingCursor||0]);offense.battingCursor=1;
  game.pendingAtBat={batterId:expected.id,pitcherId:game.pitchingState[game.homeId].pitcherId,outcome:"1B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  e.advanceGameSession(s,{pitchByPitch:true});
  assert.equal(game.lastPlay.batterId,expected.id);
