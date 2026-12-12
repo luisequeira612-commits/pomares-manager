@@ -1,5 +1,5 @@
 (() => {
-const $=id=>document.getElementById(id);let state=PM_ENGINE.load()||PM_ENGINE.newState();
+const $=id=>document.getElementById(id);const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();let careerStarted=!!loadedState;
 const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal";const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
 const team=id=>state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -261,7 +261,7 @@ function setSelectOptions(select,markup){
 function render(){
  const m=me();
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
- if(state.userTeamId){sel.hidden=true;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=true;const clubName=$("selected-club-name");if(clubName){clubName.hidden=false;clubName.textContent=me()?.name||"";}}else{sel.hidden=false;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=false;const clubName=$("selected-club-name");if(clubName)clubName.hidden=true;}if(state.userTeamId)sel.value=state.userTeamId;$("season").textContent=state.season;
+ if(careerStarted&&state.userTeamId){sel.hidden=true;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=true;const clubName=$("selected-club-name");if(clubName){clubName.hidden=false;clubName.textContent=me()?.name||"";}}else{sel.hidden=false;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=false;const clubName=$("selected-club-name");if(clubName)clubName.hidden=true;}if(state.userTeamId)sel.value=state.userTeamId;$("season").textContent=state.season;
  renderMidseason();renderPostseason();const activeView=document.querySelector('.app-view.active');if(!activeView||['finanzas','mercado'].includes(activeView.dataset.view))renderClubFinance();renderLeaguePalmares();renderAwards();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
  $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo+" · "+formatGameDate(g)+" · "+formatGameTime(g.startTime):(state.midseasonBreak&&!state.midseasonBreak.completed?"Pausa de mitad de temporada":"Temporada regular finalizada");
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
@@ -418,11 +418,11 @@ $("import-save-file")?.addEventListener("change",async e=>{
   const imported=JSON.parse(await file.text());
   if(imported?.version!==2||!Array.isArray(imported.teams)||imported.teams.length!==20||!Array.isArray(imported.schedule)||imported.schedule.length!==76)throw new Error("El archivo no contiene una partida válida de Pomares Manager.");
   if(!confirm("¿Importar esta partida? Reemplazará el progreso actual de este navegador."))return;
-  state=imported;stopAutoplay();commentary.length=0;PM_ENGINE.save(state);render();$("game-result").textContent="Partida importada correctamente.";
+  state=imported;careerStarted=true;stopAutoplay();commentary.length=0;PM_ENGINE.save(state);render();$("game-result").textContent="Partida importada correctamente.";
  }catch(err){$("game-result").textContent="No se pudo importar: "+err.message;}finally{e.target.value="";}
 });
 $("team-select").addEventListener("change",()=>{});
-$("new-game").addEventListener("click",()=>{const selectedTeamId=$("team-select").value,selectedTeam=state.teams.find(t=>t.id===selectedTeamId);if(!selectedTeam)return;if(confirm("¿Empezar una nueva carrera con "+selectedTeam.name+"? Se borrará la partida actual de este navegador y comenzará una liga nueva en 2027. Se reiniciarán resultados, plantillas, estadísticas, premios, noticias y todo el progreso. Esta acción no se puede deshacer.")){try{stopAutoplay();state=PM_ENGINE.newState(selectedTeamId);PM_ENGINE.save(state);commentary.length=0;setGamecastMode(false);$("game-result").textContent="Nueva carrera iniciada con "+selectedTeam.name+". La liga comienza en 2027.";render();}catch(err){$("game-result").textContent=err.message;}}});
+$("new-game").addEventListener("click",()=>{const selectedTeamId=$("team-select").value,selectedTeam=state.teams.find(t=>t.id===selectedTeamId);if(!selectedTeam)return;if(confirm("¿Empezar una nueva carrera con "+selectedTeam.name+"? Se borrará la partida actual de este navegador y comenzará una liga nueva en 2027. Se reiniciarán resultados, plantillas, estadísticas, premios, noticias y todo el progreso. Esta acción no se puede deshacer.")){try{stopAutoplay();state=PM_ENGINE.newState(selectedTeamId);careerStarted=true;PM_ENGINE.save(state);commentary.length=0;setGamecastMode(false);$("game-result").textContent="Nueva carrera iniciada con "+selectedTeam.name+". La liga comienza en 2027.";render();}catch(err){$("game-result").textContent=err.message;}}});
 const leagueHub=$("league-hub");if(leagueHub){leagueHub.addEventListener("click",e=>{const tab=e.target.closest("[data-league-tab]");if(tab){setLeagueTab(tab.dataset.leagueTab);return;}const group=e.target.closest("[data-leader-group]");if(group){activeLeaderGroup=group.dataset.leaderGroup;activeLeaderMetric=({batting:"AVG",pitching:"ERA",defense:"E"})[activeLeaderGroup];renderLeagueStats();return;}const metric=e.target.closest("[data-leader-metric]");if(metric){activeLeaderMetric=metric.dataset.leaderMetric;renderLeagueStats();}});}
 setLeagueTab(activeLeagueTab);
 mountGamecastScreen();
