@@ -512,7 +512,7 @@ function newSeason(state){
  const awards=calculateSeasonAwards(state);
  evaluateManagerChanges(state,"preseason");
  const rankByClub=Object.fromEntries(standings(state).map((club,index)=>[club.id,index]));
- state.teams.forEach(club=>clubFinanceReady(club));
+ state.teams.forEach(club=>{const f=clubFinanceReady(club);if(club.id!==state.userTeamId){f.academyLevel=5+Math.floor(stableRoll(club.id+":ai-academy")*3);f.trainingLevel=5+Math.floor(stableRoll(club.id+":ai-training")*3);}});
  const economy=economyReady(state);
  awardSeasonEconomy(state);
  aiStadiumInvestment(state);
@@ -550,8 +550,8 @@ function newSeason(state){
    }else{
     if(player.contractYears===0){if(club.id===state.userTeamId){player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;}else{aiRenewContract(club,player,state.season);}}
     player.status="active";
-    const managerDevelopment=managerDevelopmentBonus(club.currentManager);
-    developPlayer(player,nextSeason,(club.id===state.userTeamId?economy.trainingLevel*.12:0)+managerDevelopment);
+    const managerDevelopment=managerDevelopmentBonus(club.currentManager),trainingLevel=clubFinanceReady(club).trainingLevel||1;
+    developPlayer(player,nextSeason,trainingLevel,managerDevelopment);
     players.push(player);
    }
   });
