@@ -41,7 +41,8 @@ test("managers: la estrategia ofensiva influye sin reemplazar la táctica elegid
 });
 test("managers: el desarrollo de jugadores recibe una bonificación pequeña según la capacidad",()=>{
  const e=engine(),low=e.managerDevelopmentBonus({skills:{playerDevelopment:35}}),high=e.managerDevelopmentBonus({skills:{playerDevelopment:95}});
- assert.ok(low<0&&high>0);
+ assert.equal(low,0);
+ assert.ok(high>low);
  assert.ok(high-low<.06);
  assert.equal(e.managerDevelopmentBonus({skills:{playerDevelopment:60}}),0);
 });
