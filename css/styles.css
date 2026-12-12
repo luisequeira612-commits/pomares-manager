@@ -42,3 +42,6 @@
 .game-commentary{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-soft)}.game-commentary h3{margin:0 0 8px}.game-commentary ol{margin:0;padding-left:22px;display:grid;gap:6px}.game-commentary li{font-size:13px;line-height:1.45}.substitution-controls{display:grid;gap:7px;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:8px}
 
 .injury-status{display:inline-block;color:#ffb4a9;font-weight:700;font-size:11px;margin-left:4px}.roster-injured{opacity:.82}
+
+/* Sala de prensa */
+.news-tools{display:grid;grid-template-columns:1fr;gap:6px;margin:12px 0}.news-tools label{font-size:12px;color:var(--muted)}.news-tools select,.news-tools input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0e1b14;color:var(--text);font:inherit}.press-feed{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px}.press-item{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1c14}.press-item p{margin:8px 0;line-height:1.5}.press-item small{color:var(--muted)}.press-category{display:inline-block;padding:3px 8px;border:1px solid #45634f;border-radius:20px;color:var(--lime);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.press-empty{padding:14px;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
