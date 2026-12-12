@@ -677,3 +677,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - `managerHallOfFame(state)` reconoce a quienes ganen al menos tres campeonatos, o acumulen al menos 600 partidos, 350 victorias y porcentaje de .550 o superior. Son criterios exigentes para que el ingreso sea excepcional.
 - Los managers despedidos y retirados conservan ID, nombre, franquicia, temporadas, motivo de salida y estadísticas vitalicias. El panel histórico muestra miembros del Salón de la Fama y tabla de máximos ganadores.
 - Pruebas cubren ambos caminos de ingreso, exclusión por méritos insuficientes, managers activos/archivados y ausencia de duplicados. CI pendiente.
+
+
+## Managers — fase 5: atributos y efecto deportivo
+- Cada manager recibe tres atributos persistentes, deterministas y de escala 35–95: gestión del bullpen, estrategia ofensiva y desarrollo de jugadores. Los managers antiguos reciben valores al migrarse, sin perder su carrera.
+- Gestión del bullpen ajusta moderadamente el umbral de fatiga para iniciar relevos automáticos (rango 64–76 frente al valor neutral 70). Las decisiones manuales del usuario mantienen prioridad.
+- Estrategia ofensiva modifica ligeramente la ejecución de robos, avances de corredores y toques, sin cambiar la táctica seleccionada ni la frecuencia base de intentos de robo.
+- Desarrollo de jugadores aplica un ajuste pequeño a la progresión anual de la plantilla; se suma al efecto de las instalaciones de entrenamiento.
+- El panel del club muestra los tres atributos del manager actual. Tests cubren generación, migración/lectura, límites e impacto relativo. CI pendiente.
