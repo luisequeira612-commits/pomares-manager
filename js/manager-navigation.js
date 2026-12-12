@@ -202,7 +202,7 @@
     const financeRoot = $("#club-finances");
     if (!financeRoot) return;
     const direct = [...financeRoot.children];
-    if (!financeRoot.dataset.uiGrouped && direct.length >= 12) {
+    if (direct[0]?.classList.contains("finance-balance") && direct.length >= 12) {
       const [balance,stadium,gate,ticket,facilities,reportTitle,reportSummary,reportBreakdown,lifetime,contracts,marketTitle,marketList,explanation] = direct;
       const facilitiesDetails = document.createElement("details");
       facilitiesDetails.className = "app-finance-details";
@@ -220,21 +220,18 @@
       [reportTitle,reportSummary,reportBreakdown,lifetime].forEach(node=>node&&reportBody.append(node));
       reportDetails.append(reportBody);
       financeRoot.replaceChildren(...[balance,facilitiesDetails,reportDetails,contracts].filter(Boolean));
-      financeRoot.dataset.uiGrouped = "true";
+      marketCard.querySelectorAll("h3,.market-list").forEach(node=>node.remove());
+      if (marketTitle) marketCard.append(marketTitle);
+      if (marketList) marketCard.append(marketList);
+      if (explanation) {
+        const help = document.createElement("details");
+        help.className = "app-finance-details app-finance-help";
+        help.innerHTML = "<summary>Cómo funcionan las instalaciones</summary>";
+        help.append(explanation);
+        financeRoot.append(help);
+      }
     }
-    const title = [...financeRoot.querySelectorAll("h3")].find(node=>node.textContent.trim()==="Mercado de jugadores");
-    const list = $(".market-list",financeRoot);
-    if (title && list && !marketCard.contains(list)) {
-      marketCard.append(title,list);
-    }
-    const explanation = [...financeRoot.querySelectorAll("p")].find(node=>node.textContent.includes("El estadio aumenta aforo"));
-    if (explanation && !explanation.closest("details")) {
-      const details = document.createElement("details");
-      details.className = "app-finance-details app-finance-help";
-      details.innerHTML = "<summary>Cómo funcionan las instalaciones</summary>";
-      details.append(explanation);
-      financeRoot.append(details);
-    }
+
   };
 
   const refreshDashboard = () => {
