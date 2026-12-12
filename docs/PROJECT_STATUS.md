@@ -1,3 +1,10 @@
+## Publicación inicial — 2026-12-12
+- PR #2 y PR #1 fusionadas; la fundación jugable y el rediseño responsive ya están en `main`.
+- GitHub Actions: **213/213 pruebas aprobadas** antes de integrar y validación de motor posterior a la fusión exitosa.
+- GitHub Pages: compilación y despliegue posterior a la fusión completados correctamente.
+- URL pública: https://luisequeira612-commits.github.io/pomares-manager/
+- La interfaz aún requiere prueba manual en Android; no se afirma validación visual ni funcional en el dispositivo del usuario.
+
 ## Segunda fase del rediseño UX/UI — 2026-12-12
 - Plantilla reorganizada en tarjetas visuales para el orden al bate; rotación y bullpen con jerarquía mejorada.
 - Finanzas agrupadas en apartados desplegables y Mercado con vista propia, conservando el listener delegado original de compra.
