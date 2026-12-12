@@ -189,7 +189,7 @@ function render(){
   state.records=PM_STATS.updateRecords(state.records,state.teams,state.season);
   Object.entries(state.records.players||{}).forEach(([metric,record])=>{
    const oldRecord=previous.players?.[metric];
-   if(record&&(!oldRecord||record.playerId!==oldRecord.playerId||record.season!==oldRecord.season||record.value!==oldRecord.value)){
+   if(record&&PM_STATS.recordChanged(oldRecord,record,"player")){
     const metricLabel=record.label||metric;
     const value=metric==="AVG"?Number(record.value).toFixed(3):metric==="ERA"?Number(record.value).toFixed(2):record.value;
     PM_ENGINE.addNews(state,"¡Nuevo récord histórico de la liga! "+record.playerName+" ("+record.teamName+") establece "+metricLabel.toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord histórico",teamIds:record.teamId?[record.teamId]:[],playerIds:[record.playerId]});
@@ -197,7 +197,7 @@ function render(){
   });
   Object.entries(state.records.teams||{}).forEach(([metric,record])=>{
    const oldRecord=previous.teams?.[metric];
-   if(record&&(!oldRecord||record.teamId!==oldRecord.teamId||record.season!==oldRecord.season||record.value!==oldRecord.value)){
+   if(record&&PM_STATS.recordChanged(oldRecord,record,"team")){
     const metricLabel=record.label||metric;
     const value=metric==="AVG"?Number(record.value).toFixed(3):metric==="ERA"?Number(record.value).toFixed(2):record.value;
     PM_ENGINE.addNews(state,"¡Nuevo récord histórico colectivo de la liga! "+record.teamName+" establece "+metricLabel.toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord colectivo",teamIds:record.teamId?[record.teamId]:[],playerIds:[]});
