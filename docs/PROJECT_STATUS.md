@@ -891,3 +891,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Una marca sin cambios no genera otra noticia al volver a renderizar; cambios de poseedor, temporada o valor sí se detectan.
 - La normalización de acentos de `isHistoricNews` permite archivar titulares reales con «récord» y otras tildes.
 - GitHub Actions #1142 aprobó las 212 pruebas, incluida la persistencia entre temporadas y guardado/carga.
+
+## Vista previa HTTPS para Android — 2026-12-12
+- Se añadió `.github/workflows/deploy-pages.yml` para publicar la app estática con GitHub Pages desde `feat/playable-foundation` y `main`, sin necesitar Node ni PC en el dispositivo de prueba.
+- El flujo publica únicamente `index.html`, `css/` y `js/`; requiere que GitHub Pages esté habilitado en la configuración del repositorio con origen **GitHub Actions** y que la cuenta tenga permisos para desplegar.
+- La vista previa puede desplegarse desde la rama de trabajo antes de fusionar el PR. La URL final debe confirmarse en el resultado del despliegue; no se presupone una dirección.
+- Pendiente: habilitar/verificar Pages en la configuración del repositorio, ejecutar el despliegue, abrir la URL en Android y completar la prueba funcional. El PR #1 no se fusiona automáticamente.
