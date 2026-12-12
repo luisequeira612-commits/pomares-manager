@@ -2865,3 +2865,13 @@ test("liga: organiza clasificación compacta en dos grupos y elimina secciones d
  assert.ok(ui.includes('renderLeaguePalmares();renderAwards();'));assert.ok(ui.includes("is-user-team"));assert.ok(ui.includes('standings-"+group.toLowerCase()'));
  assert.ok(css.includes(".league-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"));assert.ok(css.includes('.league-tab-panel[hidden]'));
 });
+
+
+test("liga: los manejadores toleran paneles retirados del HTML",()=>{
+ const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
+ new vm.Script(ui,{filename:"js/ui.js"});
+ for(const id of ["retired-search","retired-count","retired-players","hall-of-fame","event-history","midseason-event"])assert.doesNotMatch(html,new RegExp('id="'+id+'"'));
+ assert.match(ui,/if\(!\$\("retired-search"\)\|\|!\$\("retired-count"\)\|\|!\$\("retired-players"\)\|\|!\$\("hall-of-fame"\)\)return;/);
+ assert.match(ui,/const root=\$\("midseason-event"\);if\(!root\)return;/);
+ for(const id of ["retired-search","retired-players","hall-of-fame","event-history","midseason-event"])assert.ok(ui.includes('$("'+id+'")?.addEventListener'));
+});
