@@ -1204,3 +1204,23 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El flujo publica únicamente `index.html`, `css/` y `js/`; requiere que GitHub Pages esté habilitado en la configuración del repositorio con origen **GitHub Actions** y que la cuenta tenga permisos para desplegar.
 - La vista previa puede desplegarse desde la rama de trabajo antes de fusionar el PR. La URL final debe confirmarse en el resultado del despliegue; no se presupone una dirección.
 - Pendiente: habilitar/verificar Pages en la configuración del repositorio, ejecutar el despliegue, abrir la URL en Android y completar la prueba funcional. El PR #1 no se fusiona automáticamente.
+
+
+## Implementación inicial del calendario 2027 — 2026-12-12
+- Cada una de las 76 jornadas de temporada regular ahora incluye una fecha ISO persistente y hora local programada (18:00). La fecha se guarda dentro de cada juego del calendario y se copia a la sesión de partido para mantenerla disponible durante el Gamecast y al guardar/cargar.
+- Las 19 series se programan de martes a viernes, cuatro juegos por semana. La serie 1 inicia el 2 de febrero de 2027; las primeras diez series concluyen el 9 de abril.
+- La pausa de mitad de temporada queda situada después de 40 partidos por equipo: del 13 al 19 de abril. La serie 11 vuelve el 20 de abril y la serie 19 finaliza el 18 de junio.
+- Se alineó el motor con la pausa después de 40 partidos (antes se activaba tras 36), y se actualizó el ayudante de simulación de temporada de las pruebas para completar los eventos en el nuevo punto.
+- La previa muestra fecha y hora del partido siguiente; el estado del partido en curso conserva y muestra los mismos datos. No se asignan fechas a jornadas de playoffs en esta fase.
+- Se añadieron pruebas para las 76 jornadas, los diez partidos/20 clubes por fecha, inicio, pausa, cierre regular y persistencia de fecha/hora en la sesión.
+- Esta fase implementa calendario de temporada regular y presentación de fecha/hora. La suma estadística de playoffs se realizará en una fase separada; no se debe marcar como completada todavía.
+
+
+## Nueva carrera desde cualquier equipo — 2026-12-12
+- Se elimina de la barra principal la opción «Nueva temporada». La experiencia principal ofrece «Nueva partida» para comenzar otra carrera desde cero, sin avanzar una temporada ni conservar la carrera anterior.
+- El usuario selecciona primero el equipo en el selector «Tu equipo» y después pulsa «Nueva partida». El diálogo de confirmación identifica el club seleccionado y advierte que el guardado actual, resultados, plantillas, estadísticas, premios, noticias y progreso serán reemplazados.
+- El motor acepta un ID de equipo opcional en newState(userTeamId); si el ID es válido, ese club pasa a ser el equipo controlado. Si no se especifica, conserva el comportamiento predeterminado anterior.
+- Se agregan pruebas para elegir uno de los 20 clubes y para verificar que el botón Nueva temporada desapareció de la interfaz.
+
+
+- Gamecast: se amplían los intervalos entre avances automáticos para facilitar seguir cada jugada y consultar las estadísticas en pantalla. Velocidad lenta: 7 s; normal: 5,5 s; rápida: 3,5 s. El selector muestra los intervalos y el cambio se aplica también durante una simulación en curso.

@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 function finishDerby(e,s){const counts={};const original=Math.random;try{Math.random=()=>{const c=e.currentDerbyTurn(s),key=c.player.id,n=counts[key]||0;counts[key]=n+1;return c.match.active===0&&n%2===0?0:.999;};while(s.midseasonBreak?.phase==="derby")e.derbyAction(s,"swing");}finally{Math.random=original;}}
 function finishMidseason(e,s){finishDerby(e,s);let call=0;const original=Math.random;Math.random=()=> (++call%2?0.1:0.9);try{e.simulateAllStarGame(s);}finally{Math.random=original;}}
-function simulateFullSeason(e,s){while(s.round<76){if(s.round===36&&!s.midseasonBreak?.completed)finishMidseason(e,s);const result=e.simulateRound(s);if(!result)throw new Error("La temporada quedó detenida sin evento pendiente");}}
+function simulateFullSeason(e,s){while(s.round<76){if(s.round===40&&!s.midseasonBreak?.completed)finishMidseason(e,s);const result=e.simulateRound(s);if(!result)throw new Error("La temporada quedó detenida sin evento pendiente");}}
 function simulateFullSeasonWithSeed(e,s,seed=123456789){const original=Math.random;let state=seed>>>0;Math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};try{simulateFullSeason(e,s);}finally{Math.random=original;}}
 function engine(storage={getItem(){return null},setItem(){}}){
   const context={PM_DATA:null,window:{},localStorage:storage,console,Math};
@@ -15,6 +15,42 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("una nueva partida permite elegir cualquiera de los 20 equipos como club del usuario",()=>{
+ const e=engine(),initial=e.newState(),chosen=initial.teams[12].id,s=e.newState(chosen);
+ assert.equal(s.userTeamId,chosen);
+ assert.equal(s.teams.length,20);
+ assert.equal(s.season,2027);
+ assert.equal(s.round,0);
+ assert.equal(s.teams.reduce((n,t)=>n+t.wins+t.losses,0),0);
+});
+test("el calendario asigna fechas y horarios reales a las 76 jornadas de 2027",()=>{
+ const e=engine(),s=e.newState();
+ assert.equal(s.schedule.length,76);
+ assert.equal(s.schedule[0][0].date,"2027-02-02");
+ assert.equal(s.schedule[0][0].startTime,"18:00");
+ assert.equal(s.schedule[39][0].date,"2027-04-09");
+ assert.equal(s.schedule[40][0].date,"2027-04-20");
+ assert.equal(s.schedule[75][0].date,"2027-06-18");
+ for(const round of s.schedule){
+  assert.equal(round.length,10);
+  assert.equal(new Set(round.flatMap(g=>[g.home,g.away])).size,20);
+  assert.ok(round.every(g=>g.date===round[0].date&&g.startTime==="18:00"));
+ }
+ const session=e.startGameSession(s,s.schedule[0][0]);
+ assert.equal(session.date,"2027-02-02");
+ assert.equal(session.startTime,"18:00");
+});
+test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState();
+ s.round=12;s.schedule.forEach(games=>games.forEach(game=>{delete game.date;delete game.startTime;}));
+ storage.value=JSON.stringify(s);
+ const loaded=e.load();
+ assert.equal(loaded.round,12);
+ assert.equal(loaded.schedule[0][0].date,"2027-02-02");
+ assert.equal(loaded.schedule[40][0].date,"2027-04-20");
+ assert.equal(loaded.schedule[0][0].startTime,"18:00");
+});
 test("managers: cada entrenador recibe atributos propios y persistentes",()=>{
  const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
  for(const key of ["bullpenManagement","offensiveStrategy","playerDevelopment"]){
@@ -653,9 +689,9 @@ test("cada serie alterna localía y visitante dos juegos por equipo",()=>{
 });
 test("simula 76 partidos por club y equilibra victorias y derrotas",()=>{
   const e=engine(),s=e.newState();
-  for(let i=0;i<36;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
+  for(let i=0;i<40;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
   assert.ok(s.midseasonBreak&&!s.midseasonBreak.completed);finishMidseason(e,s);
-  for(let i=36;i<76;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
+  for(let i=40;i<76;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
   assert.equal(e.simulateRound(s),null);
   for(const club of s.teams)assert.equal(club.wins+club.losses,76);
   assert.equal(s.teams.reduce((n,t)=>n+t.wins,0),760);assert.equal(s.teams.reduce((n,t)=>n+t.losses,0),760);
@@ -736,8 +772,8 @@ test("la interfaz ofrece reiniciar explícitamente una partida en 2027",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
  assert.ok(html.includes('id="new-game"'));
  assert.ok(ui.includes('$("new-game").addEventListener("click"'));
- assert.ok(ui.includes("state=PM_ENGINE.newState()"));
- assert.ok(ui.includes("Se borrará el guardado actual de este navegador"));
+ assert.ok(ui.includes("state=PM_ENGINE.newState(selectedTeamId)"));
+ assert.ok(ui.includes("Se borrará la partida actual de este navegador"));
 });
 
 test("cada franquicia recibe una plantilla completa y válida de 25 jugadores",()=>{
@@ -1696,10 +1732,10 @@ test("el palmarés individual cuenta Guantes de Oro por separado y conserva los 
 });
 
 
-test("la pausa de mitad de temporada aparece tras 36 fechas y convoca a los ocho líderes de HR",()=>{
+test("la pausa de mitad de temporada aparece tras 40 fechas y convoca a los ocho líderes de HR",()=>{
  const e=engine(),s=e.newState();
- for(let i=0;i<36;i++)e.simulateRound(s);
- assert.equal(s.round,36);assert.equal(s.midseasonBreak.phase,"derby");
+ for(let i=0;i<40;i++)e.simulateRound(s);
+ assert.equal(s.round,40);assert.equal(s.midseasonBreak.phase,"derby");
  assert.equal(s.midseasonBreak.derby.rounds[0].matchups.length,4);
  const ids=s.midseasonBreak.derby.rounds[0].matchups.flatMap(m=>m.players);
  assert.equal(new Set(ids).size,8);
@@ -1708,21 +1744,21 @@ test("la pausa de mitad de temporada aparece tras 36 fechas y convoca a los ocho
  assert.equal(e.simulateRound(s),null);
 });
 test("festival: dejar pasar no consume out y un swing sin HR suma uno",()=>{
- const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
  const current=e.currentDerbyTurn(s),before=current.turn.outs;
  const take=e.derbyAction(s,"take");assert.equal(take.taken,true);assert.equal(e.currentDerbyTurn(s).turn.outs,before);
  const original=Math.random;Math.random=()=>0.999;
  try{const swing=e.derbyAction(s,"swing");assert.equal(swing.homerun,false);assert.equal(e.currentDerbyTurn(s).turn.outs,before+1);}finally{Math.random=original;}
 });
 test("festival: cada bateador dispone de diez outs y el turno pasa al rival",()=>{
- const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
  const original=Math.random;Math.random=()=>0.999;
  try{for(let i=0;i<10;i++)e.derbyAction(s,"swing");assert.equal(e.currentDerbyTurn(s).match.active,1);assert.equal(e.currentDerbyTurn(s).turn.outs,0);}finally{Math.random=original;}
 });
 
 
 test("el Juego de Estrellas convoca 25 por grupo y archiva participaciones y MVP sin alterar estadísticas de liga",()=>{
- const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
  const before=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);
  const original=Math.random;let roll=0;Math.random=()=> (++roll%2?.1:.9);
  try{const a=e.selectAllStarRoster(s,"A"),b=e.selectAllStarRoster(s,"B");assert.equal(a.length,25);assert.equal(b.length,25);finishDerby(e,s);const result=e.simulateAllStarGame(s);assert.ok(["A","B"].includes(result.winner));assert.equal(result.innings,9);assert.equal(s.midseasonBreak.completed,true);assert.equal(s.allStarHistory.length,1);const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);assert.equal(after,before);const selected=s.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0);assert.equal(selected.length,50);assert.equal(s.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);}finally{Math.random=original;}
@@ -2814,6 +2850,14 @@ test("récords históricos: no vuelve a anunciar una marca sin cambios y sí det
  assert.equal(changed(team,{...team,value:189},"team"),true);
 });
 
+test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=>{
+ const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
+ assert.match(html,/<button id="new-game"[^>]*>Nueva partida<\/button>/);
+ assert.doesNotMatch(html,/<button id="new-season"/);
+ assert.match(ui,/PM_ENGINE\.newState\(selectedTeamId\)/);
+ assert.match(ui,/¿Empezar una nueva carrera con /);
+ assert.doesNotMatch(ui,/new-season/);
+});
 test("UI: las noticias se renderizan solo en la sala de prensa y mantienen formato estructurado",()=>{
  const source=fs.readFileSync("js/ui.js","utf8");
  assert.doesNotMatch(source,/\$\(["']news["']\)\.innerHTML/);
@@ -2901,4 +2945,13 @@ test("liga: los manejadores toleran paneles retirados del HTML",()=>{
  assert.ok(ui.includes('if(!$("retired-search")||!$("retired-count")||!$("retired-players")||!$("hall-of-fame"))return;'));
  assert.ok(ui.includes('const root=$("midseason-event");if(!root)return;'));
  for(const id of ["retired-search","retired-players","hall-of-fame","event-history","midseason-event"])assert.ok(ui.includes('$("'+id+'")?.addEventListener'));
+});
+
+
+test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar estadísticas",()=>{
+ const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
+ assert.ok(html.includes("Lenta · 7 s"));
+ assert.ok(html.includes("Normal · 5,5 s"));
+ assert.ok(html.includes("Rápida · 3,5 s"));
+ assert.ok(ui.includes('simulationSpeed==="slow"?7000:simulationSpeed==="fast"?3500:5500'));
 });
