@@ -254,6 +254,14 @@ function aiMarketBudgetTerms(rank,askingPrice,cash){
  const minimumCash=Math.ceil(Math.max(0,Number(askingPrice)||0)*reserveMultiplier);
  return {reserveMultiplier,minimumCash,canAfford:Number(cash)>=minimumCash};
 }
+function aiClubPositionNeed(club,reservePlayer){
+ if(!club||!reservePlayer)return 0;
+ const ids=reservePlayer.role==="pitcher"?(reservePlayer.position==="SP"?(club.rotation||[]):(club.bullpen||[])):(club.lineup||[]);
+ const starters=(club.players||[]).filter(p=>ids.includes(p.id)&&p.role===reservePlayer.role&&p.position===reservePlayer.position);
+ if(!starters.length)return 30;
+ const average=starters.reduce((sum,p)=>sum+(Number(p.overall)||0),0)/starters.length;
+ return Math.max(0,Math.round(average-(Number(reservePlayer.overall)||0)));
+}
 function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set();
  const clubs=state.teams.filter(club=>club.id!==state.userTeamId);
@@ -269,11 +277,11 @@ function aiPlayerMarket(state,rankByClub={}){
     const sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
     seller.players.filter(p=>sellerReserve.includes(p.id)&&p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8)).forEach(incoming=>{
      const terms=aiPlayerSaleTerms(seller,incoming),price=terms.askingPrice,decision=aiPlayerOfferDecision(seller,incoming,price),budget=aiMarketBudgetTerms(rankByClub[buyer.id]??19,price,finance.cash);
-     if(decision.accepted&&budget.canAfford)options.push({seller,old,incoming,price,marketValue:terms.marketValue});
+     if(decision.accepted&&budget.canAfford)options.push({seller,old,incoming,price,marketValue:terms.marketValue,need:aiClubPositionNeed(buyer,old)});
     });
    });
   });
-  options.sort((a,b)=>(b.incoming.overall-b.old.overall)-(a.incoming.overall-a.old.overall)||b.incoming.potential-a.incoming.potential||a.price-b.price);
+  options.sort((a,b)=>b.need-a.need||(b.incoming.overall-b.old.overall)-(a.incoming.overall-a.old.overall)||b.incoming.potential-a.incoming.potential||a.price-b.price);
   const choice=options[0];if(!choice)return;
   const {seller,old,incoming,price}=choice,sellerFinance=clubFinanceReady(seller);
   const buyerIndex=buyer.players.findIndex(p=>p.id===old.id),sellerIndex=seller.players.findIndex(p=>p.id===incoming.id);
@@ -1256,5 +1264,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
