@@ -133,7 +133,6 @@
   marketCard.className = "panel app-market-card";
   marketCard.innerHTML = '<p class="eyebrow">REFUERZOS</p><h2>Oportunidades de mercado</h2>';
   marketCard.append(marketIntro);
-  marketView.append(marketCard);
 
   const newsTools = $(".news-tools",newsView);
   if (newsTools) {
@@ -217,6 +216,7 @@
       marketCard.querySelectorAll("h3,.market-list").forEach(node=>node.remove());
       if (marketTitle) marketCard.append(marketTitle);
       if (marketList) marketCard.append(marketList);
+      financeRoot.append(marketCard);
       if (explanation) {
         const help = document.createElement("details");
         help.className = "app-finance-details app-finance-help";
@@ -281,6 +281,10 @@
   backdrop.addEventListener("click",closeSidebar);
 
   const showView = id => {
+    const market = id === "mercado";
+    if (market && financePanel && financePanel.parentElement !== marketView) marketView.append(financePanel);
+    if (id === "finanzas" && financePanel && financePanel.parentElement !== financeView) financeView.append(financePanel);
+    financePanel?.classList.toggle("market-mode-panel",market);
     Object.entries(viewMap).forEach(([key,view]) => view.classList.toggle("active",key===id));
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
