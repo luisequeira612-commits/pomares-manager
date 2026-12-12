@@ -822,7 +822,11 @@ test("las plantillas iniciales reservan los potenciales de élite para casos exc
  assert.equal(players.length,500);
  assert.ok(players.every(player=>player.potential>=player.overall));
  assert.ok(players.every(player=>player.overall>94||player.potential<=94),"solo un OVR superior a 94 puede superar ese techo");
- assert.ok(players.filter(player=>player.overall<90&&player.potential>=90).length<=8,"los prospectos con potencial 90+ deben ser muy escasos en toda la liga");
+ const elite=players.filter(player=>player.overall>=90);
+ assert.equal(elite.length,5,"solo debe haber cinco jugadores con OVR 90+ en la liga");
+ assert.ok(players.filter(player=>player.overall>=80&&player.overall<=89).length>=60,"debe existir un grupo reducido de jugadores excelentes");
+ assert.ok(players.filter(player=>player.overall>=60&&player.overall<=79).length>players.length/2,"la mayoría de la liga debe estar entre 60 y 79");
+ assert.ok(players.every(player=>player.overall>=50&&player.overall<=93),"los OVR iniciales deben mantenerse en una escala realista");
 });
 
 test("cada club inicia con alineación, banca, rotación y bullpen coherentes",()=>{
