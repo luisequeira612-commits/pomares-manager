@@ -350,6 +350,7 @@ function calculateSeasonAwards(state){
  byPlayer.forEach((won,id)=>{const p=players.find(x=>x.player.id===id)?.player;if(p){p.awards=Array.isArray(p.awards)?p.awards:[];p.awards.push(...won);}});
  state.awardsHistory=Array.isArray(state.awardsHistory)?state.awardsHistory:[];
  state.awardsHistory.push({season:state.season,awards});
+ awards.forEach(award=>addNews(state,award.playerName+" gana el premio "+award.label+" de la temporada "+award.season+".",{category:"league",season:award.season,round:null,stage:"premios de temporada",teamIds:[award.teamId],playerIds:[award.playerId]}));
  return awards;
 }
 function awardSeasonEconomy(state){
