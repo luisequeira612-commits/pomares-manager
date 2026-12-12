@@ -159,7 +159,7 @@ function renderGamecast(){
  $("gc-pitcher-avatar").textContent=(pitcher?.name||"P").trim().charAt(0).toUpperCase();
  $("gc-pitcher-name").textContent=pitcher?.name||"Lanzador no disponible";
  $("gc-pitcher-hand").textContent="Lanza: "+(pitcher?.throws||pitcher?.throwHand||pitcher?.hand||"Mano no registrada");
- $("gc-pitcher-stats").innerHTML='<b>HOY</b> IP '+inningsP+' · '+pitches+' PITCHES<br><b>TEMP.</b> ERA '+pEra+' · H '+(pStats.HA||0)+' · ER '+(pStats.ER||0)+' · BB '+(pStats.BB_allowed||0)+' · K '+(pStats.SO_pitch||0);
+ $("gc-pitcher-stats").innerHTML='<b>HOY</b> IP '+inningsP+' · H '+(pGame.HA||0)+' · ER '+(pGame.ER||0)+' · BB '+(pGame.BB||0)+' · K '+(pGame.K||0)+' · '+pitches+' PITCHES<br><b>TEMP.</b> ERA '+pEra+' · H '+(pStats.HA||0)+' · ER '+(pStats.ER||0)+' · BB '+(pStats.BB_allowed||0)+' · K '+(pStats.SO_pitch||0);
  $("gc-batter-avatar").textContent=(batter?.name||"B").trim().charAt(0).toUpperCase();
  $("gc-batter-name").textContent=batter?.name||"Bateador no disponible";
  $("gc-batter-hand").textContent="Batea: "+(batter?.bats||batter?.batHand||batter?.hand||"Mano no registrada");
