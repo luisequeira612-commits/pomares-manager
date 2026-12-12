@@ -574,3 +574,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Corrección adicional: el mercado que ve el usuario también oculta jugadores protegidos de clubes rivales y muestra el mismo precio de salida calculado para los traspasos de IA. Se añadió una prueba específica; CI pendiente.
 
 - La IA vendedora ahora puede rechazar una oferta estándar por un jugador no protegido pero deportivamente importante. El mínimo exigido sube un 22% sobre el precio de salida en los casos definidos por OVR, potencial/edad o duración contractual; los jugadores ordinarios mantienen el precio base. Prueba añadida; CI #799 pendiente.
+
+- La disposición a vender también considera la profundidad de plantilla: una franquicia con una sola reserva comparable exige un 15% adicional. La prima se suma a la de importancia deportiva cuando corresponda; las plantillas con profundidad suficiente mantienen el umbral base. Prueba automatizada añadida; CI pendiente.
