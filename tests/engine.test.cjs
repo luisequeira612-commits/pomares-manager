@@ -2828,3 +2828,10 @@ test("Gamecast: acumula la línea individual de pitcheo del partido",()=>{
  assert.match(ui,/pGame\.IPouts/);
  assert.match(ui,/pGame\.HA/);
 });
+
+test("Gamecast: modo inmersivo, controles integrados y retorno al club",()=>{
+ const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8"),css=fs.readFileSync("css/manager-ui.css","utf8");
+ assert.match(html,/id="gamecast-screen"/);assert.match(html,/id="gc-exit"/);assert.match(html,/id="gc-manager-controls"/);assert.match(html,/id="gc-final-panel"/);
+ assert.match(ui,/function setGamecastMode\(active\)/);assert.match(ui,/setGamecastMode\(true\)/);assert.match(ui,/mountGamecastScreen\(\)/);
+ assert.match(css,/body\.gamecast-mode>header,body\.gamecast-mode>main/);
+});
