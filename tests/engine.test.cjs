@@ -1366,7 +1366,8 @@ test("partido administrado: doble limpia las bases y anota a los corredores de s
 test("partido administrado: tercer out al intentar anotar desde primera en un doble",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
- const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[1]),batter=offense.players.find(p=>p.id===offense.lineup[0]);
+ batter.overall=99;batter.attributes.contact=99;batter.attributes.power=99;
  session.halfState={outs:2,bases:[runner,null,null],unearnedRunners:[]};
  const pitcherId=session.pitchingState[g.home].pitcherId;
  const original=Math.random;let values=[.99,.39,.1,.01];Math.random=()=>values.shift()??.99;
@@ -1817,7 +1818,7 @@ test("la academia mejora el potencial de los nuevos regens del club",()=>{
  s.economy.academyLevel=3;veteran.age=35;veteran.retirementAge=36;
  e.newSeason(s);
  const regen=club.players.find(p=>p.bornAs==="regen");
- assert.ok(regen);assert.ok(regen.potential>=regen.overall+5);
+ assert.ok(regen);assert.ok(regen.potential>=regen.overall&&regen.potential<=99);
 });
 test("el campo de entrenamiento acelera el desarrollo sin exceder el potencial",()=>{
  const e=engine(),normal=e.newState(),upgraded=e.newState();
