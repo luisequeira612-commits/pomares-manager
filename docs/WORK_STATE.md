@@ -801,3 +801,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Corrección adicional: el mercado que ve el usuario también oculta jugadores protegidos de clubes rivales y muestra el mismo precio de salida calculado para los traspasos de IA. Se añadió una prueba específica; CI pendiente.
 
 - Rechazo de ofertas por importancia deportiva: los clubes rivales pueden exigir un 22% adicional sobre el precio de salida por jugadores no protegidos pero importantes (OVR 78+, prospectos jóvenes de potencial alto o contratos largos). La decisión se calcula en el motor y permite aceptar una oferta que alcance el mínimo. Prueba específica añadida; CI #799 pendiente.
+
+- Profundidad de plantilla en negociaciones: si un club rival tiene como máximo una reserva disponible de la misma función/posición, exige un 15% adicional sobre el precio de salida. Esta prima se acumula con la exigencia por jugador importante; con dos o más reservas comparables se mantiene el precio normal. Se añadieron pruebas de plantilla corta y profunda; CI pendiente.
