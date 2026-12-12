@@ -3040,7 +3040,7 @@ test("Gamecast: modo inmersivo, controles integrados y retorno al club",()=>{
 test("Compact Gamecast removes play-by-play and provides animated play flash",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8"),css=fs.readFileSync("css/manager-ui.css","utf8");
  assert.doesNotMatch(html,/gc-plays-panel|gc-play-list/);assert.match(html,/id="gc-play-flash"/);
- assert.match(ui,/function gamecastPlayLabel\(session\)/);assert.match(ui,/updateGamecastPlayFlash\(s\)/);
+ assert.match(ui,/function gamecastPlayLabel\(p\)/);assert.match(ui,/updateGamecastPlayFlash\(s\)/);
  assert.match(css,/gc-play-pop 3\.1s/);assert.match(css,/position:fixed;z-index:10002/);
 });
 
@@ -3087,10 +3087,14 @@ test("liga: los manejadores toleran paneles retirados del HTML",()=>{
 
 test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar estadísticas",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
- assert.ok(html.includes("Lenta · 1,5 s"));
- assert.ok(html.includes("Normal · 0,8 s"));
- assert.ok(html.includes("Rápida · 0,3 s"));
- assert.ok(ui.includes('simulationSpeed==="slow"?1500:simulationSpeed==="fast"?300:800'));
+ assert.ok(html.includes("Lenta · 1 s"));
+ assert.ok(html.includes("Normal · 0,5 s"));
+ assert.ok(html.includes("Rápida · 0,15 s"));
+ assert.ok(ui.includes('simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500'));
+ assert.ok(html.includes('id="gc-next-round"'));
+ assert.ok(ui.includes('function completeRemainingRound()'));
+ assert.ok(ui.includes('document.addEventListener("visibilitychange"'));
+ assert.ok(ui.includes('window.addEventListener("pagehide"'));
  assert.ok(ui.includes("renderGamecast();renderLiveScoreboard();"));
 });
 
@@ -3227,4 +3231,27 @@ test("récords: se actualizan al cerrar la temporada y solo se anuncian nuevas m
  const allNews=[...(s.news||[]),...(s.newsArchive||[])];
  assert.ok(allNews.some(item=>item.message.includes("récord histórico")&&item.playerIds.includes(player.id)));
  assert.ok(!allNews.some(item=>item.playerIds?.includes(player.id)&&item.message.toLocaleLowerCase("es").includes("cuadrangulares")));
+});
+
+
+test("Gamecast: las etiquetas distinguen jonrones, dobles y triples con carreras",()=>{
+ const ui=fs.readFileSync("js/ui.js","utf8"),match=ui.match(/function gamecastPlayLabel\\(p\\)\\{[\\s\\S]*?\\n\\}/);
+ assert.ok(match,"La función pura gamecastPlayLabel debe estar disponible en ui.js");
+ const label=vm.runInNewContext(match[0]+";gamecastPlayLabel",{});
+ assert.equal(label({outcome:"HR",runsScored:1}),"¡JONRÓN!");
+ assert.equal(label({outcome:"HR",runsScored:2}),"¡JONRÓN DE 2 CARRERAS!");
+ assert.equal(label({outcome:"HR",runsScored:3}),"¡JONRÓN DE 3 CARRERAS!");
+ assert.equal(label({outcome:"HR",runsScored:4}),"¡GRAND SLAM!");
+ assert.equal(label({outcome:"3B",runsScored:1}),"¡TRIPLE! · 1 carrera");
+ assert.equal(label({outcome:"2B",runsScored:2}),"¡DOBLE! · 2 carreras");
+ assert.equal(label({outcome:"1B",runsScored:1}),"¡CARRERA ANOTADA!");
+});
+
+test("Gamecast: conserva el número de jornada y limita noticias individuales a partidos del usuario",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[s.round][0],session=e.startGameSession(s,game);
+ assert.equal(session.roundNumber,s.round+1);
+ const source=fs.readFileSync("js/engine.js","utf8");
+ assert.match(source,/if\\(h\\.id===state\\.userTeamId\\|\\|a\\.id===state\\.userTeamId\\)addNews/);
+ assert.match(source,/function standings\\(s,group=null\\)/);
+ assert.match(source,/function teamCurrentStreak\\(state,teamId\\)/);
 });
