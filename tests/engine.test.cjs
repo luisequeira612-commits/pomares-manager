@@ -2603,7 +2603,10 @@ test("historia previa: jugadores tienen antecedentes ficticios separados de sus 
   assert.equal(player.careerStats.HR,0);
   if(player.role==="pitcher")assert.equal(player.careerStats.W,0);
  }
- assert.deepEqual(JSON.parse(JSON.stringify(s.records)),{players:{},teams:{}});\n assert.deepEqual(JSON.parse(JSON.stringify(s.championsHistory)),[]);\n assert.equal(e.managerHallOfFame(s).length,0);\n const veteran=players.find(player=>player.age>=30);
+ assert.deepEqual(JSON.parse(JSON.stringify(s.records)),{players:{},teams:{}});
+ assert.deepEqual(JSON.parse(JSON.stringify(s.championsHistory)),[]);
+ assert.equal(e.managerHallOfFame(s).length,0);
+ const veteran=players.find(player=>player.age>=30);
  assert.ok(veteran.priorCareer.games>0);
 });
 test("historia previa: managers tienen nombres y trayectoria externa sin contaminar Pomares ni el Salón de la Fama",()=>{
