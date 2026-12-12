@@ -597,3 +597,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Lesiones: añadida exclusión automática de jugadores lesionados en selección de lanzadores y bateadores, más validaciones para impedir alineaciones/cambios manuales con lesionados. CI pendiente.
 
 - Lesiones: selección de pitcher, bateador y turno pendiente ahora filtra jugadores lesionados; sustitución automática por otro jugador sano cuando corresponde. Pruebas nuevas agregadas, CI pendiente.
+
+- UI de lesiones: columna Estado en roster, gravedad y fechas restantes, filtros visuales para no elegir lesionados como abridores/suplentes; motor bloquea abridor lesionado. CI pendiente.
