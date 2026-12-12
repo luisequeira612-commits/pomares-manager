@@ -124,6 +124,11 @@ function createManager(team,season){
  const seed=team.id+":"+season+":manager";
  return {id:"manager-"+team.id+"-"+season+"-1",name:"Manager de "+team.name,age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",career:{games:0,wins:0,losses:0,championships:0}};
 }
+function recordManagerGame(state,home,away,winner){
+ if(!state||state.trackStats===false)return false;
+ [home,away].forEach(club=>{const manager=managerReady(club,state.season);manager.career.games++;if(club.id===winner.id)manager.career.wins++;else manager.career.losses++;});
+ return true;
+}
 function managerReady(team,season){
  const manager=team.currentManager;
  if(!manager||typeof manager!=="object")team.currentManager=createManager(team,season);
@@ -946,6 +951,7 @@ function play(state,g){
  h.runsFor+=hr;h.runsAgainst+=ar;a.runsFor+=ar;a.runsAgainst+=hr;
  if(hr>ar){h.wins++;a.losses++;awardPitchingDecisions(h,a,pitchingState,decisionState,track);}
  else{a.wins++;h.losses++;awardPitchingDecisions(a,h,pitchingState,decisionState,track);}
+ if(track)recordManagerGame(state,h,a,hr>ar?h:a);
  if(track){h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);}
  const result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:inning,winner:hr>ar?h.name:a.name,linescore,series:g.series,game:g.game};
  applyHomeGameFinance(state,h,a,result);return result;
@@ -1040,6 +1046,7 @@ function finishSession(state,s){
  const winner=hr>ar?h:a,loser=hr>ar?a:h;
  applyPitchingWorkload([h,a],s.pitchingState);
  winner.wins++;loser.losses++;
+ recordManagerGame(state,h,a,winner);
  if(s.track){
   awardPitchingDecisions(winner,loser,s.pitchingState,s.decisionState,true);
   h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);
@@ -1340,6 +1347,7 @@ function simulatePostseasonGame(s,id){
  const h=s.teams.find(t=>t.id===homeId),a=s.teams.find(t=>t.id===awayId);
  const temp={trackStats:false,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats)),wins:0,losses:0,runsFor:0,runsAgainst:0},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats)),wins:0,losses:0,runsFor:0,runsAgainst:0}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
+ recordManagerGame(s,h,a,result.winner===h.name?h:a);
  const highName=s.teams.find(t=>t.id===q.highSeed).name;
  if(result.winner===highName)q.highWins++;else q.lowWins++;
  q.games.push(result);
@@ -1360,6 +1368,7 @@ function advancePostseason(s){
   const final=p.series[0],championId=final.winner,runnerUpId=championId===final.highSeed?final.lowSeed:final.highSeed;
   const champion=s.teams.find(t=>t.id===championId),runnerUp=s.teams.find(t=>t.id===runnerUpId);
   p.champion=championId;p.round="Campeón";
+  const championManager=managerReady(champion,s.season);championManager.career.championships++;
   s.championsHistory=Array.isArray(s.championsHistory)?s.championsHistory:[];
   if(!s.championsHistory.some(item=>item.season===s.season)){
    const championWins=championId===final.highSeed?final.highWins:final.lowWins;
