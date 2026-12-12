@@ -142,6 +142,30 @@ test("lesiones: dos bajas defensivas consecutivas reciben suplentes distintos",(
  assert.equal(defense.players.find(p=>p.id===second[1]).injury.gamesRemaining,2);
  assert.equal(new Set(Object.values(defense.fielding)).size,Object.values(defense.fielding).length);
 });
+
+test("lesiones: al agotarse la banca mantiene las posiciones sin reutilizar sustitutos",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],session={pitchingState:{}};
+ const original=Object.entries(defense.fielding||{}).filter(([,id])=>defense.players.find(p=>p.id===id)?.role==="position");
+ const replacements=new Set(),injuredIds=[];
+ assert.ok(original.length>0);
+ for(const [position,id] of original){
+  const injury=e.maybeInjureDuringPlay(s,session,offense,defense,{playEvent:{fieldingEvents:[{fielderId:id,cause:"error"}]}},0,.2);
+  assert.ok(injury,"Cada lesión defensiva debe quedar registrada");
+  injuredIds.push(id);
+  if(injury.replacementPlayerId){
+   assert.ok(!replacements.has(injury.replacementPlayerId),"Un sustituto no puede cubrir dos bajas");
+   replacements.add(injury.replacementPlayerId);
+   assert.equal(defense.fielding[position],injury.replacementPlayerId);
+   assert.ok(!defense.bench.includes(injury.replacementPlayerId));
+  }else{
+   assert.equal(injury.replacementUnavailable,true);
+   assert.equal(defense.fielding[position],id);
+  }
+ }
+ assert.equal(new Set(Object.values(defense.fielding)).size,Object.values(defense.fielding).length);
+ for(const id of injuredIds)assert.equal(e.playerAvailable(defense.players.find(p=>p.id===id)),false);
+ assert.ok([...replacements].every(id=>defense.players.find(p=>p.id===id)?.role==="position"));
+});
 test("lesiones: un lanzador lesionado durante un turno es reemplazado sin atribuirle nuevos lanzamientos",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[s.round][0];
  e.startGameSession(s,game);
