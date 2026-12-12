@@ -537,6 +537,10 @@ function newSeason(state){
    careerReady(player);
    const seasonStats={...(club.playerStats?.[player.id]||{})};
    player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats});
+   player.postseasonHistory=Array.isArray(player.postseasonHistory)?player.postseasonHistory:[];
+   const playoffStats=player.postseasonStats&&typeof player.postseasonStats==="object"?{...player.postseasonStats}:{};
+   if(Object.values(playoffStats).some(value=>Number(value)>0))player.postseasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,stats:playoffStats});
+   player.postseasonStats={};
    STAT_KEYS.forEach(key=>{player.careerStats[key]=(Number(player.careerStats[key])||0)+(Number(seasonStats[key])||0);});
    player.age=(Number(player.age)||18)+1;
    player.contractYears=Math.max(0,(Number(player.contractYears)||0)-1);
@@ -1602,8 +1606,28 @@ function simulatePostseasonGame(s,id){
  const highHome=b===3?n<=2:b===5?(n<=2||n===5):(n<=2||n===6||n===7);
  const homeId=highHome?q.highSeed:q.lowSeed,awayId=highHome?q.lowSeed:q.highSeed;
  const h=s.teams.find(t=>t.id===homeId),a=s.teams.find(t=>t.id===awayId);
- const temp={trackStats:false,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats)),wins:0,losses:0,runsFor:0,runsAgainst:0},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats)),wins:0,losses:0,runsFor:0,runsAgainst:0}]};
+ const temp={trackStats:true,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats)),wins:0,losses:0,runsFor:0,runsAgainst:0},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats)),wins:0,losses:0,runsFor:0,runsAgainst:0}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
+ // Copia únicamente los deltas del partido a una línea independiente de playoffs.
+ // Los playerStats originales de temporada regular nunca se modifican.
+ p.playerStats=p.playerStats&&typeof p.playerStats==="object"?p.playerStats:{};
+ temp.teams.forEach(tempClub=>{
+  const original=s.teams.find(team=>team.id===tempClub.id);
+  if(!original)return;
+  tempClub.players.forEach(player=>{
+   const before=original.playerStats?.[player.id]||{},after=tempClub.playerStats?.[player.id]||{};
+   const delta={};
+   Object.keys(after).forEach(key=>{const amount=(Number(after[key])||0)-(Number(before[key])||0);if(amount>0)delta[key]=amount;});
+   if(!Object.keys(delta).length)return;
+   const live=original.players.find(item=>item.id===player.id);
+   if(!live)return;
+   live.postseasonStats=live.postseasonStats&&typeof live.postseasonStats==="object"?live.postseasonStats:{};
+   Object.entries(delta).forEach(([key,amount])=>{live.postseasonStats[key]=(Number(live.postseasonStats[key])||0)+amount;});
+   p.playerStats[player.id]=p.playerStats[player.id]||{teamId:original.id,season:s.season,stats:{}};
+   const line=p.playerStats[player.id].stats;
+   Object.entries(delta).forEach(([key,amount])=>{line[key]=(Number(line[key])||0)+amount;});
+  });
+ });
  recordManagerGame(s,h,a,result.winner===h.name?h:a);
  const highName=s.teams.find(t=>t.id===q.highSeed).name;
  if(result.winner===highName)q.highWins++;else q.lowWins++;
