@@ -76,7 +76,7 @@ test("lesiones: un defensor lesionado es sustituido por el mejor suplente compat
 
 test("lesiones: usa un suplente de emergencia si no hay reserva de la posición exacta",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
- const selected=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id})).find(({position})=>defense.bench.some(id=>{const p=defense.players.find(x=>x.id===id);return p&&p.role==="position"&&e.playerAvailable(p)&&!(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position);}));
+ const selected=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id})).find(({position})=>{const compatible=p=>p&&p.role==="position"&&e.playerAvailable(p)&&(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position);return !defense.bench.some(id=>compatible(defense.players.find(x=>x.id===id)))&&defense.bench.some(id=>{const p=defense.players.find(x=>x.id===id);return p&&p.role==="position"&&e.playerAvailable(p);});});
  assert.ok(selected,"Debe existir una posición con reserva solo de emergencia");
  const injured=defense.players.find(p=>p.id===selected.id);
  const event={playEvent:{fieldingEvents:[{fielderId:injured.id,cause:"error"}]}};
