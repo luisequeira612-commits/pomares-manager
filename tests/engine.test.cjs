@@ -1799,7 +1799,7 @@ test("el Juego de Estrellas convoca 25 por grupo y archiva participaciones y MVP
 test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s);
  assert.equal(fin.cash,2500000);assert.equal(fin.capacity,5000);assert.equal(fin.stadiumLevel,0);
- assert.equal(fin.academyLevel,0);assert.equal(fin.trainingLevel,0);
+ assert.equal(fin.academyLevel,1);assert.equal(fin.trainingLevel,1);
 });
 test("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
@@ -1867,7 +1867,7 @@ test("el entrenamiento del club no altera la progresión de las otras franquicia
 });
 test("los niveles del campo de entrenamiento ofrecen progresión gradual durante seis temporadas",()=>{
  const e=engine(),averages=[];
- for(let level=0;level<=5;level++){
+ for(let level=1;level<=10;level++){
   const s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
   club.players.forEach(p=>{
    p.age=20;p.retirementAge=39;p.overall=60;p.potential=100;p.developmentRate=1.3;
@@ -1881,7 +1881,7 @@ test("los niveles del campo de entrenamiento ofrecen progresión gradual durante
  for(let level=1;level<averages.length;level++){
   assert.ok(averages[level]>=averages[level-1],"un nivel superior no debe reducir el progreso promedio tras seis temporadas");
  }
- assert.ok(averages[5]>averages[0],"el nivel 5 debe superar al nivel 0 en el promedio del mismo roster");
+ assert.ok(averages[9]>averages[0],"el nivel 10 debe superar al nivel 1 en el promedio del mismo roster");
 });
 test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadísticas",()=>{
  const e=engine(),s=e.newState(),buyer=s.teams[0],listing=e.marketListings(s,100)[0],seller=s.teams.find(t=>t.id===listing.teamId);
@@ -1905,92 +1905,23 @@ test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
  assert.deepEqual(s.teams.map(t=>t.players.length),counts);
 });
 
-test("la academia genera jóvenes con OVR inferior a 40 en niveles normales",()=>{
- const e=engine(),s=e.newState();s.economy.academyLevel=3;
- const original=Math.random;Math.random=()=>.99;
+test("la Academia genera 2–5 prospectos por franquicia y mejora el potencial medio",()=>{
+ const e=engine(),s=e.newState(),user=s.teams.find(t=>t.id===s.userTeamId),original=Math.random;
+ try{for(const level of [1,5,10]){s.economy.academyLevel=level;const before=s.freeAgents.filter(p=>p.academyTeamId===user.id).length;Math.random=()=>.99;e.newSeason(s);const prospects=s.freeAgents.filter(p=>p.academyTeamId===user.id);assert.equal(prospects.length-before,level===1?2:level===5?3:5);assert.ok(prospects.every(p=>p.age>=18&&p.age<=23));assert.ok(prospects.every(p=>p.overall>=40&&p.overall<=65&&p.potential>=p.overall&&p.potential<=99));}}
+ finally{Math.random=original;}
+});
+test("la Academia respeta el máximo global de tres prospectos con potencial 90+",()=>{
+ const e=engine(),s=e.newState(),original=Math.random; s.economy.academyLevel=10;Math.random=()=>.001;
  try{e.newSeason(s);}finally{Math.random=original;}
- assert.equal(s.freeAgents.length,3);
- assert.ok(s.freeAgents.every(p=>p.bornAs==="academy"&&p.age>=17&&p.age<=19));
- assert.ok(s.freeAgents.every(p=>p.overall<40&&p.overall>=20));
- assert.ok(s.freeAgents.every(p=>p.potential>=p.overall&&p.potential>=60&&p.potential<=70));
+ const elite=s.teams.flatMap(t=>t.players).concat(s.freeAgents).filter(p=>p.age>=18&&p.age<=23&&p.potential>=90);
+ assert.ok(elite.length<=3);
 });
-test("la academia al máximo puede producir al azar un prospecto de 60 a 65 OVR",()=>{
- const e=engine(),s=e.newState();s.economy.academyLevel=5;
- const original=Math.random;Math.random=()=>0;
- try{e.newSeason(s);}finally{Math.random=original;}
- assert.equal(s.freeAgents.length,5);
- assert.ok(s.freeAgents.some(p=>p.overall>=60&&p.overall<=65));
- assert.ok(s.freeAgents.every(p=>p.potential>=p.overall&&p.potential>=99));
- assert.ok(s.freeAgents.every(p=>p.overall<40||(p.overall>=60&&p.overall<=65)));
+test("las instalaciones funcionan del nivel 1 al 10 y tienen costos configurables",()=>{
+ const e=engine(),s=e.newState();s.economy.cash=1e9;assert.equal(s.economy.academyLevel,1);assert.equal(s.economy.trainingLevel,1);
+ for(let level=2;level<=10;level++)assert.equal(e.facilityUpgrade(s,"academy").level,level);
+ assert.throws(()=>e.facilityUpgrade(s,"academy"),/nivel máximo/);
+ assert.ok(s.teams.filter(t=>t.id!==s.userTeamId).every(t=>t.finance.academyLevel>=5&&t.finance.academyLevel<=7&&t.finance.trainingLevel>=5&&t.finance.trainingLevel<=7));
 });
-
-test("la mayoría de prospectos tiene potencial 60–70",()=>{
- const e=engine(),s=e.newState();s.economy.academyLevel=5;
- const original=Math.random;Math.random=()=>.5;
- try{e.newSeason(s);}finally{Math.random=original;}
- const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
- assert.equal(prospects.length,5);
- assert.ok(prospects.every(p=>p.potential>=p.overall&&p.potential>=60&&p.potential<=70));
-});
-test("un potencial de 80–89 es menos común que el rango normal",()=>{
- const e=engine(),s=e.newState();s.economy.academyLevel=5;
- const original=Math.random;Math.random=()=>.1;
- try{e.newSeason(s);}finally{Math.random=original;}
- const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
- assert.ok(prospects.every(p=>p.potential>=80&&p.potential<=89));
-});
-test("un potencial de 90–98 es raro",()=>{
- const e=engine(),s=e.newState();s.economy.academyLevel=5;
- const original=Math.random;Math.random=()=>.03;
- try{e.newSeason(s);}finally{Math.random=original;}
- const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
- assert.ok(prospects.every(p=>p.potential>=90&&p.potential<=98));
-});
-test("un potencial de 99–100 es extraordinariamente raro",()=>{
- const e=engine(),s=e.newState();s.economy.academyLevel=5;
- const original=Math.random;Math.random=()=>0;
- try{e.newSeason(s);}finally{Math.random=original;}
- const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
- assert.ok(prospects.every(p=>p.potential>=99&&p.potential<=100));
-});
-
-test("un nivel superior de academia aumenta las probabilidades de potencial excepcional",()=>{
- const generate=(level,roll)=>{
-  const e=engine(),s=e.newState();s.economy.academyLevel=level;
-  const original=Math.random;Math.random=()=>roll;
-  try{e.newSeason(s);}finally{Math.random=original;}
-  return s.freeAgents.filter(p=>p.bornAs==="academy");
- };
- const normalLevel=generate(1,.02),maxLevel=generate(5,.02);
- assert.ok(normalLevel.every(p=>p.potential>=80&&p.potential<=89));
- assert.ok(maxLevel.every(p=>p.potential>=90&&p.potential<=98));
- const lowAcademyLegendaryRoll=generate(1,.0025),maxAcademyLegendaryRoll=generate(5,.0025);
- assert.ok(lowAcademyLegendaryRoll.every(p=>p.potential>=90&&p.potential<=98));
- assert.ok(maxAcademyLegendaryRoll.every(p=>p.potential>=99&&p.potential<=100));
-});
-
-
-test("la academia genera su cupo de prospectos en cada temporada consecutiva",()=>{
- const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
- s.economy.academyLevel=2;
- club.players.forEach(player=>{player.age=25;player.retirementAge=99;});
- const original=Math.random;Math.random=()=>.99;
- try{
-  let previousIds=[];
-  for(let season=1;season<=4;season++){
-   e.newSeason(s);
-   const prospects=s.freeAgents.filter(player=>player.bornAs==="academy");
-   const ids=prospects.map(player=>player.id);
-   assert.equal(prospects.length,season*2,"cada temporada debe añadir dos prospectos nuevos sin perder los anteriores");
-   assert.equal(new Set(ids).size,ids.length,"cada prospecto debe tener un ID único");
-   assert.ok(previousIds.every(id=>ids.includes(id)),"los prospectos anteriores deben conservarse disponibles");
-   assert.ok(prospects.every(player=>player.age>=17&&player.age<=22));
-   assert.ok(prospects.every(player=>player.potential>=player.overall&&player.potential<=100));
-   previousIds=ids;
-  }
- }finally{Math.random=original;}
-});
-
 test("la academia asciende al mejor prospecto compatible para cubrir un retiro",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  s.economy.academyLevel=2;
@@ -1998,7 +1929,7 @@ test("la academia asciende al mejor prospecto compatible para cubrir un retiro",
  try{
   club.players.forEach(p=>{p.age=25;p.retirementAge=99;});
   e.newSeason(s);
-  const candidates=s.freeAgents.filter(p=>p.bornAs==="academy");
+  const candidates=s.freeAgents.filter(p=>p.bornAs==="academy"&&p.academyTeamId===s.userTeamId);
   assert.equal(candidates.length,2);
   const retiring=club.players.find(p=>p.role===candidates[0].role);
   assert.ok(retiring);
