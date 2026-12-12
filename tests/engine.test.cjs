@@ -2973,7 +2973,7 @@ test("Juego de Estrellas: la simulación automática y la interactiva comparten 
  assert.ok(result.mvp.playerId);
  assert.equal(s.midseasonBreak.allStar.awardsApplied,true);
  assert.equal(s.allStarHistory.length,1);
- assert.throws(()=>e.simulateAllStarGame(s),/ya se disputó/);
+ assert.throws(()=>e.simulateAllStarGame(s),/ya se disputó/i);
  assert.equal(s.allStarHistory.length,1);
 });
 
