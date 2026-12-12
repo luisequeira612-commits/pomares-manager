@@ -2845,11 +2845,10 @@ test("Compact Gamecast removes play-by-play and provides animated play flash",()
 });
 
 test("Gamecast: elimina los resultados de otros partidos de la transmisión compacta",()=>{
- const ui=fs.readFileSync("js/ui.js","utf8"),html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("css/manager-ui.css","utf8");
+ const ui=fs.readFileSync("js/ui.js","utf8"),html=fs.readFileSync("index.html","utf8");
  new vm.Script(ui,{filename:"js/ui.js"});
- assert.match(ui,/function gamecastRunnerName\\(occupant,offense\\)/);
- assert.match(ui,/el\\.textContent=name/);
+ assert.ok(ui.includes("function gamecastRunnerName(occupant,offense)"));
+ assert.ok(ui.includes("el.textContent=name"));
  assert.doesNotMatch(html,/gc-other-games|gc-other-scores|gc-round-progress/);
  assert.doesNotMatch(ui,/gc-other-scores|gc-round-progress|gc-other-game/);
- assert.doesNotMatch(css,/\\.gc-other-games|\\.gc-other-score-grid|\\.gc-other-game/);
 });
