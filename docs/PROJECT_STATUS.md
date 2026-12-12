@@ -685,3 +685,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Estrategia ofensiva modifica ligeramente la ejecución de robos, avances de corredores y toques, sin cambiar la táctica seleccionada ni la frecuencia base de intentos de robo.
 - Desarrollo de jugadores aplica un ajuste pequeño a la progresión anual de la plantilla; se suma al efecto de las instalaciones de entrenamiento.
 - El panel del club muestra los tres atributos del manager actual. Tests cubren generación, migración/lectura, límites e impacto relativo. CI pendiente.
+
+## Managers — fase 6: contratación según necesidades de la franquicia
+- Los despidos y retiros ya no generan un reemplazo con habilidades aleatorias sin contexto: el club evalúa sus necesidades ofensivas, de bullpen y de desarrollo de jóvenes.
+- Se construye un grupo determinista de nueve candidatos y se contrata al que mejor combina sus tres atributos con las necesidades del roster. Las habilidades siguen en escala 35–95 y la identidad/temporada del manager se conserva.
+- La contratación solo se ejecuta cuando ya corresponde un despido excepcional o un retiro por edad; no aumenta la frecuencia de cambios. El manager saliente mantiene su archivo y carrera.
+- Se añadieron pruebas de necesidades de plantilla, selección reproducible, límites de atributos y contratación tras reemplazo. Validación CI pendiente.
