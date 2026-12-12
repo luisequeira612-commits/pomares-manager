@@ -1,3 +1,11 @@
+## Segunda fase del rediseño UX/UI — 2026-12-12
+- Plantilla: el orden al bate se presenta como nueve tarjetas compactas con turno, selector de jugador, posición y OVR. Se mejora la lectura de rotación, bullpen y banca. Los selectores conservan la clase `.lineup-choice`, el atributo `data-slot` y el listener existente del motor.
+- Finanzas: presupuesto arriba; taquilla/instalaciones y balance económico se agrupan en desplegables; contratos quedan separados.
+- Mercado: vista independiente visualmente. El listado se conserva dentro de `#club-finances` y dentro del contenedor con el listener delegado original, para preservar las acciones de compra y actualización económica. La sección financiera se mueve entre vistas sin recrear el nodo que tiene los listeners.
+- Validación GitHub Actions run #48930844081: sintaxis JavaScript aprobada y **213/213 pruebas, 0 fallos**.
+- Sigue pendiente la prueba funcional real en navegador móvil, especialmente cambiar titular, renovar contrato, mejorar estadio, comprar jugador, simular jornada y guardar/cargar. CI de motor y sintaxis no demuestra esas interacciones DOM.
+- PR #2 sigue en borrador, basada en `feat/playable-foundation`; no fusionada.
+
 ## Validación CI del rediseño UX/UI — 2026-12-12
 - GitHub Actions run #1178: éxito. `node --check js/manager-navigation.js` pasó y la suite completa pasó **213/213 pruebas, 0 fallos**.
 - La revisión confirma que el diff del rediseño no modifica `js/engine.js`, `js/stats.js`, plantillas, reglas de liga ni persistencia.
