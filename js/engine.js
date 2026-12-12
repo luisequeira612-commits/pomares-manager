@@ -842,9 +842,9 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
  }
  if(!candidate||!playerAvailable(candidate)||roll>=chance)return null;
  const severity=severityRoll<.86?"minor":severityRoll<.98?"moderate":"severe";
- const injury=injurePlayer(candidate.team||offense,candidate.id,severity,reason);
  const owner=[offense,defense].find(club=>club.players.some(p=>p.id===candidate.id));
  if(!owner)return null;
+ const injury=injurePlayer(owner,candidate.id,severity,reason);
  const record={...injury,teamId:owner.id,teamName:owner.name,reason};
  candidate.injury.startedAt=state.season+":"+state.round;
  session.lastInjuryEvent=record;
