@@ -310,6 +310,8 @@ $("roster").addEventListener("click",e=>{const button=e.target.closest("[data-pl
 $("retired-players").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("hall-of-fame").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("season-awards").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("season-awards-current").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("record-book").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("retired-search").addEventListener("input",renderLegends);
 $("news-filter").addEventListener("change",renderPress);$("news-season-filter").addEventListener("change",renderPress);$("news-team-filter").addEventListener("change",renderPress);$("news-player-filter").addEventListener("change",renderPress);$("news-search").addEventListener("input",renderPress);
 $("profile-close").addEventListener("click",()=>$("player-profile").close());
