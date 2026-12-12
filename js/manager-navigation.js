@@ -285,7 +285,7 @@
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
     });
-    const activeTitle = market ? "Mercado de jugadores" : (specs.find(s=>s[0]===id)?.[1] || "Pomares Manager");
+    const activeTitle = specs.find(s=>s[0]===id)?.[1] || "Pomares Manager";
     document.title = activeTitle + " · Pomares Manager";
     closeSidebar();
     window.scrollTo({top:0,behavior:"smooth"});
