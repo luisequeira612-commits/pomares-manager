@@ -150,6 +150,26 @@ test("lesiones: respeta los umbrales reducidos y la fatiga extrema del lanzador"
  pitcher.pitchingFatigue=95;
  assert.ok(e.maybeInjureDuringPlay(s,fatigueSession,offense,defense,ordinaryPlay,0));
 });
+
+test("lesiones: la recuperación avanza una sola fecha aunque se preparen los diez partidos",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),club=s.teams[0],player=club.players.find(p=>p.role==="position");
+ e.injurePlayer(club,player.id,"moderate");
+ assert.equal(player.injury.gamesRemaining,6);
+ assert.equal(e.prepareRound(s),true);
+ assert.equal(player.injury.gamesRemaining,5);
+ for(let i=0;i<10;i++)assert.equal(e.prepareRound(s),false);
+ assert.equal(player.injury.gamesRemaining,5);
+ e.save(s);
+ const loaded=e.load(),loadedPlayer=loaded.teams.find(t=>t.id===club.id).players.find(p=>p.id===player.id);
+ assert.equal(loadedPlayer.injury.gamesRemaining,5);
+ assert.equal(e.prepareRound(loaded),false);
+ assert.equal(loadedPlayer.injury.gamesRemaining,5);
+ loaded.roundPrepared=false;
+ assert.equal(e.prepareRound(loaded),true);
+ assert.equal(loadedPlayer.injury.gamesRemaining,4);
+});
 test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
  const session={pitchingState:{}};
