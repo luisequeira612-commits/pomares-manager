@@ -128,13 +128,13 @@ function createManager(team,season,sequence=1){
  const seed=team.id+":"+season+":manager:"+sequence;
  return {id:"manager-"+team.id+"-"+season+"-"+sequence,name:"Manager de "+team.name,age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",objective:{targetRank:managerTargetRank(team),competition:"group",season},career:{games:0,wins:0,losses:0,championships:0}};
 }
-function replaceManager(state,club,reason){
+function replaceManager(state,club,reason,appointedSeason=state.season){
  const outgoing=managerReady(club,state.season),sequence=(Number(club.managerSequence)||1)+1;
  outgoing.status="dismissed";outgoing.departedSeason=state.season;outgoing.departureReason=reason;
  outgoing.finalSeasonRecord={wins:Number(club.wins)||0,losses:Number(club.losses)||0,groupRank:standings(state,club.group).findIndex(team=>team.id===club.id)+1};
  state.managerArchive=Array.isArray(state.managerArchive)?state.managerArchive:[];
  state.managerArchive.push({...outgoing,career:{...outgoing.career},objective:{...outgoing.objective}});
- club.managerSequence=sequence;club.currentManager=createManager(club,state.season,sequence);
+ club.managerSequence=sequence;club.currentManager=createManager(club,appointedSeason,sequence);
  club.managerChangeSeason=state.season;
  state.news=Array.isArray(state.news)?state.news:[];
  state.news.unshift(club.name+" cambia de manager: "+outgoing.name+" deja el cargo. Motivo: "+reason+".");
@@ -156,7 +156,7 @@ function evaluateManagerChanges(state,stage="midseason"){
   }else if(stage==="preseason"&&games>=60&&rank>=Math.max(7,target+4)&&winRate<=.43){
    reason="objetivo de temporada incumplido";
   }
-  if(reason){replaceManager(state,club,reason);changes.push({clubId:club.id,reason,rank,target});}
+  if(reason){replaceManager(state,club,reason,stage==="preseason"?state.season+1:state.season);changes.push({clubId:club.id,reason,rank,target});}
  });
  return changes;
 }
@@ -447,6 +447,16 @@ function newSeason(state){
    }
   });
   club.players=players;
+  const manager=managerReady(club,state.season);
+  if(manager.appointedSeason<nextSeason)manager.age++;
+  if(manager.age>=manager.retirementAge){
+   manager.status="retired";manager.departedSeason=state.season;manager.departureReason="retiro por edad";
+   state.managerArchive.push({...manager,career:{...manager.career},objective:{...manager.objective}});
+   club.managerSequence=(Number(club.managerSequence)||1)+1;
+   club.currentManager=createManager(club,nextSeason,club.managerSequence);
+   state.news.unshift(club.name+" anuncia el retiro de su manager "+manager.name+".");
+  }
+  club.currentManager.objective={targetRank:managerTargetRank(club),competition:"group",season:nextSeason};
   club.wins=0;club.losses=0;club.runsFor=0;club.runsAgainst=0;
   Object.assign(club,management(players));
  });
