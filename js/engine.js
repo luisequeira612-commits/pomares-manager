@@ -1,6 +1,17 @@
 (() => {
 const KEY="pomares-manager-v1";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const PM_FACILITY_CONFIG=window.PM_FACILITY_CONFIG||{
+ maxLevel:10,
+ academyCosts:[0,0,300000,450000,700000,1050000,1550000,2300000,3400000,5000000,7500000],
+ trainingCosts:[0,0,350000,500000,750000,1100000,1650000,2450000,3650000,5400000,8100000],
+ academyMean:n=>65+(clamp(Number(n)||1,1,10)-1)*10/9,
+ academyEliteChance:n=>.005+(clamp(Number(n)||1,1,10)-1)*.025/9,
+ prospectCount:n=>Math.round(2+(clamp(Number(n)||1,1,10)-1)/3),
+ fieldBonus:n=>.5*Math.pow((clamp(Number(n)||1,1,10)-1)/9,.72),
+ attainmentMean:n=>.85+(clamp(Number(n)||1,1,10)-1)*.12/9,
+ baseDevelopmentRate:.18,randomDevelopmentMin:.7,randomDevelopmentMax:1.3,aiLevelMin:5,aiLevelMax:7
+};
  const formatCordobas=value=>"C$ "+Math.round(Number(value)||0).toLocaleString("es-NI");
 function schedule(teams){
   const ids=teams.map(t=>t.id),matchupRounds=[],n=ids.length;
@@ -48,7 +59,7 @@ function management(players){
   const p=positionPlayers.find(x=>x.position==="OF"&&!starters.includes(x));
   if(p)starters.push(p);
  }
- const dh=positionPlayers.filter(p=>!starters.includes(p)).sort((a,b)=>b.overall-a.overall)[0];
+ const dh=positionPlayers.filter(p=>!starters.includes(p)&&!["OF","C"].includes(p.position)).sort((a,b)=>b.overall-a.overall)[0]||positionPlayers.filter(p=>!starters.includes(p)&&p.position!=="OF").sort((a,b)=>b.overall-a.overall)[0]||positionPlayers.filter(p=>!starters.includes(p)).sort((a,b)=>b.overall-a.overall)[0];
  if(dh)starters.push(dh);
  const pitchers=players.filter(p=>p.role==="pitcher");
  const rotation=pitchers.filter(p=>p.position==="SP").slice(0,5);
@@ -107,12 +118,12 @@ function stadiumForTeam(teamId,stadiumLevel=0,shared={}){
  return stadium;
 }
 function freshClubFinance(stadium){
- return {cash:2500000,stadiumLevel:Number(stadium?.upgradeLevel)||0,academyLevel:0,trainingLevel:0,capacity:Number(stadium?.capacity)||Number(stadium?.baseCapacity)||5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0,financialHistory:[],currentSeason:null,lastAwardedSeason:null};
+ return {cash:2500000,stadiumLevel:Number(stadium?.upgradeLevel)||0,academyLevel:1,trainingLevel:1,capacity:Number(stadium?.capacity)||Number(stadium?.baseCapacity)||5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0,financialHistory:[],currentSeason:null,lastAwardedSeason:null};
 }
 function clubFinanceReady(club){
  club.finance=club.finance&&typeof club.finance==="object"?club.finance:freshClubFinance(club.stadium);
  const f=club.finance;f.cash=Number(f.cash)||0;f.stadiumLevel=Number(f.stadiumLevel)||Number(club.stadium?.upgradeLevel)||0;
- f.academyLevel=Number(f.academyLevel)||0;f.trainingLevel=Number(f.trainingLevel)||0;
+ f.academyLevel=clamp(Math.round(Number(f.academyLevel)||1),1,10);f.trainingLevel=clamp(Math.round(Number(f.trainingLevel)||1),1,10);
  f.ticketPrice=Number(f.ticketPrice)||120;f.lifetimeRevenue=Number(f.lifetimeRevenue)||0;f.lifetimeExpenses=Number(f.lifetimeExpenses)||0;
  f.financialHistory=Array.isArray(f.financialHistory)?f.financialHistory:[];return f;
 }
@@ -296,31 +307,25 @@ function managerReady(team,season){
 function newState(userTeamId=null){
   const sharedStadiums={};const teams=PM_DATA.teams.map((t,i)=>{const players=PM_ROSTERS.build(t,i).map(careerReady),stadiumId=TEAM_STADIUM_IDS[t.id],stadium=stadiumForTeam(t.id,0,sharedStadiums),club={...t,stadiumId,stadium,wins:0,losses:0,runsFor:0,runsAgainst:0,strategy:"balanced",players,...management(players)};club.finance=freshClubFinance(stadium);club.currentManager=createManager(club,PM_DATA.season);club.managerSequence=1;return club;});
   const userClub=teams.find(t=>t.id===userTeamId)||teams[0];
+  teams.forEach(club=>{const f=clubFinanceReady(club);if(club.id===userClub.id){f.academyLevel=1;f.trainingLevel=1;}else{f.academyLevel=5+Math.floor(stableRoll(club.id+":ai-academy")*3);f.trainingLevel=5+Math.floor(stableRoll(club.id+":ai-training")*3);}});
   const state={version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},roundSessions:[],records:{players:{},teams:{}},managerArchive:[],userTeamId:userClub.id,economy:userClub.finance,midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],freeAgents:[],news:[],newsSequence:0};addNews(state,"¡Comienza la temporada!",{round:null});return state;
 }
 
 const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
 function emptyCareerStats(){return Object.fromEntries(STAT_KEYS.map(k=>[k,0]));}
 function stableRoll(text){let h=2166136261;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
-function careerReady(player){player.careerStats=player.careerStats||emptyCareerStats();player.seasonHistory=Array.isArray(player.seasonHistory)?player.seasonHistory:[];player.retirementAge=player.retirementAge||36+(String(player.id).split("").reduce((n,c)=>n+c.charCodeAt(0),0)%4);const currentOverall=Number.isFinite(Number(player.overall))?clamp(Number(player.overall),0,100):60;player.overall=currentOverall;player.potential=clamp(Number.isFinite(Number(player.potential))?Number(player.potential):currentOverall,currentOverall,100);player.developmentRate=Number.isFinite(player.developmentRate)?clamp(player.developmentRate,.7,1.3):.8+stableRoll(player.id+":development")*.5;player.salary=Number(player.salary)||Math.round(18000+(Number(player.overall)||50)*1250+(player.role==="pitcher"?4000:0));player.contractYears=Number.isInteger(player.contractYears)?clamp(player.contractYears,0,5):2;return player;}
-function developPlayer(player,season,trainingBonus=0){
- const age=Number(player.age)||18,attrs=player.attributes||{},keys=Object.keys(attrs);
- if(!keys.length)return;
- const before=Number.isFinite(Number(player.overall))?clamp(Number(player.overall),0,100):Math.round(keys.reduce((n,k)=>n+(Number.isFinite(Number(attrs[k]))?Number(attrs[k]):0),0)/keys.length);
- const potential=clamp(Number.isFinite(Number(player.potential))?Number(player.potential):before,before,100),rate=(Number(player.developmentRate)||1)*(1+trainingBonus);
- const declineKey=age>=35?keys[Math.floor(stableRoll(player.id+":"+season+":aging")*keys.length)]:null;
- keys.forEach(key=>{
-  const value=Number.isFinite(Number(attrs[key]))?clamp(Number(attrs[key]),0,100):20,roll=stableRoll(player.id+":"+season+":"+key);
-  let change=0;
-  if(age<=23&&before<potential){const gap=potential-before,doubleChance=Math.min(.18*rate,.35),growthChance=Math.min(.72*rate,.95);change=roll<doubleChance?2:roll<growthChance?1:0;if(gap<=2)change=Math.min(change,1);}
-  else if(age<=26&&before<potential){change=roll<.12*rate?1:0;}
-  else if(age>=35){change=key===declineKey?-(age>=37?2:1):(roll<.72?-(age>=37?2:1):0);}
-  else if(age>=31){change=roll<.42? -1:0;}
-  else if(age>=27){change=roll<.12?1:roll>.9?-1:0;}
-  const cap=Math.max(value,potential);
-  attrs[key]=clamp(value+change,0,cap);
- });
- player.overall=Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length);
+function careerReady(player){player.careerStats=player.careerStats||emptyCareerStats();player.seasonHistory=Array.isArray(player.seasonHistory)?player.seasonHistory:[];player.retirementAge=player.retirementAge||36+(String(player.id).split("").reduce((n,c)=>n+c.charCodeAt(0),0)%4);const currentOverall=Number.isFinite(Number(player.overall))?clamp(Number(player.overall),0,99):60;player.overall=currentOverall;player.potential=clamp(Number.isFinite(Number(player.potential))?Number(player.potential):currentOverall,currentOverall,99);player.developmentRate=Number.isFinite(player.developmentRate)?clamp(player.developmentRate,.7,1.3):.8+stableRoll(player.id+":development")*.5;player.salary=Number(player.salary)||Math.round(18000+(Number(player.overall)||50)*1250+(player.role==="pitcher"?4000:0));player.contractYears=Number.isInteger(player.contractYears)?clamp(player.contractYears,0,5):2;return player;}
+function developPlayer(player,season,trainingLevel=1,managerBonus=0){
+ const age=Number(player.age)||18,attrs=player.attributes||{},keys=Object.keys(attrs);if(!keys.length)return;
+ const before=clamp(Number(player.overall)||Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length),0,99),potential=clamp(Number(player.potential)||before,before,99),level=clamp(Math.round(Number(trainingLevel)||1),1,10),bonus=PM_FACILITY_CONFIG.fieldBonus(level);
+ const workEthic=Number.isFinite(Number(player.workEthic))?clamp(Number(player.workEthic),.75,1.25):Number.isFinite(Number(player.developmentRate))?clamp(Number(player.developmentRate),.75,1.25):.85+stableRoll(player.id+":makeup")*.3;player.workEthic=workEthic;
+ if(!Number.isFinite(Number(player.developmentCeiling))||level>(Number(player.developmentCeilingLevel)||0)){const variation=(stableRoll(player.id+":attainment")-.5)*.04,target=Math.min(potential-1,Math.max(before,Math.round(potential*clamp(PM_FACILITY_CONFIG.attainmentMean(level)+variation,.72,.995))));player.developmentCeiling=Math.max(Number(player.developmentCeiling)||before,target);player.developmentCeilingLevel=level;}
+ const ceiling=Math.max(before,Math.min(potential-1,Number(player.developmentCeiling)||potential-1)),gap=Math.max(0,ceiling-before),ageFactor=age<=22?1.5:age<=25?1.4:age<=28?1.25:age<=31?1.1:age<=34?.9:0;
+ const random=.7+stableRoll(player.id+":"+season+":growth")*.6,managerFactor=1+clamp(Number(managerBonus)||0,0,.15);
+ let progress=gap*PM_FACILITY_CONFIG.baseDevelopmentRate*(1+bonus)*ageFactor*random*workEthic*managerFactor;
+ if(age>=35){const key=keys[Math.floor(stableRoll(player.id+":"+season+":aging-key")*keys.length)];attrs[key]=Math.max(0,(Number(attrs[key])||0)-(age>=37?2:1));}
+ else if(gap>0){const increment=Math.min(gap,progress),stagnantKey=keys[Math.floor(stableRoll(player.id+":"+season+":stagnant")*keys.length)];keys.forEach(key=>{if(key!==stagnantKey){const variation=1.2+stableRoll(player.id+":"+season+":"+key+":skill")*.25;attrs[key]=clamp((Number(attrs[key])||20)+increment*variation,0,99);}});}
+ player.overall=Math.min(potential,Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length));
 }
 function calculateSeasonAwards(state){
  const players=state.teams.flatMap(club=>club.players.map(player=>({player,club,stats:club.playerStats?.[player.id]||{}})));
@@ -518,7 +523,7 @@ function newSeason(state){
  const awards=calculateSeasonAwards(state);
  evaluateManagerChanges(state,"preseason");
  const rankByClub=Object.fromEntries(standings(state).map((club,index)=>[club.id,index]));
- state.teams.forEach(club=>clubFinanceReady(club));
+ state.teams.forEach(club=>{const f=clubFinanceReady(club);if(club.id!==state.userTeamId){f.academyLevel=5+Math.floor(stableRoll(club.id+":ai-academy")*3);f.trainingLevel=5+Math.floor(stableRoll(club.id+":ai-training")*3);}});
  const economy=economyReady(state);
  awardSeasonEconomy(state);
  aiStadiumInvestment(state);
@@ -538,8 +543,8 @@ function newSeason(state){
    if(player.age>=player.retirementAge){
     player.status="retired";player.retiredAfterSeason=state.season;player.lastTeamId=club.id;player.lastTeamName=club.name;
     retired.push(player);
-    const academyBonus=(club.id===state.userTeamId?economy.academyLevel:0);
-    const academyCandidates=club.id===state.userTeamId?state.freeAgents.filter(candidate=>candidate.bornAs==="academy"&&candidate.role===player.role).sort((a,b)=>b.overall-a.overall||b.potential-a.potential):[];
+    
+    const academyCandidates=state.freeAgents.filter(candidate=>candidate.bornAs==="academy"&&(candidate.academyTeamId===club.id||(!candidate.academyTeamId&&club.id===state.userTeamId))&&candidate.role===player.role).sort((a,b)=>b.overall-a.overall||b.potential-a.potential);
     let replacement=academyCandidates.find(candidate=>candidate.position===player.position)||academyCandidates[0];
     if(replacement){
      state.freeAgents=state.freeAgents.filter(candidate=>candidate.id!==replacement.id);
@@ -550,14 +555,14 @@ function newSeason(state){
      replacement=generated.find((candidate,i)=>i===index&&candidate.role===player.role&&candidate.position===player.position);
      if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role&&candidate.position===player.position);
      if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role);
-     replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen",potential:clamp((Number(replacement.potential)||replacement.overall)+academyBonus*2+Math.floor(Math.random()*(academyBonus+1)),Number(replacement.overall)||0,100),developmentRate:clamp((Number(replacement.developmentRate)||1)+academyBonus*.025,.7,1.6)};
+     replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen",potential:clamp(Number(replacement.potential)||replacement.overall,Number(replacement.overall)||0,99),developmentRate:clamp(Number(replacement.developmentRate)||1,.7,1.3)};
     }
     careerReady(replacement);players.push(replacement);
    }else{
     if(player.contractYears===0){if(club.id===state.userTeamId){player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;}else{aiRenewContract(club,player,state.season);}}
     player.status="active";
-    const managerDevelopment=managerDevelopmentBonus(club.currentManager);
-    developPlayer(player,nextSeason,(club.id===state.userTeamId?economy.trainingLevel*.12:0)+managerDevelopment);
+    const managerDevelopment=managerDevelopmentBonus(club.currentManager),trainingLevel=clubFinanceReady(club).trainingLevel||1;
+    developPlayer(player,nextSeason,trainingLevel,managerDevelopment);
     players.push(player);
    }
   });
@@ -577,38 +582,21 @@ function newSeason(state){
  });
  state.retiredPlayers=state.retiredPlayers||[];
  state.retiredPlayers.push(...retired);
- const academyLevel=clamp(Number(state.economy.academyLevel)||0,0,5);
- state.freeAgents.forEach(prospect=>{
-  if(prospect.bornAs==="academy"){
-   prospect.age=(Number(prospect.age)||17)+1;
-   developPlayer(prospect,nextSeason,academyLevel*.12);
+ state.freeAgents=Array.isArray(state.freeAgents)?state.freeAgents:[];
+ state.freeAgents.forEach(prospect=>{if(prospect.bornAs==="academy"){prospect.age=(Number(prospect.age)||18)+1;const owner=state.teams.find(t=>t.id===prospect.academyTeamId);developPlayer(prospect,nextSeason,owner?.finance?.trainingLevel||6);}});
+ state.teams.forEach((academyClub,clubIndex)=>{
+  const finance=clubFinanceReady(academyClub),academyLevel=finance.academyLevel||1,templates=PM_ROSTERS.build(academyClub,9000+nextSeason*31+clubIndex*101),count=PM_FACILITY_CONFIG.prospectCount(academyLevel),eliteChance=PM_FACILITY_CONFIG.academyEliteChance(academyLevel);
+  for(let index=0;index<count;index++){
+   const template=templates[(index*5+clubIndex)%templates.length],prospect={...template,id:"academy-"+nextSeason+"-"+academyClub.id+"-"+(index+1),age:18+Math.floor(Math.random()*6),bornAs:"academy",status:"academy",academyTeamId:academyClub.id,academySeason:nextSeason,careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4)};
+   const keys=Object.keys(prospect.attributes),targetOverall=40+Math.floor(Math.random()*26),offsets=[-2,-1,1,2],rotation=index%keys.length;
+   prospect.attributes=Object.fromEntries(keys.map((key,keyIndex)=>[key,clamp(targetOverall+offsets[(keyIndex+rotation)%keys.length],0,65)]));
+   prospect.overall=Math.round(Object.values(prospect.attributes).reduce((sum,value)=>sum+value,0)/keys.length);
+   const activeElite=state.teams.flatMap(t=>t.players||[]).concat(state.freeAgents).filter(p=>p.age>=18&&p.age<=23&&p.potential>=90).length,roll=Math.random(),mean=PM_FACILITY_CONFIG.academyMean(academyLevel);
+   let generatedPotential;if(roll<eliteChance&&activeElite<3)generatedPotential=90+Math.floor(Math.random()*10);else generatedPotential=Math.round(mean+(Math.random()+Math.random()-1)*14);
+   prospect.potential=clamp(Math.max(prospect.overall,generatedPotential),prospect.overall,99);prospect.workEthic=.8+Math.random()*.4;prospect.developmentRate=.9+Math.random()*.2;
+   careerReady(prospect);state.freeAgents.push(prospect);
   }
  });
- if(academyLevel>0){
-  const academyClub=state.teams.find(t=>t.id===state.userTeamId);
-  const templates=PM_ROSTERS.build(academyClub,9000+nextSeason*31);
-  const slots=Array.from({length:academyLevel},(_,index)=>Math.floor((index+1)*25/(academyLevel+1)));
-  slots.forEach((slot,index)=>{
-   const prospect={...templates[slot],id:"academy-"+nextSeason+"-"+(index+1),age:17+Math.floor(Math.random()*3),bornAs:"academy",status:"academy",careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4)};
-   const eliteChance=.001+academyLevel*.009,elite=Math.random()<eliteChance;
-   const targetOverall=elite?60+Math.floor(Math.random()*6):20+Math.floor(Math.random()*20);
-   const keys=Object.keys(prospect.attributes),offsets=[-2,-1,1,2],rotation=index%keys.length;
-   prospect.attributes=Object.fromEntries(keys.map((key,keyIndex)=>[key,clamp(targetOverall+offsets[(keyIndex+rotation)%keys.length],0,100)]));
-   prospect.overall=Math.round(Object.values(prospect.attributes).reduce((sum,value)=>sum+value,0)/keys.length);
-   const potentialRoll=Math.random();
-   let generatedPotential;
-   const legendaryChance=.0002+academyLevel*.00056;
-   const elitePotentialChance=.005+academyLevel*.01;
-   const highChance=.08+academyLevel*.02;
-   if(potentialRoll<legendaryChance)generatedPotential=99+Math.floor(Math.random()*2);
-   else if(potentialRoll<legendaryChance+elitePotentialChance)generatedPotential=90+Math.floor(Math.random()*9);
-   else if(potentialRoll<legendaryChance+elitePotentialChance+highChance)generatedPotential=80+Math.floor(Math.random()*10);
-   else generatedPotential=60+Math.floor(Math.random()*11);
-   prospect.potential=clamp(Math.max(prospect.overall,generatedPotential),prospect.overall,100);
-   prospect.developmentRate=clamp(.9+academyLevel*.07+Math.random()*.2,.7,1.7);
-   careerReady(prospect);state.freeAgents.push(prospect);
-  });
- }
  const aiSignings=aiPlayerMarket(state,rankByClub);
  state.season=nextSeason;state.schedule=schedule(state.teams);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;
  state.lastArchivedSeason=nextSeason-1;
@@ -915,12 +903,13 @@ function economyReady(state){
 function facilityUpgrade(state,facility){
  const e=economyReady(state),club=state.teams.find(t=>t.id===state.userTeamId);
  if(!club)throw new Error("Selecciona un club antes de invertir");
- const config={stadium:{level:"stadiumLevel",base:1200000,label:"Estadio"},academy:{level:"academyLevel",base:900000,label:"Academia"},training:{level:"trainingLevel",base:1000000,label:"Campo de entrenamiento"}}[facility];
+ const config={stadium:{level:"stadiumLevel",base:1200000,label:"Estadio"},academy:{level:"academyLevel",label:"Academia"},training:{level:"trainingLevel",label:"Campo de entrenamiento"}}[facility];
  if(!config)throw new Error("Mejora no válida");
  const level=Number(e[config.level])||0;
  if(facility==="stadium"&&(Number(club.stadium?.capacity)||5000)>=50000)throw new Error("El estadio ya alcanzó su capacidad máxima de 50,000 espectadores");
- if(facility!=="stadium"&&level>=5)throw new Error(config.label+" ya alcanzó el nivel máximo");
- const cost=facility==="stadium"?stadiumUpgradeCost(club.stadium?.upgradeLevel||level):Math.round(config.base*Math.pow(1.65,level));
+ if(facility!=="stadium"&&level>=PM_FACILITY_CONFIG.maxLevel)throw new Error(config.label+" ya alcanzó el nivel máximo de 10");
+ const nextLevel=level+1;
+ const cost=facility==="stadium"?stadiumUpgradeCost(club.stadium?.upgradeLevel||level):PM_FACILITY_CONFIG[facility==="academy"?"academyCosts":"trainingCosts"][nextLevel];
  if(e.cash<cost)throw new Error("Fondos insuficientes. Necesitas "+formatCordobas(cost)+".");
  e.cash-=cost;e.lifetimeExpenses+=cost;
  if(facility==="stadium"){
@@ -1643,5 +1632,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={teamCurrentStreak,addNews,normalizeNews,evaluateManagerChanges,managerTargetRank,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,managerCareerHistory,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={teamCurrentStreak,addNews,normalizeNews,evaluateManagerChanges,managerTargetRank,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,managerCareerHistory,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,developPlayer,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
