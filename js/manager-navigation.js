@@ -115,7 +115,6 @@
   marketIntro.className = "muted market-intro";
   marketIntro.textContent = "Jugadores disponibles para reforzar tu franquicia. Las contrataciones se descuentan del presupuesto.";
   marketView.append(marketIntro);
-  if (financeContent) financeContent.classList.add("market-mode-source");
 
   const newsTools = $(".news-tools",newsView);
   if (newsTools) {
@@ -227,17 +226,12 @@
 
   const showView = id => {
     const market = id === "mercado";
-    const actual = market ? "finanzas" : id;
-    Object.entries(viewMap).forEach(([key,view]) => view.classList.toggle("active",key===actual));
-    financePanel?.classList.toggle("market-mode-panel",market);
-    financeContent?.classList.toggle("market-mode",market);
+    if (market && financePanel && financePanel.parentElement !== marketView) marketView.append(financePanel);
+    if (id === "finanzas" && financePanel && financePanel.parentElement !== financeView) financeView.append(financePanel);
+    Object.entries(viewMap).forEach(([key,view]) => view.classList.toggle("active",key===id));
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
     });
-    const financeHeading = $(".app-view-heading h1",financeView);
-    const financeDescription = $(".app-view-heading p",financeView);
-    if (financeHeading) financeHeading.textContent = market ? "Mercado de jugadores" : "Finanzas e instalaciones";
-    if (financeDescription) financeDescription.textContent = market ? "Explora jugadores disponibles y oportunidades de contratación." : "Controla el presupuesto, los contratos y el estadio.";
     const activeTitle = market ? "Mercado de jugadores" : (specs.find(s=>s[0]===id)?.[1] || "Pomares Manager");
     document.title = activeTitle + " · Pomares Manager";
     closeSidebar();
