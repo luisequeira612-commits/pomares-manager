@@ -433,7 +433,8 @@ function advanceToNextUserAtBat(){
   if(batting===user&&(team(user)?.battingCursor||0)!==initialCursor){advanced=true;break;}
   PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
  }
- if(!advanced&&session.result)throw new Error("El partido terminó antes del próximo turno al bate");
+ if(session.result){completeRemainingRound();PM_ENGINE.save(state);render();setGamecastMode(true);return;}
+ if(!advanced)throw new Error("No se pudo avanzar hasta el próximo turno al bate");
  PM_ENGINE.save(state);render();setGamecastMode(true);
 }
 function playGame(){
