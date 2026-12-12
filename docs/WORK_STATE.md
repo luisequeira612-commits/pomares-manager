@@ -1,3 +1,8 @@
+## Validación CI del rediseño UX/UI — 2026-12-12
+- GitHub Actions run #1178: éxito. `node --check js/manager-navigation.js` pasó y la suite completa pasó **213/213 pruebas, 0 fallos**.
+- La revisión confirma que el diff del rediseño no modifica `js/engine.js`, `js/stats.js`, plantillas, reglas de liga ni persistencia.
+- PR #2 sigue abierta como borrador y depende de PR #1. La validación en navegador Android sigue pendiente; CI no sustituye la prueba visual ni la comprobación de interacciones reales.
+
 ## Rediseño UX/UI modular — 2026-12-12
 - Se abrió la rama independiente `feat/manager-ui-redesign`, basada en `feat/playable-foundation`; no modifica ni fusiona la PR #1.
 - Se añadió una capa de presentación en `css/manager-ui.css` y un organizador de pantallas en `js/manager-navigation.js`. El script reorganiza los nodos existentes después de que `js/ui.js` inicializa el juego, conservando sus IDs, listeners y lógica de simulación.
