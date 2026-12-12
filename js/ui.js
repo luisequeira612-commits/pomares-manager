@@ -410,7 +410,8 @@ function autoAdvance(){
   else if(primary?.result){$("game-result").textContent="Tu partido terminó. Los otros encuentros continúan automáticamente.";}
   else $("game-result").textContent="Partido en desarrollo. "+(primary?primary.awayRuns+" – "+primary.homeRuns:"");
   if(primary?.result||result.roundCompleted)PM_ENGINE.save(state);
-  renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
+  if(result.roundCompleted)render();
+  else{renderGamecast();renderLiveScoreboard();renderFinalGamePanel();}
   $("game-commentary").innerHTML=commentary.length?"<h3>Relato del partido</h3><ol>"+commentary.slice(-18).reverse().map(line=>"<li>"+esc(line)+"</li>").join("")+"</ol>":"<p class=\"muted\">La narración aparecerá cuando comience el encuentro.</p>";
  }catch(err){stopAutoplay();$("game-result").textContent=err.message;}
  if(autoplayRunning)autoplayTimer=setTimeout(autoAdvance,simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500);
