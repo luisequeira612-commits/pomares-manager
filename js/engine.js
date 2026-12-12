@@ -174,7 +174,7 @@ function replaceManager(state,club,reason,appointedSeason=state.season){
  club.managerChangeSeason=state.season;
  state.news=Array.isArray(state.news)?state.news:[];
  state.news.unshift(club.name+" cambia de manager: "+outgoing.name+" deja el cargo. Motivo: "+reason+".");
- state.news=state.news.slice(0,8);
+ state.news=state.news.slice(0,40);
  return club.currentManager;
 }
 function evaluateManagerChanges(state,stage="midseason"){
@@ -568,7 +568,7 @@ function newSeason(state){
  state.season=nextSeason;state.schedule=schedule(state.teams);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;
  state.lastArchivedSeason=nextSeason-1;
  const promoted=state.teams.find(t=>t.id===state.userTeamId)?.players.filter(player=>player.promotedFromAcademy).length||0;
- state.news=["Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; "+promoted+" prospecto(s) de la academia ascendieron al primer equipo."];
+ state.news=Array.isArray(state.news)?state.news:[];state.news.unshift("Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; "+promoted+" prospecto(s) de la academia ascendieron al primer equipo.");state.news=state.news.slice(0,40);
  if(managerRetirements.length)state.news.unshift(...managerRetirements);
  if(aiSignings.length)state.news.unshift("Mercado de temporada: "+aiSignings.map(x=>x.club+" fichó a "+x.player+" ("+formatCordobas(x.price)+")").join("; ")+".");
  return state;
@@ -1034,7 +1034,7 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
  if(record.replacementPlayerName)injuryNews+=record.emergencyReplacement?" Fue cubierto de emergencia por "+record.replacementPlayerName+".":" Fue sustituido por "+record.replacementPlayerName+".";
  else if(record.replacementUnavailable)injuryNews+=" No había un reemplazo defensivo disponible; el puesto queda asignado provisionalmente.";
  state.news.unshift(injuryNews);
- state.news=state.news.slice(0,12);
+ state.news=state.news.slice(0,40);
  return record;
 }
 function recoverPlayerInjuries(teams){
@@ -1184,7 +1184,7 @@ function finishSession(state,s){
  state.played[state.round]=[...(state.played[state.round]||[]),s.result];
  if(state.roundSessions?.length&&state.roundSessions.every(session=>session.result))evaluateManagerChanges(state,"midseason");
  state.news.unshift(s.result.away+" "+ar+" – "+hr+" "+s.result.home+". Ganó "+winner.name+".");
- state.news=state.news.slice(0,8);return s.result;
+ state.news=state.news.slice(0,40);return s.result;
 }
 function chooseSessionOutcome(offense,defense,pitcher){
  const batterId=offense.lineup?.[(offense.battingCursor||0)%(offense.lineup?.length||1)];
@@ -1318,7 +1318,7 @@ function advanceGameSession(state,options={}){
   state.roundPrepared=false;
   checkMidseasonBreak(state);
   state.news.unshift("Jornada completada: los diez partidos llegaron a su final.");
-  state.news=state.news.slice(0,8);
+  state.news=state.news.slice(0,40);
  }
  const primaryStep=steps.find(item=>item.session===primary)?.result;
  return {...(primaryStep||{result:primary.result,completed:true,alreadyFinished:true}),roundCompleted,activeGames:sessions.filter(session=>!session.result).length,roundResults:sessions.map(session=>({homeId:session.homeId,awayId:session.awayId,homeRuns:session.homeRuns,awayRuns:session.awayRuns,inning:session.inning,half:session.half,result:session.result,game:session.game}))};
