@@ -194,37 +194,17 @@
   const syncFinanceViews = () => {
     const financeRoot = $("#club-finances");
     if (!financeRoot) return;
-    const direct = [...financeRoot.children];
-    if (direct[0]?.classList.contains("finance-balance") && direct.length >= 12) {
-      const [balance,stadium,gate,ticket,facilities,reportTitle,reportSummary,reportBreakdown,lifetime,contracts,marketTitle,marketList,explanation] = direct;
-      const facilitiesDetails = document.createElement("details");
-      facilitiesDetails.className = "app-finance-details";
-      facilitiesDetails.open = true;
-      facilitiesDetails.innerHTML = "<summary>Taquilla e instalaciones</summary>";
-      const facilitiesBody = document.createElement("div");
-      facilitiesBody.className = "app-finance-details-body";
-      [stadium,gate,ticket,facilities].forEach(node=>node&&facilitiesBody.append(node));
-      facilitiesDetails.append(facilitiesBody);
-      const reportDetails = document.createElement("details");
-      reportDetails.className = "app-finance-details";
-      reportDetails.innerHTML = "<summary>Balance e historial económico</summary>";
-      const reportBody = document.createElement("div");
-      reportBody.className = "app-finance-details-body";
-      [reportTitle,reportSummary,reportBreakdown,lifetime].forEach(node=>node&&reportBody.append(node));
-      reportDetails.append(reportBody);
-      financeRoot.replaceChildren(...[balance,facilitiesDetails,reportDetails,contracts].filter(Boolean));
-      marketCard.querySelectorAll("h3,.market-list").forEach(node=>node.remove());
-      if (marketTitle) marketCard.append(marketTitle);
-      if (marketList) marketCard.append(marketList);
-      financeRoot.append(marketCard);
-      if (explanation) {
-        const help = document.createElement("details");
-        help.className = "app-finance-details app-finance-help";
-        help.innerHTML = "<summary>Cómo funcionan las instalaciones</summary>";
-        help.append(explanation);
-        financeRoot.append(help);
-      }
-    }
+    const block = name => financeRoot.querySelector('[data-finance-block="'+name+'"]');
+    const balance=block("balance"),stadium=block("stadium"),gate=block("gate"),ticket=block("ticket"),facilities=block("facilities");
+    const reportTitle=block("report-title"),reportSummary=block("report-summary"),reportBreakdown=block("report-breakdown"),lifetime=block("lifetime");
+    const contracts=block("contracts"),marketTitle=block("market-title"),marketList=block("market-list");
+    if (!balance || !stadium || !gate || !ticket || !facilities || !contracts || !marketTitle || !marketList) return;
+    const facilitiesDetails=document.createElement("details");facilitiesDetails.className="app-finance-details";facilitiesDetails.open=true;facilitiesDetails.innerHTML="<summary>Taquilla e instalaciones</summary>";
+    const facilitiesBody=document.createElement("div");facilitiesBody.className="app-finance-details-body";[stadium,gate,ticket,facilities].forEach(node=>node&&facilitiesBody.append(node));facilitiesDetails.append(facilitiesBody);
+    const reportDetails=document.createElement("details");reportDetails.className="app-finance-details";reportDetails.innerHTML="<summary>Balance e historial económico</summary>";
+    const reportBody=document.createElement("div");reportBody.className="app-finance-details-body";[reportTitle,reportSummary,reportBreakdown,lifetime].forEach(node=>node&&reportBody.append(node));reportDetails.append(reportBody);
+    financeRoot.replaceChildren(...[balance,facilitiesDetails,reportDetails,contracts].filter(Boolean));
+    marketCard.querySelectorAll("h3,.market-list").forEach(node=>node.remove());marketCard.append(marketTitle,marketList);financeRoot.append(marketCard);
 
   };
 
