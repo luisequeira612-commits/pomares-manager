@@ -1292,7 +1292,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   }
   const pending=s.pendingAtBat,pitch=pending.pitches[pending.pitchIndex++];
   pending.pitchCount++;
-  if(pitch==="BALL")pending.balls++;
+  if(pitch==="BALL"){pending.balls++;ps.ballsByPitcher=ps.ballsByPitcher||{};ps.ballsByPitcher[pending.pitcherId]=(ps.ballsByPitcher[pending.pitcherId]||0)+1;}
   else if(pitch==="STRIKE")pending.strikes++;
   else if(pitch==="FOUL")pending.strikes=Math.min(2,pending.strikes+1);
   ps.pitches=(ps.pitches||0)+1;ps.pitchesByPitcher=ps.pitchesByPitcher||{};ps.pitchesByPitcher[pending.pitcherId]=(ps.pitchesByPitcher[pending.pitcherId]||0)+1;
