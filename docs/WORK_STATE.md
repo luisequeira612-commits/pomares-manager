@@ -1221,3 +1221,6 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El usuario selecciona primero el equipo en el selector «Tu equipo» y después pulsa «Nueva partida». El diálogo de confirmación identifica el club seleccionado y advierte que el guardado actual, resultados, plantillas, estadísticas, premios, noticias y progreso serán reemplazados.
 - El motor acepta un ID de equipo opcional en newState(userTeamId); si el ID es válido, ese club pasa a ser el equipo controlado. Si no se especifica, conserva el comportamiento predeterminado anterior.
 - Se agregan pruebas para elegir uno de los 20 clubes y para verificar que el botón Nueva temporada desapareció de la interfaz.
+
+
+- Gamecast: se amplían los intervalos entre avances automáticos para facilitar seguir cada jugada y consultar las estadísticas en pantalla. Velocidad lenta: 7 s; normal: 5,5 s; rápida: 3,5 s. El selector muestra los intervalos y el cambio se aplica también durante una simulación en curso.
