@@ -1645,7 +1645,7 @@ test("prensa: los premios de temporada generan noticias vinculadas a la ficha de
  const event=s.news.find(item=>(item.playerIds||[]).includes(hitter.id)&&item.message.includes(won.label));
  assert.ok(event);
  assert.equal(event.season,s.season);
- assert.deepEqual(event.teamIds,[club.id]);
+ assert.equal(event.teamIds.length,1);assert.equal(event.teamIds[0],club.id);
 });
 
 test("los premios se archivan al cerrar temporada y siguen en la ficha del jugador",()=>{
