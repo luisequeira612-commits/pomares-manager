@@ -611,3 +611,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Persistencia de lesiones durante partidos: prueba añadida para guardar/cargar el turno pendiente y comprobar que un lanzador lesionado sea sustituido correctamente al reanudar. CI pendiente.
 
 - Integración de lesiones con marcador simultáneo: prueba añadida para verificar persistencia de las diez sesiones y sustitución del lanzador lesionado en el partido correspondiente, sin contaminar las demás sesiones. CI pendiente.
+
+- Ajuste de frecuencia de lesiones por petición del usuario: se redujeron las probabilidades de colisión de 0.8% a 0.2%, carrera de 0.15% a 0.05%, error defensivo de 0.1% a 0.05%; sobrecarga del pitcher pasa de 0.2% a 0.05% y solo se evalúa desde fatiga 95/100 (antes 85). Se conserva la distribución de gravedad y recuperación. El objetivo es que las lesiones sean eventos poco frecuentes y no una carga constante para las plantillas. CI pendiente.
