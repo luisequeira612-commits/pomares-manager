@@ -1881,6 +1881,18 @@ test("mercado IA: no negocia con el equipo del usuario ni gasta sin presupuesto"
  assert.equal(buyer.players.some(p=>p.id===incoming.id),false);
 });
 
+test("renovación IA: rendimiento de temporada influye en la oferta salarial",()=>{
+ const e=engine(),club={id:"club-performance"};
+ const poor={id:"poor",role:"position",age:27,overall:65,potential:70,salary:100000,seasonHistory:[{stats:{PA:450,AB:400,H:80,HR:5,BB:20}}]};
+ const strong={id:"strong",role:"position",age:27,overall:65,potential:70,salary:100000,seasonHistory:[{stats:{PA:450,AB:400,H:140,HR:25,BB:55}}]};
+ const poorScore=e.aiPlayerSeasonPerformance(poor),strongScore=e.aiPlayerSeasonPerformance(strong);
+ assert.equal(poorScore.available,true);
+ assert.ok(strongScore.score>poorScore.score);
+ const poorOffer=e.aiRenewContract(club,poor,2026),strongOffer=e.aiRenewContract(club,strong,2026);
+ assert.ok(strongOffer.salary>poorOffer.salary);
+ assert.equal(club.finance.contractHistory.at(-1).performanceScore,strongScore.score);
+});
+
 test("renovación IA: premia potencial joven con aumento y contrato largo",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId),player=club.players[0];
  player.age=22;player.overall=55;player.potential=90;player.salary=80000;
