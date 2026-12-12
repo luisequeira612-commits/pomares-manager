@@ -177,15 +177,14 @@ function newsCategory(message){
 function newsType(category){return ({injuries:"injury",transfers:"transfer",management:"manager",results:"result",league:"league",club:"club"})[category]||"club";}
 function normalizeNews(state){
  if(!state||typeof state!=="object")return [];
- const normalizeEntry=(entry,index,prefix="news")=>{
-  const fallbackOrder=index+1;
+ const normalizeEntry=(entry,index,prefix="news",fallbackOrder=index+1)=>{
   if(typeof entry==="string"){const category=newsCategory(entry);return {id:prefix+"-legacy-"+fallbackOrder,type:newsType(category),category,season:null,round:null,stage:null,teamIds:[],playerIds:[],message:entry,createdOrder:fallbackOrder,legacy:true};}
   const message=String(entry?.message??entry?.headline??""),category=entry?.category||newsCategory(message),createdOrder=Number.isInteger(entry?.createdOrder)?entry.createdOrder:fallbackOrder;
   return {...entry,id:entry?.id||prefix+"-"+(Number.isInteger(entry?.season)?entry.season:"archive")+"-"+createdOrder,type:entry?.type||newsType(category),category,season:Number.isInteger(entry?.season)?entry.season:null,round:Number.isInteger(entry?.round)?entry.round:null,stage:entry?.stage||null,teamIds:Array.isArray(entry?.teamIds)?entry.teamIds:[],playerIds:Array.isArray(entry?.playerIds)?entry.playerIds:[],message,createdOrder,legacy:!!entry?.legacy};
  };
  const recentSource=Array.isArray(state.news)?state.news:[],archiveSource=Array.isArray(state.newsArchive)?state.newsArchive:[];
  let maxOrder=Math.max(0,Number(state.newsSequence)||0);
- const recent=recentSource.slice(0,40).map((entry,index)=>normalizeEntry(entry,index,"news"));
+ const recent=recentSource.slice(0,40).map((entry,index)=>normalizeEntry(entry,index,"news",recentSource.length-index));
  const archive=archiveSource.map((entry,index)=>normalizeEntry(entry,index,"archive"));
  [...recent,...archive].forEach(entry=>{maxOrder=Math.max(maxOrder,Number(entry.createdOrder)||0);});
  const ids=new Set(recent.map(entry=>entry.id));
