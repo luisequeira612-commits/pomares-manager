@@ -47,6 +47,7 @@
   const newSeason = $("#new-season");
   if (teamSelect) clubPicker.append(teamSelect);
   if (newSeason) $(".app-sidebar-bottom", sidebar).append(newSeason);
+  $(".toolbar",originalMain)?.remove();
 
   const viewsRoot = document.createElement("div");
   viewsRoot.className = "app-views";
@@ -239,10 +240,6 @@
       showView(button.dataset.viewTarget);
     }
     if (event.target.closest("[data-more-menu]")) openSidebar();
-  });
-  $(".app-nav")?.addEventListener("click",event => {
-    const button=event.target.closest("[data-view-target]");
-    if(button) showView(button.dataset.viewTarget);
   });
   window.POMARES_NAV = { showView };
   showView("inicio");
