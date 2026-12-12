@@ -1,3 +1,14 @@
+## Rediseño UX/UI modular — 2026-12-12
+- Se abrió la rama independiente `feat/manager-ui-redesign`, basada en `feat/playable-foundation`; no modifica ni fusiona la PR #1.
+- Se añadió una capa de presentación en `css/manager-ui.css` y un organizador de pantallas en `js/manager-navigation.js`. El script reorganiza los nodos existentes después de que `js/ui.js` inicializa el juego, conservando sus IDs, listeners y lógica de simulación.
+- Navegación propuesta: Inicio, Plantilla y alineación, Finanzas e instalaciones, Mercado de jugadores, Liga y Noticias. En escritorio se usa barra lateral; en móvil, navegación inferior y menú lateral desplegable.
+- El Dashboard prioriza el estado del club, próximo partido, finanzas resumidas, plantilla, noticias recientes y progreso de temporada.
+- Plantilla conserva los bloques actuales de alineación, rotación, bullpen y roster; Liga conserva playoffs, tabla, estadísticas, premios, palmarés y registros históricos; Noticias conserva filtros y feed. Los filtros de noticias se pliegan bajo un control desplegable.
+- El Mercado se presenta como una vista independiente reutilizando el listado que ya genera el sistema financiero y manteniendo sus acciones dentro del contenedor que ya escucha los eventos de compra.
+- Se mantienen los IDs existentes y no se modifican `js/engine.js`, `js/stats.js`, datos, reglas ni persistencia.
+- Estado: implementación inicial pendiente de validación automatizada de CI y prueba visual/funcional en Android. No declarar el rediseño terminado hasta comprobar navegación, compra de mercado, noticias, simulación y guardado/carga.
+- La URL publicada continúa apuntando a la versión anterior hasta que estos cambios se integren y desplieguen.
+
 # Estado de trabajo — Pomares Manager
 
 Última actualización: 2026-12-11
