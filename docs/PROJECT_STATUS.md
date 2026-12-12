@@ -817,4 +817,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 ## Validación de eventos de prensa — 2026-12-12
 - GitHub Actions #1086 (`Engine tests`) terminó en `success`: `node --test` ejecutó 204 pruebas, con 204 aprobadas y 0 fallidas.
 - Quedaron verificadas la migración de textos antiguos sin temporada inventada, la categoría/tipo y referencias de eventos nuevos, el orden y el límite de 40 noticias, y la persistencia al cambiar de temporada.
-- Las actualizaciones documentales posteriores (#1087 y #1088) están ejecutando CI por separado; confirmar su resultado antes de dar por cerrada la validación final de la rama.
+- Las actualizaciones documentales posteriores (#1087 y #1088) también finalizaron en `success`.
+
+
+## Confirmación final de prensa estructurada — 2026-12-12
+- Las ejecuciones #1091, #1092 y #1093, que incluyen el ajuste de contexto de jornada y las actualizaciones de interfaz/pruebas, terminaron en `success`.
+- La suite `node --test` quedó aprobada en los tres jobs. La última validación funcional del conjunto fue #1086: 204 pruebas aprobadas, 0 fallidas.
+- PR #1 sigue abierto, en borrador y sin fusionar. No se ha realizado todavía una prueba visual en Android.
