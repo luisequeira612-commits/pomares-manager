@@ -2770,3 +2770,19 @@ test("récords históricos: conserva marcas individuales y colectivas al cerrar 
  assert.ok(loaded.newsArchive.some(item=>item.id===individual.id&&item.season===previousSeason));
  assert.ok(loaded.newsArchive.some(item=>item.id===collective.id&&item.season===previousSeason));
 });
+
+
+test("récords históricos: no vuelve a anunciar una marca sin cambios y sí detecta una nueva",()=>{
+ const context={window:{},console,Math};
+ vm.runInNewContext(fs.readFileSync("js/stats.js","utf8"),context);
+ const changed=context.window.PM_STATS.recordChanged;
+ const player={playerId:"p1",season:2027,value:212};
+ assert.equal(changed(player,{...player},"player"),false);
+ assert.equal(changed(player,{...player,value:213},"player"),true);
+ assert.equal(changed(player,{...player,season:2028},"player"),true);
+ assert.equal(changed(player,{...player,playerId:"p2"},"player"),true);
+ const team={teamId:"t1",season:2027,value:188};
+ assert.equal(changed(team,{...team},"team"),false);
+ assert.equal(changed(team,{...team,teamId:"t2"},"team"),true);
+ assert.equal(changed(team,{...team,value:189},"team"),true);
+});
