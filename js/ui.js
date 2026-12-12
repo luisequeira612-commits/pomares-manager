@@ -203,7 +203,7 @@ $("retired-players").addEventListener("click",e=>{const button=e.target.closest(
 $("hall-of-fame").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("season-awards").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("retired-search").addEventListener("input",renderLegends);
-$("news-filter").addEventListener("change",renderPress);$("news-team-filter").addEventListener("change",renderPress);$("news-player-filter").addEventListener("change",renderPress);$("news-search").addEventListener("input",renderPress);
+$("news-filter").addEventListener("change",renderPress);$("news-season-filter").addEventListener("change",renderPress);$("news-team-filter").addEventListener("change",renderPress);$("news-player-filter").addEventListener("change",renderPress);$("news-search").addEventListener("input",renderPress);
 $("profile-close").addEventListener("click",()=>$("player-profile").close());
 $("player-profile").addEventListener("click",e=>{if(e.target===$("player-profile"))$("player-profile").close();});
 $("lineup").addEventListener("change",e=>{const control=e.target.closest(".lineup-choice");if(!control)return;try{PM_ENGINE.setLineupSlot(me(),Number(control.dataset.slot),control.value);state.news.unshift("Alineación actualizada: "+me().players.find(p=>p.id===control.value).name+" ocupa el puesto "+(Number(control.dataset.slot)+1)+".");state.news=state.news.slice(0,40);render();}catch(err){$("game-result").textContent=err.message;render();}});
