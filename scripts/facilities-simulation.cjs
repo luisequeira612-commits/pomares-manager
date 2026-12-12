@@ -1,6 +1,6 @@
 /* Ejecutar: node scripts/facilities-simulation.cjs
    Simulación de desarrollo de 10 temporadas con la misma franquicia y semilla.
-   El % alcanzado se mide en prospectos maduros (30+ años) para evitar sesgo por cohortes recientes. */
+   El % alcanzado se mide en prospectos con tiempo de desarrollo (26+ años) para evitar sesgo por cohortes recientes. */
 const fs=require("node:fs");
 const vm=require("node:vm");
 const context={window:{},console,Math,localStorage:{getItem(){return null;},setItem(){}}};
@@ -17,7 +17,7 @@ function run(level){
  club.finance.academyLevel=level;club.finance.trainingLevel=level;state.economy=club.finance;
  for(let season=0;season<10;season++)engine.newSeason(state);
  const prospects=state.teams.flatMap(t=>t.players||[]).concat(state.freeAgents||[]).filter(p=>p.bornAs==="academy"&&p.academyTeamId===club.id);
- const mature=prospects.filter(p=>p.age>=30),sample=mature.length?mature:prospects;
+ const mature=prospects.filter(p=>p.age>=26),sample=mature.length?mature:prospects;
  const averagePotential=prospects.length?prospects.reduce((n,p)=>n+p.potential,0)/prospects.length:0;
  const attainment=sample.length?sample.reduce((n,p)=>n+(p.potential>0?p.overall/p.potential*100:0),0)/sample.length:0;
  return {level,prospects:prospects.length,averagePotential:Number(averagePotential.toFixed(1)),matureSample:sample.length,potentialReachedPct:Number(attainment.toFixed(1)),starsProduced:prospects.filter(p=>p.overall>=85).length};
