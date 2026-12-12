@@ -2862,8 +2862,8 @@ test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alt
 });
 
 test("Gamecast: un suplente de emergencia ocupa el puesto del bateador lesionado y sale de la banca",()=>{
- const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.away===s.userTeamId);
- const session=e.startGameSession(s,game),offense=s.teams.find(team=>team.id===session.awayId);
+ const e=engine(),s=e.newState(),session=e.startGameSession(s,s.schedule[0][0]);
+ const offense=s.teams.find(team=>team.id===session.awayId);
  const unavailable=[...offense.lineup],replacementId=offense.bench.find(id=>offense.players.find(player=>player.id===id)?.role==="position");
  assert.ok(replacementId);
  for(const playerId of unavailable)e.injurePlayer(offense,playerId,"severe");
