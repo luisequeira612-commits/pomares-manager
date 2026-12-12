@@ -796,3 +796,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 ## Criterio de ingreso al Salón de la Fama de managers
 - Solo managers retirados pueden ingresar al Salón de la Fama; los managers activos y los despedidos que continúan disponibles para dirigir no se consideran retirados.
 - Las pruebas de méritos de campeonato y carrera histórica marcan explícitamente a los candidatos como retirados. Las pruebas de archivo no confunden un despido con un retiro.
+
+
+## Validación CI — 2026-12-12
+- GitHub Actions #1078 (`Engine tests`) terminó con `success`; el job `test` y el paso `node --test` finalizaron correctamente tras corregir la prueba del Salón de la Fama de managers.
+- El resultado valida la suite automatizada en GitHub Actions; no equivale a una prueba visual o funcional en Android.
+- PR #1 permanece abierto, en borrador y sin fusionar. La siguiente tarea de arquitectura de prensa sigue siendo convertir `state.news` de textos libres a eventos estructurados con migración compatible de partidas guardadas.
