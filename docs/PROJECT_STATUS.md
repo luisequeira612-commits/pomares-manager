@@ -824,3 +824,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las ejecuciones #1091, #1092 y #1093, que incluyen el ajuste de contexto de jornada y las actualizaciones de interfaz/pruebas, terminaron en `success`.
 - La suite `node --test` quedó aprobada en los tres jobs. La última validación funcional del conjunto fue #1086: 204 pruebas aprobadas, 0 fallidas.
 - PR #1 sigue abierto, en borrador y sin fusionar. No se ha realizado todavía una prueba visual en Android.
+
+ 
+## Rachas de equipos basadas en resultados — 2026-12-12
+- El motor calcula la racha actual de cada franquicia recorriendo los resultados guardados en orden de jornada y contrastándolos con el calendario oficial de esa partida.
+- Solo cuenta jornadas completas cuyos diez resultados están alineados con los diez partidos programados. Una jornada parcial no altera la racha ni permite deducir un resultado por el orden en que se terminaron los partidos interactivos.
+- La portada de prensa destaca la racha más larga vigente y la racha del equipo del usuario cuando alcanza al menos dos resultados consecutivos. No genera titulares si no hay evidencia suficiente.
+- La función devuelve tipo, longitud, últimos cinco resultados y cantidad de partidos procesados; no depende de textos de noticias ni de estadísticas acumuladas que no conservan el orden de los juegos.
+- Se añadieron pruebas para secuencias victoria-victoria-derrota y para excluir jornadas incompletas.
+- Validación CI pendiente para este cambio. PR #1 continúa abierto, en borrador y sin fusionar; la prueba Android sigue pendiente.
