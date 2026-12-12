@@ -827,18 +827,18 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
  const play=event?.playEvent;if(!play)return null;
  let candidate=null,reason="",chance=0;
  const collision=(play.outEvents||[]).find(item=>item.runnerId&&["caught_stealing","out_at_home"].includes(item.cause));
- if(collision){candidate=offense.players.find(p=>p.id===collision.runnerId);reason="colisión en las bases";chance=.008;}
+ if(collision){candidate=offense.players.find(p=>p.id===collision.runnerId);reason="colisión en las bases";chance=.002;}
  if(!candidate&&play.batterId&&["1B","2B","3B"].includes(play.outcome)){
-  candidate=offense.players.find(p=>p.id===play.batterId);reason="molestia al correr las bases";chance=.0015;
+  candidate=offense.players.find(p=>p.id===play.batterId);reason="molestia al correr las bases";chance=.0005;
  }
  if(!candidate){
   const error=(play.fieldingEvents||[]).find(item=>item.fielderId&&item.cause==="error");
-  if(error){candidate=defense.players.find(p=>p.id===error.fielderId);reason="lesión durante una jugada defensiva";chance=.001;}
+  if(error){candidate=defense.players.find(p=>p.id===error.fielderId);reason="lesión durante una jugada defensiva";chance=.0005;}
  }
  if(!candidate){
   const pitcherId=play.pitcherId||session.pendingAtBat?.pitcherId||session.pitchingState?.[defense.id]?.pitcherId;
   const pitcher=defense.players.find(p=>p.id===pitcherId);
-  if(pitcher&&Number(pitcher.pitchingFatigue)>=85){candidate=pitcher;reason="sobrecarga física del lanzador";chance=.002;}
+  if(pitcher&&Number(pitcher.pitchingFatigue)>=95){candidate=pitcher;reason="sobrecarga física del lanzador";chance=.0005;}
  }
  if(!candidate||!playerAvailable(candidate)||roll>=chance)return null;
  const severity=severityRoll<.86?"minor":severityRoll<.98?"moderate":"severe";
