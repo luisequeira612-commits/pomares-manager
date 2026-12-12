@@ -139,7 +139,7 @@ function render(){
  $("club-name").textContent=m.name;$("record").textContent=m.wins+"–"+m.losses;
  $("pct").textContent=n?(m.wins/n).toFixed(3).replace(/^0/,""):".000";
  $("place").textContent=(PM_ENGINE.standings(state,m.group).findIndex(t=>t.id===m.id)+1)+"º · Grupo "+m.group;
- const manager=m.currentManager,managerCareer=manager?.career||{};$("manager-info").textContent=manager?manager.name+" · "+(managerCareer.wins||0)+"–"+(managerCareer.losses||0)+" · "+(manager.objective?.targetRank||"—")+"º objetivo del grupo": "Sin manager";
+ const manager=m.currentManager,managerCareer=manager?.career||{};$("manager-info").textContent=manager?manager.name+" · "+(managerCareer.wins||0)+"–"+(managerCareer.losses||0)+" · "+(manager.objective?.targetRank||"—")+"º objetivo del grupo · Bullpen "+manager.skills.bullpenManagement+" · Ofensiva "+manager.skills.offensiveStrategy+" · Desarrollo "+manager.skills.playerDevelopment: "Sin manager";
  $("standings").innerHTML=table.map((t,i)=>{const p=t.wins+t.losses;return'<tr><td>'+(i+1)+'</td><td>'+esc(t.name)+' <small>('+t.group+')</small></td><td>'+p+'</td><td>'+t.wins+'</td><td>'+t.losses+'</td><td>'+(p?(t.wins/p).toFixed(3).replace(/^0/,""):".000")+'</td></tr>';}).join("");
  $("news").innerHTML=state.news.map(x=>"<li>"+esc(x)+"</li>").join("");
  $("progress").style.width=(state.round/76*100)+"%";$("progress-label").textContent=state.round+" de 76 partidos · "+Math.floor(state.round/4)+" de 19 series";
