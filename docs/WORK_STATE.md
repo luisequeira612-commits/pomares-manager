@@ -1075,3 +1075,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La sala de prensa muestra, debajo del acontecimiento, los nombres de los equipos y jugadores vinculados mediante los identificadores estructurados del evento. Solo se presentan referencias que siguen resolviendo contra las plantillas, el archivo de retirados y el registro de clubes; no se deducen participantes a partir de texto ambiguo.
 - El cálculo de rachas ahora exige una secuencia continua desde la primera jornada: diez partidos programados, diez resultados válidos y marcadores no empatados. Se detiene ante una jornada ausente, parcial o con resultados inválidos, en lugar de unir resultados separados como si fueran consecutivos.
 - Se añadió una prueba que coloca una jornada ausente y luego una jornada parcial entre resultados; ambas deben cortar la secuencia. Validación GitHub Actions pendiente; no se ha realizado prueba visual en Android.
+
+
+## Filtros de prensa por equipo y jugador — 2026-12-12
+- La sala de prensa incorpora selectores independientes para filtrar por equipo y por jugador, combinables con sección y búsqueda de texto.
+- Las opciones de jugadores se limitan a personas que aparecen referenciadas en los eventos recientes y que se pueden resolver en plantillas actuales o archivo de retirados. Los filtros usan teamIds/playerIds; no dependen de coincidencias aproximadas en el texto.
+- CI detectó que una prueba anterior de rachas generaba empates artificiales en partidos no relacionados. Se corrigió el fixture para producir marcadores válidos en los diez juegos de la jornada; la validación estricta del motor se mantiene.
+- La última ejecución de CI para el commit previo falló en una sola prueba por ese fixture; esta corrección y los filtros se enviaron en commits posteriores. Nueva ejecución pendiente. No se ha probado visualmente en Android.
