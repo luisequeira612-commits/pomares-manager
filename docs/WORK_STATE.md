@@ -871,4 +871,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 - Sustituciones defensivas encadenadas: se añade una prueba que provoca dos lesiones defensivas consecutivas en una misma franquicia y verifica que cada baja recibe un suplente distinto, ambos salen de la banca, los dos lesionados conservan sus lesiones y no se duplican asignaciones en el campo. CI pendiente.
 
-- Agotamiento de banca defensiva: nueva prueba recorre las posiciones titulares y provoca lesiones sucesivas hasta agotar los suplentes. Comprueba que cada reemplazo se usa una sola vez, que no se asignan lanzadores, que los jugadores lesionados siguen indisponibles y que las posiciones sin reserva conservan su asignación provisional sin duplicar jugadores en el campo. CI pendiente.
+- Agotamiento de banca defensiva: prueba recorre las posiciones titulares y provoca lesiones sucesivas hasta agotar los suplentes. Comprueba que cada reemplazo se usa una sola vez, que no se asignan lanzadores, que los jugadores lesionados siguen indisponibles y que las posiciones sin reserva conservan su asignación provisional sin duplicar jugadores en el campo. GitHub Actions #928, #929 y #930 aprobaron; #930 validó el estado completo de esta etapa.
+
+
+- Cierre de la validación de sustituciones por lesiones: GitHub Actions #925–#930 aprobaron. Se cubren dos bajas consecutivas, agotamiento de la banca, uso único de cada suplente, exclusión de lanzadores, conservación provisional de posiciones sin reservas y mantenimiento de jugadores lesionados fuera de disponibilidad. PR #1 continúa abierto como borrador; no fusionado.
