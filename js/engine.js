@@ -1475,10 +1475,10 @@ function advanceAllStarGame(state,options={}){
  save(state);return {...step,eventResult:result,session};
 }
 function simulateAllStarGame(state){
- const event=state.midseasonBreak;if(!event||event.phase!=="all-star")throw new Error("El Juego de Estrellas todavía no está disponible");
- if(event.allStar?.result)throw new Error("El Juego de Estrellas ya se disputó");
+ const event=state.midseasonBreak;if(event?.allStar?.result)throw new Error("El Juego de Estrellas ya se disputó");
+ if(!event||event.phase!=="all-star")throw new Error("El Juego de Estrellas todavía no está disponible");
  startAllStarGame(state);let guard=0;
- while(!event.allStar?.result&&guard++<500)advanceAllStarGame(state,{pitchByPitch:false});
+ while(!event.allStar?.result&&guard++<10000)advanceAllStarGame(state,{pitchByPitch:false});
  if(!event.allStar?.result)throw new Error("La simulación del Juego de Estrellas no pudo completarse");
  return event.allStar.result;
 }
