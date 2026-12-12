@@ -197,11 +197,13 @@ function renderGamecast(){
  const inningCount=Math.max(9,...(s.linescore||[]).map(line=>Number(line.inning)||0));
  const innings=Array.from({length:inningCount},(_,i)=>i+1);
  const cell=(value)=>'<td>'+((value===0||value)?value:"—")+'</td>';
- $("gc-score-head").innerHTML='<tr><th>CLUB</th>'+innings.map(n=>'<th>'+n+'</th>').join("")+'<th>R</th><th>H</th><th>E</th></tr>';
+ $("gc-score-head").innerHTML='<tr><th>CLUB</th>'+innings.map(n=>'<th data-inning="'+n+'" class="'+(n===s.inning?"is-current-inning":"")+'">'+n+'</th>').join("")+'<th>R</th><th>H</th><th>E</th></tr>';
  const gameHits=(clubId)=>Object.entries(s.gameBatting||{}).reduce((sum,[playerId,line])=>{const club=state.teams.find(t=>t.players.some(p=>p.id===playerId));return sum+(club?.id===clubId?Number(line.H)||0:0);},0);
  const fielding=s.gameFielding||{};
  const row=(club,isHome)=>{const lineByInning=new Map((s.linescore||[]).map(item=>[item.inning,item]));const runs=Number(isHome?s.homeRuns:s.awayRuns)||0,hits=gameHits(club.id),errors=Number(fielding[club.id]?.E)||0;return '<tr class="'+(isHome?'gc-home-row':'gc-away-row')+'"><th><span>'+gamecastTeamAbbr(club)+'</span> '+esc(club.name)+'</th>'+innings.map(n=>{const l=lineByInning.get(n);const value=l?(isHome?l.home:l.away):null;return cell(value);}).join("")+'<td class="gc-total">'+runs+'</td><td>'+hits+'</td><td>'+errors+'</td></tr>';};
  $("gc-score-body").innerHTML=row(away,false)+row(home,true);
+ const scoreScroll=$(".gc-score-scroll"),currentInning=$(".gc-linescore thead .is-current-inning");
+ if(scoreScroll&&currentInning&&window.matchMedia("(max-width: 600px)").matches){const target=currentInning.offsetLeft+currentInning.offsetWidth/2-scoreScroll.clientWidth/2;scoreScroll.scrollLeft=Math.max(0,target);}
  const top=s.half==="T",batting=top?away:home,defending=top?home:away,half=s.halfState||{outs:0,bases:[null,null,null]},ps=s.pitchingState?.[defending.id]||{};
  const pitcher=defending.players.find(p=>p.id===ps.pitcherId);
  const pending=s.pendingAtBat;
