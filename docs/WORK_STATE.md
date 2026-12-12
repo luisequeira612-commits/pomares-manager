@@ -951,3 +951,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Pruebas añadidas para los 500 jugadores, separación de estadísticas oficiales y antecedentes de managers; CI pendiente.
 
 - La pantalla de récords incluye una tabla separada de marcas ficticias de circuitos anteriores (top 3 por categoría de bateo/lanzamiento); nunca se incorpora al libro de récords oficiales ni al palmarés.
+
+- Añadida clasificación de reputación histórica para jugadores: leyenda, destacado, veterano, experiencia en otros circuitos o sin trayectoria previa destacada. Se calcula solo con antecedentes externos, por rol y umbrales de temporadas/participación/rendimiento; no afecta OVR, habilidades ni estadísticas oficiales.
+- La ficha individual muestra esa reputación como contexto narrativo, sin conceder premios ni elegibilidad al Salón de la Fama de Pomares Manager.
+- Pruebas específicas cubren los cuatro niveles y el caso sin historial. CI de esta ampliación pendiente.
