@@ -2,8 +2,12 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-function engine(){
-  const context={PM_DATA:null,window:{},localStorage:{getItem(){return null},setItem(){}},console,Math};
+function finishDerby(e,s){const counts={};const original=Math.random;try{Math.random=()=>{const c=e.currentDerbyTurn(s),key=c.player.id,n=counts[key]||0;counts[key]=n+1;return c.match.active===0&&n%2===0?0:.999;};while(s.midseasonBreak?.phase==="derby")e.derbyAction(s,"swing");}finally{Math.random=original;}}
+function finishMidseason(e,s){finishDerby(e,s);let call=0;const original=Math.random;Math.random=()=> (++call%2?0.1:0.9);try{e.simulateAllStarGame(s);}finally{Math.random=original;}}
+function simulateFullSeason(e,s){while(s.round<76){if(s.round===36&&!s.midseasonBreak?.completed)finishMidseason(e,s);const result=e.simulateRound(s);if(!result)throw new Error("La temporada quedó detenida sin evento pendiente");}}
+function simulateFullSeasonWithSeed(e,s,seed=123456789){const original=Math.random;let state=seed>>>0;Math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};try{simulateFullSeason(e,s);}finally{Math.random=original;}}
+function engine(storage={getItem(){return null},setItem(){}}){
+  const context={PM_DATA:null,window:{},localStorage:storage,console,Math};
   vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
   context.PM_DATA=context.window.PM_DATA;
   vm.runInNewContext(fs.readFileSync("js/rosters.js","utf8"),context);
@@ -11,6 +15,606 @@ function engine(){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("managers: cada entrenador recibe atributos propios y persistentes",()=>{
+ const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
+ for(const key of ["bullpenManagement","offensiveStrategy","playerDevelopment"]){
+  assert.ok(manager.skills[key]>=35&&manager.skills[key]<=95);
+ }
+ const original={...manager.skills};
+ const loaded=e.managerCareerHistory(s).find(item=>item.id===manager.id);
+ assert.deepEqual(JSON.parse(JSON.stringify(loaded.skills)),JSON.parse(JSON.stringify(original)));
+});
+test("managers: la gestión del bullpen cambia moderadamente el umbral de relevo",()=>{
+ const e=engine();
+ const elite=e.managerBullpenFatigueThreshold({skills:{bullpenManagement:95}});
+ const weak=e.managerBullpenFatigueThreshold({skills:{bullpenManagement:35}});
+ assert.ok(elite<weak);
+ assert.ok(elite>=64&&weak<=76);
+ assert.equal(e.managerBullpenFatigueThreshold({skills:{bullpenManagement:60}}),70);
+});
+test("managers: la estrategia ofensiva influye sin reemplazar la táctica elegida",()=>{
+ const e=engine(),low=e.strategyProfile("balanced",{skills:{offensiveStrategy:35}}),high=e.strategyProfile("balanced",{skills:{offensiveStrategy:95}});
+ assert.ok(high.stealSuccess>low.stealSuccess);
+ assert.ok(high.doubleAdvance>low.doubleAdvance);
+ assert.equal(low.stealAttempt,high.stealAttempt);
+ assert.ok(e.strategyProfile("aggressive",{skills:{offensiveStrategy:60}}).stealAttempt>high.stealAttempt);
+});
+test("managers: el desarrollo de jugadores recibe una bonificación pequeña según la capacidad",()=>{
+ const e=engine(),low=e.managerDevelopmentBonus({skills:{playerDevelopment:35}}),high=e.managerDevelopmentBonus({skills:{playerDevelopment:95}});
+ assert.equal(low,0);
+ assert.ok(high>low);
+ assert.ok(high-low<.06);
+ assert.equal(e.managerDevelopmentBonus({skills:{playerDevelopment:60}}),0);
+});
+test("managers: las contrataciones de IA priorizan habilidades que necesita cada franquicia",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const position=club.players.filter(p=>p.role==="position");
+ const pitchers=club.players.filter(p=>p.role==="pitcher");
+ club.lineup=position.slice(0,8).map(p=>p.id);
+ club.bench=position.slice(8).map(p=>p.id);
+ club.rotation=pitchers.filter(p=>p.position==="SP").map(p=>p.id);
+ club.bullpen=pitchers.filter(p=>p.position!=="SP").map(p=>p.id);
+ club.lineup.forEach(id=>{const p=club.players.find(x=>x.id===id);p.overall=55;p.potential=60;p.age=24;});
+ club.bench.forEach(id=>{const p=club.players.find(x=>x.id===id);p.overall=75;p.potential=80;p.age=22;});
+ club.rotation.forEach(id=>{const p=club.players.find(x=>x.id===id);p.overall=80;});
+ club.bullpen.forEach(id=>{const p=club.players.find(x=>x.id===id);p.overall=50;});
+ const needs=e.managerNeeds(club);
+ assert.ok(needs.offensive>50);
+ assert.ok(needs.bullpen>50);
+ const hired=e.selectManagerCandidate(club,s.season,2);
+ assert.equal(hired.id,"manager-"+club.id+"-"+s.season+"-2");
+ assert.deepEqual(JSON.parse(JSON.stringify(hired.skills)),JSON.parse(JSON.stringify(e.selectManagerCandidate(club,s.season,2).skills)));
+ assert.ok(Object.values(hired.skills).every(value=>value>=35&&value<=95));
+ assert.ok(e.managerCandidateFit(club,hired)>=e.managerCandidateFit(club,{skills:{bullpenManagement:35,offensiveStrategy:35,playerDevelopment:35}}));
+});
+test("managers: despidos y retiros eligen un reemplazo ajustado al club y conservan el archivo",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],old=club.currentManager;
+ club.wins=5;club.losses=71;old.objective={targetRank:1,competition:"group",season:s.season};
+ s.teams.filter(t=>t.group===club.group&&t.id!==club.id).forEach(t=>{t.wins=60;t.losses=16;});
+ e.evaluateManagerChanges(s,"preseason");
+ assert.notEqual(club.currentManager.id,old.id);
+ assert.equal(s.managerArchive[0].id,old.id);
+ assert.ok(club.currentManager.skills);
+});
+test("managers: los perfiles reflejan la especialidad y el nivel de sus habilidades",()=>{
+ const e=engine();
+ const bullpen=e.managerProfile({skills:{bullpenManagement:94,offensiveStrategy:70,playerDevelopment:55}});
+ assert.equal(bullpen.type,"bullpenManagement");
+ assert.equal(bullpen.label,"Especialista en bullpen");
+ assert.equal(bullpen.level,"Élite");
+ assert.equal(bullpen.rating,94);
+ const offense=e.managerProfile({skills:{bullpenManagement:65,offensiveStrategy:86,playerDevelopment:60}});
+ assert.equal(offense.type,"offensiveStrategy");
+ assert.equal(offense.label,"Estratega ofensivo");
+ assert.equal(offense.level,"Avanzado");
+ const development=e.managerProfile({skills:{bullpenManagement:55,offensiveStrategy:62,playerDevelopment:82}});
+ assert.equal(development.type,"playerDevelopment");
+ assert.equal(development.label,"Formador de talento");
+ const balanced=e.managerProfile({skills:{bullpenManagement:81,offensiveStrategy:84,playerDevelopment:82}});
+ assert.equal(balanced.type,"balanced");
+ assert.equal(balanced.label,"Manager equilibrado");
+ assert.match(balanced.summary,/sin una especialidad dominante/);
+});
+test("managers: los nuevos perfiles quedan asociados al manager y sobreviven al archivo",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],manager=club.currentManager;
+ assert.ok(manager.profile);
+ assert.deepEqual(JSON.parse(JSON.stringify(manager.profile)),JSON.parse(JSON.stringify(e.managerProfile(manager))));
+ club.wins=5;club.losses=71;manager.objective={targetRank:1,competition:"group",season:s.season};
+ s.teams.filter(t=>t.group===club.group&&t.id!==club.id).forEach(t=>{t.wins=60;t.losses=16;});
+ e.evaluateManagerChanges(s,"preseason");
+ const archived=s.managerArchive.find(item=>item.id===manager.id);
+ assert.ok(archived.profile);
+ assert.equal(archived.profile.label,manager.profile.label);
+ assert.ok(club.currentManager.profile);
+});
+test("managers: el Salón de la Fama exige méritos de campeonato o una carrera histórica",()=>{
+ const e=engine(),s=e.newState(),a=s.teams[0].currentManager,b=s.teams[1].currentManager,c=s.teams[2].currentManager;
+ const archiveA={...a,id:"hof-manager-a",status:"retired",career:{games:200,wins:100,losses:100,championships:3}};
+ const archiveB={...b,id:"hof-manager-b",status:"retired",career:{games:700,wins:400,losses:300,championships:0}};
+ const archiveC={...c,id:"hof-manager-c",status:"retired",career:{games:599,wins:350,losses:249,championships:2}};
+ s.managerArchive=[archiveA,archiveB,archiveC];
+ const inducted=e.managerHallOfFame(s);
+ assert.ok(inducted.some(manager=>manager.id===archiveA.id));
+ assert.ok(inducted.some(manager=>manager.id===archiveB.id));
+ assert.ok(!inducted.some(manager=>manager.id===archiveC.id));
+ assert.ok(!inducted.some(manager=>manager.id===a.id));
+ assert.equal(e.managerCareerLeaders(s)[0].id,archiveB.id);
+});
+test("managers: el historial reúne managers activos y archivados sin duplicarlos",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],active=club.currentManager;
+ const archived={...active,id:"manager-legacy-test",name:"Manager histórico",clubId:club.id,clubName:club.name,status:"retired",career:{games:650,wins:360,losses:290,championships:1}};
+ s.managerArchive.push(archived);
+ const history=e.managerCareerHistory(s);
+ assert.equal(history.filter(manager=>manager.id===active.id).length,1);
+ const former=history.find(manager=>manager.id===archived.id);
+ assert.ok(former);
+ assert.equal(former.current,false);
+ assert.equal(former.clubName,club.name);
+ assert.equal(e.managerHallOfFame(s).some(manager=>manager.id===archived.id),true);
+});
+test("managers: despide en pretemporada solo al incumplir claramente el objetivo",()=>{
+ const e=engine(),s=e.newState(),group=s.teams.filter(t=>t.group==="A"),target=group[0],safe=group[9];
+ target.currentManager.objective={targetRank:1,competition:"group",season:s.season};
+ safe.currentManager.objective={targetRank:10,competition:"group",season:s.season};
+ group.forEach((club,index)=>{club.wins=index===0?10:60-index;club.losses=76-club.wins;});
+ const oldId=target.currentManager.id;
+ const changes=e.evaluateManagerChanges(s,"preseason");
+ assert.ok(changes.some(change=>change.clubId===target.id));
+ assert.ok(!changes.some(change=>change.clubId===safe.id));
+ assert.notEqual(target.currentManager.id,oldId);
+ assert.equal(s.managerArchive.length,1);
+ assert.equal(s.managerArchive[0].id,oldId);
+ assert.equal(s.managerArchive[0].status,"dismissed");
+ assert.equal(target.managerChangeSeason,s.season);
+ assert.equal(e.evaluateManagerChanges(s,"preseason").length,0);
+});
+test("managers: despido durante la temporada requiere un récord verdaderamente desastroso",()=>{
+ const e=engine(),s=e.newState(),group=s.teams.filter(t=>t.group==="B"),target=group[0];
+ s.round=48;
+ group.forEach((club,index)=>{club.wins=index===0?10:35-index;club.losses=48-club.wins;});
+ const before=target.currentManager.id;
+ const changes=e.evaluateManagerChanges(s,"midseason");
+ assert.ok(changes.some(change=>change.clubId===target.id));
+ assert.notEqual(target.currentManager.id,before);
+ assert.equal(s.managerArchive[0].departureReason,"rendimiento desastroso durante la temporada");
+ assert.equal(e.evaluateManagerChanges(s,"midseason").length,0);
+});
+test("managers: el retiro ocurre al alcanzar la edad individual y conserva su historial",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],old=club.currentManager;
+ s.round=76;old.age=old.retirementAge-1;old.career.games=120;old.career.wins=70;old.career.losses=50;
+ const oldId=old.id,retirementAge=old.retirementAge;
+ e.newSeason(s);
+ assert.notEqual(club.currentManager.id,oldId);
+ assert.equal(club.currentManager.appointedSeason,s.season);
+ assert.equal(club.currentManager.age<retirementAge,true);
+ const archived=s.managerArchive.find(manager=>manager.id===oldId);
+ assert.ok(archived);
+ assert.equal(archived.status,"retired");
+ assert.equal(archived.departureReason,"retiro por edad");
+ assert.equal(archived.career.games,120);
+ assert.equal(club.currentManager.objective.season,s.season);
+});
+test("managers: un récord razonable no provoca despidos a mitad de temporada",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ s.round=55;club.wins=25;club.losses=30;
+ assert.equal(e.evaluateManagerChanges(s,"midseason").length,0);
+ assert.equal(s.managerArchive.length,0);
+});
+test("managers: cada franquicia inicia con una identidad persistente y estadísticas en cero",()=>{
+ const e=engine(),s=e.newState();
+ assert.equal(s.teams.length,20);
+ assert.equal(new Set(s.teams.map(t=>t.currentManager.id)).size,20);
+ assert.equal(s.managerArchive.length,0);
+ for(const club of s.teams){
+  const manager=club.currentManager;
+  assert.ok(manager.id);
+  assert.ok(manager.name);
+  assert.ok(manager.age>=18);
+  assert.ok(manager.retirementAge>=65&&manager.retirementAge<=70);
+  assert.equal(manager.career.games,0);assert.equal(manager.career.wins,0);assert.equal(manager.career.losses,0);assert.equal(manager.career.championships,0);assert.equal(manager.career.seasonsManaged.length,0);assert.equal(manager.career.championshipSeasons.length,0);
+  assert.equal(manager.status,"active");
+ }
+});
+test("managers: las partidas guardadas antiguas reciben managers sin perder datos",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),original=e.newState();
+ original.teams[0].wins=17;
+ original.teams[0].currentManager=undefined;
+ original.managerArchive=undefined;
+ e.save(original);
+ const loaded=e.load();
+ assert.ok(loaded);
+ assert.equal(loaded.teams[0].wins,17);
+ assert.ok(loaded.teams.every(t=>t.currentManager&&t.currentManager.id));
+ assert.equal(new Set(loaded.teams.map(t=>t.currentManager.id)).size,20);
+ assert.deepEqual(JSON.parse(JSON.stringify(loaded.managerArchive)),[]);
+});
+test("managers: guarda y recupera carreras activas y archivadas",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),club=s.teams[0];
+ club.currentManager.career={games:720,wins:410,losses:310,championships:2};
+ const archived={...club.currentManager,id:"manager-archive-roundtrip",name:"Manager archivado",status:"retired",clubId:club.id,clubName:club.name,career:{games:650,wins:360,losses:290,championships:3}};
+ s.managerArchive.push(archived);
+ e.save(s);
+ const loaded=e.load(),restored=loaded.teams[0].currentManager,former=loaded.managerArchive.find(manager=>manager.id===archived.id);
+ assert.equal(restored.career.games,720);
+ assert.equal(restored.career.wins,410);
+ assert.ok(former);
+ assert.equal(former.career.championships,3);
+ assert.equal(former.clubName,club.name);
+ assert.ok(e.managerHallOfFame(loaded).some(manager=>manager.id===archived.id));
+});
+test("managers: registra victorias y derrotas de temporada regular y excluye exhibiciones",()=>{
+ const e=engine(),s=e.newState(),home=s.teams[0],away=s.teams[1];
+ const beforeHome={...home.currentManager.career},beforeAway={...away.currentManager.career};
+ const result=e.play(s,{home:home.id,away:away.id});
+ const winner=result.winner===home.name?home:away,loser=winner===home?away:home;
+ assert.equal(home.currentManager.career.games,beforeHome.games+1);
+ assert.equal(away.currentManager.career.games,beforeAway.games+1);
+ assert.equal(winner.currentManager.career.wins,1);
+ assert.equal(loser.currentManager.career.losses,1);
+ const totals=s.teams.reduce((n,t)=>n+t.currentManager.career.games,0);
+ s.trackStats=false;
+ e.play(s,{home:home.id,away:away.id});
+ assert.equal(s.teams.reduce((n,t)=>n+t.currentManager.career.games,0),totals);
+});
+test("managers: los partidos de playoffs cuentan en la trayectoria del manager",()=>{
+ const e=engine(),s=e.newState();s.round=76;
+ for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});
+ e.startPlayoffs(s);
+ const q=s.postseason.series[0],home=s.teams.find(t=>t.id===q.highSeed),away=s.teams.find(t=>t.id===q.lowSeed);
+ const before=home.currentManager.career.games+away.currentManager.career.games;
+ e.simulatePostseasonGame(s,q.id);
+ assert.equal(home.currentManager.career.games+away.currentManager.career.games,before+2);
+ assert.equal(home.currentManager.career.games,1);
+ assert.equal(away.currentManager.career.games,1);
+});
+test("lesiones: selección automática evita abridores y relevistas lesionados",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const starter=club.players.find(p=>p.role==="pitcher"&&p.position==="SP");
+ const reliever=club.players.find(p=>p.role==="pitcher"&&p.position==="RP");
+ e.injurePlayer(club,starter.id,"moderate");
+ const ps={[club.id]:{pitcherId:starter.id,pitches:0,used:[],pitchesByPitcher:{}}};
+ const chosen=e.selectPitcher(club,1,0,ps);
+ assert.ok(chosen);assert.notEqual(chosen.id,starter.id);
+ e.injurePlayer(club,reliever.id,"minor");
+ const chosenAgain=e.selectPitcher(club,7,0,ps);
+ assert.notEqual(chosenAgain.id,starter.id);assert.notEqual(chosenAgain.id,reliever.id);
+});
+test("lesiones: el turno al bate salta a un jugador sano",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const first=club.players.find(p=>p.id===club.lineup[0]);
+ e.injurePlayer(club,first.id,"minor");
+ const game=e.startGameSession(s,s.schedule[0][0]);
+ e.advanceGameSession(s,{pitchByPitch:true});
+ assert.notEqual(game.pendingAtBat?.batterId,first.id);
+});
+test("lesiones: una colisión puede generar lesión y noticia sin alterar atributos ni estadísticas",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
+ const before={overall:runner.overall,stats:JSON.stringify(offense.playerStats[runner.id])};
+ const session={pitchingState:{},lastInjuryEvent:null};
+ const event={playEvent:{batterId:runner.id,outcome:"CS",outEvents:[{runnerId:runner.id,cause:"caught_stealing"}]}};
+ const injury=e.maybeInjureDuringPlay(s,session,offense,defense,event,0,.2);
+ assert.ok(injury);assert.equal(injury.severity,"minor");
+ assert.equal(runner.injury.gamesRemaining,2);
+ assert.equal(runner.overall,before.overall);
+ assert.equal(JSON.stringify(offense.playerStats[runner.id]),before.stats);
+ assert.equal(session.lastInjuryEvent.playerId,runner.id);
+ assert.ok(s.news.some(item=>item.message.includes(runner.name)&&item.message.includes("lesión")));
+});
+test("lesiones: un corredor lesionado es sustituido automáticamente en las bases",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.id===offense.lineup[0]);
+  const session={pitchingState:{}};
+ const event={playEvent:{batterId:runner.id,outcome:"1B",outEvents:[]},bases:[runner,null,null]};
+ const injury=e.maybeInjureDuringPlay(s,session,offense,defense,event,0,.2);
+ assert.ok(injury);assert.ok(injury.replacementPlayerId);
+ assert.notEqual(event.bases[0].id,runner.id);
+ assert.equal(event.bases[0].id,injury.replacementPlayerId);
+ assert.ok(!offense.bench.includes(event.bases[0].id));
+});
+test("lesiones: un defensor lesionado es sustituido por el mejor suplente compatible",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const candidates=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id,player:defense.players.find(p=>p.id===id)}));
+ const selected=candidates.find(({position})=>defense.bench.some(id=>{const p=defense.players.find(x=>x.id===id);return p&&p.role==="position"&&(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position)&&e.playerAvailable(p);}));
+ assert.ok(selected,"Debe existir un suplente compatible para el puesto elegido");
+ const slot=defense.lineup.indexOf(selected.id),session={pitchingState:{}};
+ const before={overall:selected.player.overall,stats:JSON.stringify(defense.playerStats[selected.id]),roster: defense.players.some(p=>p.id===selected.id)};
+ const event={playEvent:{fieldingEvents:[{fielderId:selected.id,cause:"error"}]}};
+ const injury=e.maybeInjureDuringPlay(s,session,offense,defense,event,0,.2);
+ assert.ok(injury);assert.equal(injury.playerId,selected.id);
+ assert.equal(defense.fielding[selected.position],injury.replacementPlayerId);
+ assert.equal(defense.lineup[slot],injury.replacementPlayerId);
+ assert.ok(!defense.bench.includes(injury.replacementPlayerId));
+ assert.match(s.news[0].message,/Fue sustituido por/);assert.equal(s.news[0].category,"injuries");assert.equal(s.news[0].round,1);
+ assert.ok(defense.removedPlayers.includes(selected.id));
+ assert.equal(selected.player.overall,before.overall);
+ assert.equal(JSON.stringify(defense.playerStats[selected.id]),before.stats);
+ assert.equal(defense.players.some(p=>p.id===selected.id),before.roster);
+});
+
+
+test("lesiones: usa un suplente de emergencia si no hay reserva de la posición exacta",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const selected=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id})).find(({position})=>{const compatible=p=>p&&p.role==="position"&&e.playerAvailable(p)&&(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position);return !defense.bench.some(id=>compatible(defense.players.find(x=>x.id===id)))&&defense.bench.some(id=>{const p=defense.players.find(x=>x.id===id);return p&&p.role==="position"&&e.playerAvailable(p);});});
+ assert.ok(selected,"Debe existir una posición con reserva solo de emergencia");
+ const injured=defense.players.find(p=>p.id===selected.id);
+ const event={playEvent:{fieldingEvents:[{fielderId:injured.id,cause:"error"}]}};
+ const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,0,.2);
+ assert.ok(injury);
+ assert.equal(injury.emergencyReplacement,true);
+ assert.match(s.news[0].message,/cubierto de emergencia por/);
+ assert.notEqual(defense.fielding[selected.position],injured.id);
+ assert.equal(defense.lineup[defense.lineup.indexOf(injury.replacementPlayerId)],injury.replacementPlayerId);
+ assert.ok(!defense.bench.includes(injury.replacementPlayerId));
+});
+test("lesiones: conserva la posición defensiva si no existe suplente compatible",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const selected=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id})).find(({position})=>defense.players.find(p=>p.id===defense.fielding[position])?.role==="position");
+ assert.ok(selected);
+ const injured=defense.players.find(p=>p.id===selected.id);
+ defense.bench=[];
+ const event={playEvent:{fieldingEvents:[{fielderId:injured.id,cause:"error"}]}};
+ const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,0,.2);
+ assert.ok(injury);
+ assert.equal(injury.replacementUnavailable,true);
+ assert.equal(defense.fielding[selected.position],injured.id);
+ assert.ok(e.playerAvailable(injured)===false);
+ assert.ok(!defense.removedPlayers?.includes(injured.id));
+ assert.match(s.news[0].message,/puesto queda asignado provisionalmente/);
+});
+
+test("lesiones: nunca usa lanzadores como sustitutos defensivos de emergencia",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const selected=Object.entries(defense.fielding||{}).find(([,id])=>defense.players.find(p=>p.id===id)?.role==="position");
+ assert.ok(selected);
+ const [position,id]=selected,injured=defense.players.find(p=>p.id===id);
+ defense.bench=defense.players.filter(p=>p.role==="pitcher").map(p=>p.id);
+ const event={playEvent:{fieldingEvents:[{fielderId:id,cause:"error"}]}};
+ const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,0,.2);
+ assert.ok(injury);
+ assert.equal(injury.replacementUnavailable,true);
+ assert.equal(defense.fielding[position],id);
+ assert.ok(defense.bench.every(pid=>defense.players.find(p=>p.id===pid)?.role==="pitcher"));
+ assert.ok(Object.values(defense.fielding).every(pid=>!defense.players.find(p=>p.id===pid&&p.role==="pitcher")));
+});
+
+test("lesiones: dos bajas defensivas consecutivas reciben suplentes distintos",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],session={pitchingState:{}};
+ const initial=Object.entries(defense.fielding||{}).filter(([,id])=>defense.players.find(p=>p.id===id)?.role==="position");
+ assert.ok(initial.length>=2,"Se necesitan al menos dos posiciones defensivas");
+ const first=initial[0],second=initial[1];
+ const firstInjury=e.maybeInjureDuringPlay(s,session,offense,defense,{playEvent:{fieldingEvents:[{fielderId:first[1],cause:"error"}]}},0,.2);
+ assert.ok(firstInjury?.replacementPlayerId);
+ const secondInjury=e.maybeInjureDuringPlay(s,session,offense,defense,{playEvent:{fieldingEvents:[{fielderId:second[1],cause:"error"}]}},0,.2);
+ assert.ok(secondInjury?.replacementPlayerId);
+ assert.notEqual(firstInjury.replacementPlayerId,secondInjury.replacementPlayerId);
+ assert.notEqual(defense.fielding[first[0]],first[1]);
+ assert.notEqual(defense.fielding[second[0]],second[1]);
+ assert.ok(!defense.bench.includes(firstInjury.replacementPlayerId));
+ assert.ok(!defense.bench.includes(secondInjury.replacementPlayerId));
+ assert.equal(defense.players.find(p=>p.id===first[1]).injury.gamesRemaining,2);
+ assert.equal(defense.players.find(p=>p.id===second[1]).injury.gamesRemaining,2);
+ assert.equal(new Set(Object.values(defense.fielding)).size,Object.values(defense.fielding).length);
+});
+
+test("lesiones: al agotarse la banca mantiene las posiciones sin reutilizar sustitutos",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],session={pitchingState:{}};
+ const original=Object.entries(defense.fielding||{}).filter(([,id])=>defense.players.find(p=>p.id===id)?.role==="position");
+ const replacements=new Set(),injuredIds=[];
+ assert.ok(original.length>0);
+ for(const [position,id] of original){
+  const injury=e.maybeInjureDuringPlay(s,session,offense,defense,{playEvent:{fieldingEvents:[{fielderId:id,cause:"error"}]}},0,.2);
+  assert.ok(injury,"Cada lesión defensiva debe quedar registrada");
+  injuredIds.push(id);
+  if(injury.replacementPlayerId){
+   assert.ok(!replacements.has(injury.replacementPlayerId),"Un sustituto no puede cubrir dos bajas");
+   replacements.add(injury.replacementPlayerId);
+   assert.equal(defense.fielding[position],injury.replacementPlayerId);
+   assert.ok(!defense.bench.includes(injury.replacementPlayerId));
+  }else{
+   assert.equal(injury.replacementUnavailable,true);
+   assert.equal(defense.fielding[position],id);
+  }
+ }
+ assert.equal(new Set(Object.values(defense.fielding)).size,Object.values(defense.fielding).length);
+ for(const id of injuredIds)assert.equal(e.playerAvailable(defense.players.find(p=>p.id===id)),false);
+ assert.ok([...replacements].every(id=>defense.players.find(p=>p.id===id)?.role==="position"));
+});
+test("lesiones: un lanzador lesionado durante un turno es reemplazado sin atribuirle nuevos lanzamientos",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[s.round][0];
+ e.startGameSession(s,game);
+ const session=s.gameSession,defense=s.teams.find(t=>t.id===session.homeId),ps=session.pitchingState[defense.id];
+ const injured=defense.players.find(p=>p.id===ps.pitcherId),oldPitcherId=injured.id;
+ e.injurePlayer(defense,oldPitcherId,"moderate","game");
+ session.half="T";
+ session.pendingAtBat={batterId:s.teams.find(t=>t.id===session.awayId).lineup[0],pitcherId:oldPitcherId,outcome:"BB",pitches:["BALL","BALL","BALL"],pitchIndex:0,balls:1,strikes:1,pitchCount:1};
+ e.advanceGameSession(s,{pitchByPitch:true});
+ assert.notEqual(session.pendingAtBat?.pitcherId,oldPitcherId);
+ assert.ok(e.playerAvailable(defense.players.find(p=>p.id===session.pendingAtBat?.pitcherId)));
+ assert.equal(ps.pitchesByPitcher[oldPitcherId]||0,0);
+ assert.equal(ps.pitchesByPitcher[session.pendingAtBat.pitcherId],1);
+ assert.equal(session.pendingAtBat.balls+session.pendingAtBat.strikes,3);
+ assert.equal(session.lastPitchEvent.pitcherId,session.pendingAtBat.pitcherId);
+});
+test("lesiones: la lesión y el turno pendiente sobreviven guardar y reanudar",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),game=s.schedule[s.round][0];
+ e.startGameSession(s,game);
+ const session=s.gameSession,defense=s.teams.find(t=>t.id===session.homeId),ps=session.pitchingState[defense.id];
+ const pitcher=defense.players.find(p=>p.id===ps.pitcherId);
+ e.injurePlayer(defense,pitcher.id,"moderate","game");
+ session.half="T";
+ session.pendingAtBat={batterId:s.teams.find(t=>t.id===session.awayId).lineup[0],pitcherId:pitcher.id,outcome:"BB",pitches:["BALL","BALL","BALL"],pitchIndex:0,balls:1,strikes:1,pitchCount:1};
+ e.save(s);
+ const loaded=e.load(),resumed=loaded.gameSession,loadedDefense=loaded.teams.find(t=>t.id===defense.id);
+ assert.ok(loadedDefense.players.find(p=>p.id===pitcher.id).injury);
+ assert.equal(resumed,loaded.roundSessions.find(item=>item.homeId===game.home&&item.awayId===game.away));
+ assert.equal(resumed.pendingAtBat.pitcherId,pitcher.id);
+ e.advanceGameSession(loaded,{pitchByPitch:true});
+ assert.notEqual(resumed.pendingAtBat?.pitcherId,pitcher.id);
+ assert.equal(resumed.lastPitchEvent.pitcherId,resumed.pendingAtBat.pitcherId);
+ assert.equal(resumed.pendingAtBat.balls+resumed.pendingAtBat.strikes,3);
+});
+test("lesiones: una baja en uno de los diez partidos no afecta las otras sesiones",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),userGame=s.schedule[0].find(g=>g.home===s.userTeamId||g.away===s.userTeamId);
+ e.startGameSession(s,userGame);
+ const target=s.roundSessions.find(item=>item.homeId!==userGame.home||item.awayId!==userGame.away);
+ assert.ok(target);
+ const defense=s.teams.find(t=>t.id===target.homeId),ps=target.pitchingState[defense.id];
+ const injuredId=ps.pitcherId;
+ e.injurePlayer(defense,injuredId,"moderate","game");
+ target.half="T";
+ target.pendingAtBat={batterId:s.teams.find(t=>t.id===target.awayId).lineup[0],pitcherId:injuredId,outcome:"BB",pitches:["BALL","BALL","BALL"],pitchIndex:0,balls:1,strikes:1,pitchCount:1};
+ e.save(s);
+ const loaded=e.load(),loadedTarget=loaded.roundSessions.find(item=>item.homeId===target.homeId&&item.awayId===target.awayId);
+ assert.equal(loaded.roundSessions.length,10);
+ assert.notEqual(loaded.gameSession.homeId,loadedTarget.homeId);
+ assert.ok(loaded.teams.find(t=>t.id===defense.id).players.find(p=>p.id===injuredId).injury);
+ e.advanceGameSession(loaded,{pitchByPitch:true});
+ assert.notEqual(loadedTarget.pendingAtBat?.pitcherId,injuredId);
+ assert.equal(loadedTarget.lastPitchEvent.pitcherId,loadedTarget.pendingAtBat.pitcherId);
+ assert.equal(loaded.roundSessions.length,10);
+ assert.equal(new Set(loaded.roundSessions.map(item=>item.homeId+"-"+item.awayId)).size,10);
+ assert.ok(loaded.roundSessions.every(item=>item.result||item.playSequence>0));
+});
+
+test("lesiones: respeta los umbrales reducidos y la fatiga extrema del lanzador",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const runner=offense.players.find(p=>p.role==="position");
+ const session={pitchingState:{}};
+ const collision={playEvent:{batterId:runner.id,outcome:"CS",outEvents:[{runnerId:runner.id,cause:"caught_stealing"}]}};
+ assert.equal(e.maybeInjureDuringPlay(s,session,offense,defense,collision,.002),null);
+ assert.equal(runner.injury,undefined);
+ assert.ok(e.maybeInjureDuringPlay(s,session,offense,defense,collision,.001));
+ const pitcher=defense.players.find(p=>p.role==="pitcher");
+ const fatigueSession={pitchingState:{[defense.id]:{pitcherId:pitcher.id}}};
+ pitcher.pitchingFatigue=94.99;
+ const ordinaryPlay={playEvent:{batterId:runner.id,outcome:"OUT",pitcherId:pitcher.id}};
+ assert.equal(e.maybeInjureDuringPlay(s,fatigueSession,offense,defense,ordinaryPlay,0),null);
+ assert.equal(pitcher.injury,undefined);
+ pitcher.pitchingFatigue=95;
+ assert.ok(e.maybeInjureDuringPlay(s,fatigueSession,offense,defense,ordinaryPlay,0));
+});
+
+
+test("lesiones: la gravedad conserva la distribución de 86% leve, 12% moderada y 2% grave",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const runners=offense.players.filter(p=>p.role==="position").slice(0,3);
+ const rolls=[.859999,.86,.98],expected=["minor","moderate","severe"];
+ runners.forEach((runner,index)=>{
+  const event={playEvent:{batterId:runner.id,outcome:"CS",outEvents:[{runnerId:runner.id,cause:"caught_stealing"}]}};
+  const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,.001,rolls[index]);
+  assert.equal(injury.severity,expected[index]);
+  assert.equal(injury.gamesRemaining,[2,6,14][index]);
+ });
+});
+test("lesiones: la recuperación avanza una sola fecha aunque se preparen los diez partidos",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),club=s.teams[0],player=club.players.find(p=>p.role==="position");
+ e.injurePlayer(club,player.id,"moderate");
+ assert.equal(player.injury.gamesRemaining,6);
+ assert.equal(e.prepareRound(s),true);
+ assert.equal(player.injury.gamesRemaining,5);
+ for(let i=0;i<10;i++)assert.equal(e.prepareRound(s),false);
+ assert.equal(player.injury.gamesRemaining,5);
+ e.save(s);
+ const loaded=e.load(),loadedPlayer=loaded.teams.find(t=>t.id===club.id).players.find(p=>p.id===player.id);
+ assert.equal(loadedPlayer.injury.gamesRemaining,5);
+ assert.equal(e.prepareRound(loaded),false);
+ assert.equal(loadedPlayer.injury.gamesRemaining,5);
+ loaded.roundPrepared=false;
+ assert.equal(e.prepareRound(loaded),true);
+ assert.equal(loadedPlayer.injury.gamesRemaining,4);
+});
+test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
+ const session={pitchingState:{}};
+ const result=e.maybeInjureDuringPlay(s,session,offense,defense,{playEvent:{batterId:runner.id,outcome:"BB"}},0);
+ assert.equal(result,null);assert.equal(runner.injury,undefined);
+});
+test("lesiones: el motor omite bateadores y lanzadores lesionados",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const starter=club.players.find(p=>p.role==="pitcher"&&p.position==="SP");
+ const batter=club.players.find(p=>p.role==="position"&&club.lineup.includes(p.id));
+ const nextBatterId=club.lineup[(club.lineup.indexOf(batter.id)+1)%club.lineup.length];
+ e.injurePlayer(club,starter.id,"moderate");
+ e.injurePlayer(club,batter.id,"minor");
+ assert.notEqual(e.selectPitcher(club,1,0,{[club.id]:{pitcherId:starter.id,pitches:0,used:[],pitchesByPitcher:{}}})?.id,starter.id);
+ const selected=e.play(s,{home:club.id,away:s.teams[1].id});
+ assert.ok(selected);
+ assert.equal(club.playerStats[batter.id]?.PA||0,0);
+ assert.ok((club.playerStats[nextBatterId]?.PA||0)>0);
+});
+test("lesiones: impide alinear o seleccionar manualmente a un jugador lesionado",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players.find(p=>p.role==="position");
+ e.injurePlayer(club,player.id,"minor");
+ assert.throws(()=>e.setLineupSlot(club,0,player.id),/lesionado/);
+ const pitcher=club.players.find(p=>p.role==="pitcher"&&p.position==="SP");
+ e.injurePlayer(club,pitcher.id,"minor");
+ assert.throws(()=>e.setStartingPitcher(club,pitcher.id),/lesionado/);
+});
+test("lesiones: gravedad, duración y recuperación se conservan por jugador",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players.find(p=>p.role==="position");
+ const originalOverall=player.overall,originalStats=club.playerStats[player.id];
+ const injury=e.injurePlayer(club,player.id,"moderate","golpe durante el juego");
+ assert.equal(injury.gamesRemaining,6);
+ assert.equal(injury.severity,"moderate");
+ assert.equal(e.playerAvailable(player),false);
+ assert.equal(player.overall,originalOverall);
+ assert.equal(club.playerStats[player.id],originalStats);
+ assert.equal(e.injurePlayer(club,player.id,"minor").gamesRemaining,6);
+ for(let i=0;i<5;i++)e.recoverPlayerInjuries([club]);
+ assert.equal(player.injury.gamesRemaining,1);
+ assert.equal(e.playerAvailable(player),false);
+ assert.equal(e.recoverPlayerInjuries([club]),1);
+ assert.equal(player.injury,undefined);
+ assert.equal(e.playerAvailable(player),true);
+});
+
+test("lesiones: las bajas leves, moderadas y graves respetan sus fechas sin borrar jugadores del roster",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const players=club.players.filter(p=>p.role==="position").slice(0,3);
+ assert.equal(players.length,3);
+ const cases=[["minor",2],["moderate",6],["severe",14]];
+ cases.forEach(([severity,games],index)=>{
+  const player=players[index],overall=player.overall,stats=club.playerStats[player.id];
+  assert.equal(e.injurePlayer(club,player.id,severity).gamesRemaining,games);
+  for(let round=1;round<=games;round++){
+   assert.equal(e.prepareRound(s),true);
+   for(let game=0;game<10;game++)assert.equal(e.prepareRound(s),false);
+   assert.ok(club.players.includes(player));
+   assert.equal(player.overall,overall);
+   assert.equal(club.playerStats[player.id],stats);
+   if(round<games)assert.equal(e.playerAvailable(player),false);
+   else assert.equal(e.playerAvailable(player),true);
+   s.roundPrepared=false;
+  }
+  assert.equal(player.injury,undefined);
+ });
+});
+test("lesiones: rechaza jugadores inexistentes y gravedades desconocidas",()=>{
+ const e=engine(),club=e.newState().teams[0];
+ assert.throws(()=>e.injurePlayer(club,"missing","minor"),/no válida/);
+ assert.throws(()=>e.injurePlayer(club,club.players[0].id,"extreme"),/no válida/);
+});
+test("fatiga de lanzadores: la carga de pitcheos se acumula por jugador y se limita a 100",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],starter=club.players.find(p=>p.id===club.rotation[0]),reliever=club.players.find(p=>p.id===club.bullpen[0]);
+ e.applyPitchingWorkload([club],{[club.id]:{pitchesByPitcher:{[starter.id]:100,[reliever.id]:30}}});
+ assert.equal(starter.pitchingFatigue,42);
+ assert.equal(reliever.pitchingFatigue,12.6);
+ e.applyPitchingWorkload([club],{[club.id]:{pitchesByPitcher:{[starter.id]:1000}}});
+ assert.equal(starter.pitchingFatigue,100);
+});
+
+test("fatiga de lanzadores: recupera 8 puntos una sola vez por fecha y conserva valores antiguos",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],pitcher=club.players.find(p=>p.role==="pitcher");
+ pitcher.pitchingFatigue=50;
+ assert.equal(e.prepareRound(s),true);
+ assert.equal(pitcher.pitchingFatigue,42);
+ assert.equal(e.prepareRound(s),false);
+ assert.equal(pitcher.pitchingFatigue,42);
+ s.roundPrepared=false;
+ assert.equal(e.prepareRound(s),true);
+ assert.equal(pitcher.pitchingFatigue,34);
+});
+
+test("estrategias: cada equipo inicia equilibrado y los tres perfiles cambian decisiones reales",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ assert.equal(club.strategy,"balanced");
+ assert.deepEqual(JSON.parse(JSON.stringify(e.strategyProfile("aggressive"))),{stealAttempt:.07,stealSuccess:.02,doubleAdvance:.68,buntChance:.04});
+ assert.deepEqual(JSON.parse(JSON.stringify(e.strategyProfile("balanced"))),{stealAttempt:.035,stealSuccess:0,doubleAdvance:.55,buntChance:.12});
+ assert.deepEqual(JSON.parse(JSON.stringify(e.strategyProfile("conservative"))),{stealAttempt:.012,stealSuccess:-.015,doubleAdvance:.4,buntChance:.2});
+ assert.equal(e.setTeamStrategy(club,"aggressive"),"aggressive");
+ assert.equal(club.strategy,"aggressive");
+ assert.throws(()=>e.setTeamStrategy(club,"ultra"),/Estrategia inválida/);
+});
+
 test("define 20 franquicias y dos grupos de diez",()=>{
   const s=engine().newState();
   assert.equal(s.teams.length,20);
@@ -49,13 +653,17 @@ test("cada serie alterna localía y visitante dos juegos por equipo",()=>{
 });
 test("simula 76 partidos por club y equilibra victorias y derrotas",()=>{
   const e=engine(),s=e.newState();
-  for(let i=0;i<76;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
+  for(let i=0;i<36;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
+  assert.ok(s.midseasonBreak&&!s.midseasonBreak.completed);finishMidseason(e,s);
+  for(let i=36;i<76;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
   assert.equal(e.simulateRound(s),null);
   for(const club of s.teams)assert.equal(club.wins+club.losses,76);
   assert.equal(s.teams.reduce((n,t)=>n+t.wins,0),760);assert.equal(s.teams.reduce((n,t)=>n+t.losses,0),760);
+  const fieldingErrors=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].E||0),0),0);
+  assert.ok(fieldingErrors>0,"la temporada debe registrar errores defensivos");
 });
 test("el marcador coincide con las carreras y la clasificación conserva balance",()=>{
-  const e=engine(),s=e.newState();for(let i=0;i<76;i++)e.simulateRound(s);
+  const e=engine(),s=e.newState();simulateFullSeason(e,s);
   for(const game of Object.values(s.played).flat()){
     assert.equal(game.linescore.reduce((n,r)=>n+r.away,0),game.awayRuns);
     assert.equal(game.linescore.reduce((n,r)=>n+r.home,0),game.homeRuns);
@@ -64,6 +672,30 @@ test("el marcador coincide con las carreras y la clasificación conserva balance
   assert.equal(e.standings(s).length,20);assert.equal(e.standings(s,"A").length,10);assert.equal(e.standings(s,"B").length,10);
 });
 
+test("el palmarés empieza vacío y archiva campeón, subcampeón y marcador final una sola vez",()=>{
+ const e=engine(),s=e.newState();
+ assert.deepEqual(Array.from(s.championsHistory),[]);
+ s.round=76;
+ for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});
+ e.startPlayoffs(s);
+ for(const q of [...s.postseason.series])e.simulatePostseasonSeries(s,q.id);
+ e.advancePostseason(s);
+ for(const q of [...s.postseason.series])e.simulatePostseasonSeries(s,q.id);
+ e.advancePostseason(s);
+ e.simulatePostseasonSeries(s,"final");
+ e.advancePostseason(s);
+ const record=s.championsHistory[0],final=s.postseason.series[0];
+ assert.equal(s.championsHistory.length,1);
+ assert.equal(record.championId,final.winner);
+ const championClub=s.teams.find(t=>t.id===final.winner);assert.equal(championClub.currentManager.career.championships,1);
+ assert.ok(record.championName);assert.ok(record.runnerUpName);
+ assert.equal(record.championWins,4);assert.ok(record.runnerUpWins>=0&&record.runnerUpWins<=3);
+ assert.equal(e.advancePostseason(s),false);
+ assert.equal(s.championsHistory.length,1);
+ e.newSeason(s);
+ assert.equal(s.championsHistory.length,1);
+ assert.equal(s.championsHistory[0].season,s.season-1);
+});
 test("playoffs: seis clasificados, series 3/5/7 y campeón",()=>{
   const e=engine(),s=e.newState();s.round=76;
   for(const group of ["A","B"]){
@@ -100,10 +732,10 @@ test("cada franquicia recibe una plantilla completa y válida de 25 jugadores",(
   assert.equal(new Set(club.players.map(p=>p.id)).size,25);
   assert.equal(new Set(club.players.map(p=>p.name)).size,25);
   for(const p of club.players){
-   assert.ok(p.age>=18&&p.age<=36);assert.ok(p.overall>=20&&p.overall<=99);
-   assert.ok(p.potential>=p.overall&&p.potential<=99);
+   assert.ok(p.age>=18&&p.age<=36);assert.ok(p.overall>=0&&p.overall<=100);
+   assert.ok(p.potential>=p.overall&&p.potential<=100);
    assert.ok(["D","Z"].includes(p.bats)&&["D","Z"].includes(p.throws));
-   for(const rating of Object.values(p.attributes))assert.ok(rating>=20&&rating<=99);
+   for(const rating of Object.values(p.attributes))assert.ok(rating>=0&&rating<=100);
    if(p.role==="pitcher")assert.ok(["SP","RP","CP"].includes(p.position));
    else assert.ok(["C","1B","2B","3B","SS","OF"].includes(p.position));
   }
@@ -133,7 +765,7 @@ test("cada club inicia con alineación, banca, rotación y bullpen coherentes",(
   assert.ok(club.bullpen.every(id=>["RP","CP"].includes(club.players.find(p=>p.id===id).position)));
   assert.equal(Object.keys(club.playerStats).length,25);
   assert.ok(club.players.every(p=>club.playerStats[p.id].G===0));
-  assert.ok(club.players.every(p=>["PA","AB","H","2B","3B","HR","R","RBI","SB","BB","SO","IPouts","ER","SO_pitch"].every(k=>club.playerStats[p.id][k]===0)));
+  assert.ok(club.players.every(p=>["PA","AB","H","2B","3B","HR","R","RBI","SB","BB","SO","E","IPouts","ER","UER","SO_pitch"].every(k=>club.playerStats[p.id][k]===0)));
  }
 });
 
@@ -142,11 +774,33 @@ function statsModule(){
  vm.runInNewContext(fs.readFileSync("js/stats.js","utf8"),context);
  return context.window.PM_STATS;
 }
+test("edición de alineación: cambia titular por suplente y reordena titulares sin duplicados",()=>{
+ const e=engine(),club=e.newState().teams[0],original=club.lineup[0],bench=club.bench[0],second=club.lineup[1];
+ e.setLineupSlot(club,0,bench);
+ assert.equal(club.lineup[0],bench);
+ assert.ok(club.bench.includes(original));
+ assert.ok(!club.bench.includes(bench));
+ e.setLineupSlot(club,0,second);
+ assert.equal(club.lineup[0],second);
+ assert.equal(club.lineup[1],bench);
+ assert.equal(new Set(club.lineup).size,9);
+ assert.equal(club.bench.length,5);
+ assert.throws(()=>e.setLineupSlot(club,0,club.rotation[0]));
+});
+test("gestión: permite elegir cualquier abridor de la rotación para la próxima apertura",()=>{
+ const e=engine(),club=e.newState().teams[0],first=club.rotation[0],chosen=club.rotation[3];
+ assert.equal(e.setStartingPitcher(club,chosen),true);
+ assert.equal(club.rotation[0],chosen);
+ assert.equal(club.rotation[3],first);
+ assert.equal(club.players.find(p=>p.id===chosen).role,"pitcher");
+ assert.throws(()=>e.setStartingPitcher(club,club.bullpen[0]));
+});
 test("estadísticas: AVG, ERA e innings se calculan con precisión de tercios",()=>{
  const s=statsModule();
  assert.equal(s.battingAverage({H:42,AB:120}),0.35);
  assert.equal(s.battingAverage({H:0,AB:0}),0);
- assert.equal(s.earnedRunAverage({ER:7,IPouts:63}),3);
+ assert.equal(s.earnedRunAverage({ER:7,UER:12,IPouts:63}),3);
+ assert.equal(s.teamTotals({wins:0,losses:0,players:[{id:"p"}],playerStats:{p:{ER:7,UER:12,IPouts:63,E:2}}}).UER,12);
  assert.equal(s.innings({IPouts:29}),"9.2");
 });
 test("estadísticas: suma producción colectiva y ordena líderes",()=>{
@@ -161,14 +815,1974 @@ test("estadísticas: suma producción colectiva y ordena líderes",()=>{
  assert.equal(s.leaderboard(teams,"SO_pitch")[0].name,"Pitcher B");
  assert.equal(s.leaderboard(teams,"ERA")[0].name,"Pitcher B");
  assert.equal(s.teamLeaderboard(teams,"HR")[0].teamName,"Club A");
+ assert.equal(s.teamTotals(teams[0]).E,0);
 });
 test("récords: conserva marcas individuales y colectivas de temporada",()=>{
  const s=statsModule(),teams=[{id:"x",name:"X",wins:5,losses:1,players:[{id:"x1",name:"Jugador X",role:"position"},{id:"x2",name:"Lanzador X",role:"pitcher"}],playerStats:{x1:{AB:20,H:10,HR:4},x2:{IPouts:18,ER:2,SO_pitch:15,W:5}}}];
+ teams[0].playerStats.x1.E=3;
  const book=s.updateRecords(null,teams,2027);
  assert.equal(book.players.HR.value,4);
  assert.equal(book.players.SO_pitch.value,15);
  assert.equal(book.teams.HR.value,4);
+ assert.equal(book.teams.E.value,3);
  assert.equal(book.teams.W.value,5);
+ assert.equal(book.teams.HR.teamId,"x");
+ assert.equal(book.teams.HR.teamName,"X");
+ assert.equal(book.teams.HR.season,2027);
  const updated=s.updateRecords(book,teams,2028);
  assert.equal(updated.players.HR.season,2027);
+});
+
+test("un partido acredita estadísticas reales de bateo y pitcheo sin duplicar juegos",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0][0];
+ const result=e.play(s,g);
+ assert.ok(result.innings>=9);
+ for(const club of [s.teams.find(t=>t.id===g.home),s.teams.find(t=>t.id===g.away)]){
+  const bat=club.players.filter(p=>p.role==="position").map(p=>club.playerStats[p.id]);
+  const pit=club.players.filter(p=>p.role==="pitcher").map(p=>club.playerStats[p.id]);
+  const total=(rows,key)=>rows.reduce((n,x)=>n+(x[key]||0),0);
+  assert.ok(total(bat,"PA")>0);
+  assert.ok(total(bat,"AB")>=total(bat,"H"));
+  assert.equal(total(bat,"R"),club.runsFor);
+  assert.ok(total(pit,"IPouts")>=24);
+  assert.ok(bat.every(x=>x.G<=1));
+  assert.ok(pit.every(x=>x.G<=1));
+  assert.equal(total(pit,"W")+total(pit,"L"),1);
+ }
+});
+test("los partidos de playoffs no contaminan las estadísticas de temporada regular",()=>{
+ const e=engine(),s=e.newState();s.round=76;
+ for(const group of ["A","B"]){s.teams.filter(t=>t.group===group).forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});}
+ e.startPlayoffs(s);
+ const before=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+t.playerStats[p.id].PA,0),0);
+ e.simulatePostseasonGame(s,s.postseason.series[0].id);
+ const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+t.playerStats[p.id].PA,0),0);
+ assert.equal(after,before);
+});
+
+test("el motor selecciona relevistas y cerrador según entrada y ventaja",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],state={
+  [club.id]:{pitcherId:club.rotation[0],pitches:24,used:[],saveCandidate:null}
+ };
+ const rp=e.selectPitcher(club,7,0,state);
+ assert.equal(rp.position,"RP");
+ assert.equal(state[club.id].used.includes(rp.id),true);
+ const cp=e.selectPitcher(club,9,2,state);
+ assert.equal(cp.position,"CP");
+ assert.equal(state[club.id].saveCandidate,cp.id);
+});
+
+test("fatiga: el abridor se mantiene hasta el umbral de carga y luego entra un relevista",()=>{
+ const e=engine(),club=e.newState().teams[0],starter=club.rotation[0];
+ const state={[club.id]:{pitcherId:starter,pitches:84,used:[],saveCandidate:null}};
+ assert.equal(e.selectPitcher(club,6,0,state).id,starter);
+ state[club.id].pitches=85;
+ assert.equal(e.selectPitcher(club,6,0,state).position,"RP");
+});
+test("AVG: excluye jugadores sin turnos oficiales aunque alcancen PA por boletos",()=>{
+ const s=statsModule(),teams=[{id:"x",name:"Club X",wins:10,losses:0,players:[{id:"x1",name:"Solo Boletos",role:"position"}],playerStats:{x1:{PA:40,AB:0,H:0,BB:40}}}];
+ assert.equal(s.leaderboard(teams,"AVG").length,0);
+});
+
+test("partido interactivo: el visitante batea la alta de novena aunque el local vaya ganando",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId);
+ const session=e.startGameSession(s,g);
+ session.inning=9;session.half="T";session.homeRuns=1;session.awayRuns=0;
+ const result=e.advanceGameSession(s);
+ assert.equal(session.result,null);
+ assert.equal(session.inning,9);
+ assert.equal(session.half,"T");
+ assert.equal(result.roundCompleted,false);
+});
+
+test("jornada simulada: conserva los diez marcadores finales en el panel",()=>{
+ const e=engine(),s=e.newState();
+ const results=e.simulateRound(s);
+ assert.equal(results.length,10);
+ assert.equal(s.round,1);
+ assert.equal(s.played[0].length,10);
+ assert.equal(s.roundSessions.length,10);
+ assert.ok(s.roundSessions.every(item=>item.result));
+ assert.deepEqual(s.roundSessions.map(item=>item.result),results);
+});
+
+test("jornada simultánea: no permite simular otra fecha mientras hay partidos activos",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId);
+ e.startGameSession(s,g);
+ assert.equal(s.roundSessions.length,10);
+ assert.throws(()=>e.simulateRound(s),/Termina la jornada en curso/);
+});
+
+test("sustitución de bateador: reemplaza al próximo bateador y conserva su posición defensiva",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.away;e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.away),slot=(club.battingCursor||0)%club.lineup.length,outgoing=club.lineup[slot];
+ const position=Object.entries(club.fielding).find(([,id])=>id===outgoing)[0];
+ const compatible=position==="LF"||position==="CF"||position==="RF"?"OF":position;
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position===compatible);
+ assert.ok(incoming);
+ const change=e.changeGameBatter(s,club.id,incoming);
+ assert.equal(change.outgoing,club.players.find(p=>p.id===outgoing).name);
+ assert.equal(club.lineup[slot],incoming);
+ assert.equal(club.fielding[position],incoming);
+ assert.ok(club.removedPlayers.includes(outgoing));
+ assert.ok(!club.bench.includes(incoming));
+ assert.throws(()=>e.changeGameBatter(s,club.id,outgoing));
+});
+test("partido interactivo: avanza por medias entradas y permite relevo manual",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);s.userTeamId=g.away;
+ const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home),away=s.teams.find(t=>t.id===g.away);
+ assert.equal(session.inning,1);assert.equal(session.half,"T");
+ assert.equal(s.roundSessions.length,10);
+ assert.equal(s.roundSessions.filter(item=>!item.result).length,10);
+ assert.doesNotThrow(()=>JSON.stringify(s.gameSession));
+ assert.throws(()=>e.changeGamePitcher(s,away.id,away.bullpen[0]));
+ let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
+ assert.equal(s.gameSession.half,"B");
+ const reliever=away.bullpen[0];
+ assert.equal(e.changeGamePitcher(s,away.id,reliever),true);
+ assert.equal(s.gameSession.pitchingState[away.id].pitcherId,reliever);
+ assert.throws(()=>e.changeGamePitcher(s,away.id,reliever));
+ let result=null,roundResult=null,steps=0;
+ while(!roundResult?.roundCompleted&&steps<300){const advanced=e.advanceGameSession(s);if(advanced.result&&!result)result=advanced.result;roundResult=advanced;steps++;}
+ assert.ok(result,"el partido del usuario debe terminar en un número razonable de jugadas");
+ assert.ok(roundResult?.roundCompleted,"los diez partidos deben terminar y cerrar la fecha");
+ assert.equal(s.round,1);
+ assert.equal(s.roundSessions.length,10);
+ assert.notEqual(result.homeRuns,result.awayRuns);
+ assert.equal(result.linescore.reduce((n,row)=>n+row.away,0),result.awayRuns);
+ assert.equal(result.linescore.reduce((n,row)=>n+row.home,0),result.homeRuns);
+ assert.equal(home.wins+home.losses,1);assert.equal(away.wins+away.losses,1);
+ assert.equal(s.played[0].length,10);
+ assert.ok(away.playerStats[reliever].G>=1);
+});
+test("partido interactivo: no permite avanzar sin sesión ni cambiar lanzador después del final",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0][0];s.userTeamId=g.home;
+ assert.throws(()=>e.advanceGameSession(s));
+ e.startGameSession(s,g);
+ const home=s.teams.find(t=>t.id===g.home);
+ assert.throws(()=>e.changeGamePitcher(s,home.id,"no-existe"));
+});
+
+test("la interfaz interactiva tiene sintaxis válida y sus controles existen en el HTML",()=>{
+ const ui=fs.readFileSync("js/ui.js","utf8");
+ new vm.Script(ui,{filename:"js/ui.js"});
+ assert.match(ui,/Atributos \(0–100\)/);assert.match(ui,/Velocidad de lanzamiento/);assert.match(ui,/Contacto/);assert.match(ui,/Control/);
+ const html=fs.readFileSync("index.html","utf8");
+ for(const id of ["play-game","autoplay-status","game-commentary","game-session-status","game-pitcher-select","relieve-pitcher","game-batter-select","substitute-batter","game-defense-position","game-defense-player","substitute-defender"])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(ui,/function relieve\(\)\{try\{stopAutoplay\(\)/,"el relevo debe pausar la simulación");
+ assert.match(ui,/function substituteBatter\(\)\{try\{stopAutoplay\(\)/,"el cambio de bateador debe pausar la simulación");
+ assert.match(ui,/function substituteDefender\(\)\{try\{const s=state\.gameSession/,"la sustitución defensiva no debe pausar la simulación");
+ assert.match(ui,/carreras anotadas/,"la narración debe describir el resultado y las carreras");
+});
+
+test("sustitución defensiva: cambia posición y puesto al bate sin permitir reingreso",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;
+ const session=e.startGameSession(s,g),club=s.teams.find(t=>t.id===g.home);
+ assert.equal(session.half,"T");
+ assert.equal(Object.keys(club.fielding).length,8);
+ assert.equal(new Set(Object.values(club.fielding)).size,8);
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF");
+ const outgoing=club.fielding.LF,slot=club.lineup.indexOf(outgoing);
+ assert.ok(incoming);assert.ok(slot>=0);
+ assert.throws(()=>e.changeGameDefender(s,club.id,"C",incoming));
+ const change=e.changeGameDefender(s,club.id,"LF",incoming);
+ assert.equal(change.incoming,club.players.find(p=>p.id===incoming).name);
+ assert.equal(club.fielding.LF,incoming);
+ assert.equal(club.lineup[slot],incoming);
+ assert.ok(!club.bench.includes(incoming));
+ assert.ok(club.removedPlayers.includes(outgoing));
+ assert.throws(()=>e.changeGameDefender(s,club.id,"LF",outgoing));
+ assert.throws(()=>e.setLineupSlot(club,slot,outgoing));
+ let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
+ assert.equal(s.gameSession.half,"B");
+ assert.throws(()=>e.changeGameDefender(s,club.id,"CF",club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF")));
+});
+test("alineación defensiva: migra equipos de partidas guardadas sin mapa de posiciones",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ delete club.fielding;delete club.removedPlayers;
+ const game=s.schedule[0].find(g=>g.home===club.id||g.away===club.id);
+ e.startGameSession(s,game);
+ assert.equal(Object.keys(club.fielding).length,8);
+ assert.ok(Array.isArray(club.removedPlayers));
+});
+
+test("decisiones de pitcheo: asigna W al pitcher del último cambio de ventaja y L al que lo permitió",()=>{
+ const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
+ const starter=winner.rotation[0],reliever=winner.bullpen[0],losingPitcher=loser.rotation[1];
+ const pitchingState={
+  [winner.id]:{pitcherId:reliever,used:[reliever],outsByPitcher:{[starter]:18,[reliever]:6},saveCandidate:null},
+  [loser.id]:{pitcherId:loser.bullpen[0],used:[],outsByPitcher:{[losingPitcher]:9},saveCandidate:null}
+ };
+ const decision={leadTeamId:winner.id,winningPitcherId:starter,losingPitcherId:losingPitcher};
+ const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true);
+ assert.equal(result.win,starter);assert.equal(result.loss,losingPitcher);
+ assert.equal(winner.playerStats[starter].W,1);assert.equal(loser.playerStats[losingPitcher].L,1);
+});
+test("decisiones de pitcheo: abridor sin cinco entradas cede la victoria al primer relevista efectivo",()=>{
+ const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
+ const starter=winner.rotation[0],firstReliever=winner.bullpen[0],secondReliever=winner.bullpen[1];
+ const pitchingState={
+  [winner.id]:{pitcherId:secondReliever,used:[firstReliever,secondReliever],outsByPitcher:{[starter]:12,[firstReliever]:6,[secondReliever]:3},saveCandidate:null},
+  [loser.id]:{pitcherId:loser.rotation[0],used:[],outsByPitcher:{},saveCandidate:null}
+ };
+ const decision={leadTeamId:winner.id,winningPitcherId:starter,losingPitcherId:loser.rotation[0]};
+ const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true);
+ assert.equal(result.win,firstReliever);
+});
+
+test("salvamento: un empate invalida el candidato y el siguiente cambio de ventaja redefine W/L",()=>{
+ const e=engine(),s=e.newState(),home=s.teams[0],away=s.teams[1];
+ const pitchingState={
+  [home.id]:{pitcherId:home.rotation[0],saveCandidate:home.bullpen[5]},
+  [away.id]:{pitcherId:away.rotation[0],saveCandidate:away.bullpen[5]}
+ };
+ const decision={homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null};
+ e.updatePitchingDecisionOnRun(away.id,home.id,home.id,pitchingState,decision);
+ assert.equal(decision.leadTeamId,away.id);
+ assert.equal(decision.winningPitcherId,away.rotation[0]);
+ assert.equal(decision.losingPitcherId,home.rotation[0]);
+ assert.equal(pitchingState[home.id].saveCandidate,null);
+ e.updatePitchingDecisionOnRun(home.id,away.id,home.id,pitchingState,decision);
+ assert.equal(decision.homeRuns,1);assert.equal(decision.awayRuns,1);
+ assert.equal(decision.leadTeamId,null);
+ assert.equal(pitchingState[away.id].saveCandidate,null);
+ e.updatePitchingDecisionOnRun(home.id,away.id,home.id,pitchingState,decision);
+ assert.equal(decision.leadTeamId,home.id);
+ assert.equal(decision.winningPitcherId,home.rotation[0]);
+ assert.equal(decision.losingPitcherId,away.rotation[0]);
+});
+
+test("salvamento: el cerrador manual entra como candidato solo con ventaja de tres o menos",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;
+ e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.home),cp=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="CP");
+ s.gameSession.inning=9;s.gameSession.half="T";s.gameSession.homeRuns=2;s.gameSession.awayRuns=1;
+ s.gameSession.decisionState.homeRuns=2;s.gameSession.decisionState.awayRuns=1;
+ e.changeGamePitcher(s,club.id,cp);
+ assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,cp);
+ e.updatePitchingDecisionOnRun(g.away,g.home,g.home,s.gameSession.pitchingState,s.gameSession.decisionState);
+ assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,null);
+});
+
+test("sustituciones en vivo: rechaza jugadores de posición como lanzadores y duplicados defensivos",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;
+ e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.home),benchPosition=club.bench[0],pitcher=club.bullpen[0];
+ club.bullpen.push(benchPosition);
+ assert.throws(()=>e.changeGamePitcher(s,club.id,benchPosition),/bullpen/);
+ club.fielding.C=benchPosition;
+ assert.throws(()=>e.changeGameDefender(s,club.id,"LF",benchPosition),/otra posición/);
+});
+
+test("partido administrado: respeta el relevista elegido manualmente aunque la IA quiera usar al cerrador",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;
+ e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.home);
+ const manualRP=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="RP");
+ const closer=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="CP");
+ s.gameSession.inning=9;s.gameSession.half="T";
+ s.gameSession.homeRuns=2;s.gameSession.awayRuns=1;
+ s.gameSession.decisionState.homeRuns=2;s.gameSession.decisionState.awayRuns=1;
+ e.changeGamePitcher(s,club.id,manualRP);
+ e.advanceGameSession(s);
+ assert.equal(s.gameSession.pitchingState[club.id].pitcherId,manualRP);
+ assert.notEqual(s.gameSession.pitchingState[club.id].pitcherId,closer);
+ assert.equal(s.gameSession.pitchingState[club.id].manual,true);
+});
+
+
+test("partido administrado: cada avance resuelve una aparición y conserva outs y corredores",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;e.startGameSession(s,g);
+ const first=e.advanceGameSession(s);
+ assert.equal(first.completed,false);
+ assert.equal(first.half,"T");
+ assert.ok(first.battersProcessed<=1);
+ assert.ok(first.outs>=0&&first.outs<=2);
+ assert.equal(s.gameSession.halfState.outs,first.outs);
+ assert.equal(s.gameSession.halfState.bases.length,3);
+ assert.ok(s.gameSession.lastPlay);
+ assert.equal(s.gameSession.lastPlay.inning,1);
+ assert.equal(s.gameSession.lastPlay.half,"T");
+ assert.ok(s.gameSession.lastPlay.batterId);
+ assert.equal(s.gameSession.lastPlay.basesBefore.length,3);
+ assert.equal(s.gameSession.lastPlay.basesAfter.length,3);
+ assert.ok(s.gameSession.lastPlay.outsAfter>=s.gameSession.lastPlay.outsBefore);
+ assert.ok(s.gameSession.lastPlay.runsScored>=0);
+ assert.ok(Array.isArray(s.gameSession.lastPlay.runnerEvents));
+ assert.ok(Array.isArray(s.gameSession.lastPlay.runnerPathEvents));
+ assert.ok(Array.isArray(s.gameSession.lastPlay.defensiveActionEvents));
+ assert.ok(s.gameSession.lastPlay.defensiveActionEvents.every(event=>event&&typeof event.type==="string"&&event.fielderId&&Number.isInteger(event.sequence)));
+ for(const path of s.gameSession.lastPlay.runnerPathEvents){
+  assert.ok(path.runnerId);
+  assert.ok(path.basesTouched.length>0||(path.fromBase===3&&path.scored));
+  assert.ok(path.basesTouched.every(base=>[1,2,3].includes(base)));
+  assert.ok(Array.isArray(path.expectedBases));
+  assert.ok(path.expectedBases.every(base=>[1,2,3].includes(base)));
+  assert.equal(JSON.stringify(path.missedBases),"[]");
+  assert.ok(path.expectedBases.every(base=>path.basesTouched.includes(base)));
+  assert.equal(typeof path.scored,"boolean");
+  assert.equal(path.toBase,path.scored?null:path.basesTouched.at(-1));
+ }
+ assert.ok(Array.isArray(s.gameSession.lastPlay.scoredRunnerIds));
+ assert.equal(s.gameSession.lastPlay.scoredRunnerIds.length,s.gameSession.lastPlay.runsScored);
+ for(const runnerId of s.gameSession.lastPlay.scoredRunnerIds){
+  const movement=s.gameSession.lastPlay.runnerEvents.find(x=>x.runnerId===runnerId);
+  assert.ok(movement);
+  assert.equal(movement.status,"scored");
+  assert.equal(movement.scored,true);
+ }
+ for(const movement of s.gameSession.lastPlay.runnerEvents){
+  assert.ok(["scored","removed","reached","advanced","retreated","held"].includes(movement.status));
+  assert.ok(movement.fromBase===null||[1,2,3].includes(movement.fromBase));
+  assert.ok(movement.toBase===null||[1,2,3].includes(movement.toBase));
+ }
+ assert.equal(s.gameSession.linescore.length,1);
+ assert.equal(s.gameSession.linescore[0].away,s.gameSession.awayRuns);
+});
+
+test("partido administrado: completa la media entrada tras tres outs sin duplicar el marcador",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;e.startGameSession(s,g);
+ let result,steps=0;
+ do{result=e.advanceGameSession(s);steps++;}while(!result.halfCompleted&& !result.result&&steps<30);
+ assert.ok(steps<30);
+ assert.equal(result.halfCompleted,true);
+ assert.equal(s.gameSession.half,"B");
+ assert.equal(s.gameSession.halfState.outs,0);
+ assert.equal(s.gameSession.linescore.length,1);
+ assert.equal(s.gameSession.linescore[0].away,s.gameSession.awayRuns);
+});
+
+test("partido administrado: permite cambiar el lanzador entre apariciones al plato",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;e.startGameSession(s,g);
+ e.advanceGameSession(s);
+ const club=s.teams.find(t=>t.id===g.home),rp=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="RP");
+ e.changeGamePitcher(s,club.id,rp);
+ e.advanceGameSession(s);
+ assert.equal(s.gameSession.pitchingState[club.id].pitcherId,rp);
+ assert.equal(s.gameSession.pitchingState[club.id].manual,true);
+});
+
+
+test("partido administrado: tercer out por caught stealing cierra la entrada sin consumir bateador",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,away=state.teams.find(t=>t.id===g.away),home=state.teams.find(t=>t.id===g.home);
+ const runner=away.players.find(p=>p.role==="position");runner.attributes.speed=99;
+ session.halfState={outs:2,bases:[runner,null,null],unearnedRunners:[]};
+ const cursor=away.battingCursor||0,pitcherId=session.pitchingState[home.id].pitcherId;
+ const original=Math.random;let values=[0,.99];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.halfCompleted,true);
+ assert.equal(result.battersProcessed,0);
+ assert.equal(away.battingCursor||0,cursor);
+ assert.equal(session.half,"B");
+ assert.equal(away.playerStats[runner.id].CS,1);
+ assert.equal(session.pitchingState[home.id].outsByPitcher[pitcherId],1);
+ assert.equal(session.lastPlay.outcome,"CS");
+ assert.equal(session.lastPlay.batterId,null);
+ assert.equal(session.lastPlay.outsBefore,2);
+ assert.equal(session.lastPlay.outsAfter,3);
+ assert.equal(session.lastPlay.outEvents[0].runnerId,runner.id);
+ assert.equal(session.lastPlay.outEvents[0].cause,"caught_stealing");
+ assert.equal(session.lastPlay.outEvents[0].outNumber,3);
+ assert.equal(session.lastPlay.outEvents[0].pitcherId,pitcherId);
+ assert.equal(session.lastPlay.runnerEvents[0].status,"removed");
+});
+
+test("partido administrado: robo exitoso conserva corredor y luego resuelve un solo bateador",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,away=state.teams.find(t=>t.id===g.away);
+ const runner=away.players.find(p=>p.role==="position");runner.attributes.speed=99;
+ session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
+ const cursor=away.battingCursor||0,original=Math.random;let values=[0,0,0,.99];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.battersProcessed,1);
+ assert.equal(away.battingCursor,(cursor+1)%away.lineup.length);
+ assert.equal(session.halfState.bases[1].id,runner.id);
+ assert.equal(away.playerStats[runner.id].SB,1);
+ const path=session.lastPlay.runnerPathEvents.find(x=>x.runnerId===runner.id);
+ assert.equal(JSON.stringify(path),JSON.stringify({runnerId:runner.id,fromBase:1,expectedBases:[2],basesTouched:[2],missedBases:[],toBase:2,scored:false}));
+});
+
+test("partido administrado: sencillo conserva al corredor de segunda en tercera y mueve primera a segunda",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const first=offense.players.find(p=>p.id===offense.lineup[1]),second=offense.players.find(p=>p.id===offense.lineup[2]);
+ const batterId=offense.lineup[(offense.battingCursor||0)%offense.lineup.length];
+ first.attributes.speed=60;second.attributes.speed=60;
+ session.halfState={outs:0,bases:[first,second,null],unearnedRunners:[]};
+ const original=Math.random;let values=[0,.45,.99];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.battersProcessed,1);
+ assert.equal(session.halfState.bases[0].id,batterId);
+ assert.equal(session.halfState.bases[1].id,first.id);
+ assert.equal(session.halfState.bases[2].id,second.id);
+});
+test("partido administrado: doble play elimina al bateador y al corredor de primera",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runner=offense.players.find(p=>p.id===offense.lineup[1]);runner.attributes.speed=60;
+ session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
+ const original=Math.random;let values=[0,.75,.5,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.battersProcessed,1);
+ assert.equal(result.outs,2);
+ assert.equal(session.halfState.bases[0],null);
+ assert.ok(Array.isArray(session.lastPlay.outEvents));
+ assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="double_play"&&event.runnerId===runner.id&&!event.isBatter));
+ assert.ok(session.lastPlay.outEvents.some(event=>event.cause==="batter_out"&&event.isBatter));
+ assert.equal(session.lastPlay.outEvents[0].outNumber,1);
+ assert.equal(session.lastPlay.outEvents[1].outNumber,2);
+ assert.ok(session.lastPlay.outEvents.every(event=>event.pitcherId===session.pitchingState[g.home].pitcherId));
+ const putouts=session.lastPlay.fieldingEvents.filter(event=>event.cause==="putout");
+ const assists=session.lastPlay.fieldingEvents.filter(event=>event.cause==="assist");
+ assert.equal(putouts.length,2);
+ assert.equal(assists.length,1);
+ assert.ok(putouts.every(event=>event.fielderId&&event.position));
+ assert.ok(assists.every(event=>event.fielderId&&event.position));
+ const defense=state.teams.find(t=>t.id===g.home);
+ assert.equal(putouts.reduce((total,event)=>total+(defense.playerStats[event.fielderId]?.PO||0),0),2);
+ assert.equal(defense.playerStats[assists[0].fielderId].A,1);
+ const groundEvent=session.lastPlay.defensiveActionEvents.find(event=>event.type==="ground_ball_fielded");
+ assert.ok(groundEvent);
+ assert.deepEqual(JSON.parse(JSON.stringify(groundEvent.additionalOut)),{runnerId:runner.id,outNumber:2});
+});
+test("partido administrado: doble limpia las bases y anota a los corredores de segunda y tercera",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runners=offense.lineup.slice(1,3).map(id=>offense.players.find(p=>p.id===id));
+ session.halfState={outs:0,bases:[null,runners[0],runners[1]],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.39];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.runs,2);
+ assert.equal(session.halfState.bases[0],null);
+ assert.equal(session.halfState.bases[1].id,offense.lineup[0]);
+ assert.equal(session.halfState.bases[2],null);
+ assert.equal(offense.playerStats[runners[0].id].R,1);
+ assert.equal(offense.playerStats[runners[1].id].R,1);
+});
+test("partido administrado: tercer out al intentar anotar desde primera en un doble",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ session.halfState={outs:2,bases:[runner,null,null],unearnedRunners:[]};
+ const pitcherId=session.pitchingState[g.home].pitcherId;
+ const original=Math.random;let values=[.99,.39,.1,.01];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.halfCompleted,true);
+ assert.equal(result.battersProcessed,1);
+ assert.equal(result.runs,0);
+ assert.equal(session.half,"B");
+ assert.equal(session.halfState.bases[0],null);
+ assert.equal(session.halfState.bases[1],null);
+ assert.equal(offense.playerStats[runner.id].R,0);
+ assert.equal(session.pitchingState[g.home].outsByPitcher[pitcherId],1);
+ const homeOut=session.lastPlay.outEvents.find(event=>event.cause==="out_at_home"&&event.runnerId===runner.id&&!event.isBatter);
+ assert.ok(homeOut);
+ assert.equal(homeOut.outNumber,3);
+ assert.equal(homeOut.pitcherId,pitcherId);
+});
+
+test("partido administrado: fly de sacrificio anota desde tercera y suma un solo out",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[2]);
+ runner.attributes.speed=60;
+ session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.outs,1);
+ assert.equal(result.runs,1);
+ assert.equal(session.halfState.bases[2],null);
+ assert.equal(offense.playerStats[runner.id].R,1);
+ const flyOut=session.lastPlay.outEvents.find(event=>event.cause==="sacrifice_fly"&&event.isBatter);
+ assert.ok(flyOut);
+ assert.equal(flyOut.outNumber,1);
+ assert.ok(flyOut.pitcherId);
+});
+test("partido administrado: toque de sacrificio mueve de primera a segunda y registra un out",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ runner.attributes.speed=60;
+ session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.75,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.outs,1);
+ assert.equal(session.halfState.bases[0],null);
+ assert.equal(session.halfState.bases[1].id,runner.id);
+ const buntOut=session.lastPlay.outEvents.find(event=>event.cause==="sacrifice_bunt"&&event.isBatter);
+ assert.ok(buntOut);
+ assert.equal(buntOut.outNumber,1);
+ assert.ok(buntOut.pitcherId);
+});
+test("partido administrado: toque de sacrificio con bases llenas anota desde tercera y mueve los otros corredores",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
+ runners.forEach(p=>p.attributes.speed=60);
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.75,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.outs,1);
+ assert.equal(result.runs,1);
+ assert.equal(session.halfState.bases[0],null);
+ assert.equal(session.halfState.bases[1].id,runners[0].id);
+ assert.equal(session.halfState.bases[2].id,runners[1].id);
+ assert.equal(offense.playerStats[runners[2].id].R,1);
+ assert.equal(offense.playerStats[offense.lineup[0]].RBI,1);
+});
+
+test("partido administrado: boleto con bases llenas fuerza una carrera y desplaza a los corredores",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
+ runners.forEach(p=>p.attributes.speed=60);
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ const original=Math.random;let values=[0,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.runs,1);
+ assert.equal(session.halfState.bases[0].id,offense.lineup[0]);
+ assert.equal(session.halfState.bases[1].id,runners[0].id);
+ assert.equal(session.halfState.bases[2].id,runners[1].id);
+});
+ 
+test("partido administrado: walk-off termina inmediatamente cuando una base por bolas fuerza la carrera decisiva",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,home=state.teams.find(t=>t.id===g.home),away=state.teams.find(t=>t.id===g.away);
+ session.inning=9;session.half="B";session.homeRuns=0;session.awayRuns=0;
+ const batter=home.players.find(p=>p.id===home.lineup[0]),pitcher=away.players.find(p=>p.id===session.pitchingState[away.id].pitcherId);
+ const runners=home.lineup.slice(1,4).map(id=>home.players.find(p=>p.id===id));
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ pitcher.attributes.control=99;
+ const original=Math.random;let values=[0,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.completed,true);
+ assert.ok(result.result);
+ assert.ok(result.result.homeRuns>result.result.awayRuns);
+ assert.equal(state.gameSession.result.homeRuns,state.gameSession.homeRuns);
+});
+
+test("partido administrado: fly de sacrificio permite tag-up de segunda a tercera y conserva primera",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,0,0,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.outs,1);
+ assert.equal(result.runs,1);
+ assert.equal(session.halfState.bases[0].id,runners[0].id);
+ assert.equal(session.halfState.bases[1],null);
+ assert.equal(session.halfState.bases[2].id,runners[1].id);
+ assert.equal(offense.playerStats[runners[2].id].R,1);
+});
+
+test("partido administrado: con dos outs, el fly sin apelación sí permite anotar",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,0,.99];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.completed,false);
+ assert.equal(result.outs,2);
+ assert.equal(result.runs,1);
+ assert.equal(offense.playerStats[runner.id].R,1);
+ assert.equal(session.halfState.bases[2],null);
+});
+
+test("partido administrado: el fly registra el retocado sin inventar apelaciones",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
+ const original=Math.random;let values=[.99,.99,0,.99];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.completed,false);
+ assert.equal(result.outs,2);
+ assert.equal(result.runs,1);
+ assert.equal(offense.playerStats[runner.id].R,1);
+ assert.equal(session.halfState.bases[2],null);
+ assert.equal(JSON.stringify(session.lastPlay.tagUpEvents),JSON.stringify([{runnerId:runner.id,base:3,retouched:true,advancedTo:4}]));
+ assert.ok(!session.lastPlay.outEvents.some(event=>event.cause==="appeal_early_departure"));
+});
+
+test("partido administrado: error defensivo identifica al fildeador y su posición",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),defense=state.teams.find(t=>t.id===g.home);
+ const batter=offense.players.find(p=>p.id===offense.lineup[0]),pitcher=defense.players.find(p=>p.id===session.pitchingState[g.home].pitcherId);
+ const fielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean);
+ const quality=[...fielders,pitcher].reduce((n,p)=>n+(p.attributes?.defense||60),0)/Math.max(1,[...fielders,pitcher].length);
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const contact=batter.attributes.contact||60,power=batter.attributes.power||60,control=pitcher.attributes.control||60,velocity=pitcher.attributes.velocity||60,movement=pitcher.attributes.movement||60;
+ const walk=clamp(.075+(65-control)*.0007,.035,.12),strike=clamp(.19+(velocity-65)*.001+(movement-65)*.0007-(contact-65)*.0008,.12,.31);
+ const homer=clamp(.025+(power-65)*.0012-(movement-65)*.00025,.012,.065),triple=clamp(.012+((batter.attributes.speed||60)-65)*.00035,.004,.03),double=clamp(.065+(power-65)*.00065,.035,.11),single=clamp(.17+(contact-65)*.001,.12,.23);
+ const edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012),singleEnd=walk+strike+homer+triple+double+single+edge;
+ const errorChance=clamp(.012+(65-quality)*.00035,.004,.035),x=singleEnd+errorChance/2;
+ const chosenFielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean),fielderId=chosenFielders[Math.floor(x*chosenFielders.length)]?.id,original=Math.random;Math.random=()=>x;
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ assert.equal(result.battersProcessed,1);
+ const event=session.lastPlay.fieldingEvents.find(item=>item.cause==="error");
+ assert.ok(event);
+ assert.equal(event.fielderId,fielderId);
+ assert.ok(event.position);
+ const action=session.lastPlay.defensiveActionEvents.find(item=>item.type==="fielding_error");
+ assert.ok(action);
+ assert.equal(action.fielderId,fielderId);
+ assert.equal(action.position,event.position);
+ assert.equal(action.sequence,1);
+ assert.equal(defense.playerStats[fielderId].E,1);
+});
+
+test("las carreras de los jugadores se acumulan y conservan historial temporada a temporada",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[0],id=player.id;
+ club.playerStats[id].H=1200;club.playerStats[id].AB=3800;club.playerStats[id].G=900;
+ const originalAge=player.age;
+ e.newSeason(s);
+ const still=s.teams.flatMap(x=>x.players).find(p=>p.id===id);
+ assert.ok(still);
+ assert.equal(still.careerStats.H,1200);
+ assert.equal(still.careerStats.AB,3800);
+ assert.equal(still.seasonHistory.length,1);
+ assert.equal(still.seasonHistory[0].season,2027);
+ assert.equal(still.age,originalAge+1);
+ assert.equal(s.season,2028);
+ assert.equal(s.teams[0].playerStats[id].H,0);
+ assert.throws(()=>e.newSeason({...s,lastArchivedSeason:2028}));
+});
+test("los lanzadores acumulan outs y carreras limpias para una ERA de por vida correcta",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],pitcher=club.players.find(p=>p.role==="pitcher");
+ club.playerStats[pitcher.id].IPouts=900;club.playerStats[pitcher.id].ER=100;
+ e.newSeason(s);
+ const career=s.teams[0].players.find(p=>p.id===pitcher.id).careerStats;
+ assert.equal(career.IPouts,900);assert.equal(career.ER,100);
+ assert.equal((career.ER*27/career.IPouts).toFixed(2),"3.00");
+});
+test("jugador que supera su edad de retiro se archiva y su plaza recibe un regen joven",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],veteran=club.players[0],oldId=veteran.id;
+ veteran.age=35;veteran.retirementAge=36;
+ const before=club.players.length;
+ e.newSeason(s);
+ assert.equal(club.players.length,before);
+ assert.equal(club.players.some(p=>p.id===oldId),false);
+ const retired=s.retiredPlayers.find(p=>p.id===oldId);
+ assert.ok(retired);assert.equal(retired.status,"retired");
+ const regen=club.players.find(p=>p.bornAs==="regen");
+ assert.ok(regen);assert.ok(regen.age>=18&&regen.age<=22);
+ assert.equal(regen.role,veteran.role);assert.equal(regen.position,veteran.position);
+ assert.equal(e.findPlayer(s,oldId).active,false);
+});
+test("los jugadores jóvenes mantienen identidad y sus temporadas anteriores tras el regen",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[1],id=player.id;
+ player.age=22;player.retirementAge=39;club.playerStats[id].H=12;e.newSeason(s);
+ const next=e.findPlayer(s,id);
+ assert.ok(next&&next.active);assert.equal(next.player.seasonHistory[0].stats.H,12);
+ assert.equal(next.player.careerStats.H,12);
+});
+
+test("desarrollo: un joven con potencial alto mejora gradualmente y respeta su techo",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=20;p.retirementAge=39;p.potential=99;p.developmentRate=1.3;p.overall=60;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+ const before=p.overall;e.newSeason(s);
+ assert.ok(p.overall>before);
+ assert.ok(p.overall<=100);
+ assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
+});
+
+test("desarrollo: los jóvenes progresan más que los jugadores en etapa de declive",()=>{
+ const e=engine();
+ const runCareer=startAge=>{
+  const s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),p=club.players.find(player=>player.role==="position");
+  p.id="age-curve-probe";p.age=startAge;p.retirementAge=50;p.overall=50;p.potential=100;p.developmentRate=1.3;
+  p.attributes={contact:50,power:50,speed:50,defense:50};
+  for(let season=0;season<5;season++)e.newSeason(s);
+  assert.ok(p.overall<=p.potential);
+  assert.ok(Object.values(p.attributes).every(value=>value>=0&&value<=p.potential));
+  return p.overall;
+ };
+ const young=runCareer(18),prime=runCareer(25),veteran=runCareer(30);
+ assert.ok(young>prime,"el jugador joven debe progresar más durante sus cinco temporadas");
+ assert.ok(prime>veteran,"el jugador en plenitud debe terminar por encima del veterano en declive");
+});
+
+test("ratings: atributos, OVR y potencial respetan los extremos 0 y 100",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=20;p.retirementAge=39;p.overall=0;p.potential=100;p.developmentRate=1.3;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=0);
+ e.newSeason(s);
+ assert.ok(p.overall>=0&&p.overall<=100);
+ assert.ok(p.potential>=p.overall&&p.potential<=100);
+ assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=100);
+ p.overall=100;p.potential=100;
+ e.newSeason(s);
+ assert.ok(p.overall<=100);
+ assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
+});
+
+test("el entrenamiento máximo no garantiza que todos los atributos juveniles mejoren cada temporada",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players.find(player=>player.role==="position");
+ p.id="growth-3";p.attributes={contact:60,power:60,speed:60,defense:60};p.age=20;p.retirementAge=39;p.overall=60;p.potential=100;p.developmentRate=1.3;
+ s.economy.trainingLevel=5;
+ e.newSeason(s);
+ assert.ok(Object.values(p.attributes).some(value=>value===60),"debe existir variación: no todos los atributos pueden mejorar automáticamente");
+ assert.ok(p.overall<=p.potential);
+});
+
+test("desarrollo: el potencial funciona como techo de crecimiento sin reducir atributos ya superiores",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=20;p.retirementAge=39;p.overall=60;p.potential=60;p.developmentRate=1.3;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+ e.newSeason(s);
+ assert.equal(p.overall,60);
+ assert.ok(Object.values(p.attributes).every(v=>v<=60));
+});
+test("desarrollo: el entrenamiento acelera el progreso, pero no permite superar el potencial",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=20;p.retirementAge=39;p.overall=60;p.potential=65;p.developmentRate=1.3;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+ s.economy.trainingLevel=5;
+ e.newSeason(s);
+ assert.ok(p.overall<=65);
+ assert.ok(Object.values(p.attributes).every(v=>v<=65));
+});
+
+
+test("las partidas antiguas normalizan el potencial sin dejarlo por debajo del OVR",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ club.players.forEach(player=>{player.age=30;player.retirementAge=99;player.overall=60;player.attributes=Object.fromEntries(Object.keys(player.attributes).map(key=>[key,60]));});
+ const missing=club.players[0],below=club.players[1],above=club.players[2],maximum=club.players[3];
+ delete missing.potential;
+ below.overall=65;Object.keys(below.attributes).forEach(key=>below.attributes[key]=65);below.potential=40;
+ above.overall=80;Object.keys(above.attributes).forEach(key=>above.attributes[key]=80);above.potential=140;
+ maximum.overall=100;Object.keys(maximum.attributes).forEach(key=>maximum.attributes[key]=100);maximum.potential=100;
+ e.newSeason(s);
+ assert.equal(missing.potential,60,"una partida antigua sin potencial usa su OVR actual");
+ assert.equal(below.potential,65,"un potencial inferior al OVR se eleva hasta el OVR");
+ assert.equal(above.potential,100,"un potencial fuera de escala se limita a 100");
+ assert.equal(maximum.potential,100,"un jugador de OVR 100 conserva el techo máximo");
+});
+
+test("un potencial legendario no garantiza alcanzar 99 de OVR en pocas temporadas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ const p=club.players.find(player=>player.role==="position");
+ p.id="legendary-ceiling-probe";p.age=18;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;
+ p.attributes={contact:60,power:60,speed:60,defense:60};
+ s.economy.trainingLevel=5;
+ for(let season=0;season<10;season++){
+  e.newSeason(s);
+  assert.ok(p.overall<=99,"el OVR debe respetar el potencial legendario");
+  assert.ok(Object.values(p.attributes).every(value=>value<=99),"ningún atributo debe superar el potencial");
+ }
+ assert.ok(p.overall<99,"tener potencial 99 no debe convertir al jugador automáticamente en una estrella de 99");
+});
+
+test("desarrollo: el potencial se respeta durante varias temporadas consecutivas",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=18;p.retirementAge=39;p.overall=35;p.potential=70;p.developmentRate=1.3;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=35);
+ for(let season=0;season<10;season++){
+  e.newSeason(s);
+  assert.ok(p.overall<=70,"el OVR no debe superar el potencial");
+  assert.ok(Object.values(p.attributes).every(v=>v<=70),"ningún atributo debe superar el potencial");
+  assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
+ }
+});
+test("desarrollo: los veteranos declinan gradualmente y no bajan de la valoración mínima",()=>{
+ const e=engine(),s=e.newState(),p=s.teams[0].players[0];
+ p.age=35;p.retirementAge=39;p.overall=80;p.potential=90;
+ Object.keys(p.attributes).forEach(k=>p.attributes[k]=80);
+ e.newSeason(s);
+ assert.ok(Object.values(p.attributes).some(v=>v<80));
+ assert.ok(p.overall<=80);
+ assert.ok(Object.values(p.attributes).every(v=>v>=0));
+});
+test("desarrollo: la tasa de progresión es individual, estable y compatible con partidas antiguas",()=>{
+ const e=engine(),s=e.newState(),a=s.teams[0].players[0],b=s.teams[0].players[1];
+ a.developmentRate=undefined;b.developmentRate=undefined;
+ e.newSeason(s);
+ assert.ok(a.developmentRate>=.7&&a.developmentRate<=1.3);
+ assert.ok(b.developmentRate>=.7&&b.developmentRate<=1.3);
+ assert.notEqual(a.developmentRate,b.developmentRate);
+ const saved=a.developmentRate;e.newSeason(s);assert.equal(a.developmentRate,saved);
+});
+
+test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Guantes de Oro",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher");
+ const hs=club.playerStats[hitter.id],ps=club.playerStats[pitcher.id];
+ Object.assign(hs,{G:70,PA:300,AB:260,H:100,HR:25,RBI:80,R:75,SB:10,BB:30,SO:35,PO:90,A:25,E:1});
+ Object.assign(ps,{G:30,IPouts:300,ER:25,W:15,SO_pitch:100,BB_allowed:20,SV:5});
+ const awards=e.calculateSeasonAwards(s),labels=awards.map(a=>a.label);
+ for(const label of ["Jugador Más Valioso","Mejor Lanzador","Novato del Año","Campeón de Bateo","Líder de Jonrones"])assert.ok(labels.includes(label),label);
+ assert.ok(labels.some(x=>x.startsWith("Guante de Oro · ")));
+ assert.ok(hitter.awards.length>0||pitcher.awards.length>0);
+ assert.equal(s.awardsHistory.length,1);
+});
+test("prensa: los premios de temporada generan noticias vinculadas a la ficha del jugador",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position");
+ Object.assign(club.playerStats[hitter.id],{G:70,PA:300,AB:260,H:100,HR:25,RBI:80});
+ const awards=e.calculateSeasonAwards(s),won=awards.find(item=>item.playerId===hitter.id);
+ assert.ok(won);
+ const event=s.news.find(item=>(item.playerIds||[]).includes(hitter.id)&&item.message.includes(won.label));
+ assert.ok(event);
+ assert.equal(event.season,s.season);
+ assert.equal(event.teamIds.length,1);assert.equal(event.teamIds[0],club.id);
+});
+
+test("los premios se archivan al cerrar temporada y siguen en la ficha del jugador",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position");
+ Object.assign(club.playerStats[hitter.id],{G:70,PA:300,AB:260,H:100,HR:25,RBI:80});
+ const id=hitter.id;e.newSeason(s);
+ const profile=e.findPlayer(s,id);
+ assert.ok(s.awardsHistory.length===1);
+ assert.ok(Array.isArray(profile.player.awards));
+ assert.equal(s.awardsHistory[0].season,2027);
+});
+
+
+test("el palmarés individual cuenta Guantes de Oro por separado y conserva los demás premios",()=>{
+ const e=engine(),player={awards:[{category:"gold-glove-SS"},{category:"gold-glove-SS"},{category:"gold-glove-C"},{category:"mvp"},{category:"batting-champion"}],allStarSelections:2,allStarMvp:1,derbyTitles:1};
+ const h=e.summarizePlayerAwards(player);
+ assert.equal(h.goldGlove,3);assert.equal(h.mvp,1);assert.equal(h.battingChampion,1);assert.equal(h.allStarSelections,2);assert.equal(h.allStarMvp,1);assert.equal(h.derbyTitles,1);assert.equal(h.total,5);
+});
+
+
+test("la pausa de mitad de temporada aparece tras 36 fechas y convoca a los ocho líderes de HR",()=>{
+ const e=engine(),s=e.newState();
+ for(let i=0;i<36;i++)e.simulateRound(s);
+ assert.equal(s.round,36);assert.equal(s.midseasonBreak.phase,"derby");
+ assert.equal(s.midseasonBreak.derby.rounds[0].matchups.length,4);
+ const ids=s.midseasonBreak.derby.rounds[0].matchups.flatMap(m=>m.players);
+ assert.equal(new Set(ids).size,8);
+ const expected=e.homeRunLeaders(s,8).map(x=>x.playerId).sort();
+ assert.deepEqual(ids.slice().sort(),expected);
+ assert.equal(e.simulateRound(s),null);
+});
+test("festival: dejar pasar no consume out y un swing sin HR suma uno",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const current=e.currentDerbyTurn(s),before=current.turn.outs;
+ const take=e.derbyAction(s,"take");assert.equal(take.taken,true);assert.equal(e.currentDerbyTurn(s).turn.outs,before);
+ const original=Math.random;Math.random=()=>0.999;
+ try{const swing=e.derbyAction(s,"swing");assert.equal(swing.homerun,false);assert.equal(e.currentDerbyTurn(s).turn.outs,before+1);}finally{Math.random=original;}
+});
+test("festival: cada bateador dispone de diez outs y el turno pasa al rival",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const original=Math.random;Math.random=()=>0.999;
+ try{for(let i=0;i<10;i++)e.derbyAction(s,"swing");assert.equal(e.currentDerbyTurn(s).match.active,1);assert.equal(e.currentDerbyTurn(s).turn.outs,0);}finally{Math.random=original;}
+});
+
+
+test("el Juego de Estrellas convoca 25 por grupo y archiva participaciones y MVP sin alterar estadísticas de liga",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const before=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);
+ const original=Math.random;let roll=0;Math.random=()=> (++roll%2?.1:.9);
+ try{const a=e.selectAllStarRoster(s,"A"),b=e.selectAllStarRoster(s,"B");assert.equal(a.length,25);assert.equal(b.length,25);finishDerby(e,s);const result=e.simulateAllStarGame(s);assert.ok(["A","B"].includes(result.winner));assert.equal(result.innings,9);assert.equal(s.midseasonBreak.completed,true);assert.equal(s.allStarHistory.length,1);const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);assert.equal(after,before);const selected=s.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0);assert.equal(selected.length,50);assert.equal(s.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);}finally{Math.random=original;}
+});
+
+
+test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>{
+ const e=engine(),s=e.newState(),fin=e.economyReady(s);
+ assert.equal(fin.cash,2500000);assert.equal(fin.capacity,5000);assert.equal(fin.stadiumLevel,0);
+ assert.equal(fin.academyLevel,0);assert.equal(fin.trainingLevel,0);
+});
+test("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
+ const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
+ fin.cash=Number.MAX_SAFE_INTEGER;
+ while(club.stadium.capacity<50000)e.facilityUpgrade(s,"stadium");
+ assert.equal(club.stadium.capacity,50000);assert.equal(fin.capacity,50000);
+ assert.equal(club.stadium.upgradeLevel,45);
+ assert.throws(()=>e.facilityUpgrade(s,"stadium"),/50,000/);
+});
+test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),game=s.schedule[0].find(g=>g.home===club.id);
+ const before=e.economyReady(s).cash,result=e.play(s,game);
+ assert.ok(result.finance);assert.ok(result.finance.attendance>0);assert.ok(result.finance.gate>0);
+ assert.equal(s.economy.cash,before+result.finance.net);
+ assert.equal(s.economy.lifetimeRevenue,result.finance.gate+result.finance.merchandise+result.finance.sponsorship);
+});
+test("la academia mejora el potencial de los nuevos regens del club",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],veteran=club.players[0];
+ s.economy.academyLevel=3;veteran.age=35;veteran.retirementAge=36;
+ e.newSeason(s);
+ const regen=club.players.find(p=>p.bornAs==="regen");
+ assert.ok(regen);assert.ok(regen.potential>=regen.overall+5);
+});
+test("el campo de entrenamiento acelera el desarrollo sin exceder el potencial",()=>{
+ const e=engine(),normal=e.newState(),upgraded=e.newState();
+ for(const s of [normal,upgraded]){const p=s.teams[0].players[0];p.age=20;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);}
+ upgraded.economy.trainingLevel=5;
+ e.newSeason(normal);e.newSeason(upgraded);
+ const a=normal.teams[0].players[0],b=upgraded.teams[0].players[0];
+ assert.ok(b.overall>=a.overall);assert.ok(b.overall<=100);
+});
+
+test("el entrenamiento máximo produce una ventaja acumulada sin saltarse el potencial",()=>{
+ const e=engine(),normal=e.newState(),upgraded=e.newState();
+ for(const s of [normal,upgraded]){
+  const p=s.teams[0].players[0];
+  p.age=20;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;
+  Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+ }
+ upgraded.economy.trainingLevel=5;
+ for(let season=0;season<6;season++){e.newSeason(normal);e.newSeason(upgraded);}
+ const a=normal.teams[0].players[0],b=upgraded.teams[0].players[0];
+ assert.ok(b.overall>a.overall,"seis temporadas de entrenamiento máximo deben producir una mejora acumulada");
+ assert.ok(b.overall<=99);assert.ok(Object.values(b.attributes).every(v=>v<=99));
+});
+test("el entrenamiento del club no altera la progresión de las otras franquicias",()=>{
+ const e=engine(),normal=e.newState(),upgraded=JSON.parse(JSON.stringify(normal));
+ for(const s of [normal,upgraded]){
+  s.teams.forEach(club=>club.players.forEach(p=>{
+   p.age=20;p.retirementAge=99;p.potential=100;p.developmentRate=1.3;
+   Object.keys(p.attributes||{}).forEach(k=>p.attributes[k]=60);
+   p.overall=60;
+  }));
+ }
+ upgraded.economy.trainingLevel=5;
+ for(let season=0;season<6;season++){e.newSeason(normal);e.newSeason(upgraded);}
+ const userId=normal.userTeamId;
+ const average=club=>club.players.reduce((sum,p)=>sum+p.overall,0)/club.players.length;
+ const baseline=normal.teams.find(t=>t.id===userId),trained=upgraded.teams.find(t=>t.id===userId);
+ assert.ok(average(trained)>average(baseline),"el club con entrenamiento máximo debe progresar más");
+ for(const club of normal.teams.filter(t=>t.id!==userId)){
+  const comparison=upgraded.teams.find(t=>t.id===club.id);
+  assert.equal(average(comparison),average(club),"las demás franquicias no reciben el bonus del club controlado");
+ }
+});
+test("los niveles del campo de entrenamiento ofrecen progresión gradual durante seis temporadas",()=>{
+ const e=engine(),averages=[];
+ for(let level=0;level<=5;level++){
+  const s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+  club.players.forEach(p=>{
+   p.age=20;p.retirementAge=39;p.overall=60;p.potential=100;p.developmentRate=1.3;
+   Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
+  });
+  s.economy.trainingLevel=level;
+  for(let season=0;season<6;season++)e.newSeason(s);
+  averages.push(club.players.reduce((sum,p)=>sum+p.overall,0)/club.players.length);
+  assert.ok(club.players.every(p=>p.overall<=p.potential),"el entrenamiento no debe superar el potencial");
+ }
+ for(let level=1;level<averages.length;level++){
+  assert.ok(averages[level]>=averages[level-1],"un nivel superior no debe reducir el progreso promedio tras seis temporadas");
+ }
+ assert.ok(averages[5]>averages[0],"el nivel 5 debe superar al nivel 0 en el promedio del mismo roster");
+});
+test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadísticas",()=>{
+ const e=engine(),s=e.newState(),buyer=s.teams[0],listing=e.marketListings(s,100)[0],seller=s.teams.find(t=>t.id===listing.teamId);
+ assert.ok(listing);assert.ok(listing.price>0);
+ const beforeBuyer=buyer.players.length,beforeSeller=seller.players.length;
+ seller.playerStats[listing.playerId].H=17;
+ s.economy.cash=100000000;
+ const result=e.buyPlayer(s,listing.playerId);
+ assert.equal(result.player,listing.name);assert.equal(buyer.players.length,beforeBuyer);assert.equal(seller.players.length,beforeSeller);
+ assert.ok(buyer.players.some(p=>p.id===listing.playerId));
+ const replaced=seller.players.find(p=>p.name===result.replaced);
+ assert.ok(replaced);assert.equal(replaced.position,listing.position);
+ assert.equal(buyer.players.find(p=>p.id===listing.playerId).position,replaced.position);
+ assert.equal(buyer.playerStats[listing.playerId].H,17);
+ assert.equal(s.economy.cash,100000000-listing.price);
+ assert.equal(e.marketListings(s,100).some(p=>p.playerId===listing.playerId),false);
+});
+test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
+ const e=engine(),s=e.newState(),listing=e.marketListings(s,1)[0],counts=s.teams.map(t=>t.players.length);
+ s.economy.cash=0;assert.throws(()=>e.buyPlayer(s,listing.playerId),/Fondos insuficientes/);
+ assert.deepEqual(s.teams.map(t=>t.players.length),counts);
+});
+
+test("la academia genera jóvenes con OVR inferior a 40 en niveles normales",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=3;
+ const original=Math.random;Math.random=()=>.99;
+ try{e.newSeason(s);}finally{Math.random=original;}
+ assert.equal(s.freeAgents.length,3);
+ assert.ok(s.freeAgents.every(p=>p.bornAs==="academy"&&p.age>=17&&p.age<=19));
+ assert.ok(s.freeAgents.every(p=>p.overall<40&&p.overall>=20));
+ assert.ok(s.freeAgents.every(p=>p.potential>=p.overall&&p.potential>=60&&p.potential<=70));
+});
+test("la academia al máximo puede producir al azar un prospecto de 60 a 65 OVR",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=5;
+ const original=Math.random;Math.random=()=>0;
+ try{e.newSeason(s);}finally{Math.random=original;}
+ assert.equal(s.freeAgents.length,5);
+ assert.ok(s.freeAgents.some(p=>p.overall>=60&&p.overall<=65));
+ assert.ok(s.freeAgents.every(p=>p.potential>=p.overall&&p.potential>=99));
+ assert.ok(s.freeAgents.every(p=>p.overall<40||(p.overall>=60&&p.overall<=65)));
+});
+
+test("la mayoría de prospectos tiene potencial 60–70",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=5;
+ const original=Math.random;Math.random=()=>.5;
+ try{e.newSeason(s);}finally{Math.random=original;}
+ const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
+ assert.equal(prospects.length,5);
+ assert.ok(prospects.every(p=>p.potential>=p.overall&&p.potential>=60&&p.potential<=70));
+});
+test("un potencial de 80–89 es menos común que el rango normal",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=5;
+ const original=Math.random;Math.random=()=>.1;
+ try{e.newSeason(s);}finally{Math.random=original;}
+ const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
+ assert.ok(prospects.every(p=>p.potential>=80&&p.potential<=89));
+});
+test("un potencial de 90–98 es raro",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=5;
+ const original=Math.random;Math.random=()=>.03;
+ try{e.newSeason(s);}finally{Math.random=original;}
+ const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
+ assert.ok(prospects.every(p=>p.potential>=90&&p.potential<=98));
+});
+test("un potencial de 99–100 es extraordinariamente raro",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=5;
+ const original=Math.random;Math.random=()=>0;
+ try{e.newSeason(s);}finally{Math.random=original;}
+ const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
+ assert.ok(prospects.every(p=>p.potential>=99&&p.potential<=100));
+});
+
+test("un nivel superior de academia aumenta las probabilidades de potencial excepcional",()=>{
+ const generate=(level,roll)=>{
+  const e=engine(),s=e.newState();s.economy.academyLevel=level;
+  const original=Math.random;Math.random=()=>roll;
+  try{e.newSeason(s);}finally{Math.random=original;}
+  return s.freeAgents.filter(p=>p.bornAs==="academy");
+ };
+ const normalLevel=generate(1,.02),maxLevel=generate(5,.02);
+ assert.ok(normalLevel.every(p=>p.potential>=80&&p.potential<=89));
+ assert.ok(maxLevel.every(p=>p.potential>=90&&p.potential<=98));
+ const lowAcademyLegendaryRoll=generate(1,.0025),maxAcademyLegendaryRoll=generate(5,.0025);
+ assert.ok(lowAcademyLegendaryRoll.every(p=>p.potential>=90&&p.potential<=98));
+ assert.ok(maxAcademyLegendaryRoll.every(p=>p.potential>=99&&p.potential<=100));
+});
+
+
+test("la academia genera su cupo de prospectos en cada temporada consecutiva",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ s.economy.academyLevel=2;
+ club.players.forEach(player=>{player.age=25;player.retirementAge=99;});
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  let previousIds=[];
+  for(let season=1;season<=4;season++){
+   e.newSeason(s);
+   const prospects=s.freeAgents.filter(player=>player.bornAs==="academy");
+   const ids=prospects.map(player=>player.id);
+   assert.equal(prospects.length,season*2,"cada temporada debe añadir dos prospectos nuevos sin perder los anteriores");
+   assert.equal(new Set(ids).size,ids.length,"cada prospecto debe tener un ID único");
+   assert.ok(previousIds.every(id=>ids.includes(id)),"los prospectos anteriores deben conservarse disponibles");
+   assert.ok(prospects.every(player=>player.age>=17&&player.age<=22));
+   assert.ok(prospects.every(player=>player.potential>=player.overall&&player.potential<=100));
+   previousIds=ids;
+  }
+ }finally{Math.random=original;}
+});
+
+test("la academia asciende al mejor prospecto compatible para cubrir un retiro",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ s.economy.academyLevel=2;
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  club.players.forEach(p=>{p.age=25;p.retirementAge=99;});
+  e.newSeason(s);
+  const candidates=s.freeAgents.filter(p=>p.bornAs==="academy");
+  assert.equal(candidates.length,2);
+  const retiring=club.players.find(p=>p.role===candidates[0].role);
+  assert.ok(retiring);
+  candidates.forEach((p,index)=>{p.role=retiring.role;p.position=retiring.position;p.overall=index===0?25:39;p.potential=p.overall+10;});
+  retiring.age=35;retiring.retirementAge=36;
+  const best=candidates[1];
+  e.newSeason(s);
+  assert.ok(club.players.some(p=>p.id===best.id&&p.promotedFromAcademy===true));
+  assert.equal(s.freeAgents.some(p=>p.id===best.id),false);
+  assert.ok(s.freeAgents.some(p=>p.id===candidates[0].id));
+  assert.equal(club.players.length,25);
+ }finally{Math.random=original;}
+});
+test("la academia prioriza la misma posición al reemplazar un retiro",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ s.economy.academyLevel=2;
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  club.players.forEach(p=>{p.age=25;p.retirementAge=99;});
+  e.newSeason(s);
+  const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
+  assert.equal(prospects.length,2);
+  const retiring=club.players.find(p=>p.role==="position"&&p.position!=="C");
+  assert.ok(retiring);
+  const exact=prospects[0],other=prospects[1];
+  exact.role="position";exact.position=retiring.position;exact.overall=25;exact.potential=65;
+  other.role="position";other.position=retiring.position==="1B"?"3B":"1B";other.overall=39;other.potential=99;
+  retiring.age=35;retiring.retirementAge=36;
+  e.newSeason(s);
+  assert.ok(club.players.some(p=>p.id===exact.id&&p.promotedFromAcademy===true),"debe ascender el prospecto de la misma posición");
+  assert.ok(s.freeAgents.some(p=>p.id===other.id),"el prospecto de otra posición debe permanecer disponible");
+  assert.equal(club.players.length,25);
+ }finally{Math.random=original;}
+});
+
+test("los prospectos que no ascienden envejecen y se desarrollan en la academia",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=1;
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  e.newSeason(s);
+  const prospect=s.freeAgents.find(p=>p.bornAs==="academy"),age=prospect.age,overall=prospect.overall;
+  prospect.potential=100;prospect.developmentRate=1.3;
+  e.newSeason(s);
+  assert.equal(prospect.age,age+1);
+  assert.ok(prospect.overall>=overall);
+ }finally{Math.random=original;}
+});
+test("se puede fichar un prospecto de academia y enviar un suplente al mercado libre",()=>{
+ const e=engine(),s=e.newState();s.economy.academyLevel=2;e.newSeason(s);
+ const prospect=s.freeAgents[0],buyer=s.teams.find(t=>t.id===s.userTeamId),before=buyer.players.length,freeBefore=s.freeAgents.length;
+ const position=prospect.position;
+ const outgoingCandidates=buyer.players.filter(p=>p.role===prospect.role&&p.position===position);
+ assert.ok(outgoingCandidates.length,"debe existir un jugador de la misma posición para sustituir");
+ s.economy.cash=100000000;
+ const result=e.buyPlayer(s,prospect.id);
+ assert.equal(buyer.players.length,before);assert.ok(buyer.players.some(p=>p.id===prospect.id));
+ const freeReplacement=s.freeAgents.find(p=>p.name===result.replaced);
+ assert.ok(freeReplacement);assert.equal(freeReplacement.position,position);
+ assert.equal(s.freeAgents.length,freeBefore);
+ assert.equal(s.freeAgents.some(p=>p.id===prospect.id),false);
+});
+
+test("los ingresos y gastos se registran tanto en juegos de local como de visitante",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ const home=s.schedule[0].find(g=>g.home===club.id),away=s.schedule[1].find(g=>g.away===club.id);
+ const local=e.play(s,home).finance,visitante=e.play(s,away).finance;
+ assert.equal(local.venue,"local");assert.ok(local.attendance>0);assert.ok(local.gate>0);
+ assert.equal(visitante.venue,"visitante");assert.equal(visitante.attendance,0);assert.equal(visitante.gate,0);
+ assert.ok(local.sponsorship>0&&visitante.sponsorship>0);
+ assert.ok(local.payroll>0&&visitante.payroll>0);
+ assert.ok(local.upkeep>0&&visitante.upkeep>0);
+});
+test("la sesión conserva asistencia local y estadísticas de bateo por partido",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
+ assert.ok(g);
+ const session=e.startGameSession(s,g);
+ assert.ok(Number.isInteger(session.attendance));assert.ok(session.attendance>0);
+ assert.equal(Object.keys(session.gameBatting).length,0);
+ for(let i=0;i<25&&!Object.keys(session.gameBatting).length;i++)e.advanceGameSession(s);
+ const line=Object.values(session.gameBatting)[0];
+ assert.ok(line);assert.ok(line.AB+line.BB>0);assert.ok(line.H>=0&&line.HR>=0);
+});
+test("los 20 equipos usan exactamente los 19 estadios y aforos de referencia",()=>{
+ const e=engine(),s=e.newState();
+ const expected={
+ "club-boaco":["Estadio Ernesto Incer Álvarez",5000],
+ "club-boer":["Estadio Nacional Soberanía",15000],
+ "club-carazo":["Estadio Pedro Selva",12000],
+ "club-caribe-norte":["Estadio Jimmy Webster Palmer",5000],
+ "club-caribe-sur":["Estadio Glorias Costeñas",5000],
+ "club-chinandega":["Estadio Efraín Tijerino Mazariego",8000],
+ "club-chontales":["Estadio Carlos Guerra Colindres",5000],
+ "club-dantos":["Estadio Nacional Soberanía",15000],
+ "club-esteli":["Estadio Rufo Marín",5000],
+ "club-granada":["Estadio Roque Tadeo Zavala",6000],
+ "club-jinotega":["Estadio Moisés Palacios Escorcia",5000],
+ "club-las-minas":["Estadio Oncelo Martín Jackson",5000],
+ "club-leon":["Estadio Héroes y Mártires de Septiembre",8000],
+ "club-madriz":["Estadio Santiago",5000],
+ "club-masaya":["Estadio Roberto Clemente",6000],
+ "club-matagalpa":["Estadio Chale Solís",5000],
+ "club-nueva-segovia":["Estadio Glorias del Deporte",5000],
+ "club-rio-san-juan":["Estadio Gabriel Aguirre Marín",5000],
+ "club-rivas":["Estadio Yamil Ríos Ugarte",6000],
+ "club-zelaya-central":["Estadio San Luis",5000]
+ };
+ assert.equal(s.teams.length,20);
+ assert.equal(new Set(s.teams.map(c=>c.id)).size,20);
+ assert.equal(new Set(s.teams.map(c=>c.stadiumId)).size,19);
+ for(const [id,[name,capacity]] of Object.entries(expected)){
+  const club=s.teams.find(c=>c.id===id);
+  assert.ok(club,`Falta el equipo ${id}`);
+  assert.equal(club.stadium.name,name);
+  assert.equal(club.stadium.capacity,capacity);
+  assert.ok(club.stadium.capacity>=5000);
+ }
+ const boer=s.teams.find(c=>c.id==="club-boer"),dantos=s.teams.find(c=>c.id==="club-dantos");
+ assert.equal(boer.stadiumId,dantos.stadiumId);
+ assert.strictEqual(boer.stadium,dantos.stadium);
+ assert.equal(new Set(s.teams.map(c=>c.stadium.name)).size,19);
+});
+test("la ampliación conserva el aforo base de un estadio superior a 5,000 y el recinto compartido",()=>{
+ const e=engine(),s=e.newState(),boer=s.teams.find(c=>c.id==="club-boer"),dantos=s.teams.find(c=>c.id==="club-dantos");
+ s.userTeamId=boer.id;
+ const upgrade=e.facilityUpgrade(s,"stadium");
+ assert.equal(upgrade.capacity,16000);
+ assert.equal(boer.stadium.capacity,16000);
+ assert.equal(dantos.stadium.capacity,16000);
+});
+test("las partidas guardadas antiguas migran los estadios sin perder el nivel de ampliación",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState();
+ s.userTeamId="club-boer";s.economy.stadiumLevel=2;
+ s.teams.forEach(c=>{delete c.stadiumId;c.stadium={name:"Estadio antiguo",capacity:5000};});
+ e.save(s);
+ const loaded=e.load(),boer=loaded.teams.find(c=>c.id==="club-boer"),dantos=loaded.teams.find(c=>c.id==="club-dantos");
+ assert.equal(boer.stadium.name,"Estadio Nacional Soberanía");
+ assert.equal(boer.stadium.capacity,17000);
+ assert.strictEqual(boer.stadium,dantos.stadium);
+ assert.equal(loaded.teams.find(c=>c.id==="club-carazo").stadium.capacity,12000);
+});
+test("la sesión muestra la asistencia del estadio anfitrión aunque el usuario sea visitante",()=>{
+ const e=engine(),s=e.newState();s.userTeamId=s.schedule[0][0].away;const club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.away===club.id);
+ assert.ok(g);
+ const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home);
+ assert.ok(Number.isInteger(session.attendance));assert.ok(session.attendance>0);
+ assert.ok(session.attendance<=home.stadium.capacity);
+});
+test("el partido administrado avanza un lanzamiento y registra un boleto tras cuatro bolas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
+ const session=e.startGameSession(s,g),away=s.teams.find(t=>t.id===session.awayId),home=s.teams.find(t=>t.id===session.homeId);
+ const batterId=away.lineup[away.battingCursor||0],pitcherId=session.pitchingState[home.id].pitcherId;
+ session.pendingAtBat={batterId,pitcherId,outcome:"BB",pitches:["BALL","BALL","BALL","BALL"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ e.advanceGameSession(s,{pitchByPitch:true});
+ assert.deepEqual(JSON.parse(JSON.stringify(session.lastPitchEvent)),{type:"BALL",balls:1,strikes:0,batterId,pitcherId});
+ assert.equal(session.gameBatting[batterId],undefined);
+ assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],1);
+ e.advanceGameSession(s,{pitchByPitch:true});e.advanceGameSession(s,{pitchByPitch:true});e.advanceGameSession(s,{pitchByPitch:true});
+ assert.equal(session.lastPlay.outcome,"BB");
+ assert.equal(session.gameBatting[batterId].BB,1);
+ assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],4);
+ assert.equal(session.pendingAtBat,null);
+});
+test("dos fouls con dos strikes no producen el tercer strike",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
+ const session=e.startGameSession(s,g),away=s.teams.find(t=>t.id===session.awayId),home=s.teams.find(t=>t.id===session.homeId);
+ const batterId=away.lineup[away.battingCursor||0],pitcherId=session.pitchingState[home.id].pitcherId;
+ session.pendingAtBat={batterId,pitcherId,outcome:"1B",pitches:["STRIKE","STRIKE","FOUL","IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ e.advanceGameSession(s,{pitchByPitch:true});e.advanceGameSession(s,{pitchByPitch:true});e.advanceGameSession(s,{pitchByPitch:true});
+ assert.equal(session.lastPitchEvent.strikes,2);
+ assert.equal(session.lastPlay,null);
+ e.advanceGameSession(s,{pitchByPitch:true});
+ assert.equal(session.lastPlay.outcome,"1B");
+ assert.equal(session.gameBatting[batterId].H,1);
+});
+test("la política de precios limita las entradas y afecta la asistencia",()=>{
+ const e=engine(),base=e.newState(),club=base.teams.find(t=>t.id===base.userTeamId),game=base.schedule[0].find(g=>g.home===club.id);
+ const cheap=JSON.parse(JSON.stringify(base)),expensive=JSON.parse(JSON.stringify(base));
+ assert.equal(e.setTicketPrice(cheap,60),60);assert.equal(e.setTicketPrice(expensive,250),250);
+ const low=e.play(cheap,game).finance,high=e.play(expensive,game).finance;
+ assert.ok(low.attendance>high.attendance);assert.ok(low.gate>0&&high.gate>0);
+ assert.throws(()=>e.setTicketPrice(base,20),/entre C\$ 60 y C\$ 250/);
+});
+test("los contratos controlan salario anual y duración y se renuevan al expirar",()=>{
+ const e=engine(),s=e.newState(),player=s.teams.find(t=>t.id===s.userTeamId).players[0];
+ const result=e.offerContract(s,player.id,120000,3);
+ assert.equal(result.salary,120000);assert.equal(player.contractYears,3);
+ assert.throws(()=>e.offerContract(s,player.id,1,3),/salario debe estar/);
+ assert.throws(()=>e.offerContract(s,player.id,120000,6),/debe durar/);
+ player.age=20;player.retirementAge=39;
+ player.contractYears=1;const salary=player.salary;e.newSeason(s);
+ assert.equal(player.contractYears,2);assert.ok(player.salary>=salary);
+});
+test("el balance anual archiva 76 partidos, ingresos desglosados y gastos",()=>{
+ const e=engine(),s=e.newState();simulateFullSeason(e,s);
+ const report=s.economy.financialHistory.at(-1);
+ assert.ok(report);assert.equal(report.season,s.season);assert.equal(report.homeGames,38);assert.equal(report.awayGames,38);
+ assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship);
+ assert.equal(report.profit,report.revenue-report.payroll-report.upkeep);
+ assert.ok(report.sponsorship>0);assert.ok(report.merchandise>0);assert.ok(report.payroll>0);
+ assert.equal(s.economy.currentSeason,null);
+});
+test("la economía y los contratos sobreviven tres temporadas completas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),player=club.players[0];
+ e.offerContract(s,player.id,130000,4);
+ const starting=s.economy.cash;
+ simulateFullSeason(e,s);const first=s.economy.financialHistory.at(-1);
+ e.newSeason(s);simulateFullSeason(e,s);const second=s.economy.financialHistory.at(-1);
+ e.newSeason(s);simulateFullSeason(e,s);const third=s.economy.financialHistory.at(-1);
+ assert.equal(s.economy.financialHistory.length,3);
+ assert.equal(first.homeGames+first.awayGames,76);assert.equal(second.homeGames+second.awayGames,76);assert.equal(third.homeGames+third.awayGames,76);
+ assert.ok(Number.isFinite(s.economy.cash));assert.ok(s.economy.cash>0);assert.ok(s.economy.cash!==starting);
+ assert.ok(player.contractYears<=4&&player.contractYears>=1);
+});
+
+
+test("matriz económica: precios, instalaciones al máximo y nómina exigente",()=>{
+ const e=engine(),base=e.newState();
+ const scenarios=[
+  {name:"precio bajo",price:60,stadium:0,academy:0,training:0,salaryFactor:1},
+  {name:"precio estándar",price:120,stadium:0,academy:0,training:0,salaryFactor:1},
+  {name:"precio alto",price:250,stadium:0,academy:0,training:0,salaryFactor:1},
+  {name:"organización desarrollada",price:120,stadium:5,academy:5,training:5,salaryFactor:1},
+  {name:"nómina exigente",price:120,stadium:0,academy:0,training:0,salaryFactor:1.6}
+ ];
+ const reports={};
+ scenarios.forEach(config=>{
+  const s=JSON.parse(JSON.stringify(base)),club=s.teams.find(t=>t.id===s.userTeamId);
+  e.setTicketPrice(s,config.price);
+  Object.assign(s.economy,{stadiumLevel:config.stadium,academyLevel:config.academy,trainingLevel:config.training,capacity:3000+config.stadium*1200});
+  club.players.forEach(p=>{p.salary=Math.round(p.salary*config.salaryFactor);});
+  simulateFullSeasonWithSeed(e,s,123456789);
+  const report=s.economy.financialHistory.at(-1);
+  assert.equal(report.homeGames,38,config.name+" debe contabilizar 38 juegos locales");
+  assert.equal(report.awayGames,38,config.name+" debe contabilizar 38 juegos visitantes");
+  assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship,config.name+" debe cuadrar ingresos");
+  assert.equal(report.profit,report.revenue-report.payroll-report.upkeep,config.name+" debe cuadrar gastos");
+  assert.ok(Number.isFinite(s.economy.cash),config.name+" debe mantener saldo numérico");
+  reports[config.name]={...report,capacity:s.economy.capacity};
+ });
+ assert.ok(reports["precio bajo"].gate>0);
+ assert.ok(reports["precio estándar"].gate>0);
+ assert.ok(reports["precio alto"].gate>0);
+ assert.ok(reports["organización desarrollada"].upkeep>reports["precio estándar"].upkeep);
+ assert.ok(reports["organización desarrollada"].payroll===reports["precio estándar"].payroll);
+ assert.ok(reports["nómina exigente"].payroll>reports["precio estándar"].payroll);
+ assert.ok(reports["nómina exigente"].profit<reports["precio estándar"].profit);
+ assert.ok(reports["organización desarrollada"].sponsorship>reports["precio estándar"].sponsorship);
+ assert.ok(reports["organización desarrollada"].capacity>reports["precio estándar"].capacity);
+ assert.equal(reports["organización desarrollada"].homeGames,38);
+});
+
+test("formatea importes en córdobas nicaragüenses",()=>{
+ assert.equal(engine().formatCordobas(2500000),"C$ 2,500,000");
+ assert.equal(engine().formatCordobas(120),"C$ 120");
+ assert.equal(engine().formatCordobas(85000),"C$ 85,000");
+ assert.equal(engine().formatCordobas(-1500),"C$ -1,500");
+});
+
+test("apelación por base omitida: rechaza eventos sin omisión verificada",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[],missedBases:[]}]};
+ assert.equal(JSON.stringify(e.validateBaseAppeal(play,"r1",2,1)),JSON.stringify({valid:false,reason:"base_not_verified_missed",thirdOut:false}));
+});
+test("apelación por base omitida: solo valida una base requerida y realmente omitida",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
+ assert.equal(JSON.stringify(e.validateBaseAppeal(play,"r1",2,1)),JSON.stringify({valid:true,reason:null,thirdOut:false,runnerId:"r1",base:2}));
+ assert.equal(JSON.stringify(e.validateBaseAppeal(play,"r1",2,2)),JSON.stringify({valid:true,reason:null,thirdOut:true,runnerId:"r1",base:2}));
+ assert.equal(e.validateBaseAppeal(play,"r1",3,1).reason,"base_was_touched");
+ assert.equal(e.validateBaseAppeal(play,"unknown",2,1).reason,"runner_not_in_play");
+});
+test("apelación por base omitida: valida entradas y outs sin modificar la jugada",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2],basesTouched:[],missedBases:[2]}]};
+ const before=JSON.stringify(play);
+ assert.equal(e.validateBaseAppeal(play,"r1",0,0).reason,"invalid_base");
+ assert.equal(e.validateBaseAppeal(play,"r1",2,3).reason,"invalid_out_count");
+ assert.equal(JSON.stringify(play),before);
+});
+
+
+test("apelación defensiva: exige evidencia ordenada de control y toque por el mismo defensor",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
+ const action={type:"touch_missed_base",runnerId:"r1",ballControl:{fielderId:"f1",sequence:4},baseTouch:{fielderId:"f1",base:2,sequence:5}};
+ assert.equal(JSON.stringify(e.validateBaseAppealAction(play,action,["f1","f2"],1)),JSON.stringify({valid:true,reason:null,thirdOut:false,runnerId:"r1",base:2,fielderId:"f1",controlSequence:4,touchSequence:5}));
+ assert.equal(e.validateBaseAppealAction(play,action,["other"]).reason,"fielder_not_on_defense");
+ assert.equal(e.validateBaseAppealAction(play,{...action,ballControl:{...action.ballControl,sequence:6}},["f1"],1).reason,"ball_controlled_after_base_touch");
+ assert.equal(e.validateBaseAppealAction(play,{...action,baseTouch:{...action.baseTouch,fielderId:"f2"}},["f1","f2"],1).reason,"different_fielders");
+ assert.equal(e.validateBaseAppealAction(play,{...action,baseTouch:{...action.baseTouch,sequence:-1}},["f1"],1).reason,"invalid_action_sequence");
+ assert.equal(e.validateBaseAppealAction(play,{...action,baseTouch:null},["f1"],1).reason,"missing_action_evidence");
+ assert.equal(e.validateBaseAppealAction(play,{...action,type:"ordinary_putout"},["f1"],1).reason,"invalid_appeal_action_type");
+});
+test("apelación defensiva: no acepta base tocada ni base que no fue omitida",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]}]};
+ const action={type:"touch_missed_base",runnerId:"r1",ballControl:{fielderId:"f1",sequence:4},baseTouch:{fielderId:"f1",base:3,sequence:5}};
+ assert.equal(e.validateBaseAppealAction(play,action,["f1"],1).reason,"base_was_touched");
+ assert.equal(e.validateBaseAppealAction(play,{...action,baseTouch:{...action.baseTouch,base:1}},["f1"],1).reason,"base_not_required");
+ assert.equal(e.validateBaseAppealAction(null,action,["f1"],1).reason,"runner_not_in_play");
+});
+test("apelación defensiva: conserva la jugada y reconoce el tercer out sin aplicarlo",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"r1",expectedBases:[2],basesTouched:[],missedBases:[2]}]};
+ const action={type:"touch_missed_base",runnerId:"r1",ballControl:{fielderId:"f1",sequence:4},baseTouch:{fielderId:"f1",base:2,sequence:5}};
+ const before=JSON.stringify({play,action});
+ const result=e.validateBaseAppealAction(play,action,["f1"],2);
+ assert.equal(result.valid,true);
+ assert.equal(result.thirdOut,true);
+ assert.equal(JSON.stringify({play,action}),before);
+});
+
+test("apelaciones: lista solo las bases omitidas verificadas y elegibles",()=>{
+ const e=engine(),play={runnerPathEvents:[
+  {runnerId:"r1",expectedBases:[2,3],basesTouched:[3],missedBases:[2]},
+  {runnerId:"r2",expectedBases:[2],basesTouched:[2],missedBases:[2]},
+  {runnerId:"r3",expectedBases:[2],basesTouched:[],missedBases:[2]}
+ ]};
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),JSON.stringify([
+  {runnerId:"r1",base:2,thirdOut:false},
+  {runnerId:"r3",base:2,thirdOut:false}
+ ]));
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,2)),JSON.stringify([
+  {runnerId:"r1",base:2,thirdOut:true},
+  {runnerId:"r3",base:2,thirdOut:true}
+ ]));
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,3)),"[]");
+});
+test("apelaciones: no expone candidatos con rutas incompletas o bases tocadas",()=>{
+ const e=engine(),play={runnerPathEvents:[
+  {runnerId:"r1",expectedBases:[2],basesTouched:[2],missedBases:[2]},
+  {runnerId:"r2",expectedBases:[2],missedBases:[2]},
+  {runnerId:"r3",expectedBases:[2],basesTouched:[],missedBases:[3]}
+ ]};
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,0)),"[]");
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
+});
+
+test("apelaciones: rechaza rutas con datos duplicados, bases ajenas o contradicciones",()=>{
+ const e=engine();
+ const malformed=[
+  {runnerId:"r1",expectedBases:[2,2],basesTouched:[],missedBases:[2]},
+  {runnerId:"r2",expectedBases:[2],basesTouched:[3],missedBases:[2]},
+  {runnerId:"r3",expectedBases:[2],basesTouched:[2],missedBases:[2]},
+  {runnerId:"r4",expectedBases:[2],basesTouched:[],missedBases:[4]}
+ ];
+ malformed.forEach(path=>{
+  const play={runnerPathEvents:[path]};
+  assert.equal(e.validateBaseAppeal(play,path.runnerId,2,1).valid,false);
+  assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
+ });
+});
+test("apelaciones: rechaza IDs de corredor con más de una ruta ambigua",()=>{
+ const e=engine(),play={runnerPathEvents:[
+  {runnerId:"r1",expectedBases:[2],basesTouched:[],missedBases:[2]},
+  {runnerId:"r1",expectedBases:[3],basesTouched:[],missedBases:[3]}
+ ]};
+ assert.equal(e.validateBaseAppeal(play,"r1",2,1).reason,"ambiguous_runner_path");
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
+});
+
+
+test("las acciones defensivas se registran aunque las estadísticas estén desactivadas",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;state.trackStats=false;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),defense=state.teams.find(t=>t.id===g.home);
+ const batter=offense.players.find(p=>p.id===offense.lineup[0]),pitcher=defense.players.find(p=>p.id===session.pitchingState[g.home].pitcherId);
+ const fielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean);
+ const quality=[...fielders,pitcher].reduce((n,p)=>n+(p.attributes?.defense||60),0)/Math.max(1,[...fielders,pitcher].length);
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const contact=batter.attributes.contact||60,power=batter.attributes.power||60,control=pitcher.attributes.control||60,velocity=pitcher.attributes.velocity||60,movement=pitcher.attributes.movement||60;
+ const walk=clamp(.075+(65-control)*.0007,.035,.12),strike=clamp(.19+(velocity-65)*.001+(movement-65)*.0007-(contact-65)*.0008,.12,.31);
+ const homer=clamp(.025+(power-65)*.0012-(movement-65)*.00025,.012,.065),triple=clamp(.012+((batter.attributes.speed||60)-65)*.00035,.004,.03),double=clamp(.065+(power-65)*.00065,.035,.11),single=clamp(.17+(contact-65)*.001,.12,.23);
+ const edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012),singleEnd=walk+strike+homer+triple+double+single+edge;
+ const errorChance=clamp(.012+(65-quality)*.00035,.004,.035),x=singleEnd+errorChance/2;
+ const expectedFielder=fielders[Math.floor(x*fielders.length)]?.id,original=Math.random;Math.random=()=>x;
+ try{e.advanceGameSession(state);}finally{Math.random=original;}
+ const action=session.lastPlay.defensiveActionEvents.find(item=>item.type==="fielding_error");
+ assert.ok(action);
+ assert.equal(action.fielderId,expectedFielder);
+ assert.equal(action.sequence,1);
+ assert.equal(session.lastPlay.fieldingEvents.length,0);
+ assert.equal(defense.playerStats[expectedFielder].E,0);
+});
+
+test("el simulador clasifica las pelotas de los outs como elevadas o rodadas",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession;let found=false;
+ for(let i=0;i<180&&!session.result;i++){
+  e.advanceGameSession(state);
+  const play=session.lastPlay;
+  if(!play)continue;
+  if(play.outcome==="OUT"){
+   assert.ok(play.battedBall==="fly"||play.battedBall==="ground");
+   if(play.battedBall==="fly"){
+    const caught=play.defensiveActionEvents.find(event=>event.type==="fly_ball_caught");
+    assert.ok(caught&&caught.fielderId&&caught.position);
+    assert.equal(Number.isInteger(caught.sequence),true);
+    assert.ok(play.fieldingEvents.some(event=>event.fielderId===caught.fielderId&&event.position===caught.position&&event.cause==="putout"));
+   }else{
+    assert.equal(play.defensiveActionEvents.some(event=>event.type==="fly_ball_caught"),false);
+    const fielded=play.defensiveActionEvents.find(event=>event.type==="ground_ball_fielded");
+    assert.ok(fielded&&fielded.fielderId&&fielded.position);
+    assert.equal(Number.isInteger(fielded.sequence),true);
+    assert.equal(fielded.batterId,play.batterId);
+    const batterOut=play.outEvents.find(event=>event.isBatter);
+    assert.ok(batterOut);
+    assert.equal(fielded.outNumber,batterOut.outNumber);
+    assert.ok(play.outEvents.every(event=>Number.isInteger(event.outNumber)&&event.outNumber>=1&&event.outNumber<=3));
+    assert.equal(new Set(play.outEvents.map(event=>event.outNumber)).size,play.outEvents.length);
+    const doublePlayOut=play.outEvents.find(event=>event.cause==="double_play");
+    if(doublePlayOut){
+     assert.deepEqual(JSON.parse(JSON.stringify(fielded.additionalOut)),{runnerId:doublePlayOut.runnerId,outNumber:doublePlayOut.outNumber});
+    }else{
+     assert.equal(Object.hasOwn(fielded,"additionalOut"),false);
+    }
+    assert.ok(play.fieldingEvents.some(event=>event.fielderId===fielded.fielderId&&event.position===fielded.position&&event.cause==="putout"));
+   }
+   found=true;break;
+  }
+  assert.equal(play.battedBall,null);
+ }
+ assert.ok(found,"la simulación debe producir al menos un out bateado");
+});
+
+test("apelaciones: descarta colecciones de recorridos malformadas sin lanzar errores",()=>{
+ const e=engine();
+ for(const play of [null,{}, {runnerPathEvents:null}, {runnerPathEvents:{}}, {runnerPathEvents:"ruta"}, {runnerPathEvents:[null,undefined,4,"ruta"]}]){
+  assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
+ }
+});
+
+test("apelaciones: créditos de fildeo y tag-up no prueban una base omitida",()=>{
+ const e=engine();
+ const play={
+  runnerPathEvents:[{runnerId:"r1",fromBase:1,expectedBases:[2],basesTouched:[],missedBases:[]}],
+  fieldingEvents:[{fielderId:"f1",cause:"putout",outNumber:1},{fielderId:"f2",cause:"assist",outNumber:1},{fielderId:"f3",cause:"error"}],
+  tagUpEvents:[{runnerId:"r1",base:1,retouched:true,advancedTo:2}]
+ };
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,0)),"[]");
+ assert.equal(e.validateBaseAppeal(play,"r1",2,0).reason,"base_not_verified_missed");
+});
+
+test("calendario: Bóer y Dantos nunca juegan de local el mismo día y mantienen 38 juegos en casa",()=>{
+ const s=engine().newState(),boer="club-boer",dantos="club-dantos";
+ let boerHome=0,dantosHome=0;
+ assert.equal(s.schedule.length,76);
+ s.schedule.forEach((date,index)=>{
+  const b=date.find(g=>g.home===boer||g.away===boer),d=date.find(g=>g.home===dantos||g.away===dantos);
+  assert.ok(b&&d,"ambos clubes deben jugar en la fecha "+(index+1));
+  if(b.home===boer)boerHome++;
+  if(d.home===dantos)dantosHome++;
+  assert.equal(b.home===boer&&d.home===dantos,false,"Bóer y Dantos coinciden como locales en fecha "+(index+1));
+ });
+ assert.equal(boerHome,38);assert.equal(dantosHome,38);
+});
+test("economía: los veinte clubes tienen presupuestos independientes y reciben premios deportivos una sola vez",()=>{
+ const e=engine(),s=e.newState();
+ assert.equal(s.teams.length,20);
+ assert.ok(s.teams.every(t=>t.finance&&t.finance.cash===2500000));
+ s.teams.forEach((t,i)=>{t.wins=20-i;t.losses=56+i;});
+ s.championsHistory.push({season:s.season,championId:s.teams[0].id,runnerUpId:s.teams[1].id});
+ const before=s.teams.map(t=>t.finance.cash);
+ e.newSeason(s);
+ assert.ok(s.teams[0].finance.cash>before[0]);
+ assert.ok(s.teams[1].finance.cash>before[1]);
+ assert.ok(s.teams.every(t=>t.finance.lastAwardedSeason===s.season-1));
+ const after=s.teams.map(t=>t.finance.cash);
+ assert.equal(s.teams[0].finance.lastAwardedSeason,s.season-1);
+ assert.deepEqual(s.teams.map(t=>t.finance.cash),after);
+});
+test("economía: el estadio compartido Bóer/Dantos conserva una sola ampliación y nunca supera 50,000",()=>{
+ const e=engine(),s=e.newState(),b=s.teams.find(t=>t.id==="club-boer"),d=s.teams.find(t=>t.id==="club-dantos");
+ assert.equal(b.stadium,d.stadium);
+ b.finance.cash=100000000;d.finance.cash=100000000;
+ b.stadium.upgradeLevel=34;b.stadium.capacity=49000;
+ b.finance.stadiumLevel=34;d.finance.stadiumLevel=34;
+ b.stadium.lastUpgradeSeason=null;
+ e.newSeason(s);
+ assert.equal(b.stadium,d.stadium);
+ assert.ok(b.stadium.capacity<=50000);
+});
+
+test("migración: conserva ampliaciones de estadios de todas las franquicias y el recinto compartido",()=>{
+ let saved=null;const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),boer=s.teams.find(t=>t.id==="club-boer"),dantos=s.teams.find(t=>t.id==="club-dantos"),leon=s.teams.find(t=>t.id==="club-leon");
+ boer.stadium.upgradeLevel=4;boer.stadium.capacity=19000;boer.stadium.lastUpgradeSeason=s.season;
+ leon.stadium.upgradeLevel=2;leon.stadium.capacity=10000;leon.stadium.lastUpgradeSeason=s.season;
+ boer.finance.stadiumLevel=4;dantos.finance.stadiumLevel=4;leon.finance.stadiumLevel=2;
+ e.save(s);const loaded=e.load();
+ const loadedBoer=loaded.teams.find(t=>t.id==="club-boer"),loadedDantos=loaded.teams.find(t=>t.id==="club-dantos"),loadedLeon=loaded.teams.find(t=>t.id==="club-leon");
+ assert.equal(loadedBoer.stadium,loadedDantos.stadium);
+ assert.equal(loadedBoer.stadium.capacity,19000);
+ assert.equal(loadedLeon.stadium.capacity,10000);
+ assert.equal(loaded.economy,loaded.teams.find(t=>t.id===loaded.userTeamId).finance);
+});
+
+test("la IA no invierte automáticamente en el estadio del club controlado por el usuario",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ club.finance.cash=100000000;const capacity=club.stadium.capacity,level=club.stadium.upgradeLevel;
+ e.newSeason(s);
+ assert.equal(club.stadium.capacity,capacity);assert.equal(club.stadium.upgradeLevel,level);
+});
+
+test("mercado IA: presupuesto de fichajes depende del rendimiento deportivo",()=>{
+ const e=engine(),price=1000000;
+ const contender=e.aiMarketBudgetTerms(0,price,1300000);
+ const rebuilding=e.aiMarketBudgetTerms(19,price,1300000);
+ assert.equal(contender.reserveMultiplier,1.25);
+ assert.equal(contender.canAfford,true);
+ assert.equal(rebuilding.reserveMultiplier,1.8);
+ assert.equal(rebuilding.canAfford,false);
+ assert.equal(e.aiMarketBudgetTerms(19,price,1800000).canAfford,true);
+});
+
+test("mercado IA: prioriza la posición donde el club tiene menor nivel titular",()=>{
+ const e=engine(),club={players:[{id:"starter-ss",role:"position",position:"SS",overall:58},{id:"starter-c",role:"position",position:"C",overall:82},{id:"bench-ss",role:"position",position:"SS",overall:45},{id:"bench-c",role:"position",position:"C",overall:60}],lineup:["starter-ss","starter-c"],rotation:[],bullpen:[]};
+ assert.equal(e.aiClubPositionNeed(club,club.players[2]),13);
+ assert.equal(e.aiClubPositionNeed(club,club.players[3]),22);
+ assert.equal(e.aiClubPositionNeed(club,{id:"bench-2b",role:"position",position:"2B",overall:50}),30);
+});
+
+test("mercado IA: detecta sucesión urgente cuando el titular es veterano y tiene poco potencial",()=>{
+ const e=engine(),club={players:[{id:"old-ss",role:"position",position:"SS",overall:70,potential:72,age:34},{id:"reserve-ss",role:"position",position:"SS",overall:55,potential:70,age:22}],lineup:["old-ss"],rotation:[],bullpen:[]};
+ const ordinary=e.aiClubPositionNeed({...club,players:club.players.map(p=>({...p,age:25}))},club.players[1]);
+ const succession=e.aiClubPositionNeed(club,club.players[1]);
+ assert.equal(ordinary,15);
+ assert.equal(succession,28);
+});
+
+test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensación económica",()=>{
+ const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
+ const clubs=s.teams.filter(t=>t.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map((club,index)=>[club.id,index])),buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-market")<.07+(19-rankMap[club.id])/19*.13&&[...(club.bench||[]),...(club.bullpen||[])].length);
+ assert.ok(buyer,"debe existir un club con prioridad de mercado");
+ const buyerReserve=[...(buyer.bench||[]),...(buyer.bullpen||[])],outgoing=buyer.players.find(p=>buyerReserve.includes(p.id));
+ assert.ok(outgoing);
+ const seller=clubs.find(club=>club.id!==buyer.id&&[...(club.bench||[]),...(club.bullpen||[])].some(id=>club.players.some(p=>p.id===id&&p.role===outgoing.role&&p.position===outgoing.position)));
+ assert.ok(seller,"debe existir un club vendedor con reserva de la misma posición");
+ const incoming=seller.players.find(p=>[...(seller.bench||[]),...(seller.bullpen||[])].includes(p.id)&&p.role===outgoing.role&&p.position===outgoing.position);
+ incoming.overall=Math.min(100,outgoing.overall+12);incoming.potential=100;
+ s.teams.forEach(club=>{club.finance.cash=club.id===buyer.id?100000000:club.id===seller.id?0:0;});
+ const ranks=Object.fromEntries(s.teams.map((club,index)=>[club.id,index]));ranks[buyer.id]=0;
+ const before=buyer.finance.cash,buyerIds=buyer.players.map(p=>p.id);
+ const signed=e.aiPlayerMarket(s,ranks);
+ assert.equal(signed.length,1);
+ const actualIncoming=buyer.players.find(p=>!buyerIds.includes(p.id));
+ const actualSeller=s.teams.find(club=>club.name===signed[0].from);
+ assert.ok(actualIncoming);
+ assert.ok(actualSeller);
+ assert.ok(actualSeller.players.some(p=>buyerIds.includes(p.id)));
+ assert.ok(buyer.finance.cash<before);
+ assert.ok(actualSeller.finance.cash>0);
+ assert.ok(buyer.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
+ assert.ok(actualSeller.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
+});
+test("mercado IA: no negocia con el equipo del usuario ni gasta sin presupuesto",()=>{
+ const e=engine(),s=e.newState(),user=s.teams.find(t=>t.id===s.userTeamId);
+ const clubs=s.teams.filter(t=>t.id!==user.id),buyer=clubs[0],seller=clubs[1];
+ s.teams.forEach(club=>{if(club.id!==user.id)club.finance.cash=0;});
+ const outgoing=buyer.players.find(p=>[...(buyer.bench||[]),...(buyer.bullpen||[])].includes(p.id));
+ const incoming=seller.players.find(p=>[...(seller.bench||[]),...(seller.bullpen||[])].includes(p.id)&&p.role===outgoing.role&&p.position===outgoing.position);
+ assert.ok(outgoing&&incoming);
+ incoming.overall=Math.min(100,outgoing.overall+15);incoming.potential=100;
+ buyer.finance.cash=1;seller.finance.cash=0;user.finance.cash=100000000;
+ const userIds=user.players.map(p=>p.id),sellerIds=seller.players.map(p=>p.id);
+ e.aiPlayerMarket(s,Object.fromEntries(s.teams.map(t=>[t.id,0])));
+ assert.deepEqual(user.players.map(p=>p.id),userIds);
+ assert.deepEqual(seller.players.map(p=>p.id),sellerIds);
+ assert.equal(buyer.players.some(p=>p.id===incoming.id),false);
+});
+
+test("renovación IA: rendimiento de temporada influye en la oferta salarial",()=>{
+ const e=engine(),club={id:"club-performance"};
+ const poor={id:"poor",role:"position",age:27,overall:65,potential:70,salary:100000,seasonHistory:[{stats:{PA:450,AB:400,H:80,HR:5,BB:20}}]};
+ const strong={id:"strong",role:"position",age:27,overall:65,potential:70,salary:100000,seasonHistory:[{stats:{PA:450,AB:400,H:140,HR:25,BB:55}}]};
+ const poorScore=e.aiPlayerSeasonPerformance(poor),strongScore=e.aiPlayerSeasonPerformance(strong);
+ assert.equal(poorScore.available,true);
+ assert.ok(strongScore.score>poorScore.score);
+ const poorOffer=e.aiRenewContract(club,poor,2026),strongOffer=e.aiRenewContract(club,strong,2026);
+ assert.ok(strongOffer.salary>poorOffer.salary);
+ assert.equal(poorOffer.years,1);
+ assert.equal(strongOffer.years,3);
+ assert.equal(club.finance.contractHistory.at(-1).performanceScore,strongScore.score);
+});
+
+test("renovación IA: modera aumentos cuando la franquicia tiene poca liquidez",()=>{
+ const e=engine();
+ const makeClub=(id,cash)=>{const player={id:id+"-player",role:"position",age:28,overall:60,potential:60,salary:100000};return {id,finance:{cash},players:[player]};};
+ const strained=makeClub("strained",0),wealthy=makeClub("wealthy",2000000);
+ const strainedOffer=e.aiRenewContract(strained,strained.players[0],2026);
+ const wealthyOffer=e.aiRenewContract(wealthy,wealthy.players[0],2026);
+ assert.ok(wealthyOffer.salary>strainedOffer.salary);
+ assert.equal(strained.finance.contractHistory[0].financialAdjustment,-.015);
+ assert.equal(wealthy.finance.contractHistory[0].financialAdjustment,.005);
+});
+
+test("renovación IA: premia potencial joven con aumento y contrato largo",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId),player=club.players[0];
+ player.age=22;player.overall=55;player.potential=90;player.salary=80000;
+ const renewed=e.aiRenewContract(club,player,s.season);
+ assert.equal(renewed.years,3);
+ assert.ok(renewed.salary>80000);
+ assert.equal(player.contractYears,3);
+ assert.equal(club.finance.contractHistory.at(-1).playerId,player.id);
+});
+test("renovación IA: contratos cortos para veteranos y registros separados por franquicia",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId),user=s.teams.find(t=>t.id===s.userTeamId);
+ const player=club.players[0];player.age=36;player.overall=70;player.potential=75;player.salary=100000;
+ const userHistoryLength=(user.finance.contractHistory||[]).length;
+ const renewed=e.aiRenewContract(club,player,s.season);
+ assert.equal(renewed.years,1);
+ assert.ok(renewed.salary>=100000);
+ assert.equal((user.finance.contractHistory||[]).length,userHistoryLength);
+ assert.equal(club.finance.contractHistory.length,1);
+});
+
+test("mercado IA: protege prospectos excepcionales y jugadores franquicia",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId);
+ const elite={id:"elite-protected",age:21,overall:75,potential:96,contractYears:3};
+ const star={id:"star-protected",age:29,overall:88,potential:90,contractYears:1};
+ const ordinary={id:"ordinary-sale",age:27,overall:62,potential:68,contractYears:1};
+ assert.equal(e.aiPlayerSaleTerms(club,elite).protected,true);
+ assert.equal(e.aiPlayerSaleTerms(club,star).protected,true);
+ assert.equal(e.aiPlayerSaleTerms(club,ordinary).protected,false);
+ assert.ok(e.aiPlayerSaleTerms(club,ordinary).askingPrice>e.aiPlayerMarketValue(ordinary));
+});
+test("mercado IA: aumenta la exigencia por potencial, juventud y años de contrato",()=>{
+ const e=engine(),club={id:"club-test"};
+ const basic={age:27,overall:60,potential:60,contractYears:1};
+ const prospect={age:22,overall:60,potential:90,contractYears:4};
+ const veteran={age:27,overall:60,potential:90,contractYears:4};
+ const prospectTerms=e.aiPlayerSaleTerms(club,prospect),veteranTerms=e.aiPlayerSaleTerms(club,veteran);
+ assert.equal(prospectTerms.prospect,true);
+ assert.ok(Math.abs(prospectTerms.prospectPremium-.15)<1e-9);
+ assert.equal(veteranTerms.prospect,false);
+ assert.equal(veteranTerms.prospectPremium,0);
+ assert.ok(prospectTerms.askingPrice>veteranTerms.askingPrice);
+ assert.ok(veteranTerms.askingPrice>e.aiPlayerSaleTerms(club,basic).askingPrice);
+});
+
+test("mercado IA: rechaza ofertas estándar por jugadores importantes no protegidos",()=>{
+ const e=engine(),club={id:"club-test"};
+ const important={age:28,overall:80,potential:84,contractYears:2};
+ const ordinary={age:28,overall:65,potential:68,contractYears:2};
+ const terms=e.aiPlayerSaleTerms(club,important),decision=e.aiPlayerOfferDecision(club,important,terms.askingPrice);
+ assert.equal(terms.protected,false);
+ assert.equal(decision.important,true);
+ assert.equal(decision.accepted,false);
+ assert.equal(e.aiPlayerOfferDecision(club,important,decision.minimumOffer).accepted,true);
+ const ordinaryTerms=e.aiPlayerSaleTerms(club,ordinary);
+ assert.equal(e.aiPlayerOfferDecision(club,ordinary,ordinaryTerms.askingPrice).accepted,true);
+});
+
+test("mercado IA: exige más por una posición con poca profundidad de plantilla",()=>{
+ const e=engine(),player={id:"thin-depth",age:27,overall:65,potential:68,contractYears:2,role:"position",position:"SS"};
+ const thin={id:"thin",players:[player],bench:[player.id],bullpen:[]};
+ const deep={id:"deep",players:[player,{...player,id:"backup-2"}],bench:[player.id,"backup-2"],bullpen:[]};
+ const asking=e.aiPlayerSaleTerms(thin,player).askingPrice;
+ const thinDecision=e.aiPlayerOfferDecision(thin,player,asking);
+ assert.equal(thinDecision.scarcity,true);
+ assert.equal(thinDecision.accepted,false);
+ assert.equal(thinDecision.minimumOffer,Math.round(asking*1.15));
+ const deepDecision=e.aiPlayerOfferDecision(deep,player,asking);
+ assert.equal(deepDecision.scarcity,false);
+ assert.equal(deepDecision.accepted,true);
+});
+
+test("mercado visible: no ofrece figuras protegidas y usa el precio de salida",()=>{
+ const e=engine(),s=e.newState(),seller=s.teams.find(t=>t.id!==s.userTeamId);
+ const reserveId=seller.bench[0],reserve=seller.players.find(p=>p.id===reserveId);
+ reserve.age=22;reserve.overall=74;reserve.potential=95;
+ const protectedId=seller.bench[1],protectedPlayer=seller.players.find(p=>p.id===protectedId);
+ protectedPlayer.age=29;protectedPlayer.overall=89;protectedPlayer.potential=93;
+ const ordinaryId=seller.bench[2],ordinary=seller.players.find(p=>p.id===ordinaryId);
+ ordinary.age=27;ordinary.overall=61;ordinary.potential=66;
+ const listings=e.marketListings(s,1000);
+ assert.equal(listings.some(item=>item.playerId===reserve.id),false);
+ assert.equal(listings.some(item=>item.playerId===protectedPlayer.id),false);
+ const listing=listings.find(item=>item.playerId===ordinary.id);
+ assert.ok(listing);
+ assert.equal(listing.price,e.aiPlayerSaleTerms(seller,ordinary).askingPrice);
+});
+
+
+test("managers: registra temporadas dirigidas una sola vez y deriva hitos de carrera",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],rival=s.teams[1],manager=club.currentManager;
+ e.recordManagerGame(s,club,rival,club);
+ e.recordManagerGame(s,club,rival,rival);
+ assert.equal(JSON.stringify(manager.career.seasonsManaged),JSON.stringify([s.season]));
+ manager.career.wins=250;manager.career.championships=1;manager.career.championshipSeasons=[s.season];
+ const history=e.managerCareerHistory(s).find(item=>item.id===manager.id);
+ assert.equal(history.seasonsManagedCount,1);
+ assert.ok(history.achievements.includes("Primera victoria"));
+ assert.ok(history.achievements.includes("250 victorias"));
+ assert.ok(history.achievements.includes("Campeón nacional"));
+});
+
+test("managers: normaliza temporadas y títulos duplicados sin alterar las cifras",()=>{
+ const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
+ manager.career.seasonsManaged=[2025,2025,2026];
+ manager.career.championshipSeasons=[2025,2025];
+ const history=e.managerCareerHistory(s).find(item=>item.id===manager.id);
+ assert.equal(JSON.stringify(history.career.seasonsManaged),JSON.stringify([2025,2026]));
+ assert.equal(JSON.stringify(history.career.championshipSeasons),JSON.stringify([2025]));
+ assert.equal(history.seasonsManagedCount,2);
+});
+
+test("inicio limpio: jugadores y managers activos no tienen antecedentes ni premios previos",()=>{
+ const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
+ assert.equal(players.length,500);
+ for(const player of players){
+  assert.equal(player.priorCareer,undefined);assert.equal(player.priorAchievements,undefined);
+  assert.equal(player.careerStats.G,0);assert.equal(player.careerStats.H,0);assert.equal(player.careerStats.HR,0);
+  assert.deepEqual(player.awards||[],[]);assert.equal(player.allStarSelections||0,0);assert.equal(player.allStarMvp||0,0);assert.equal(player.derbyTitles||0,0);
+ }
+ for(const club of s.teams){const manager=club.currentManager;assert.equal(manager.priorCareer,undefined);assert.equal(manager.career.games,0);assert.equal(manager.career.wins,0);assert.equal(manager.career.losses,0);assert.equal(manager.career.championships,0);}
+ assert.deepEqual(JSON.parse(JSON.stringify(s.records)),{players:{},teams:{}});assert.deepEqual(JSON.parse(JSON.stringify(s.championsHistory)),[]);assert.equal(e.managerHallOfFame(s).length,0);
+});
+test("migración: partidas guardadas eliminan antecedentes ficticios de activos",()=>{
+ let saved=null;const storage={getItem(){return saved;},setItem(key,value){saved=value;}};const e=engine(storage),s=e.newState();s.teams[0].players[0].priorCareer={seasons:8,games:200};s.teams[0].players[0].priorAchievements=["Guante de Oro"];s.teams[0].currentManager.priorCareer={seasons:10,titles:3};
+ e.save(s);const loaded=e.load();assert.ok(loaded);assert.equal(loaded.teams[0].players[0].priorCareer,undefined);assert.equal(loaded.teams[0].players[0].priorAchievements,undefined);assert.equal(loaded.teams[0].currentManager.priorCareer,undefined);
+});
+
+test("historia: solo jugadores retirados y managers retirados pueden figurar en los salones de la fama",()=>{
+ const e=engine(),s=e.newState();
+ const active=s.teams[0].currentManager;active.career.games=900;active.career.wins=700;active.career.championships=4;
+ const retired={...active,id:"manager-retired-hof",name:"Manager Retirado",status:"retired",clubName:"Club histórico",career:{games:900,wins:700,losses:200,championships:4,seasonsManaged:[1,2,3,4],championshipSeasons:[1,2,3,4]}};
+ s.managerArchive.push(retired);
+ assert.equal(e.managerHallOfFame(s).length,1);
+ assert.equal(e.managerHallOfFame(s)[0].id,"manager-retired-hof");
+ assert.equal(e.managerHallOfFame(s).some(manager=>manager.id===active.id),false);
+});
+
+
+test("prensa: migra noticias antiguas sin inventar temporada y conserva su orden",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}},e=engine(storage),s=e.newState();
+ s.news=["Noticia más reciente","Noticia anterior"];e.save(s);const loaded=e.load();
+ assert.deepEqual(JSON.parse(JSON.stringify(loaded.news.map(item=>item.message))),["Noticia más reciente","Noticia anterior"]);
+ assert.ok(loaded.news.every(item=>item.legacy&&item.season===null&&item.round===null));
+ assert.ok(loaded.news[0].createdOrder>loaded.news[1].createdOrder);assert.notEqual(loaded.news[0].id,loaded.news[1].id);
+});
+test("prensa: los nuevos eventos registran categoría, temporada, jornada y participantes",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[0];
+ const event=e.addNews(s,"Jornada completada: "+club.name+" ganó el encuentro con "+player.name+".",{teamIds:[club.id],playerIds:[player.id],round:7});
+ assert.equal(event.category,"results");assert.equal(event.type,"result");assert.equal(event.season,s.season);assert.equal(event.round,7);
+ assert.deepEqual(JSON.parse(JSON.stringify(event.teamIds)),[club.id]);assert.deepEqual(JSON.parse(JSON.stringify(event.playerIds)),[player.id]);
+ assert.ok(event.id);assert.ok(Number.isInteger(event.createdOrder));
+});
+test("prensa: el archivo conserva solo las 40 noticias más recientes",()=>{
+ const e=engine(),s=e.newState();for(let i=1;i<=45;i++)e.addNews(s,"Evento de prueba "+i,{category:"club",round:null});
+ assert.equal(s.news.length,40);assert.equal(s.news[0].message,"Evento de prueba 45");assert.equal(s.news[39].message,"Evento de prueba 6");
+ assert.ok(s.news.every(item=>typeof item==="object"&&item.id&&item.message));assert.equal(new Set(s.news.map(item=>item.id)).size,40);
+});
+test("prensa: conserva noticias anteriores al iniciar una nueva temporada",()=>{
+ const e=engine(),s=e.newState();s.news=["Noticia archivada de la temporada anterior"];e.newSeason(s);
+ const archived=s.news.find(item=>item.message==="Noticia archivada de la temporada anterior"),start=s.news.find(item=>item.message.includes("Comienza la temporada"));
+ assert.ok(archived);assert.equal(archived.season,null);assert.equal(archived.legacy,true);
+ assert.ok(start);assert.equal(start.season,s.season);assert.equal(start.category,"league");
+ assert.ok(s.news.every(item=>typeof item==="object"&&typeof item.message==="string"));
+});
+
+test("prensa: conserva en el archivo histórico los acontecimientos importantes al superar 40 noticias",()=>{
+ const e=engine(),s=e.newState();
+ e.addNews(s,"¡"+s.teams[0].name+" gana el campeonato nacional!",{category:"league",season:s.season,teamIds:[s.teams[0].id],round:null,stage:"gran final"});
+ const historicId=s.news[0].id;
+ for(let index=0;index<40;index++)e.addNews(s,"Actividad cotidiana de la franquicia "+index,{category:"club",season:s.season,round:index+1});
+ assert.equal(s.news.length,40);
+ assert.ok(s.newsArchive.some(item=>item.id===historicId));
+ assert.equal(s.newsArchive.find(item=>item.id===historicId).season,s.season);
+ assert.equal(s.newsArchive.find(item=>item.id===historicId).teamIds[0],s.teams[0].id);
+});
+test("prensa: no archiva noticias ordinarias ni duplica eventos al normalizar",()=>{
+ const e=engine(),s=e.newState();
+ e.addNews(s,"Movimiento rutinario de la plantilla",{category:"club",season:s.season});
+ for(let index=0;index<40;index++)e.addNews(s,"Actualización rutinaria "+index,{category:"club",season:s.season});
+ assert.equal(s.newsArchive.length,0);
+ e.normalizeNews(s);
+ assert.equal(s.newsArchive.length,0);
+ assert.equal(s.news.length,40);
+});
+test("prensa: la normalización conserva el archivo histórico y su secuencia",()=>{
+ const e=engine(),s=e.newState();
+ s.newsArchive=[{id:"news-archive-legacy",category:"league",message:"Campeonato histórico",season:2,createdOrder:900,teamIds:["team-a"],playerIds:[]}];
+ s.news=[{id:"news-current",category:"club",message:"Noticia reciente",season:3,createdOrder:901}];
+ e.normalizeNews(s);
+ assert.equal(s.newsArchive.length,1);
+ assert.equal(s.newsArchive[0].season,2);
+ assert.equal(s.newsSequence,901);
+ assert.equal(s.news[0].teamIds.length,0);
+});
+
+test("rachas: calcula la secuencia consecutiva desde resultados de jornadas completas",()=>{
+ const e=engine(),s=e.newState(),team=s.teams[0];
+ const outcomes=["W","W","L"];
+ outcomes.forEach((outcome,round)=>{
+  s.played[round]=s.schedule[round].map(game=>{
+   const home=game.home===team.id,away=game.away===team.id;
+   if(!home&&!away)return {homeRuns:2,awayRuns:1};
+   const won=outcome==="W";
+   const homeWon=home?won:!won;
+   return {homeRuns:homeWon?4:1,awayRuns:homeWon?1:4};
+  });
+ });
+ const streak=e.teamCurrentStreak(s,team.id);
+ assert.equal(streak.type,"L");
+ assert.equal(streak.count,1);
+ assert.deepEqual(JSON.parse(JSON.stringify(streak.lastResults)),["W","W","L"]);
+ assert.equal(streak.played,3);
+});
+test("rachas: no une resultados separados por una jornada ausente o inválida",()=>{
+ const e=engine(),s=e.newState(),team=s.teams[0];
+ const makeRound=(won)=>s.schedule[0].map(game=>{
+  const home=game.home===team.id,away=game.away===team.id;
+  if(!home&&!away)return {homeRuns:2,awayRuns:1};
+  const homeWon=home?won:!won;
+  return {homeRuns:homeWon?4:1,awayRuns:homeWon?1:4};
+ });
+ s.played[0]=makeRound(true);
+ s.played[2]=makeRound(false);
+ let streak=e.teamCurrentStreak(s,team.id);
+ assert.equal(streak.count,1);
+ assert.equal(streak.type,"W");
+ s.played[1]=s.schedule[1].slice(0,9).map(()=>({homeRuns:5,awayRuns:1}));
+ streak=e.teamCurrentStreak(s,team.id);
+ assert.equal(streak.count,1);
+ assert.equal(streak.type,"W");
+ assert.equal(streak.played,1);
+});
+
+test("rachas: no cuenta una jornada parcial ni inventa rachas sin resultados",()=>{
+ const e=engine(),s=e.newState(),team=s.teams[0];
+ s.played[0]=s.schedule[0].slice(0,9).map(()=>({homeRuns:5,awayRuns:1}));
+ const empty=e.teamCurrentStreak(s,team.id);
+ assert.equal(empty.count,0);
+ assert.equal(empty.type,null);
+ s.played[0]=s.schedule[0].map(game=>{
+  const teamIsHome=game.home===team.id,teamIsAway=game.away===team.id;
+  return {homeRuns:teamIsAway?1:5,awayRuns:teamIsAway?5:1};
+ });
+ const streak=e.teamCurrentStreak(s,team.id);
+ assert.equal(streak.count,1);
+ assert.equal(streak.type,"W");
+});
+
+
+test("récords históricos: conserva marcas individuales y colectivas al cerrar temporada y guardar la partida",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),club=s.teams[0],player=club.players[0];
+ s.records.players.H={playerId:player.id,playerName:player.name,teamId:club.id,teamName:club.name,value:212,season:s.season};
+ s.records.teams.HR={teamId:club.id,teamName:club.name,value:188,season:s.season};
+ const individual=e.addNews(s,"¡Nuevo récord histórico individual de hits! "+player.name+" ("+club.name+"): 212, temporada "+s.season+".",{category:"league",season:s.season,stage:"récord histórico",teamIds:[club.id],playerIds:[player.id],round:null});
+ const collective=e.addNews(s,"¡Nuevo récord histórico colectivo de la liga! "+club.name+": 188 jonrones, temporada "+s.season+".",{category:"league",season:s.season,stage:"récord histórico colectivo",teamIds:[club.id],playerIds:[],round:null});
+ for(let i=0;i<41;i++)e.addNews(s,"Actividad rutinaria "+i,{category:"club",season:s.season,round:i+1});
+ assert.ok(s.newsArchive.some(item=>item.id===individual.id));
+ assert.ok(s.newsArchive.some(item=>item.id===collective.id));
+ const expectedRecords=JSON.stringify(s.records);
+ const previousSeason=s.season;
+ e.newSeason(s);
+ assert.equal(s.season,previousSeason+1);
+ assert.equal(JSON.stringify(s.records),expectedRecords);
+ assert.ok(s.newsArchive.some(item=>item.id===individual.id&&item.season===previousSeason&&item.playerIds.includes(player.id)));
+ assert.ok(s.newsArchive.some(item=>item.id===collective.id&&item.season===previousSeason&&item.teamIds.includes(club.id)&&item.playerIds.length===0));
+ e.save(s);
+ const loaded=e.load();
+ assert.ok(loaded);
+ assert.equal(JSON.stringify(loaded.records),expectedRecords);
+ assert.ok(loaded.newsArchive.some(item=>item.id===individual.id&&item.season===previousSeason));
+ assert.ok(loaded.newsArchive.some(item=>item.id===collective.id&&item.season===previousSeason));
+});
+
+
+test("récords históricos: no vuelve a anunciar una marca sin cambios y sí detecta una nueva",()=>{
+ const context={window:{},console,Math};
+ vm.runInNewContext(fs.readFileSync("js/stats.js","utf8"),context);
+ const changed=context.window.PM_STATS.recordChanged;
+ const player={playerId:"p1",season:2027,value:212};
+ assert.equal(changed(player,{...player},"player"),false);
+ assert.equal(changed(player,{...player,value:213},"player"),true);
+ assert.equal(changed(player,{...player,season:2028},"player"),true);
+ assert.equal(changed(player,{...player,playerId:"p2"},"player"),true);
+ const team={teamId:"t1",season:2027,value:188};
+ assert.equal(changed(team,{...team},"team"),false);
+ assert.equal(changed(team,{...team,teamId:"t2"},"team"),true);
+ assert.equal(changed(team,{...team,value:189},"team"),true);
 });
