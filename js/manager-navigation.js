@@ -284,4 +284,5 @@
   });
   window.POMARES_NAV = { showView };
   showView("inicio");
+document.body.style.visibility="";
 })();

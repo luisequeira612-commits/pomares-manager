@@ -401,6 +401,20 @@ $("autoplay-toggle")?.addEventListener("click",()=>{if(autoplayRunning){stopAuto
 $("simulate-to-final")?.addEventListener("click",()=>{try{simulateUserGameToEnd();}catch(err){$("game-result").textContent=err.message;render();}});
 $("next-at-bat")?.addEventListener("click",()=>{try{advanceToNextUserAtBat();}catch(err){$("game-result").textContent=err.message;}});
 $("simulation-speed")?.addEventListener("change",e=>{simulationSpeed=e.target.value;if(autoplayRunning){stopAutoplay();startAutoplay();}});
+$("export-save")?.addEventListener("click",()=>{
+ const payload=JSON.stringify(state,null,2),blob=new Blob([payload],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="pomares-manager-temporada-"+state.season+".json";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+});
+$("import-save")?.addEventListener("click",()=>$("import-save-file")?.click());
+$("import-save-file")?.addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const imported=JSON.parse(await file.text());
+  if(imported?.version!==2||!Array.isArray(imported.teams)||imported.teams.length!==20||!Array.isArray(imported.schedule)||imported.schedule.length!==76)throw new Error("El archivo no contiene una partida válida de Pomares Manager.");
+  if(!confirm("¿Importar esta partida? Reemplazará el progreso actual de este navegador."))return;
+  state=imported;stopAutoplay();commentary.length=0;PM_ENGINE.save(state);render();$("game-result").textContent="Partida importada correctamente.";
+ }catch(err){$("game-result").textContent="No se pudo importar: "+err.message;}finally{e.target.value="";}
+});
 $("team-select").addEventListener("change",()=>{});
 $("new-game").addEventListener("click",()=>{const selectedTeamId=$("team-select").value,selectedTeam=state.teams.find(t=>t.id===selectedTeamId);if(!selectedTeam)return;if(confirm("¿Empezar una nueva carrera con "+selectedTeam.name+"? Se borrará la partida actual de este navegador y comenzará una liga nueva en 2027. Se reiniciarán resultados, plantillas, estadísticas, premios, noticias y todo el progreso. Esta acción no se puede deshacer.")){try{stopAutoplay();state=PM_ENGINE.newState(selectedTeamId);PM_ENGINE.save(state);commentary.length=0;setGamecastMode(false);$("game-result").textContent="Nueva carrera iniciada con "+selectedTeam.name+". La liga comienza en 2027.";render();}catch(err){$("game-result").textContent=err.message;}}});
 const leagueHub=$("league-hub");if(leagueHub){leagueHub.addEventListener("click",e=>{const tab=e.target.closest("[data-league-tab]");if(tab){setLeagueTab(tab.dataset.leagueTab);return;}const group=e.target.closest("[data-leader-group]");if(group){activeLeaderGroup=group.dataset.leaderGroup;activeLeaderMetric=({batting:"AVG",pitching:"ERA",defense:"E"})[activeLeaderGroup];renderLeagueStats();return;}const metric=e.target.closest("[data-leader-metric]");if(metric){activeLeaderMetric=metric.dataset.leaderMetric;renderLeagueStats();}});}
