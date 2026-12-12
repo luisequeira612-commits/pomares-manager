@@ -2623,3 +2623,15 @@ test("historia previa: managers tienen nombres y trayectoria externa sin contami
  manager.priorCareer.titles=9;manager.priorCareer.wins=500;
  assert.equal(e.managerHallOfFame(s).some(item=>item.id===manager.id),false);
 });
+
+test("reputación previa distingue leyendas, destacados, veteranos y trayectorias cortas",()=>{
+ const e=engine();
+ const legend=e.priorPlayerReputation({role:"position",priorCareer:{seasons:8,games:220,hits:250,homeRuns:62,average:.318,records:{}}});
+ const standout=e.priorPlayerReputation({role:"position",priorCareer:{seasons:5,games:110,hits:125,homeRuns:19,average:.285,records:{singleSeasonHomeRuns:15}}});
+ const veteran=e.priorPlayerReputation({role:"pitcher",priorCareer:{seasons:4,games:70,wins:15,strikeouts:90,era:4.5,records:{}}});
+ const newcomer=e.priorPlayerReputation({role:"position",priorCareer:{seasons:0,games:0,records:{}}});
+ assert.equal(legend.tier,"legend");
+ assert.equal(standout.tier,"standout");
+ assert.equal(veteran.tier,"veteran");
+ assert.equal(newcomer.tier,"newcomer");
+});
