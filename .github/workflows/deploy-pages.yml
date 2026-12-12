@@ -27,15 +27,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Prepare static app
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -R css js _site/
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static app
         uses: actions/upload-pages-artifact@v3
         with:
-          path: |
-            index.html
-            css
-            js
+          path: _site
 
   deploy:
     environment:
