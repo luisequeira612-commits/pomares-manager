@@ -1866,6 +1866,16 @@ test("economyReady conserva las finanzas del club y sincroniza state.economy",()
  assert.equal(club.stadium.upgradeLevel,45);
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/50,000/);
 });
+test("los playoffs avanzan la rotación abridora y aplican fatiga",()=>{
+ const e=engine(),s=e.newState();s.round=76;s.teams.forEach((club,index)=>{club.wins=20+index;club.losses=10;});
+ e.startPlayoffs(s);const series=s.postseason.series[0],high=s.teams.find(t=>t.id===series.highSeed),low=s.teams.find(t=>t.id===series.lowSeed);
+ const highStarter=high.nextStarter||0,lowStarter=low.nextStarter||0;
+ const before=high.players.concat(low.players).filter(p=>p.role==="pitcher").reduce((n,p)=>n+(p.pitchingFatigue||0),0);
+ e.simulatePostseasonGame(s,series.id);
+ const after=high.players.concat(low.players).filter(p=>p.role==="pitcher").reduce((n,p)=>n+(p.pitchingFatigue||0),0);
+ assert.equal(high.nextStarter,(highStarter+1)%high.rotation.length);assert.equal(low.nextStarter,(lowStarter+1)%low.rotation.length);
+ assert.ok(after>before);
+});
 test("buyPlayer permite elegir al reemplazo sin reiniciar la alineación ni la rotación",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  const outgoing=club.players.find(p=>club.bench.includes(p.id)&&p.role==="position");

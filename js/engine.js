@@ -1103,7 +1103,7 @@ function play(state,g){
   if(inning>=9&&hr!==ar)break;
   inning++;
  }
- if(track)applyPitchingWorkload([h,a],pitchingState);
+ applyPitchingWorkload([h,a],pitchingState);
  h.runsFor+=hr;h.runsAgainst+=ar;a.runsFor+=ar;a.runsAgainst+=hr;
  if(hr>ar){h.wins++;a.losses++;awardPitchingDecisions(h,a,pitchingState,decisionState,track);}
  else{a.wins++;h.losses++;awardPitchingDecisions(a,h,pitchingState,decisionState,track);}
@@ -1590,8 +1590,9 @@ function simulatePostseasonGame(s,id){
  const highHome=b===3?n<=2:b===5?(n<=2||n===5):(n<=2||n===6||n===7);
  const homeId=highHome?q.highSeed:q.lowSeed,awayId=highHome?q.lowSeed:q.highSeed;
  const h=s.teams.find(t=>t.id===homeId),a=s.teams.find(t=>t.id===awayId);
- const temp={trackStats:false,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats)),wins:0,losses:0,runsFor:0,runsAgainst:0},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats)),wins:0,losses:0,runsFor:0,runsAgainst:0}]};
+ const temp={trackStats:false,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats))},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats))}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
+ h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);
  recordManagerGame(s,h,a,result.winner===h.name?h:a);
  const highName=s.teams.find(t=>t.id===q.highSeed).name;
  if(result.winner===highName)q.highWins++;else q.lowWins++;
