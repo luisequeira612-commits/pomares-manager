@@ -2806,7 +2806,8 @@ test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alt
  assert.match(html,/id="gamecast-view"/);
  assert.match(html,/id="gc-score-head"/);
  assert.match(html,/id="gc-runner-1"/);
- assert.match(html,/id="gc-play-list"/);
+ assert.match(html,/id="gc-play-flash"/);
+ assert.doesNotMatch(html,/gc-plays-panel|gc-play-list/);
  assert.match(source,/function renderGamecast\(\)/);
  assert.match(source,/renderGamecast\(\);/);
  assert.match(source,/half\.bases/);
