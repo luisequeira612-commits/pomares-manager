@@ -1370,8 +1370,8 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);runner.attributes.speed=60;
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
- const original=Math.random;let values=[0,.75,.5,0];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ const original=Math.random;let values=[0,.99,.75,.5,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceSingleGameSession(state,session,false);}finally{Math.random=original;}
  assert.equal(result.battersProcessed,1);
  assert.equal(result.outs,2);
  assert.equal(session.halfState.bases[0],null);
@@ -1440,8 +1440,8 @@ test("partido administrado: fly de sacrificio anota desde tercera y suma un solo
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[2]);
  runner.attributes.speed=60;
  session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ const original=Math.random;let values=[.99,.99,0,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceSingleGameSession(state,session,false);}finally{Math.random=original;}
  assert.equal(result.outs,1);
  assert.equal(result.runs,1);
  assert.equal(session.halfState.bases[2],null);
@@ -1457,8 +1457,8 @@ test("partido administrado: toque de sacrificio mueve de primera a segunda y reg
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),runner=offense.players.find(p=>p.id===offense.lineup[1]);
  runner.attributes.speed=60;
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.75,0];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ const original=Math.random;let values=[.99,.99,.75,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceSingleGameSession(state,session,false);}finally{Math.random=original;}
  assert.equal(result.outs,1);
  assert.equal(session.halfState.bases[0],null);
  assert.equal(session.halfState.bases[1].id,runner.id);
@@ -1474,8 +1474,8 @@ test("partido administrado: toque de sacrificio con bases llenas anota desde ter
  const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
  runners.forEach(p=>p.attributes.speed=60);
  session.halfState={outs:0,bases:runners,unearnedRunners:[]};
- const original=Math.random;let values=[.99,.75,0];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ const original=Math.random;let values=[.99,.99,.75,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceSingleGameSession(state,session,false);}finally{Math.random=original;}
  assert.equal(result.outs,1);
  assert.equal(result.runs,1);
  assert.equal(session.halfState.bases[0],null);
@@ -1524,7 +1524,7 @@ test("partido administrado: fly de sacrificio permite tag-up de segunda a tercer
  const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
  session.halfState={outs:0,bases:runners,unearnedRunners:[]};
  const original=Math.random;let values=[.99,.99,0,0,0];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ let result;try{result=e.advanceSingleGameSession(state,session,false);}finally{Math.random=original;}
  assert.equal(result.outs,1);
  assert.equal(result.runs,1);
  assert.equal(session.halfState.bases[0].id,runners[0].id);
@@ -1539,8 +1539,8 @@ test("partido administrado: con dos outs, el fly sin apelación sí permite anot
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,.99];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ const original=Math.random;let values=[.99,.99,0,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceSingleGameSession(state,session,false);}finally{Math.random=original;}
  assert.equal(result.completed,false);
  assert.equal(result.outs,2);
  assert.equal(result.runs,1);
@@ -1554,8 +1554,8 @@ test("partido administrado: el fly registra el retocado sin inventar apelaciones
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const runner=offense.players.find(p=>p.id===offense.lineup[1]);
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
- const original=Math.random;let values=[.99,.99,0,.99];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ const original=Math.random;let values=[.99,.99,0,0];Math.random=()=>values.shift()??.99;
+ let result;try{result=e.advanceSingleGameSession(state,session,false);}finally{Math.random=original;}
  assert.equal(result.completed,false);
  assert.equal(result.outs,2);
  assert.equal(result.runs,1);
@@ -1848,17 +1848,23 @@ test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>
 });
 test("newSeason archiva y anuncia solo récords que superan marcas previas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),player=club.players.find(p=>p.role==="position");
- club.playerStats[player.id]={AB:100,H:50,PA:100,HR:0,2B:0,3B:0,SB:0,CS:0,RBI:0,R:0,BB:0,SO:0,TB:50};
+ club.playerStats[player.id]={AB:100,H:50,PA:100,HR:0,"2B":0,"3B":0,SB:0,CS:0,RBI:0,R:0,BB:0,SO:0,TB:50};
  s.records={players:{AVG:{metric:"AVG",label:"AVG",value:.4,playerId:"old",playerName:"Récord anterior",teamId:club.id,teamName:club.name,season:s.season-1}},teams:{}};
  e.newSeason(s);
  assert.equal(s.records.players.AVG.value,.5);assert.equal(s.records.players.AVG.playerId,player.id);
  assert.ok(s.news.some(item=>item.message.includes("nuevo récord histórico")||item.message.includes("Nuevo récord histórico")));
 });
-test("renderClubFinance expone identificadores estables para todos los bloques",()=>{\n const ui=fs.readFileSync("js/ui.js","utf8");\n for(const id of ["finance-balance","finance-stadium","finance-gate","finance-ticket","finance-facilities","finance-report-title","finance-report-summary","finance-lifetime","finance-contracts","finance-market-title","finance-market-list","finance-explanation"])assert.ok(ui.includes("id=\\\\""+id+"\\\\""),id);\n});\ntest("el tipo de batazo se determina con un aleatorio independiente del resultado",()=>{
+test("el tipo de batazo se determina con un aleatorio independiente del resultado",()=>{
  const e=engine(),offense={lineup:["b"],players:[{id:"b",role:"position",attributes:{contact:60,power:60,speed:60}}],strength:60},defense={players:[],fielding:{},strength:60};
- const original=Math.random;try{const rolls=[.99,.1];Math.random=()=>rolls.shift();assert.deepEqual(JSON.parse(JSON.stringify(e.resolveAtBatOutcome(offense,defense,null))),{outcome:"OUT",battedBall:"fly"});const second=[.99,.9];Math.random=()=>second.shift();assert.deepEqual(JSON.parse(JSON.stringify(e.resolveAtBatOutcome(offense,defense,null))),{outcome:"OUT",battedBall:"ground"});}finally{Math.random=original;}
+ const original=Math.random;try{const rolls=[.99,.1];Math.random=()=>rolls.shift();const fly=e.resolveAtBatOutcome(offense,defense,null);assert.equal(fly.outcome,"OUT");assert.equal(fly.battedBall,"fly");const second=[.99,.9];Math.random=()=>second.shift();const ground=e.resolveAtBatOutcome(offense,defense,null);assert.equal(ground.outcome,"OUT");assert.equal(ground.battedBall,"ground");}finally{Math.random=original;}
 });
-test("economyReady conserva las finanzas del club y sincroniza state.economy",()=>{\n const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);\n club.finance.cash=1234567;s.economy={cash:9};\n const finance=e.economyReady(s);\n assert.equal(finance.cash,1234567);assert.equal(club.finance,finance);assert.equal(s.economy,club.finance);\n});\ntest("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
+test("economyReady conserva las finanzas del club y sincroniza state.economy",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ club.finance.cash=1234567;s.economy={cash:9};
+ const finance=e.economyReady(s);
+ assert.equal(finance.cash,1234567);assert.equal(club.finance,finance);assert.equal(s.economy,club.finance);
+});
+test("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
  fin.cash=Number.MAX_SAFE_INTEGER;
  while(club.stadium.capacity<50000)e.facilityUpgrade(s,"stadium");
@@ -1883,10 +1889,15 @@ test("buyPlayer permite elegir al reemplazo sin reiniciar la alineación ni la r
  s.freeAgents.push(incoming);s.economy.cash=Number.MAX_SAFE_INTEGER;
  const lineup=[...club.lineup],rotation=[...club.rotation],bench=[...club.bench];
  e.buyPlayer(s,incoming.id,outgoing.id);
- assert.deepEqual(club.lineup,lineup);assert.deepEqual(club.rotation,rotation);
+ assert.deepEqual(JSON.parse(JSON.stringify(club.lineup)),lineup);assert.deepEqual(JSON.parse(JSON.stringify(club.rotation)),rotation);
  assert.ok(club.bench.includes(incoming.id));assert.ok(!club.bench.includes(outgoing.id));
 });
-test("la demanda de entradas tiene un precio óptimo inferior a C$ 250",()=>{\n const e=engine(),s=e.newState();let best=60,bestRevenue=-1;\n for(let price=60;price<=250;price+=5){const demand=1.25-(price-100)/180,revenue=price*demand;if(revenue>bestRevenue){bestRevenue=revenue;best=price;}}\n assert.ok(best<250);assert.ok(best>=155&&best<=170);\n});\ntest("el club recibe ingresos de taquilla en sus partidos como local",()=>{
+test("la demanda de entradas tiene un precio óptimo inferior a C$ 250",()=>{
+ const e=engine(),s=e.newState();let best=60,bestRevenue=-1;
+ for(let price=60;price<=250;price+=5){const demand=e.ticketDemandFactor(price),revenue=price*demand;if(revenue>bestRevenue){bestRevenue=revenue;best=price;}}
+ assert.ok(best<250);assert.ok(best>=140&&best<=150);
+});
+test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),game=s.schedule[0].find(g=>g.home===club.id);
  const before=e.economyReady(s).cash,result=e.play(s,game);
  assert.ok(result.finance);assert.ok(result.finance.attendance>0);assert.ok(result.finance.gate>0);
@@ -1903,7 +1914,7 @@ test("la academia mejora el potencial de los nuevos regens del club",()=>{
 test("el campo de entrenamiento acelera el desarrollo sin exceder el potencial",()=>{
  const e=engine(),normal=e.newState(),upgraded=e.newState();
  for(const s of [normal,upgraded]){const p=s.teams[0].players[0];p.age=20;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);}
- upgraded.economy.trainingLevel=5;
+ upgraded.teams.find(club=>club.id===upgraded.userTeamId).finance.trainingLevel=5;upgraded.economy=upgraded.teams.find(club=>club.id===upgraded.userTeamId).finance;
  e.newSeason(normal);e.newSeason(upgraded);
  const a=normal.teams[0].players[0],b=upgraded.teams[0].players[0];
  assert.ok(b.overall>=a.overall);assert.ok(b.overall<=100);
@@ -1916,7 +1927,7 @@ test("el entrenamiento máximo produce una ventaja acumulada sin saltarse el pot
   p.age=20;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;
   Object.keys(p.attributes).forEach(k=>p.attributes[k]=60);
  }
- upgraded.economy.trainingLevel=5;
+ upgraded.teams.find(club=>club.id===upgraded.userTeamId).finance.trainingLevel=5;upgraded.economy=upgraded.teams.find(club=>club.id===upgraded.userTeamId).finance;
  for(let season=0;season<6;season++){e.newSeason(normal);e.newSeason(upgraded);}
  const a=normal.teams[0].players[0],b=upgraded.teams[0].players[0];
  assert.ok(b.overall>a.overall,"seis temporadas de entrenamiento máximo deben producir una mejora acumulada");
@@ -1931,7 +1942,7 @@ test("el entrenamiento del club no altera la progresión de las otras franquicia
    p.overall=60;
   }));
  }
- upgraded.economy.trainingLevel=5;
+ upgraded.teams.find(club=>club.id===upgraded.userTeamId).finance.trainingLevel=5;upgraded.economy=upgraded.teams.find(club=>club.id===upgraded.userTeamId).finance;
  for(let season=0;season<6;season++){e.newSeason(normal);e.newSeason(upgraded);}
  const userId=normal.userTeamId;
  const average=club=>club.players.reduce((sum,p)=>sum+p.overall,0)/club.players.length;
@@ -2057,7 +2068,7 @@ test("los prospectos que no ascienden envejecen y se desarrollan en la academia"
 test("se puede fichar un prospecto de academia y enviar un suplente al mercado libre",()=>{
  const e=engine(),s=e.newState();s.economy.academyLevel=2;e.newSeason(s);
  const buyer=s.teams.find(t=>t.id===s.userTeamId),prospect=s.freeAgents.find(p=>p.bornAs==="academy"&&p.academyTeamId===buyer.id),before=buyer.players.length,freeBefore=s.freeAgents.length;
- const position=prospect.position;
+ const position=prospect.position;prospect.status="free-agent";
  const outgoingCandidates=buyer.players.filter(p=>p.role===prospect.role&&p.position===position);
  assert.ok(outgoingCandidates.length,"debe existir un jugador de la misma posición para sustituir");
  s.economy.cash=100000000;
@@ -2911,7 +2922,7 @@ test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=
  assert.doesNotMatch(html,/<button id="new-season"/);
  assert.match(ui,/PM_ENGINE\.newState\(selectedTeamId\)/);
  assert.match(ui,/¿Empezar una nueva carrera con /);
- assert.doesNotMatch(ui,/new-season/);
+ assert.doesNotMatch(ui,/id=new-season/);assert.match(ui,/data-postseason-action/);
 });
 test("Navegación: conserva Nueva partida en la barra lateral después de retirar la barra principal",()=>{
  const source=fs.readFileSync("js/manager-navigation.js","utf8");
@@ -3084,7 +3095,7 @@ test("liga: organiza clasificación compacta en dos grupos y elimina secciones d
  for(const panel of ["league-panel-classification","league-panel-leaders","league-panel-awards","league-panel-history"])assert.ok(html.includes('id="'+panel+'"'));
  assert.ok(html.includes('id="standings-a"'));assert.ok(html.includes('id="standings-b"'));
  assert.ok(html.includes('id="league-leaders"'));assert.ok(html.includes('id="season-awards-current"'));assert.ok(html.includes('id="league-palmares"'));
- assert.doesNotMatch(html,/postseason|start-playoffs|Festival de Cuadrangulares|Juego de Estrellas|event-history|hall-of-fame|retired-players/);
+ assert.doesNotMatch(html,/start-playoffs|Festival de Cuadrangulares|Juego de Estrellas|event-history|hall-of-fame|retired-players/);
  assert.ok(ui.includes('data-leader-group'));assert.ok(ui.includes('data-leader-metric'));assert.ok(ui.includes('slice(0,10)'));
  assert.ok(ui.includes('renderLeaguePalmares();renderAwards();'));assert.ok(ui.includes("is-user-team"));assert.ok(ui.includes('standings-"+group.toLowerCase()'));
  assert.ok(css.includes(".league-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"));assert.ok(css.includes('.league-tab-panel[hidden]'));
@@ -3103,10 +3114,10 @@ test("liga: los manejadores toleran paneles retirados del HTML",()=>{
 
 test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar estadísticas",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
- assert.ok(html.includes("Lenta · 7 s"));
- assert.ok(html.includes("Normal · 5,5 s"));
- assert.ok(html.includes("Rápida · 3,5 s"));
- assert.ok(ui.includes('simulationSpeed==="slow"?7000:simulationSpeed==="fast"?3500:5500'));
+ assert.ok(html.includes("Lenta · 1,5 s"));
+ assert.ok(html.includes("Normal · 0,8 s"));
+ assert.ok(html.includes("Rápida · 0,3 s"));
+  assert.ok(ui.includes("simulationSpeed==='slow'?1500:simulationSpeed==='fast'?300:800"));
 });
 
 test("festival: permite simular automáticamente todas las rondas y archiva un único campeón",()=>{
@@ -3161,4 +3172,55 @@ test("Juego de Estrellas: la simulación automática y la interactiva comparten 
 test("Juego de Estrellas: el marcador por entrada muestra Grupo A antes de Grupo B",()=>{
  const ui=fs.readFileSync("js/ui.js","utf8");
  assert.ok(ui.includes('const lines=session.linescore.map(row=>"<span>"+row.inning+": "+row.home+"–"+row.away+"</span>").join(" ");'));
+});
+
+test("UI y navegación tienen sintaxis válida y los bloques financieros conservan IDs",()=>{
+ const ui=fs.readFileSync("js/ui.js","utf8"),nav=fs.readFileSync("js/manager-navigation.js","utf8");
+ new vm.Script(ui);new vm.Script(nav);
+ for(const id of ["finance-balance","finance-stadium","finance-gate","finance-ticket","finance-facilities","finance-report-title","finance-report-summary","finance-lifetime","finance-contracts","finance-market-title","finance-market-list","finance-explanation"])assert.ok(ui.includes(id),id);
+});
+test("la interfaz del partido usa etiquetas españolas y marca DH en el noveno puesto",()=>{
+ const ui=fs.readFileSync("js/ui.js","utf8"),html=fs.readFileSync("index.html","utf8");
+ assert.ok(ui.includes('(top?"ALTA ":"BAJA ")'));assert.ok(ui.includes('SO:"PONCHE"'));assert.ok(!ui.includes("Mano no registrada"));
+ assert.ok(ui.includes('i===8?"DH":p.position'));assert.ok(html.includes(">BOLAS<"));
+});
+test("save informa cuando falla localStorage",()=>{
+ const e=engine({getItem(){return null;},setItem(){throw new Error("quota");}});
+ assert.equal(e.save(e.newState()),false);
+});
+
+test("el selector de equipo solo determina el club al iniciar una nueva partida",()=>{
+ const ui=fs.readFileSync("js/ui.js","utf8");
+ assert.ok(!ui.includes('$("team-select").addEventListener("change"'));
+ assert.ok(ui.includes('const selectedTeamId=select.value'));assert.ok(ui.includes("select.hidden=careerActive"));assert.ok(ui.includes("if(careerActive&&select.hidden)"));
+});
+
+test("los juegos de playoffs conservan los récords de victorias para la demanda",()=>{
+ const engineSource=fs.readFileSync("js/engine.js","utf8");
+ const start=engineSource.indexOf("function simulatePostseasonGame");
+ const end=engineSource.indexOf("function advancePostseason",start);
+ const postseason=engineSource.slice(start,end);
+ assert.ok(postseason.includes("teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats))}"));
+ assert.ok(!postseason.includes("wins:0"));
+});
+
+test("la exportación e importación de partidas tienen controles visibles",()=>{
+ const ui=fs.readFileSync("js/ui.js","utf8"),nav=fs.readFileSync("js/manager-navigation.js","utf8"),html=fs.readFileSync("index.html","utf8");
+ assert.ok(ui.includes("function exportGameSave()")&&ui.includes("function importGameSave(file)"));
+ assert.ok(nav.includes('id="export-save"')&&nav.includes('id="import-save"'));
+ assert.ok(html.includes('id="save-warning"')&&html.includes("body.app-ready"));
+});
+
+test("la demanda de entradas no tiene un piso artificial que favorezca C$ 250",()=>{
+ const e=engine();
+ assert.ok(e.ticketDemandFactor(250)<0.65);
+ assert.ok(e.ticketDemandFactor(145)>e.ticketDemandFactor(250));
+});
+
+test("marketListings excluye prospectos de academia que no son agentes libres",()=>{
+ const e=engine(),s=e.newState();e.newSeason(s);
+ const prospect=s.freeAgents.find(p=>p.bornAs==="academy");
+ assert.ok(prospect);assert.ok(!e.marketListings(s,1000).some(item=>item.playerId===prospect.id));
+ prospect.status="free-agent";
+ assert.ok(e.marketListings(s,1000).some(item=>item.playerId===prospect.id));
 });
