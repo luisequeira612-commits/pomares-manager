@@ -1840,6 +1840,14 @@ test("mercado IA: prioriza la posición donde el club tiene menor nivel titular"
  assert.equal(e.aiClubPositionNeed(club,{id:"bench-2b",role:"position",position:"2B",overall:50}),30);
 });
 
+test("mercado IA: detecta sucesión urgente cuando el titular es veterano y tiene poco potencial",()=>{
+ const e=engine(),club={players:[{id:"old-ss",role:"position",position:"SS",overall:70,potential:72,age:34},{id:"reserve-ss",role:"position",position:"SS",overall:55,potential:70,age:22}],lineup:["old-ss"],rotation:[],bullpen:[]};
+ const ordinary=e.aiClubPositionNeed({...club,players:club.players.map(p=>({...p,age:25}))},club.players[1]);
+ const succession=e.aiClubPositionNeed(club,club.players[1]);
+ assert.equal(ordinary,15);
+ assert.equal(succession,28);
+});
+
 test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensación económica",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
  const clubs=s.teams.filter(t=>t.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map((club,index)=>[club.id,index])),buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-market")<.07+(19-rankMap[club.id])/19*.13&&[...(club.bench||[]),...(club.bullpen||[])].length);
