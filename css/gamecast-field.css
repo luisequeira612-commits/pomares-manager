@@ -38,3 +38,66 @@
 .gc-transport-button:focus-visible{outline:2px solid var(--accent,#f7c04a);outline-offset:2px}
 .gc-transport-button:active{transform:scale(.97)}
 .gc-transport-button:disabled{opacity:.5;cursor:not-allowed}
+
+
+/* ---------- Ajustes mobile-first para tablas de Liga y Gamecast ---------- */
+/* La regla general .app-view table (min-width:520px) no debe imponerse a las tablas compactas. */
+.app-view .league-table{min-width:0!important;width:100%;max-width:100%;table-layout:fixed}
+.app-view .scroll{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+.app-view .league-table-scroll{width:100%;max-width:100%;min-width:0}
+.app-view .standings-group .league-table-scroll{overflow-x:hidden;overflow-y:visible}
+.app-view .standings-table{min-width:0!important;width:100%;table-layout:fixed;font-size:10px;white-space:nowrap}
+.app-view .standings-table th,.app-view .standings-table td{padding:7px 3px;overflow:hidden;text-overflow:ellipsis}
+.app-view .standings-table th:first-child,.app-view .standings-table td:first-child{width:19px;text-align:center}
+.app-view .standings-table th:nth-child(2),.app-view .standings-table td:nth-child(2){width:auto;text-align:left}
+.app-view .standings-table th:nth-child(n+3),.app-view .standings-table td:nth-child(n+3){width:29px;text-align:right;font-variant-numeric:tabular-nums}
+.app-view .standings-table th:last-child,.app-view .standings-table td:last-child{width:36px}
+.app-view .standings-table td:nth-child(n+3){font-weight:800}
+.app-view .standings-table .standings-team-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-view .standings-table .team-roster-link{display:block;width:100%;max-width:100%;padding:0;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:inherit}
+.app-view .standings-table .league-you-tag{display:none}
+.app-view .leader-table{min-width:0!important;width:100%;table-layout:fixed;font-size:11px}
+.app-view .leader-table th,.app-view .leader-table td{padding:7px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-view .leader-table th:first-child,.app-view .leader-table td:first-child{width:23px;text-align:center}
+.app-view .leader-table th:nth-child(2),.app-view .leader-table td:nth-child(2){width:34%;text-align:left}
+.app-view .leader-table th:nth-child(3),.app-view .leader-table td:nth-child(3){width:34%;text-align:left}
+.app-view .leader-table th:last-child,.app-view .leader-table td:last-child{width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.app-view .leader-table td:last-child b{font-weight:900}
+.app-view .league-table-scroll-wide{display:block;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;position:relative;max-width:100%;-webkit-overflow-scrolling:touch}
+.app-view .league-wide-table{min-width:1120px!important;width:max-content;max-width:none;table-layout:auto;font-size:11px;white-space:nowrap}
+.app-view .league-wide-table th,.app-view .league-wide-table td{min-width:48px;padding:7px 6px;font-size:11px;white-space:nowrap}
+.app-view .league-wide-table th:first-child,.app-view .league-wide-table td:first-child{position:sticky;left:0;z-index:2;min-width:132px;max-width:132px;background:var(--surface-2);text-align:left;box-shadow:2px 0 4px #0002}
+.app-view .league-wide-table tbody td:first-child{background:var(--surface)}
+.app-view .league-record-scroll .league-table{min-width:650px!important;width:max-content;max-width:none;table-layout:auto;white-space:nowrap;font-size:11px}
+.app-view .league-record-scroll .league-table th,.app-view .league-record-scroll .league-table td{padding:8px 7px;font-size:11px}
+.app-view .league-record-scroll .league-table th:first-child,.app-view .league-record-scroll .league-table td:first-child{position:sticky;left:0;z-index:2;min-width:110px;background:var(--surface-2);box-shadow:2px 0 4px #0002}
+.app-view .league-record-scroll .league-table tbody td:first-child{background:var(--surface)}
+.app-view .round-scoreboard .scroll{overflow-x:auto;max-width:100%}
+@media(max-width:390px){
+ .app-view .standings-group{padding:4px}
+ .app-view .standings-table{font-size:9px}
+ .app-view .standings-table th,.app-view .standings-table td{padding:6px 2px}
+ .app-view .standings-table th:first-child,.app-view .standings-table td:first-child{width:17px}
+ .app-view .standings-table th:nth-child(n+3),.app-view .standings-table td:nth-child(n+3){width:26px}
+ .app-view .standings-table th:last-child,.app-view .standings-table td:last-child{width:33px}
+}
+
+/* Jonrón: destello dorado, más grande y con permanencia prolongada. */
+.gc-play-flash.is-visible{animation:gc-play-pop 3.1s ease both}
+.gc-play-flash.is-homerun{
+ border:2px solid #ffe08a;
+ background:linear-gradient(120deg,#4a2e08f2,#a66b12f5 48%,#3c2609f2);
+ color:#fff1b6;
+ font-size:clamp(23px,3.8vw,40px);
+ letter-spacing:1.8px;
+ box-shadow:0 0 0 2px #f5c45155,0 0 30px #ffc43d99,0 8px 34px #000b;
+ text-shadow:0 2px 5px #3a2100,0 0 16px #ffe28a;
+}
+.gc-play-flash.is-visible.is-homerun{animation:gc-homerun-pop 4.6s ease both}
+@keyframes gc-homerun-pop{
+ 0%{opacity:0;transform:translate(-50%,-42%) scale(.72);filter:brightness(1.8)}
+ 9%{opacity:1;transform:translate(-50%,-50%) scale(1.08);filter:brightness(1.35)}
+ 18%{transform:translate(-50%,-50%) scale(1);filter:brightness(1)}
+ 82%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}
+}
