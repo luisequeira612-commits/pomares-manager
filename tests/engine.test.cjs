@@ -1918,7 +1918,7 @@ test("mercado IA: aumenta la exigencia por potencial, juventud y años de contra
  const veteran={age:27,overall:60,potential:90,contractYears:4};
  const prospectTerms=e.aiPlayerSaleTerms(club,prospect),veteranTerms=e.aiPlayerSaleTerms(club,veteran);
  assert.equal(prospectTerms.prospect,true);
- assert.equal(prospectTerms.prospectPremium,.15);
+ assert.ok(Math.abs(prospectTerms.prospectPremium-.15)<1e-9);
  assert.equal(veteranTerms.prospect,false);
  assert.equal(veteranTerms.prospectPremium,0);
  assert.ok(prospectTerms.askingPrice>veteranTerms.askingPrice);
