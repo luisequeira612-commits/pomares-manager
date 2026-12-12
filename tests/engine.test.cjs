@@ -15,6 +15,28 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("lesiones: gravedad, duración y recuperación se conservan por jugador",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players.find(p=>p.role==="position");
+ const originalOverall=player.overall,originalStats=club.playerStats[player.id];
+ const injury=e.injurePlayer(club,player.id,"moderate","golpe durante el juego");
+ assert.equal(injury.gamesRemaining,6);
+ assert.equal(injury.severity,"moderate");
+ assert.equal(e.playerAvailable(player),false);
+ assert.equal(player.overall,originalOverall);
+ assert.equal(club.playerStats[player.id],originalStats);
+ assert.equal(e.injurePlayer(club,player.id,"minor").gamesRemaining,6);
+ for(let i=0;i<5;i++)e.recoverPlayerInjuries([club]);
+ assert.equal(player.injury.gamesRemaining,1);
+ assert.equal(e.playerAvailable(player),false);
+ assert.equal(e.recoverPlayerInjuries([club]),1);
+ assert.equal(player.injury,undefined);
+ assert.equal(e.playerAvailable(player),true);
+});
+test("lesiones: rechaza jugadores inexistentes y gravedades desconocidas",()=>{
+ const e=engine(),club=e.newState().teams[0];
+ assert.throws(()=>e.injurePlayer(club,"missing","minor"),/no válida/);
+ assert.throws(()=>e.injurePlayer(club,club.players[0].id,"extreme"),/no válida/);
+});
 test("fatiga de lanzadores: la carga de pitcheos se acumula por jugador y se limita a 100",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],starter=club.players.find(p=>p.id===club.rotation[0]),reliever=club.players.find(p=>p.id===club.bullpen[0]);
  e.applyPitchingWorkload([club],{[club.id]:{pitchesByPitcher:{[starter.id]:100,[reliever.id]:30}}});
