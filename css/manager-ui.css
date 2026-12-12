@@ -291,3 +291,40 @@ body.gamecast-mode>#gamecast-screen{display:flex;position:fixed;inset:0;z-index:
 .gc-final-actions{display:flex;gap:8px;flex-wrap:wrap}.gc-final-actions button{white-space:nowrap}
 @media(max-width:900px){.gc-screen-content .gc-main-grid{grid-template-columns:minmax(205px,.8fr) minmax(270px,1.2fr)}.gc-screen-content .gc-plays-panel{grid-column:1/-1;max-height:270px}.gc-screen-content .gc-play-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.gc-manager-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.gc-screen-topbar{padding:8px 10px}.gc-screen-topbar b{font-size:11px}.gc-screen-topbar small{display:none}.gc-exit-button{padding:8px 10px}.gc-screen-content{padding:8px 7px 18px}.gc-screen-content .gc-main-grid{grid-template-columns:1fr}.gc-screen-content .gc-left{display:grid;grid-template-columns:1fr 1fr}.gc-screen-content .gc-count-card{grid-column:1/-1}.gc-screen-content .gc-field-panel{min-height:300px}.gc-screen-content .gc-diamond{width:min(82vw,310px)}.gc-screen-content .gc-plays-panel{grid-column:auto;max-height:300px}.gc-screen-content .gc-play-list{grid-template-columns:1fr}.gc-manager-controls{grid-template-columns:1fr}.gc-final-panel{display:block;padding:14px}.gc-final-actions{margin-top:12px}.gc-session-status{display:block;padding:0 4px}}
+
+/* Compact live Gamecast: one-screen broadcast layout */
+
+/* Compact live Gamecast: one-screen broadcast layout */
+body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
+.gc-screen-topbar{height:46px;min-height:46px;max-height:46px;padding:4px 16px;border-bottom-width:2px}
+.gc-exit-button{padding:6px 11px;font-size:10px}
+.gc-screen-content{height:calc(100dvh - 46px);max-height:calc(100dvh - 46px);min-height:0;overflow:hidden;padding:6px 14px 78px;display:flex;flex-direction:column;gap:6px;max-width:1700px}
+.gc-screen-content>.gamecast{width:100%;max-width:none;margin:0;box-shadow:none;display:flex;flex-direction:column;gap:0;min-height:0;flex:1 1 auto}
+.gc-scoreboard{flex:0 0 auto;max-height:78px;overflow:hidden;padding:4px 10px;border-bottom-width:2px}
+.gc-score-heading{margin:0 0 3px;font-size:9px}.gc-score-heading b{font-size:11px}
+.gc-linescore{min-width:0;font-size:10px}.gc-linescore th,.gc-linescore td{padding:3px 6px}.gc-linescore thead th{font-size:9px}.gc-linescore tbody th span{min-width:22px;height:19px}.gc-linescore .gc-total{font-size:12px}
+.gc-main-grid{flex:1 1 auto;min-height:0!important;max-height:420px;grid-template-columns:minmax(245px,.78fr) minmax(420px,1.5fr);gap:0;overflow:hidden}
+.gc-left{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;min-height:0}
+.gc-player-card{padding:5px 9px;gap:8px;min-height:0;overflow:hidden}.gc-avatar{flex-basis:32px;height:34px;font-size:17px}
+.gc-player-info{font-size:9px;line-height:1.25}.gc-player-info>small{font-size:8px}.gc-player-info>b{font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.gc-player-info>span{font-size:8px}.gc-player-stats{margin-top:2px;font-size:8px;line-height:1.3}
+.gc-count-card{padding:5px 9px;gap:5px}.gc-count-lights{gap:3px 6px;font-size:8px}.gc-lights{gap:3px}.gc-lights i{width:8px;height:8px}.gc-count-summary b{font-size:16px}
+.gc-field-panel{position:relative;padding:6px 10px 4px;min-height:0;overflow:hidden;justify-content:space-between}.gc-field-title{font-size:9px}
+.gc-diamond{width:min( min(40vh,390px), 100%);max-width:390px;max-height:calc(100% - 42px);aspect-ratio:1;margin:3px auto;flex:0 1 auto}
+.gc-base{font-size:8px;gap:3px}.gc-base i{width:8px;height:8px;flex-basis:8px}.gc-base span{padding:2px 4px;max-width:86px}.gc-venue{font-size:8px;margin-top:1px}
+.gc-play-flash{position:absolute;z-index:8;left:50%;top:47%;transform:translate(-50%,-50%) scale(.88);max-width:min(82%,430px);padding:11px 20px;border:1px solid #f3d47b;border-radius:5px;background:linear-gradient(120deg,#14252ddd,#263c42ee);box-shadow:0 6px 28px #0009;color:#fff;text-align:center;font-size:clamp(17px,2.3vw,29px);font-weight:1000;letter-spacing:1.4px;text-shadow:0 2px 5px #000;opacity:0;pointer-events:none;white-space:normal}
+.gc-play-flash.is-visible{animation:gc-play-pop 3.1s ease both}
+@keyframes gc-play-pop{0%{opacity:0;transform:translate(-50%,-42%) scale(.86)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}76%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.97)}}
+.gc-other-games{flex:0 0 auto;max-height:106px;overflow:hidden;border-top-width:2px}.gc-other-games .gc-panel-heading{padding:4px 9px;font-size:8px}.gc-other-games .gc-panel-heading span{font-size:7px}
+.gc-other-score-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.gc-other-game{padding:4px 7px;font-size:8px}.gc-other-game small{margin-bottom:2px;font-size:7px}.gc-other-game b{font-size:8px}.gc-other-game strong{font-size:10px}.gc-no-games{padding:5px;font-size:8px}
+.gc-manager-dock{position:fixed;z-index:10002;left:0;right:0;bottom:0;height:68px;max-height:68px;margin:0;border-radius:0;border:0;border-top:2px solid #92743b;background:#152229;box-shadow:0 -5px 18px #0008;overflow:hidden}
+.gc-manager-dock>.gc-panel-heading{display:none}.gc-manager-controls{height:66px;max-height:66px;padding:5px 12px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+.gc-manager-controls>label,.gc-manager-controls .substitution-controls label,.gc-manager-controls .defense-controls label{font-size:8px;line-height:1.1;color:#d3dcdf;white-space:nowrap}
+.gc-manager-controls select{height:30px;min-height:30px;width:auto;min-width:92px;max-width:150px;padding:3px 6px;font-size:9px}
+.gc-manager-controls button{height:30px;min-height:30px;width:auto;white-space:nowrap;margin:0;padding:4px 9px;font-size:8px}
+.gc-manager-controls>p{display:none}.gc-manager-controls .substitution-controls,.gc-manager-controls .defense-controls{display:contents}
+.gc-manager-controls #game-pitcher-select{min-width:115px}.gc-manager-controls #game-batter-select,.gc-manager-controls #game-defense-player{min-width:115px}.gc-manager-controls #game-defense-position{min-width:90px}
+.gc-session-status{display:none}
+.gc-final-panel{flex:0 0 auto;margin:4px auto;padding:8px 14px;width:100%;min-height:58px}.gc-final-panel h2{font-size:20px;margin:2px 0}.gc-final-panel p{font-size:9px}.gc-final-panel small{font-size:8px}.gc-final-actions button{padding:5px 9px;font-size:9px}
+@media(max-width:900px){.gc-screen-content{overflow-y:auto;padding:6px 8px 78px}.gc-main-grid{grid-template-columns:minmax(200px,.8fr) minmax(300px,1.2fr)}.gc-diamond{width:min(34vh,320px)}.gc-other-score-grid{grid-template-columns:repeat(5,minmax(110px,1fr));overflow-x:auto}}
+@media(max-width:600px){.gc-screen-content{overflow-y:auto;padding:5px 5px 76px}.gc-scoreboard{max-height:74px}.gc-linescore{font-size:8px}.gc-linescore th,.gc-linescore td{padding:3px 3px}.gc-main-grid{grid-template-columns:1fr;max-height:none;overflow:visible;flex:0 0 auto}.gc-left{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.gc-player-card{padding:4px 6px}.gc-count-card{grid-column:1/-1}.gc-field-panel{min-height:310px}.gc-diamond{width:min(72vw,285px);max-height:none}.gc-other-games{max-height:96px}.gc-other-score-grid{grid-template-columns:repeat(5,125px);overflow-x:auto}.gc-manager-dock{height:68px;max-height:68px}.gc-manager-controls{justify-content:flex-start}.gc-play-flash{top:48%;font-size:19px;padding:8px 12px}}
+@media(max-height:760px) and (min-width:601px){.gc-main-grid{max-height:350px}.gc-diamond{width:min(31vh,310px)}.gc-player-card{padding:3px 8px}.gc-scoreboard{max-height:70px}.gc-other-games{max-height:88px}}

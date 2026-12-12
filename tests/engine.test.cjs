@@ -2806,7 +2806,8 @@ test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alt
  assert.match(html,/id="gamecast-view"/);
  assert.match(html,/id="gc-score-head"/);
  assert.match(html,/id="gc-runner-1"/);
- assert.match(html,/id="gc-play-list"/);
+ assert.match(html,/id="gc-play-flash"/);
+ assert.doesNotMatch(html,/gc-plays-panel|gc-play-list/);
  assert.match(source,/function renderGamecast\(\)/);
  assert.match(source,/renderGamecast\(\);/);
  assert.match(source,/half\.bases/);
@@ -2834,4 +2835,11 @@ test("Gamecast: modo inmersivo, controles integrados y retorno al club",()=>{
  assert.match(html,/id="gamecast-screen"/);assert.match(html,/id="gc-exit"/);assert.match(html,/id="gc-manager-controls"/);assert.match(html,/id="gc-final-panel"/);
  assert.match(ui,/function setGamecastMode\(active\)/);assert.match(ui,/setGamecastMode\(true\)/);assert.match(ui,/mountGamecastScreen\(\)/);
  assert.match(css,/body\.gamecast-mode>header,body\.gamecast-mode>main/);
+});
+
+test("Compact Gamecast removes play-by-play and provides animated play flash",()=>{
+ const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8"),css=fs.readFileSync("css/manager-ui.css","utf8");
+ assert.doesNotMatch(html,/gc-plays-panel|gc-play-list/);assert.match(html,/id="gc-play-flash"/);
+ assert.match(ui,/function gamecastPlayLabel\(session\)/);assert.match(ui,/updateGamecastPlayFlash\(s\)/);
+ assert.match(css,/gc-play-pop 3\.1s/);assert.match(css,/position:fixed;z-index:10002/);
 });
