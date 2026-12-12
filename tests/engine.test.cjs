@@ -3204,3 +3204,18 @@ test("UI: la postemporada, guardado y actualizaciones en vivo no requieren rende
  assert.ok(engineSource.includes('function save(s){try{normalizeNews(s);localStorage.setItem(KEY,JSON.stringify(s));'));
  assert.ok(nav.includes('document.body.style.visibility="";'));
 });
+
+test("récords: se actualizan al cerrar la temporada y solo se anuncian nuevas marcas superiores",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[0];
+ s.records.players.H={metric:"H",label:"Hits",playerId:"old-player",playerName:"Récord anterior",teamId:club.id,teamName:club.name,value:150,season:s.season-1};
+ s.records.players.HR={metric:"HR",label:"Jonrones",playerId:"old-player",playerName:"Récord anterior",teamId:club.id,teamName:club.name,value:50,season:s.season-1};
+ club.playerStats[player.id]={G:76,PA:400,AB:300,H:200,HR:50,BB:80,SO:60,TB:350};
+ s.round=76;
+ const previousSeason=s.season;e.newSeason(s);
+ assert.equal(s.records.players.H.playerId,player.id);
+ assert.equal(s.records.players.H.value,200);
+ assert.equal(s.records.players.H.season,previousSeason);
+ assert.equal(s.records.players.HR.season,previousSeason-1);
+ assert.ok(s.newsArchive.some(item=>item.message.includes("récord histórico")&&item.playerIds.includes(player.id)));
+ assert.ok(!s.newsArchive.some(item=>item.message.includes("Jonrones")&&item.message.includes("50")));
+});
