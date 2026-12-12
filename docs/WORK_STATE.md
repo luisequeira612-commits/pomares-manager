@@ -826,3 +826,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las lesiones más leves no reducen la duración de una lesión previa más grave. Se añadieron pruebas para gravedad, duración, recuperación, disponibilidad y validación de entradas.
 - Esta es la infraestructura inicial: todavía falta generar lesiones a partir de eventos de juego y retirar automáticamente a los lesionados de alineaciones/rotaciones antes de considerar el sistema completo.
 - CI pendiente.
+
+- Segunda etapa del sistema de lesiones: el motor evita seleccionar como abridores, relevistas o bateadores a jugadores lesionados; si el lanzador previsto no está disponible, busca un pitcher sano. El turno al bate salta jugadores lesionados y continúa con el siguiente disponible. Se bloquea introducir lesionados mediante cambios manuales, alineación o selección de abridor. Pruebas añadidas; CI pendiente.
