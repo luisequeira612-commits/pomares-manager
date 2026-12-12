@@ -2621,4 +2621,29 @@ test("historia: solo jugadores retirados y managers retirados pueden figurar en 
 });
 
 
-test("prensa: conserva noticias anteriores al iniciar una nueva temporada",()=>{const e=engine(),s=e.newState();s.news=["Noticia archivada de la temporada anterior"];e.newSeason(s);assert.ok(s.news.includes("Noticia archivada de la temporada anterior"));assert.ok(s.news.some(item=>item.includes("Comienza la temporada")));});
+test("prensa: migra noticias antiguas sin inventar temporada y conserva su orden",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}},e=engine(storage),s=e.newState();
+ s.news=["Noticia más reciente","Noticia anterior"];e.save(s);const loaded=e.load();
+ assert.deepEqual(loaded.news.map(item=>item.message),["Noticia más reciente","Noticia anterior"]);
+ assert.ok(loaded.news.every(item=>item.legacy&&item.season===null&&item.round===null));
+ assert.ok(loaded.news[0].createdOrder>loaded.news[1].createdOrder);assert.notEqual(loaded.news[0].id,loaded.news[1].id);
+});
+test("prensa: los nuevos eventos registran categoría, temporada, jornada y participantes",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[0];
+ const event=e.addNews(s,"Jornada completada: "+club.name+" ganó el encuentro con "+player.name+".",{teamIds:[club.id],playerIds:[player.id],round:7});
+ assert.equal(event.category,"results");assert.equal(event.type,"result");assert.equal(event.season,s.season);assert.equal(event.round,7);
+ assert.deepEqual(JSON.parse(JSON.stringify(event.teamIds)),[club.id]);assert.deepEqual(JSON.parse(JSON.stringify(event.playerIds)),[player.id]);
+ assert.ok(event.id);assert.ok(Number.isInteger(event.createdOrder));
+});
+test("prensa: el archivo conserva solo las 40 noticias más recientes",()=>{
+ const e=engine(),s=e.newState();for(let i=1;i<=45;i++)e.addNews(s,"Evento de prueba "+i,{category:"club",round:null});
+ assert.equal(s.news.length,40);assert.equal(s.news[0].message,"Evento de prueba 45");assert.equal(s.news[39].message,"Evento de prueba 6");
+ assert.ok(s.news.every(item=>typeof item==="object"&&item.id&&item.message));assert.equal(new Set(s.news.map(item=>item.id)).size,40);
+});
+test("prensa: conserva noticias anteriores al iniciar una nueva temporada",()=>{
+ const e=engine(),s=e.newState();s.news=["Noticia archivada de la temporada anterior"];e.newSeason(s);
+ const archived=s.news.find(item=>item.message==="Noticia archivada de la temporada anterior"),start=s.news.find(item=>item.message.includes("Comienza la temporada"));
+ assert.ok(archived);assert.equal(archived.season,null);assert.equal(archived.legacy,true);
+ assert.ok(start);assert.equal(start.season,s.season);assert.equal(start.category,"league");
+ assert.ok(s.news.every(item=>typeof item==="object"&&typeof item.message==="string"));
+});
