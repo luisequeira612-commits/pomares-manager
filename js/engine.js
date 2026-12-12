@@ -1148,7 +1148,7 @@ function ensureFielding(team){
  team.fielding={C:find("C"),"1B":find("1B"),"2B":find("2B"),"3B":find("3B"),SS:find("SS"),LF:outfield[0]?.id,CF:outfield[1]?.id,RF:outfield[2]?.id};
  team.removedPlayers=team.removedPlayers||[];
 }
-function ticketDemandFactor(ticketPrice){return clamp(1.35-((Number(ticketPrice)||100)-60)/190*1.25,.18,1.35);}
+function ticketDemandFactor(ticketPrice){const price=Number(ticketPrice)||100;return clamp(1.15-((price-100)/500)-Math.max(0,price-100)/200,.18,1.35);}
 function createGameSession(state,g){
  const home=state.teams.find(t=>t.id===g.home),away=state.teams.find(t=>t.id===g.away);
  if(!home||!away||home.id===away.id)throw new Error("Enfrentamiento inválido");
