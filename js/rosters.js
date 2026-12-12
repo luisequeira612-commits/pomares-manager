@@ -33,8 +33,7 @@ function build(team,teamIndex){
   let name=fn[a]+" "+surname,attempt=0;
   while(used.has(name)){a=(a+7)%fn.length;surname=regional?caribbeanLastName(teamIndex,i+attempt+1):ln[(b+11)%ln.length];b=(b+11)%ln.length;name=fn[a]+" "+surname;attempt++;if(attempt>fn.length*80)throw Error("No se pudo generar un nombre único");}
   used.add(name);
-  // La fuerza del club influye, pero no convierte a casi toda la plantilla en estrellas. 
-  const rating=(offset)=>Math.max(35,Math.min(88,Math.round(team.strength-20+hash((teamIndex+1)*100+i*7+offset)*24)));
+  const rating=(offset)=>Math.max(0,Math.min(100,Math.round(team.strength-8+hash((teamIndex+1)*100+i*7+offset)*25)));
   const attributes=isPitcher?{velocity:rating(1),control:rating(2),movement:rating(3),stamina:rating(4)}:{contact:rating(1),power:rating(2),speed:rating(3),defense:rating(4)};
   const overall=Math.round(Object.values(attributes).reduce((s,v)=>s+v,0)/4);
   const age=18+Math.floor(hash(teamIndex*31+i*13+5)*19);
