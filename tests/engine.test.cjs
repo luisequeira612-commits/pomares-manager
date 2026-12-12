@@ -1911,11 +1911,18 @@ test("mercado IA: protege prospectos excepcionales y jugadores franquicia",()=>{
  assert.equal(e.aiPlayerSaleTerms(club,ordinary).protected,false);
  assert.ok(e.aiPlayerSaleTerms(club,ordinary).askingPrice>e.aiPlayerMarketValue(ordinary));
 });
-test("mercado IA: aumenta la exigencia por potencial y años de contrato",()=>{
+test("mercado IA: aumenta la exigencia por potencial, juventud y años de contrato",()=>{
  const e=engine(),club={id:"club-test"};
  const basic={age:27,overall:60,potential:60,contractYears:1};
- const prospect={age:22,overall:60,potential:82,contractYears:4};
- assert.ok(e.aiPlayerSaleTerms(club,prospect).askingPrice>e.aiPlayerSaleTerms(club,basic).askingPrice);
+ const prospect={age:22,overall:60,potential:90,contractYears:4};
+ const veteran={age:27,overall:60,potential:90,contractYears:4};
+ const prospectTerms=e.aiPlayerSaleTerms(club,prospect),veteranTerms=e.aiPlayerSaleTerms(club,veteran);
+ assert.equal(prospectTerms.prospect,true);
+ assert.equal(prospectTerms.prospectPremium,.15);
+ assert.equal(veteranTerms.prospect,false);
+ assert.equal(veteranTerms.prospectPremium,0);
+ assert.ok(prospectTerms.askingPrice>veteranTerms.askingPrice);
+ assert.ok(veteranTerms.askingPrice>e.aiPlayerSaleTerms(club,basic).askingPrice);
 });
 
 test("mercado IA: rechaza ofertas estándar por jugadores importantes no protegidos",()=>{
