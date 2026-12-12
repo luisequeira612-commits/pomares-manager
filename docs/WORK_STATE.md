@@ -1027,3 +1027,8 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La portada se recalcula al renderizar la partida; no almacena ni inventa resultados, rachas, titulares o rumores.
 - Se mejoró la clasificación para separar postemporada, resultados y noticias de liga, y se retiró la etiqueta de temporada en cada noticia antigua porque el formato legado de texto no conserva la temporada individual de cada registro.
 - La sección sigue limitada al archivo actual de 40 textos; el siguiente paso de arquitectura será migrar los registros a eventos estructurados con temporada/jornada y referencias a equipos/jugadores.
+
+
+## Criterio de ingreso al Salón de la Fama de managers
+- Solo managers retirados pueden ingresar al Salón de la Fama; los managers activos y los despedidos que continúan disponibles para dirigir no se consideran retirados.
+- Las pruebas de méritos de campeonato y carrera histórica marcan explícitamente a los candidatos como retirados. Las pruebas de archivo no confunden un despido con un retiro.
