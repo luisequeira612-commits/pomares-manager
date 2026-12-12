@@ -532,7 +532,7 @@ function newSeason(state){
    if(player.age>=player.retirementAge){
     player.status="retired";player.retiredAfterSeason=state.season;player.lastTeamId=club.id;player.lastTeamName=club.name;
     retired.push(player);
-    const academyBonus=(club.finance?.academyLevel||1);
+    
     const academyCandidates=state.freeAgents.filter(candidate=>candidate.bornAs==="academy"&&(candidate.academyTeamId===club.id||(!candidate.academyTeamId&&club.id===state.userTeamId))&&candidate.role===player.role).sort((a,b)=>b.overall-a.overall||b.potential-a.potential);
     let replacement=academyCandidates.find(candidate=>candidate.position===player.position)||academyCandidates[0];
     if(replacement){
@@ -544,7 +544,7 @@ function newSeason(state){
      replacement=generated.find((candidate,i)=>i===index&&candidate.role===player.role&&candidate.position===player.position);
      if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role&&candidate.position===player.position);
      if(!replacement)replacement=generated.find(candidate=>candidate.role===player.role);
-     replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen",potential:clamp((Number(replacement.potential)||replacement.overall)+academyBonus*2+Math.floor(Math.random()*(academyBonus+1)),Number(replacement.overall)||0,99),developmentRate:clamp((Number(replacement.developmentRate)||1)+academyBonus*.025,.7,1.6)};
+     replacement={...replacement,id:club.id+"-regen-"+nextSeason+"-"+String(index+1).padStart(2,"0"),age:18+Math.floor(Math.random()*5),careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4),status:"active",bornAs:"regen",potential:clamp(Number(replacement.potential)||replacement.overall,Number(replacement.overall)||0,99),developmentRate:clamp(Number(replacement.developmentRate)||1,.7,1.3)};
     }
     careerReady(replacement);players.push(replacement);
    }else{
