@@ -2135,6 +2135,7 @@ test("el partido administrado avanza un lanzamiento y registra un boleto tras cu
  e.advanceGameSession(s,{pitchByPitch:true});e.advanceGameSession(s,{pitchByPitch:true});e.advanceGameSession(s,{pitchByPitch:true});
  assert.equal(session.lastPlay.outcome,"BB");
  assert.equal(session.gameBatting[batterId].BB,1);
+ assert.equal(session.gamePitching[pitcherId].BB,1);
  assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],4);
  assert.equal(session.pitchingState[home.id].ballsByPitcher[pitcherId],4);
  assert.equal(session.pendingAtBat,null);
@@ -2150,7 +2151,20 @@ test("dos fouls con dos strikes no producen el tercer strike",()=>{
  e.advanceGameSession(s,{pitchByPitch:true});
  assert.equal(session.lastPlay.outcome,"1B");
  assert.equal(session.gameBatting[batterId].H,1);
+ assert.equal(session.gamePitching[pitcherId].HA,1);
 });
+test("Gamecast: registra ponches y outs del lanzador en la línea individual del partido",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
+ const session=e.startGameSession(s,g),away=s.teams.find(t=>t.id===session.awayId),home=s.teams.find(t=>t.id===session.homeId);
+ const batterId=away.lineup[away.battingCursor||0],pitcherId=session.pitchingState[home.id].pitcherId;
+ session.pendingAtBat={batterId,pitcherId,outcome:"SO",pitches:["STRIKE","STRIKE","STRIKE"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ for(let i=0;i<3;i++)e.advanceGameSession(s,{pitchByPitch:true});
+ assert.equal(session.lastPlay.outcome,"SO");
+ assert.equal(session.gameBatting[batterId].SO,1);
+ assert.equal(session.gamePitching[pitcherId].K,1);
+ assert.equal(session.gamePitching[pitcherId].IPouts,1);
+});
+
 test("la política de precios limita las entradas y afecta la asistencia",()=>{
  const e=engine(),base=e.newState(),club=base.teams.find(t=>t.id===base.userTeamId),game=base.schedule[0].find(g=>g.home===club.id);
  const cheap=JSON.parse(JSON.stringify(base)),expensive=JSON.parse(JSON.stringify(base));
