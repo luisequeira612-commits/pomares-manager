@@ -113,7 +113,7 @@
   move(sectionFor("club-finances"), financeView);
   move($(".press-room",mainCol), newsView);
 
-  ["postseason-title","standings","league-leaders","season-awards","event-history","league-palmares","hall-of-fame"].forEach(id => move(sectionFor(id), leagueView));
+  ["postseason-title","league-leaders","season-awards","league-palmares"].forEach(id => move(sectionFor(id), leagueView));
 
   if (columns) columns.remove();
   const footer = $("footer", originalMain);
