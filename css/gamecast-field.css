@@ -4,7 +4,7 @@
 /* ---------- Diamante ---------- */
 .gc-field-panel .gc-diamond{
   position:relative;display:block;flex:0 0 auto;
-  width:min(100%,440px,calc((100dvh - 330px) * 1.31));
+  width:min(100%,440px,max(180px,calc((100dvh - 390px) * 1.31)));
   aspect-ratio:380/290;height:auto;max-width:100%;max-height:none!important;
   margin:4px auto 2px;overflow:visible!important;
   clip-path:none!important;background:none!important;border:0!important;
@@ -25,7 +25,7 @@
 
 @media (max-width:600px){
   .gc-field-panel .gc-diamond{
-    width:min(100%,360px,max(230px,calc((100dvh - 635px) * 1.31)))!important;
+    width:min(100%,360px,max(160px,calc((100dvh - 635px) * 1.31)))!important;
     max-height:none!important;
   }
 }
