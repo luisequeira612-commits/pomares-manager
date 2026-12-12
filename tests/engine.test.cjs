@@ -73,6 +73,20 @@ test("lesiones: un defensor lesionado es sustituido por el mejor suplente compat
  assert.ok(defense.removedPlayers.includes(selected.id));
 });
 
+
+test("lesiones: usa un suplente de emergencia si no hay reserva de la posición exacta",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const selected=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id})).find(({position})=>defense.bench.some(id=>{const p=defense.players.find(x=>x.id===id);return p&&p.role==="position"&&e.playerAvailable(p)&&!(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position);}));
+ assert.ok(selected,"Debe existir una posición con reserva solo de emergencia");
+ const injured=defense.players.find(p=>p.id===selected.id);
+ const event={playEvent:{fieldingEvents:[{fielderId:injured.id,cause:"error"}]}};
+ const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,0,.2);
+ assert.ok(injury);
+ assert.equal(injury.emergencyReplacement,true);
+ assert.notEqual(defense.fielding[selected.position],injured.id);
+ assert.equal(defense.lineup[defense.lineup.indexOf(injury.replacementPlayerId)],injury.replacementPlayerId);
+ assert.ok(!defense.bench.includes(injury.replacementPlayerId));
+});
 test("lesiones: conserva la posición defensiva si no existe suplente compatible",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
  const selected=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id})).find(({position})=>defense.players.find(p=>p.id===defense.fielding[position])?.role==="position");
