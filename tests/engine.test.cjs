@@ -826,6 +826,9 @@ test("récords: conserva marcas individuales y colectivas de temporada",()=>{
  assert.equal(book.teams.HR.value,4);
  assert.equal(book.teams.E.value,3);
  assert.equal(book.teams.W.value,5);
+ assert.equal(book.teams.HR.teamId,"x");
+ assert.equal(book.teams.HR.teamName,"X");
+ assert.equal(book.teams.HR.season,2027);
  const updated=s.updateRecords(book,teams,2028);
  assert.equal(updated.players.HR.season,2027);
 });
