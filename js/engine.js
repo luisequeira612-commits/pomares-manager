@@ -587,7 +587,7 @@ function newSeason(state){
  state.teams.forEach((academyClub,clubIndex)=>{
   const finance=clubFinanceReady(academyClub),academyLevel=finance.academyLevel||1,templates=PM_ROSTERS.build(academyClub,9000+nextSeason*31+clubIndex*101),count=PM_FACILITY_CONFIG.prospectCount(academyLevel),eliteChance=PM_FACILITY_CONFIG.academyEliteChance(academyLevel);
   for(let index=0;index<count;index++){
-   const template=templates[(index*5+clubIndex)%templates.length],prospect={...template,id:"academy-"+nextSeason+"-"+academyClub.id+"-"+(index+1),age:18+Math.floor(Math.random()*6),bornAs:"academy",status:"academy",academyTeamId:academyClub.id,careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4)};
+   const template=templates[(index*5+clubIndex)%templates.length],prospect={...template,id:"academy-"+nextSeason+"-"+academyClub.id+"-"+(index+1),age:18+Math.floor(Math.random()*6),bornAs:"academy",status:"academy",academyTeamId:academyClub.id,academySeason:nextSeason,careerStats:emptyCareerStats(),seasonHistory:[],retirementAge:36+Math.floor(Math.random()*4)};
    const keys=Object.keys(prospect.attributes),targetOverall=40+Math.floor(Math.random()*26),offsets=[-2,-1,1,2],rotation=index%keys.length;
    prospect.attributes=Object.fromEntries(keys.map((key,keyIndex)=>[key,clamp(targetOverall+offsets[(keyIndex+rotation)%keys.length],0,65)]));
    prospect.overall=Math.round(Object.values(prospect.attributes).reduce((sum,value)=>sum+value,0)/keys.length);
