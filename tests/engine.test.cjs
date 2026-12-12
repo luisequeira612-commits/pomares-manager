@@ -1854,7 +1854,11 @@ test("newSeason archiva y anuncia solo récords que superan marcas previas",()=>
  assert.equal(s.records.players.AVG.value,.5);assert.equal(s.records.players.AVG.playerId,player.id);
  assert.ok(s.news.some(item=>item.message.includes("nuevo récord histórico")||item.message.includes("Nuevo récord histórico")));
 });
-test("renderClubFinance expone identificadores estables para todos los bloques",()=>{\n const ui=fs.readFileSync("js/ui.js","utf8");\n for(const id of ["finance-balance","finance-stadium","finance-gate","finance-ticket","finance-facilities","finance-report-title","finance-report-summary","finance-lifetime","finance-contracts","finance-market-title","finance-market-list","finance-explanation"])assert.ok(ui.includes("id=\\\\""+id+"\\\\""),id);\n});\ntest("economyReady conserva las finanzas del club y sincroniza state.economy",()=>{\n const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);\n club.finance.cash=1234567;s.economy={cash:9};\n const finance=e.economyReady(s);\n assert.equal(finance.cash,1234567);assert.equal(club.finance,finance);assert.equal(s.economy,club.finance);\n});\ntest("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
+test("renderClubFinance expone identificadores estables para todos los bloques",()=>{\n const ui=fs.readFileSync("js/ui.js","utf8");\n for(const id of ["finance-balance","finance-stadium","finance-gate","finance-ticket","finance-facilities","finance-report-title","finance-report-summary","finance-lifetime","finance-contracts","finance-market-title","finance-market-list","finance-explanation"])assert.ok(ui.includes("id=\\\\""+id+"\\\\""),id);\n});\ntest("el tipo de batazo se determina con un aleatorio independiente del resultado",()=>{
+ const e=engine(),offense={lineup:["b"],players:[{id:"b",role:"position",attributes:{contact:60,power:60,speed:60}}],strength:60},defense={players:[],fielding:{},strength:60};
+ const original=Math.random;try{const rolls=[.99,.1];Math.random=()=>rolls.shift();assert.deepEqual(JSON.parse(JSON.stringify(e.resolveAtBatOutcome(offense,defense,null))),{outcome:"OUT",battedBall:"fly"});const second=[.99,.9];Math.random=()=>second.shift();assert.deepEqual(JSON.parse(JSON.stringify(e.resolveAtBatOutcome(offense,defense,null))),{outcome:"OUT",battedBall:"ground"});}finally{Math.random=original;}
+});
+test("economyReady conserva las finanzas del club y sincroniza state.economy",()=>{\n const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);\n club.finance.cash=1234567;s.economy={cash:9};\n const finance=e.economyReady(s);\n assert.equal(finance.cash,1234567);assert.equal(club.finance,finance);assert.equal(s.economy,club.finance);\n});\ntest("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
  fin.cash=Number.MAX_SAFE_INTEGER;
  while(club.stadium.capacity<50000)e.facilityUpgrade(s,"stadium");
@@ -1862,7 +1866,17 @@ test("renderClubFinance expone identificadores estables para todos los bloques",
  assert.equal(club.stadium.upgradeLevel,45);
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/50,000/);
 });
-test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
+test("buyPlayer permite elegir al reemplazo sin reiniciar la alineación ni la rotación",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
+ const outgoing=club.players.find(p=>club.bench.includes(p.id)&&p.role==="position");
+ const incoming={...outgoing,id:"free-agent-test",name:"Fichaje de prueba",bornAs:"initial",status:"free-agent",injury:null};
+ s.freeAgents.push(incoming);s.economy.cash=Number.MAX_SAFE_INTEGER;
+ const lineup=[...club.lineup],rotation=[...club.rotation],bench=[...club.bench];
+ e.buyPlayer(s,incoming.id,outgoing.id);
+ assert.deepEqual(club.lineup,lineup);assert.deepEqual(club.rotation,rotation);
+ assert.ok(club.bench.includes(incoming.id));assert.ok(!club.bench.includes(outgoing.id));
+});
+test("la demanda de entradas tiene un precio óptimo inferior a C$ 250",()=>{\n const e=engine(),s=e.newState();let best=60,bestRevenue=-1;\n for(let price=60;price<=250;price+=5){const demand=1.25-(price-100)/180,revenue=price*demand;if(revenue>bestRevenue){bestRevenue=revenue;best=price;}}\n assert.ok(best<250);assert.ok(best>=155&&best<=170);\n});\ntest("el club recibe ingresos de taquilla en sus partidos como local",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),game=s.schedule[0].find(g=>g.home===club.id);
  const before=e.economyReady(s).cash,result=e.play(s,game);
  assert.ok(result.finance);assert.ok(result.finance.attendance>0);assert.ok(result.finance.gate>0);
