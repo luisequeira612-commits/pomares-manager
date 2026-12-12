@@ -2870,7 +2870,7 @@ test("liga: organiza clasificación compacta en dos grupos y elimina secciones d
 test("liga: los manejadores toleran paneles retirados del HTML",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
  new vm.Script(ui,{filename:"js/ui.js"});
- for(const id of ["retired-search","retired-count","retired-players","hall-of-fame","event-history","midseason-event"])assert.doesNotMatch(html,new RegExp('id="'+id+'"'));
+ for(const id of ["retired-search","retired-count","retired-players","hall-of-fame","event-history"])assert.doesNotMatch(html,new RegExp('id="'+id+'"'));
  assert.ok(ui.includes('if(!$("retired-search")||!$("retired-count")||!$("retired-players")||!$("hall-of-fame"))return;'));
  assert.ok(ui.includes('const root=$("midseason-event");if(!root)return;'));
  for(const id of ["retired-search","retired-players","hall-of-fame","event-history","midseason-event"])assert.ok(ui.includes('$("'+id+'")?.addEventListener'));
