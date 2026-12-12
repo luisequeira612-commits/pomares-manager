@@ -39,8 +39,8 @@ function renderLeagueStats(){
  ];
  $("pre-league-records").innerHTML=priorCategories.map(category=>{
   const leaders=priorPlayers.filter(row=>row.player.role===category.role&&Number(row.records[category.key])>0).sort((a,b)=>Number(b.records[category.key])-Number(a.records[category.key])).slice(0,3);
-  return leaders.map((row,index)=>"<tr><td>"+esc(category.label)+"</td><td><button class=\\"player-link\\" data-player-profile=\\""+esc(row.player.id)+"\\">"+esc(row.player.name)+"</button></td><td>"+esc(row.team.name)+"</td><td>"+row.records[category.key]+"</td><td>"+row.prior.seasons+"</td></tr>").join("");
- }).join("")||"<tr><td colspan=\\"5\\">No hay marcas previas registradas.</td></tr>";
+  return leaders.map((row,index)=>"<tr><td>"+esc(category.label)+"</td><td><button class=\"player-link\" data-player-profile=\""+esc(row.player.id)+"\">"+esc(row.player.name)+"</button></td><td>"+esc(row.team.name)+"</td><td>"+row.records[category.key]+"</td><td>"+row.prior.seasons+"</td></tr>").join("");
+ }).join("")||"<tr><td colspan=\"5\">No hay marcas previas registradas.</td></tr>";
 
 }
 
