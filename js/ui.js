@@ -200,7 +200,7 @@ function render(){
    if(record&&(!oldRecord||record.teamId!==oldRecord.teamId||record.season!==oldRecord.season||record.value!==oldRecord.value)){
     const metricLabel=record.label||metric;
     const value=metric==="AVG"?Number(record.value).toFixed(3):metric==="ERA"?Number(record.value).toFixed(2):record.value;
-    PM_ENGINE.addNews(state,"¡Nuevo récord colectivo de la liga! "+record.teamName+" establece "+metricLabel.toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord colectivo",teamIds:record.teamId?[record.teamId]:[],playerIds:[]});
+    PM_ENGINE.addNews(state,"¡Nuevo récord histórico colectivo de la liga! "+record.teamName+" establece "+metricLabel.toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord colectivo",teamIds:record.teamId?[record.teamId]:[],playerIds:[]});
    }
   });
  }
