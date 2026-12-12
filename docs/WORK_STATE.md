@@ -1,3 +1,9 @@
+## Identidad de plantillas caribeñas — 2026-12-12
+- Los equipos Costa Caribe Norte, Costa Caribe Sur, Las Minas y Zelaya Central comparten un generador regional exclusivamente masculino; el juego representa béisbol masculino y no genera nombres femeninos.
+- Los nombres de pila son masculinos y de uso anglófono/creole/local. Los apellidos combinan familias caribeñas documentadas, apellidos miskitos/locales, alemanes, irlandeses, un banco pequeño neerlandés/flamenco y apellidos chinos documentados en genealogía nicaragüense.
+- Los apellidos chinos solo aparecen como apellidos; nunca se generan nombres de pila chinos. No se asignan etiquetas étnicas ni se deduce la identidad individual a partir del nombre.
+- Los pesos son una decisión de diseño para dar diversidad verosímil a las plantillas, no porcentajes censales. La evidencia disponible para apellidos neerlandeses asentados en la Costa Caribe es limitada, por lo que ese banco es reducido.
+- Fuentes consultadas: Eddy Kühl, Primeros Inmigrantes a Nicaragua por Origen (Revista Temas Nicaragüenses No. 77, 2014); Academia de Genealogía de la Diáspora Nicaragüense, Los Chinos en Nicaragua; Baron Pineda, Nicaragua’s Two Coasts (Rutgers University Press, 2006); Matthew L. Fahrenbruch, Chinese Migration to Latin America and the Caribbean.
 ## Integración y publicación inicial — 2026-12-12
 - PR #2 (rediseño responsive) fusionada en `feat/playable-foundation` mediante squash: `81fdec8eb7bc97ada13cf5e1e6fca80a7cd1b654`.
 - La PR #1 tenía conflictos porque `main` había avanzado con cinco commits sobre versiones iniciales de archivos también ampliados en la rama. Se compararon esos cambios; la rama de la fundación ya contenía las correcciones equivalentes y pruebas más completas. Se creó un merge commit de reconciliación conservando el árbol validado y uniendo ambas historias.
