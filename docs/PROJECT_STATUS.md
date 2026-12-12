@@ -590,3 +590,6 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La duración de contratos de IA también refleja el rendimiento: jugadores de hasta 30 años con campaña excelente (>=75/100) pueden recibir 3 años, mientras jugadores desde 26 años con rendimiento muy bajo (<35/100) reciben 1 año. Se mantienen las reglas por edad y potencial ya existentes. Prueba automatizada añadida; CI pendiente.
 
 - La IA adapta los aumentos salariales a la solvencia de cada franquicia: reduce el incremento si el efectivo es inferior al 35% de la nómina anual estimada y concede un pequeño margen adicional a clubes con efectivo superior a 1.5 nóminas. El aumento total queda limitado entre 0% y 12%, y se registra la relación efectivo/nómina y el ajuste financiero. Prueba automatizada añadida; CI pendiente.
+
+
+- Infraestructura inicial de lesiones añadida al motor: estado por jugador, tres duraciones, consulta de disponibilidad y recuperación por fecha. Atributos y estadísticas permanecen intactos. Pendiente conectar eventos de juego y sustituciones automáticas; no se considera terminado el sistema de lesiones. CI pendiente.
