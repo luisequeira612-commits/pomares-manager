@@ -101,3 +101,11 @@
  82%{opacity:1;transform:translate(-50%,-50%) scale(1)}
  100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}
 }
+
+@media(max-width:600px){
+ .app-view .league-groups{grid-template-columns:minmax(0,1fr);gap:9px}
+ .app-view .standings-table{font-size:11px}
+ .app-view .standings-table th:first-child,.app-view .standings-table td:first-child{width:25px}
+ .app-view .standings-table th:nth-child(n+3),.app-view .standings-table td:nth-child(n+3){width:43px}
+ .app-view .standings-table th:last-child,.app-view .standings-table td:last-child{width:52px}
+}
