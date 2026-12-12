@@ -41,6 +41,7 @@ function careerTotals(player,club){
  return totals;
 }
 function renderLegends(){
+ if(!$("retired-search")||!$("retired-count")||!$("retired-players")||!$("hall-of-fame"))return;
  const retired=(state.retiredPlayers||[]).slice().sort((a,b)=>(b.retiredAfterSeason||0)-(a.retiredAfterSeason||0)||(b.careerStats?.H||0)-(a.careerStats?.H||0));
  const query=($("retired-search").value||"").trim().toLocaleLowerCase("es");
  const filtered=retired.filter(p=>(p.name+" "+(p.lastTeamName||"")).toLocaleLowerCase("es").includes(query));
@@ -59,7 +60,8 @@ function renderAwards(){
 }
 
 function renderMidseason(){
- const root=$("midseason-event"),event=state.midseasonBreak;
+ const root=$("midseason-event");if(!root)return;
+ const event=state.midseasonBreak;
  if(!event||event.completed){root.hidden=true;root.innerHTML="";return;}
  root.hidden=false;
  if(event.phase==="derby"){
@@ -294,12 +296,12 @@ function relieve(){try{stopAutoplay();const s=state.gameSession,teamId=s.half===
 function substituteBatter(){try{stopAutoplay();const s=state.gameSession,teamId=s.half==="T"?s.awayId:s.homeId;const result=PM_ENGINE.changeGameBatter(state,teamId,$("game-batter-select").value);$("game-result").textContent=result.incoming+" entra por "+result.outgoing+" en el turno al bate "+result.slot+". El partido continúa.";PM_ENGINE.save(state);render();startAutoplay();}catch(err){$("game-result").textContent=err.message;}}
 function substituteDefender(){try{const s=state.gameSession,teamId=s.half==="T"?s.homeId:s.awayId;const result=PM_ENGINE.changeGameDefender(state,teamId,$("game-defense-position").value,$("game-defense-player").value);$("game-result").textContent=result.incoming+" sustituye a "+result.outgoing+" en "+result.position+" y ocupa su puesto al bate. El partido continúa.";PM_ENGINE.save(state);render();}catch(err){$("game-result").textContent=err.message;}}
 $("roster").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
-$("retired-players").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
-$("hall-of-fame").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("retired-players")?.addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("hall-of-fame")?.addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("season-awards").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("season-awards-current").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("record-book").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
-$("retired-search").addEventListener("input",renderLegends);
+$("retired-search")?.addEventListener("input",renderLegends);
 $("news-filter").addEventListener("change",renderPress);$("news-season-filter").addEventListener("change",renderPress);$("news-team-filter").addEventListener("change",renderPress);$("news-player-filter").addEventListener("change",renderPress);$("news-search").addEventListener("input",renderPress);
 $("profile-close").addEventListener("click",()=>$("player-profile").close());
 $("player-profile").addEventListener("click",e=>{if(e.target===$("player-profile"))$("player-profile").close();});
@@ -314,8 +316,8 @@ $("substitute-batter").addEventListener("click",substituteBatter);
 $("game-defense-position").addEventListener("change",()=>render());
 $("simulate-day").addEventListener("click",()=>{if(PM_ENGINE.simulateRound(state)){const g=state.played[state.round-1].find(x=>x.home===me().name||x.away===me().name);$("game-result").textContent=g?"Resultado: "+g.away+" "+g.awayRuns+" – "+g.homeRuns+" "+g.home+".":"Fecha simulada.";render();}});
 $("club-finances").addEventListener("click",e=>{const contract=e.target.closest("[data-contract]");if(contract){try{const id=contract.dataset.contract,salary=$("club-finances").querySelector("[data-salary=\""+id+"\"]"),years=$("club-finances").querySelector("[data-years=\""+id+"\"]"),result=PM_ENGINE.offerContract(state,id,salary.value,years.value);$("game-result").textContent="Contrato renovado: "+result.player+" · "+PM_ENGINE.formatCordobas(result.salary)+" por temporada.";render();}catch(err){$("game-result").textContent=err.message;}return;}if(e.target.closest("[data-ticket-save]")){try{const ticketInput=$("ticket-price");if(!ticketInput)throw new Error("No se encontró el control del precio de entrada.");const value=PM_ENGINE.setTicketPrice(state,ticketInput.value);$("game-result").textContent="Nuevo precio de entrada: "+PM_ENGINE.formatCordobas(value)+".";render();}catch(err){$("game-result").textContent=err.message;}return;}const buy=e.target.closest("[data-buy-player]");if(buy){try{const result=PM_ENGINE.buyPlayer(state,buy.dataset.buyPlayer);$("game-result").textContent="Fichaje completado: "+result.player+" llega desde "+result.from+" por "+PM_ENGINE.formatCordobas(result.price)+".";render();}catch(err){$("game-result").textContent=err.message;}return;}const button=e.target.closest("[data-upgrade]");if(!button)return;try{const result=PM_ENGINE.facilityUpgrade(state,button.dataset.upgrade);$("game-result").textContent="Mejora completada: nivel "+result.level+". Costo: "+PM_ENGINE.formatCordobas(result.cost)+".";render();}catch(err){$("game-result").textContent=err.message;}});
-$("event-history").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
-$("midseason-event").addEventListener("click",e=>{
+$("event-history")?.addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
+$("midseason-event")?.addEventListener("click",e=>{
  if(e.target.id==="allstar-play"){try{const r=PM_ENGINE.simulateAllStarGame(state);$("game-result").textContent="Juego de Estrellas finalizado: Grupo "+r.winner+" "+r.score.A+"–"+r.score.B+". MVP: "+r.mvp.playerName;render();}catch(err){$("game-result").textContent=err.message;}return;}
  if(e.target.id!=="derby-take"&&e.target.id!=="derby-swing")return;
  try{const result=PM_ENGINE.derbyAction(state,e.target.id==="derby-take"?"take":"swing");$("game-result").textContent=result.taken?"Lanzamiento dejado pasar. Sin out.":result.homerun?"¡Cuadrangular! El bateador conserva sus outs.":"No fue jonrón: suma un out.";render();}catch(err){$("game-result").textContent=err.message;}
