@@ -2854,14 +2854,14 @@ test("Gamecast: elimina los resultados de otros partidos de la transmisión comp
 });
 
 
-test("liga: organiza clasificación, líderes, premios e historial en pestañas internas",()=>{
+test("liga: organiza clasificación compacta en dos grupos y elimina secciones de eventos",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8"),css=fs.readFileSync("css/manager-ui.css","utf8");
  for(const tab of ["classification","leaders","awards","history"])assert.ok(html.includes('data-league-tab="'+tab+'"'));
  for(const panel of ["league-panel-classification","league-panel-leaders","league-panel-awards","league-panel-history"])assert.ok(html.includes('id="'+panel+'"'));
- assert.ok(html.includes('id="standings"'));assert.ok(html.includes('id="postseason"'));
- assert.ok(html.includes('id="league-leaders"'));assert.ok(html.includes('id="season-awards-current"'));
- assert.ok(html.includes('id="league-palmares"'));assert.ok(html.includes('id="event-history"'));
- assert.ok(ui.includes('data-leader-group'));assert.ok(ui.includes('data-leader-metric'));
- assert.ok(ui.includes('slice(0,10)'));assert.ok(ui.includes('renderManagerHistory();renderAwards();'));
- assert.ok(ui.includes("is-user-team"));assert.ok(css.includes('.league-tab-panel[hidden]'));
+ assert.ok(html.includes('id="standings-a"'));assert.ok(html.includes('id="standings-b"'));
+ assert.ok(html.includes('id="league-leaders"'));assert.ok(html.includes('id="season-awards-current"'));assert.ok(html.includes('id="league-palmares"'));
+ assert.doesNotMatch(html,/postseason|start-playoffs|Festival de Cuadrangulares|Juego de Estrellas|event-history|hall-of-fame|retired-players/);
+ assert.ok(ui.includes('data-leader-group'));assert.ok(ui.includes('data-leader-metric'));assert.ok(ui.includes('slice(0,10)'));
+ assert.ok(ui.includes('renderLeaguePalmares();renderAwards();'));assert.ok(ui.includes("is-user-team"));assert.ok(ui.includes('standings-"+group.toLowerCase()'));
+ assert.ok(css.includes(".league-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"));assert.ok(css.includes('.league-tab-panel[hidden]'));
 });
