@@ -910,3 +910,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - `managerHallOfFame(state)` reconoce a quienes ganen al menos tres campeonatos, o acumulen al menos 600 partidos, 350 victorias y porcentaje de .550 o superior. Son criterios exigentes para que el ingreso sea excepcional.
 - Los managers despedidos y retirados conservan ID, nombre, franquicia, temporadas, motivo de salida y estadísticas vitalicias. El panel histórico muestra miembros del Salón de la Fama y tabla de máximos ganadores.
 - Pruebas cubren ambos caminos de ingreso, exclusión por méritos insuficientes, managers activos/archivados y ausencia de duplicados. CI pendiente.
+
+- Se añadió una prueba de ida y vuelta de guardado/carga para comprobar que se conservan récords del manager activo, archivo de managers, franquicia y elegibilidad del Salón de la Fama.
