@@ -126,7 +126,7 @@ function managerTargetRank(team){
 }
 function createManager(team,season,sequence=1){
  const seed=team.id+":"+season+":manager:"+sequence;
- return {id:"manager-"+team.id+"-"+season+"-"+sequence,name:"Manager de "+team.name,age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",objective:{targetRank:managerTargetRank(team),competition:"group",season},career:{games:0,wins:0,losses:0,championships:0}};
+ return {id:"manager-"+team.id+"-"+season+"-"+sequence,name:"Manager de "+team.name,age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",skills:{bullpenManagement:35+Math.floor(stableRoll(seed+":bullpen")*61),offensiveStrategy:35+Math.floor(stableRoll(seed+":offense")*61),playerDevelopment:35+Math.floor(stableRoll(seed+":development")*61)},objective:{targetRank:managerTargetRank(team),competition:"group",season},career:{games:0,wins:0,losses:0,championships:0}};
 }
 function replaceManager(state,club,reason,appointedSeason=state.season){
  const outgoing=managerReady(club,state.season),sequence=(Number(club.managerSequence)||1)+1;
@@ -194,6 +194,9 @@ function managerReady(team,season){
  current.objective=current.objective&&typeof current.objective==="object"?current.objective:{targetRank:managerTargetRank(team),competition:"group",season};
  current.objective.targetRank=Math.max(1,Math.min(10,Number(current.objective.targetRank)||managerTargetRank(team)));
  current.status="active";
+ current.skills=current.skills&&typeof current.skills==="object"?current.skills:{};
+ const skillSeed=current.id||team.id;
+ ["bullpenManagement","offensiveStrategy","playerDevelopment"].forEach(key=>{const fallback=35+Math.floor(stableRoll(skillSeed+":"+key)*61);current.skills[key]=clamp(Number.isFinite(Number(current.skills[key]))?Number(current.skills[key]):fallback,1,100);});
  current.career=current.career&&typeof current.career==="object"?current.career:{};
  ["games","wins","losses","championships"].forEach(key=>current.career[key]=Math.max(0,Number(current.career[key])||0));
  return current;
@@ -459,7 +462,8 @@ function newSeason(state){
    }else{
     if(player.contractYears===0){if(club.id===state.userTeamId){player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;}else{aiRenewContract(club,player,state.season);}}
     player.status="active";
-    developPlayer(player,nextSeason,club.id===state.userTeamId?economy.trainingLevel*.12:0);
+    const managerDevelopment=clamp((Number(club.currentManager?.skills?.playerDevelopment)||60)-60,-25,40)*.0009;
+    developPlayer(player,nextSeason,(club.id===state.userTeamId?economy.trainingLevel*.12:0)+managerDevelopment);
     players.push(player);
    }
   });
@@ -542,7 +546,8 @@ function selectPitcher(team,inning,lead,pitchingState){
  }
  const starter=current?.position==="SP";
  let next=null;
- if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=70){next=team.players.find(p=>p.role==="pitcher"&&p.position==="RP"&&team.bullpen?.includes(p.id)&&!ps.used.includes(p.id));}
+ const bullpenSkill=clamp(Number(team.currentManager?.skills?.bullpenManagement)||60,1,100),fatigueThreshold=clamp(70+(60-bullpenSkill)*.22,64,76);
+ if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=team.players.find(p=>p.role==="pitcher"&&p.position==="RP"&&team.bullpen?.includes(p.id)&&!ps.used.includes(p.id));}
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
  if(!ps.manual&&inning>=9&&lead>0&&lead<=3){
   next=team.players.find(p=>p.position==="CP"&&team.bullpen?.includes(p.id));
@@ -583,16 +588,20 @@ function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingStat
  }
  return decisionState;
 }
-function strategyProfile(strategy){
+function strategyProfile(strategy,manager){
  const profiles={aggressive:{stealAttempt:.07,stealSuccess:.02,doubleAdvance:.68,buntChance:.04},balanced:{stealAttempt:.035,stealSuccess:0,doubleAdvance:.55,buntChance:.12},conservative:{stealAttempt:.012,stealSuccess:-.015,doubleAdvance:.4,buntChance:.2}};
- return profiles[strategy]||profiles.balanced;
+ const profile={...(profiles[strategy]||profiles.balanced)},skill=clamp(Number(manager?.skills?.offensiveStrategy)||60,1,100),difference=skill-60;
+ profile.stealSuccess+=difference*.00035;
+ profile.doubleAdvance=clamp(profile.doubleAdvance+difference*.001,0,1);
+ profile.buntChance=clamp(profile.buntChance+difference*.00035,0,1);
+ return profile;
 }
 function setTeamStrategy(team,strategy){
  if(!team||!["aggressive","balanced","conservative"].includes(strategy))throw new Error("Estrategia inválida");
  team.strategy=strategy;return team.strategy;
 }
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
- const tactics=strategyProfile(target.strategy||offense.strategy);
+ const tactics=strategyProfile(target.strategy||offense.strategy,offense.currentManager);
  let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[],tagUpEvents=[],defensiveActionEvents=[],defensiveActionSequence=0;
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
  const forced=target.forcedPitcherId?defense.players.find(p=>p.id===target.forcedPitcherId&&playerAvailable(p)):null;
