@@ -823,6 +823,36 @@ function injurePlayer(team,playerId,severity="minor",reason="game"){
  player.injury={severity:selected,label:INJURY_LEVELS[selected].label,gamesRemaining:duration,reason:String(reason||"game"),startedAt:previous?.startedAt||null};
  return {...player.injury,playerId:player.id,playerName:player.name};
 }
+function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.random(),severityRoll=Math.random()){
+ const play=event?.playEvent;if(!play)return null;
+ let candidate=null,reason="",chance=0;
+ const collision=(play.outEvents||[]).find(item=>item.runnerId&&["caught_stealing","out_at_home"].includes(item.cause));
+ if(collision){candidate=offense.players.find(p=>p.id===collision.runnerId);reason="colisión en las bases";chance=.008;}
+ if(!candidate&&play.batterId&&["1B","2B","3B"].includes(play.outcome)){
+  candidate=offense.players.find(p=>p.id===play.batterId);reason="molestia al correr las bases";chance=.0015;
+ }
+ if(!candidate){
+  const error=(play.fieldingEvents||[]).find(item=>item.fielderId&&item.cause==="error");
+  if(error){candidate=defense.players.find(p=>p.id===error.fielderId);reason="lesión durante una jugada defensiva";chance=.001;}
+ }
+ if(!candidate){
+  const pitcherId=play.pitcherId||session.pendingAtBat?.pitcherId||session.pitchingState?.[defense.id]?.pitcherId;
+  const pitcher=defense.players.find(p=>p.id===pitcherId);
+  if(pitcher&&Number(pitcher.pitchingFatigue)>=85){candidate=pitcher;reason="sobrecarga física del lanzador";chance=.002;}
+ }
+ if(!candidate||!playerAvailable(candidate)||roll>=chance)return null;
+ const severity=severityRoll<.86?"minor":severityRoll<.98?"moderate":"severe";
+ const injury=injurePlayer(candidate.team||offense,candidate.id,severity,reason);
+ const owner=[offense,defense].find(club=>club.players.some(p=>p.id===candidate.id));
+ if(!owner)return null;
+ const record={...injury,teamId:owner.id,teamName:owner.name,reason};
+ candidate.injury.startedAt=state.season+":"+state.round;
+ session.lastInjuryEvent=record;
+ state.news=state.news||[];
+ state.news.unshift(candidate.name+" ("+owner.name+") sufrió una lesión "+injury.label.toLowerCase()+": "+reason+".");
+ state.news=state.news.slice(0,12);
+ return record;
+}
 function recoverPlayerInjuries(teams){
  let recovered=0;
  (teams||[]).forEach(team=>(team.players||[]).forEach(player=>{
@@ -1049,6 +1079,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
    strategy:offense.strategy,halfState:s.halfState,stepMode:true
   });
  }
+ if(event.playEvent)maybeInjureDuringPlay(state,s,offense,defense,event);
  s.appeared=Array.from(appeared);
  if(event.playEvent){s.lastPlay={...event.playEvent,inning:s.inning,half:s.half};if(event.playEvent.batterId){const line=s.gameBatting[event.playEvent.batterId]||(s.gameBatting[event.playEvent.batterId]={AB:0,H:0,HR:0,BB:0,SO:0});if(event.playEvent.outcome!=="BB")line.AB++;if(["1B","2B","3B","HR"].includes(event.playEvent.outcome))line.H++;if(event.playEvent.outcome==="HR")line.HR++;if(event.playEvent.outcome==="BB")line.BB++;if(event.playEvent.outcome==="SO")line.SO++;}}
  if(event.appealEvent)s.lastPlay={...event.playEvent,...event.appealEvent,inning:s.inning,half:s.half};
@@ -1342,5 +1373,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={playerAvailable,injurePlayer,recoverPlayerInjuries,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
