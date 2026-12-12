@@ -214,7 +214,7 @@ function managerCareerHistory(state){
  });
 }
 function managerHallOfFame(state){
- return managerCareerHistory(state).filter(manager=>manager.hallOfFameEligible).sort((a,b)=>b.career.championships-a.career.championships||b.career.wins-a.career.wins||b.winPct-a.winPct||a.name.localeCompare(b.name,"es"));
+ return managerCareerHistory(state).filter(manager=>manager.status==="retired"&&manager.hallOfFameEligible).sort((a,b)=>b.career.championships-a.career.championships||b.career.wins-a.career.wins||b.winPct-a.winPct||a.name.localeCompare(b.name,"es"));
 }
 function managerCareerLeaders(state){
  return managerCareerHistory(state).sort((a,b)=>b.career.wins-a.career.wins||b.winPct-a.winPct||b.career.games-a.career.games).slice(0,10);
