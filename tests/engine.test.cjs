@@ -2128,7 +2128,7 @@ test("el partido administrado avanza un lanzamiento y registra un boleto tras cu
  const batterId=away.lineup[away.battingCursor||0],pitcherId=session.pitchingState[home.id].pitcherId;
  session.pendingAtBat={batterId,pitcherId,outcome:"BB",pitches:["BALL","BALL","BALL","BALL"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  e.advanceGameSession(s,{pitchByPitch:true});
- assert.deepEqual(JSON.parse(JSON.stringify(session.lastPitchEvent)),{type:"BALL",balls:1,strikes:0,batterId,pitcherId});
+ assert.deepEqual(JSON.parse(JSON.stringify(session.lastPitchEvent)),{type:"BALL",balls:1,strikes:0,batterId,pitcherId,inning:session.inning,half:session.half});
  assert.equal(session.gameBatting[batterId],undefined);
  assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],1);
  assert.equal(session.pitchingState[home.id].ballsByPitcher[pitcherId],1);
