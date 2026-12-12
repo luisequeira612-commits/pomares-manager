@@ -769,3 +769,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Para probarlo en Android falta disponer de una URL servida por HTTPS (por ejemplo, GitHub Pages) o abrir el proyecto desde un servidor de vista previa. El repositorio no contiene actualmente un workflow de publicación ni evidencia de que GitHub Pages esté habilitado.
 - No se considera completada la prueba real en móvil hasta abrir el juego en Android y revisar el flujo visual y funcional. No afirmar que se ha probado en dispositivo.
 - Estado actual: PR #1 sigue en borrador y sin fusionar; Actions #1050–#1054 pendientes al momento de esta nota. Próximos pasos: cerrar CI, hacer una revisión funcional de los flujos principales, preparar una vista previa publicable y entonces iniciar la prueba Android.
+
+
+## Sala de prensa y noticias — primera implementación
+- Se incorpora una sección propia «Prensa y noticias» en la columna principal, separada de la antigua bitácora lateral.
+- Presenta primero los registros recientes y permite filtrar por resultados, mercado/contratos, lesiones, managers, liga/eventos y actividad del club; también permite buscar términos y nombres.
+- La clasificación es de presentación y se deriva del texto del evento registrado. No crea resultados, rumores, fechas ni acontecimientos nuevos.
+- La fuente sigue siendo state.news: el feed refleja únicamente hechos que el motor ya publica. No se inventan fechas exactas; cada entrada muestra su posición en el registro y la temporada.
+- Pendiente: convertir textos en eventos estructurados con tipo, temporada, jornada y participantes; generar titulares y contexto desde esos datos; ampliar la retención y añadir pruebas de clasificación, orden y persistencia. Esta es una primera sala de prensa funcional, no todavía un periódico narrativo completo.
