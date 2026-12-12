@@ -719,3 +719,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Añadida clasificación de reputación histórica para jugadores: leyenda, destacado, veterano, experiencia en otros circuitos o sin trayectoria previa destacada. Se calcula solo con antecedentes externos, por rol y umbrales de temporadas/participación/rendimiento; no afecta OVR, habilidades ni estadísticas oficiales.
 - La ficha individual muestra esa reputación como contexto narrativo, sin conceder premios ni elegibilidad al Salón de la Fama de Pomares Manager.
 - Pruebas específicas cubren los cuatro niveles y el caso sin historial. CI de esta ampliación pendiente.
+
+- Añadida clasificación de prestigio histórico para managers basada exclusivamente en temporadas, partidos, porcentaje de victorias y títulos de circuitos anteriores. Las categorías distinguen figuras históricas regionales, managers campeones, ganadores reconocidos y trayectorias con experiencia.
+- El resumen del manager actual muestra ese prestigio externo junto a sus antecedentes; no altera habilidades, objetivos, resultados ni carrera oficial de Pomares Manager.
+- Pruebas deterministas cubren los niveles y el caso sin trayectoria previa. CI pendiente.
