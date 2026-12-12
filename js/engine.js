@@ -880,7 +880,10 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
  candidate.injury.startedAt=state.season+":"+state.round;
  session.lastInjuryEvent=record;
  state.news=state.news||[];
- state.news.unshift(candidate.name+" ("+owner.name+") sufrió una lesión "+injury.label.toLowerCase()+": "+reason+".");
+ let injuryNews=candidate.name+" ("+owner.name+") sufrió una lesión "+injury.label.toLowerCase()+": "+reason+".";
+ if(record.replacementPlayerName)injuryNews+=record.emergencyReplacement?" Fue cubierto de emergencia por "+record.replacementPlayerName+".":" Fue sustituido por "+record.replacementPlayerName+".";
+ else if(record.replacementUnavailable)injuryNews+=" No había un reemplazo defensivo disponible; el puesto queda asignado provisionalmente.";
+ state.news.unshift(injuryNews);
  state.news=state.news.slice(0,12);
  return record;
 }
