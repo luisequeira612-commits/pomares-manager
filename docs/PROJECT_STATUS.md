@@ -784,3 +784,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El inicio de una nueva campaña agrega su noticia al principio del archivo y mantiene las entradas anteriores; los eventos nuevos siguen insertándose cronológicamente.
 - Se normalizan tildes al clasificar y buscar categorías para que «lesión», «fichó» y «récord» coincidan con sus filtros.
 - Prueba automatizada añadida para comprobar que una noticia de la campaña anterior permanece tras iniciar la siguiente temporada. CI de estos cambios pendiente.
+
+
+## Portada dinámica de prensa
+- La sala de prensa ahora genera una portada breve a partir del estado real de los 20 equipos: mejor porcentaje de victorias, balance de la franquicia del usuario y último acontecimiento registrado.
+- La portada se recalcula al renderizar la partida; no almacena ni inventa resultados, rachas, titulares o rumores.
+- Se mejoró la clasificación para separar postemporada, resultados y noticias de liga, y se retiró la etiqueta de temporada en cada noticia antigua porque el formato legado de texto no conserva la temporada individual de cada registro.
+- La sección sigue limitada al archivo actual de 40 textos; el siguiente paso de arquitectura será migrar los registros a eventos estructurados con temporada/jornada y referencias a equipos/jugadores.
