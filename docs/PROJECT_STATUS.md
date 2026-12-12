@@ -582,3 +582,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El mercado de IA prioriza refuerzos para posiciones débiles: compara cada reserva candidata con los titulares de su misma posición y rol, favoreciendo brechas mayores y posiciones sin titular. Solo después desempata por mejora de OVR, potencial y precio. Incluye prueba unitaria; validación CI pendiente.
 
 - Los clubes vendedores valoran más a sus prospectos jóvenes: edad máxima 24 y potencial mínimo 80 activa una prima de 5% a 20% sobre el precio de salida, escalada por potencial. Se conserva sin cambios la protección absoluta de jugadores franquicia y prospectos excepcionales. Prueba automatizada añadida; CI pendiente.
+
+- Las renovaciones de contratos de IA ahora consideran el rendimiento de la última temporada: bateadores por promedio, jonrones y boletos; lanzadores por ERA y ponches, con ajuste por volumen de juego. Esto modula el aumento salarial (hasta -2 o +2.5 puntos porcentuales) sin alterar contratos cuando faltan estadísticas fiables. Se registra la puntuación en el historial y se añadió prueba automatizada; CI pendiente.
