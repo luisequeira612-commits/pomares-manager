@@ -262,7 +262,7 @@ function render(){
   playerSelect.innerHTML=eligible.map(id=>{const p=defending.players.find(x=>x.id===id);return '<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.position+'</option>';}).join("");
   $("substitute-defender").disabled=defending.id!==state.userTeamId||eligible.length===0;
   const batterSelect=$("game-batter-select"),battingTeam=session.half==="T"?team(session.awayId):team(session.homeId),battingUser=battingTeam.id===state.userTeamId;
-  const nextSlot=(battingTeam.battingCursor||0)%(battingTeam.lineup||[]).length,nextId=battingTeam.lineup?.[nextSlot],nextPosition=Object.entries(battingTeam.fielding||{}).find(([,id])=>id===nextId)?.[0];
+  const pendingBatterId=session.pendingAtBat?.batterId,nextSlot=pendingBatterId?Math.max(0,(battingTeam.lineup||[]).indexOf(pendingBatterId)):(battingTeam.battingCursor||0)%(battingTeam.lineup||[]).length,nextId=battingTeam.lineup?.[nextSlot],nextPosition=Object.entries(battingTeam.fielding||{}).find(([,id])=>id===nextId)?.[0];
   const batterEligible=battingTeam.bench.filter(id=>{const p=battingTeam.players.find(x=>x.id===id);return p&&nextPosition&&(nextPosition==="LF"||nextPosition==="CF"||nextPosition==="RF"?p.position==="OF":p.position===nextPosition);});
   batterSelect.innerHTML=batterEligible.map(id=>{const p=battingTeam.players.find(x=>x.id===id);return '<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.position+'</option>';}).join("");
   $("substitute-batter").disabled=!battingUser||batterEligible.length===0;
