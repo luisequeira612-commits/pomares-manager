@@ -576,3 +576,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La IA vendedora ahora puede rechazar una oferta estándar por un jugador no protegido pero deportivamente importante. El mínimo exigido sube un 22% sobre el precio de salida en los casos definidos por OVR, potencial/edad o duración contractual; los jugadores ordinarios mantienen el precio base. Prueba añadida; CI #799 pendiente.
 
 - La disposición a vender también considera la profundidad de plantilla: una franquicia con una sola reserva comparable exige un 15% adicional. La prima se suma a la de importancia deportiva cuando corresponda; las plantillas con profundidad suficiente mantienen el umbral base. Prueba automatizada añadida; CI pendiente.
+
+- La capacidad de inversión de la IA ahora depende también del rendimiento deportivo: el primer clasificado puede fichar con una reserva mínima de 1.25× el precio, mientras el último debe conservar 1.8×. La regla limita el gasto de clubes en reconstrucción y permite mayor agresividad a contendientes; prueba automatizada añadida, CI pendiente.
