@@ -58,6 +58,20 @@ test("lesiones: un corredor lesionado es sustituido automáticamente en las base
  assert.equal(event.bases[0].id,injury.replacementPlayerId);
  assert.ok(!offense.bench.includes(event.bases[0].id));
 });
+test("lesiones: un defensor lesionado es sustituido por el mejor suplente compatible",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const candidates=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id,player:defense.players.find(p=>p.id===id)}));
+ const selected=candidates.find(({position})=>defense.bench.some(id=>{const p=defense.players.find(x=>x.id===id);return p&&p.role==="position"&&(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position)&&e.playerAvailable(p);}));
+ assert.ok(selected,"Debe existir un suplente compatible para el puesto elegido");
+ const slot=defense.lineup.indexOf(selected.id),session={pitchingState:{}};
+ const event={playEvent:{fieldingEvents:[{fielderId:selected.id,cause:"error"}]}};
+ const injury=e.maybeInjureDuringPlay(s,session,offense,defense,event,0,.2);
+ assert.ok(injury);assert.equal(injury.playerId,selected.id);
+ assert.equal(defense.fielding[selected.position],injury.replacementPlayerId);
+ assert.equal(defense.lineup[slot],injury.replacementPlayerId);
+ assert.ok(!defense.bench.includes(injury.replacementPlayerId));
+ assert.ok(defense.removedPlayers.includes(selected.id));
+});
 test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
  const session={pitchingState:{}};
