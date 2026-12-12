@@ -193,7 +193,7 @@ function normalizeNews(state){
 }
 function isHistoricNews(event){
  if(!event||event.legacy||!Number.isInteger(event.season))return false;
- const message=String(event.message||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es");
+ const message=String(event.message||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
  return /campeon|subcampeon|gran final|serie final|playoffs|wild card|semifinal|premio|mvp|guante de oro|record historico|nuevo record|salon de la fama|se retira|retiro de|deja el cargo|manager.*cambia|juego de estrellas|festival de cuadrangulares|campeon de bateo|lider de/.test(message);
 }
 function addNews(state,message,metadata={}){
