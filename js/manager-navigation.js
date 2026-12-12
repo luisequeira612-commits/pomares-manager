@@ -102,7 +102,8 @@
   // El mercado ya se renderiza dentro del panel financiero; se presenta como pantalla
   // independiente sin mover sus botones fuera del listener existente de #club-finances.
   const financePanel = sectionFor("club-finances");
-  const marketHeading = financePanel && $$("h3",financePanel).find(h => h.textContent.trim()==="Mercado de jugadores");
+  const financeContent = $("#club-finances");
+  const marketHeading = financeContent && $("h3",financeContent).find(h => h.textContent.trim()==="Mercado de jugadores");
   if (marketHeading) {
     marketHeading.classList.add("market-heading");
     marketHeading.id = "market-heading";
@@ -111,7 +112,19 @@
   marketIntro.className = "muted market-intro";
   marketIntro.textContent = "Jugadores disponibles para reforzar tu franquicia. Las contrataciones se descuentan del presupuesto.";
   marketView.append(marketIntro);
-  if (financePanel) financePanel.classList.add("market-mode-source");
+  if (financeContent) financeContent.classList.add("market-mode-source");
+
+  const newsTools = $(".news-tools",newsView);
+  if (newsTools) {
+    const details = document.createElement("details");
+    details.className = "app-filter-details";
+    details.innerHTML = "<summary>Filtros avanzados</summary>";
+    const body = document.createElement("div");
+    body.className = "app-filter-fields";
+    while (newsTools.firstChild) body.append(newsTools.firstChild);
+    details.append(body);
+    newsTools.append(details);
+  }
 
   const dashboardNews = document.createElement("section");
   dashboardNews.className = "panel";
@@ -204,11 +217,14 @@
     const actual = market ? "finanzas" : id;
     Object.entries(viewMap).forEach(([key,view]) => view.classList.toggle("active",key===actual));
     financePanel?.classList.toggle("market-mode",market);
+    financeContent?.classList.toggle("market-mode",market);
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
     });
-    const heading = $(".app-view-heading h1",marketView);
-    if (heading) heading.textContent = "Mercado de jugadores";
+    const financeHeading = $(".app-view-heading h1",financeView);
+    const financeDescription = $(".app-view-heading p",financeView);
+    if (financeHeading) financeHeading.textContent = market ? "Mercado de jugadores" : "Finanzas e instalaciones";
+    if (financeDescription) financeDescription.textContent = market ? "Explora jugadores disponibles y oportunidades de contratación." : "Controla el presupuesto, los contratos y el estadio.";
     const activeTitle = market ? "Mercado de jugadores" : (specs.find(s=>s[0]===id)?.[1] || "Pomares Manager");
     document.title = activeTitle + " · Pomares Manager";
     closeSidebar();
