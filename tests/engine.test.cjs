@@ -1271,7 +1271,7 @@ test("partido administrado: tercer out por caught stealing cierra la entrada sin
  session.halfState={outs:2,bases:[runner,null,null],unearnedRunners:[]};
  const cursor=away.battingCursor||0,pitcherId=session.pitchingState[home.id].pitcherId;
  const original=Math.random;let values=[0,.99];Math.random=()=>values.shift()??.99;
- let result;try{result=e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=original;}
+ let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(result.halfCompleted,true);
  assert.equal(result.battersProcessed,0);
  assert.equal(away.battingCursor||0,cursor);
