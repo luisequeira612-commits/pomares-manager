@@ -149,7 +149,9 @@ function managerProfile(manager){
 }
 function createManager(team,season,sequence=1,candidateIndex=0){
  const seed=team.id+":"+season+":manager:"+sequence+":candidate:"+candidateIndex;
- return {id:"manager-"+team.id+"-"+season+"-"+sequence,name:"Manager de "+team.name,age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",skills:{bullpenManagement:35+Math.floor(stableRoll(seed+":bullpen")*61),offensiveStrategy:35+Math.floor(stableRoll(seed+":offense")*61),playerDevelopment:35+Math.floor(stableRoll(seed+":development")*61)},objective:{targetRank:managerTargetRank(team),competition:"group",season},career:{games:0,wins:0,losses:0,championships:0}};
+ const manager={id:"manager-"+team.id+"-"+season+"-"+sequence,name:"Manager de "+team.name,age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",skills:{bullpenManagement:35+Math.floor(stableRoll(seed+":bullpen")*61),offensiveStrategy:35+Math.floor(stableRoll(seed+":offense")*61),playerDevelopment:35+Math.floor(stableRoll(seed+":development")*61)},objective:{targetRank:managerTargetRank(team),competition:"group",season},career:{games:0,wins:0,losses:0,championships:0}};
+ manager.profile=managerProfile(manager);
+ return manager;
 }
 function managerCandidateFit(club,candidate){
  const needs=managerNeeds(club),skills=candidate?.skills||{};
