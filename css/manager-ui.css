@@ -61,11 +61,7 @@ body { background:var(--ui-bg); color:var(--ui-text); }
 .app-view[data-view="liga"] > .panel { overflow:hidden; }
 .app-view[data-view="plantilla"] aside .panel { width:100%; }
 .app-view[data-view="finanzas"] .finance-balance b { font-size:29px; }
-.app-view[data-view="finanzas"] .market-mode-panel > :not(#club-finances) { display:none !important; }
-.app-view[data-view="finanzas"] #club-finances.market-mode > :not(.market-heading):not(.market-list) { display:none !important; }
-.app-view[data-view="finanzas"] #club-finances.market-mode .market-heading { display:block; }
-.app-view[data-view="finanzas"] #club-finances.market-mode .market-list { display:grid; }
-.app-view[data-view="finanzas"] .market-player { padding:13px; }
+.app-view[data-view="mercado"] .market-player { padding:13px; }
 .app-filter-details { border:1px solid var(--ui-line); border-radius:10px; padding:10px 12px; }
 .app-filter-details summary { color:var(--ui-lime); cursor:pointer; font-weight:700; }
 .app-filter-fields { display:grid; gap:8px; padding-top:12px; }
