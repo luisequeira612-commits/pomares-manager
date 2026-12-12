@@ -214,6 +214,28 @@ test("lesiones: gravedad, duración y recuperación se conservan por jugador",()
  assert.equal(player.injury,undefined);
  assert.equal(e.playerAvailable(player),true);
 });
+
+test("lesiones: las bajas leves, moderadas y graves respetan sus fechas sin borrar jugadores del roster",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const players=club.players.filter(p=>p.role==="position").slice(0,3);
+ assert.equal(players.length,3);
+ const cases=[["minor",2],["moderate",6],["severe",14]];
+ cases.forEach(([severity,games],index)=>{
+  const player=players[index],overall=player.overall,stats=club.playerStats[player.id];
+  assert.equal(e.injurePlayer(club,player.id,severity).gamesRemaining,games);
+  for(let round=1;round<=games;round++){
+   assert.equal(e.prepareRound(s),true);
+   for(let game=0;game<10;game++)assert.equal(e.prepareRound(s),false);
+   assert.ok(club.players.includes(player));
+   assert.equal(player.overall,overall);
+   assert.equal(club.playerStats[player.id],stats);
+   if(round<games)assert.equal(e.playerAvailable(player),false);
+   else assert.equal(e.playerAvailable(player),true);
+   s.roundPrepared=false;
+  }
+  assert.equal(player.injury,undefined);
+ });
+});
 test("lesiones: rechaza jugadores inexistentes y gravedades desconocidas",()=>{
  const e=engine(),club=e.newState().teams[0];
  assert.throws(()=>e.injurePlayer(club,"missing","minor"),/no válida/);
