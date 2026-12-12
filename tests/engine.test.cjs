@@ -2649,3 +2649,38 @@ test("reputación previa de managers distingue campeones, ganadores y trayectori
  assert.equal(experienced.tier,"experienced");
  assert.equal(newcomer.tier,"newcomer");
 });
+
+test("antecedentes ficticios: marcas de temporada nunca superan los totales de carrera",()=>{
+ const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
+ for(const player of players){
+  const prior=player.priorCareer,records=prior.records||{};
+  assert.ok(prior.games>=0&&prior.seasons>=0);
+  if(player.role==="position"){
+   assert.ok(prior.hits<=prior.atBats);
+   assert.ok(prior.homeRuns<=prior.hits);
+   assert.ok(prior.rbi>=prior.homeRuns*2);
+   assert.ok(records.singleSeasonHits<=prior.hits);
+   assert.ok(records.singleSeasonHomeRuns<=prior.homeRuns);
+   assert.ok(records.singleSeasonRbi<=prior.rbi);
+   assert.ok(prior.average<=1&&prior.average>=0);
+   assert.equal(prior.average,prior.atBats?Number((prior.hits/prior.atBats).toFixed(3)):0);
+  }else{
+   assert.ok(prior.starts<=prior.games);
+   assert.ok(prior.wins+prior.losses<=prior.games);
+   assert.ok(prior.saves<=prior.games);
+   assert.ok(records.singleSeasonWins<=prior.wins);
+   assert.ok(records.singleSeasonStrikeouts<=prior.strikeouts);
+  }
+ }
+});
+test("antecedentes ficticios: títulos previos de managers son limitados y balances coherentes",()=>{
+ const e=engine(),s=e.newState();
+ for(const club of s.teams){
+  const prior=club.currentManager.priorCareer;
+  assert.ok(prior.seasons>=4&&prior.seasons<=14);
+  assert.equal(prior.wins+prior.losses,prior.games);
+  assert.ok(prior.titles>=0&&prior.titles<=3);
+ }
+ const titleCount=s.teams.filter(club=>club.currentManager.priorCareer.titles>0).length;
+ assert.ok(titleCount<=8,"los títulos previos no deben ser habituales entre los managers iniciales");
+});
