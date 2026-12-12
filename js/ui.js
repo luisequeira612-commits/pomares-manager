@@ -184,9 +184,7 @@ function gamecastRunnerName(occupant,offense){
   else if(occupant.player?.name)runner=occupant.player;
  }
  if(!runner&&typeof occupant==="string")runner=players.find(player=>player.name===occupant);
- const name=String(runner?.name||"").trim();
- if(name.length>18){const parts=name.split(/\s+/);return parts.length>1?parts[0].charAt(0)+". "+parts[parts.length-1]:name.slice(0,18);}
- return name;
+ const name=String(runner?.name||"").trim();if(!name)return "";const parts=name.split(/\s+/).filter(Boolean);return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
 }
 function renderGamecast(){
  const view=$("gamecast-view"),s=state.gameSession;
@@ -203,7 +201,7 @@ function renderGamecast(){
  const fielding=s.gameFielding||{};
  const row=(club,isHome)=>{const lineByInning=new Map((s.linescore||[]).map(item=>[item.inning,item]));const runs=Number(isHome?s.homeRuns:s.awayRuns)||0,hits=gameHits(club.id),errors=Number(fielding[club.id]?.E)||0;return '<tr class="'+(isHome?'gc-home-row':'gc-away-row')+'"><th><span>'+gamecastTeamAbbr(club)+'</span> '+ '<small class="gc-full-team-name">'+esc(club.name)+'</small>' +'</th>'+innings.map(n=>{const l=lineByInning.get(n);const value=l?(isHome?l.home:l.away):null;return cell(value);}).join("")+'<td class="gc-total">'+runs+'</td><td>'+hits+'</td><td>'+errors+'</td></tr>';};
  $("gc-score-body").innerHTML=row(away,false)+row(home,true);
- const scoreScroll=$(".gc-score-scroll"),currentInning=$(".gc-linescore thead .is-current-inning");
+ const scoreScroll=document.querySelector(".gc-score-scroll"),currentInning=document.querySelector(".gc-linescore thead .is-current-inning");
  if(scoreScroll&&currentInning&&window.matchMedia("(max-width: 600px)").matches){const target=currentInning.offsetLeft+currentInning.offsetWidth/2-scoreScroll.clientWidth/2;scoreScroll.scrollLeft=Math.max(0,target);}
  const top=s.half==="T",batting=top?away:home,defending=top?home:away,half=s.halfState||{outs:0,bases:[null,null,null]},ps=s.pitchingState?.[defending.id]||{};
  const pitcher=defending.players.find(p=>p.id===ps.pitcherId);

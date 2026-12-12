@@ -18,7 +18,10 @@
    <div class="gc-field-title"><b id="gc-batting-team">AL BATE</b><span id="gc-field-status">EN JUEGO</span></div>
    <div id="gc-play-flash" class="gc-play-flash" aria-live="polite" aria-atomic="true"></div>
    <div class="gc-diamond">
-    <div class="gc-outfield"></div><div class="gc-transport" role="toolbar" aria-label="Controles del partido">
+    <div class="gc-outfield"></div><div class="gc-infield"></div><div class="gc-base gc-base-second"><i></i><span id="gc-runner-2">—</span></div><div class="gc-base gc-base-third"><i></i><span id="gc-runner-3">—</span></div><div class="gc-base gc-base-first"><i></i><span id="gc-runner-1">—</span></div><div class="gc-home-plate"></div><div class="gc-mound"></div>
+   </div>
+
+   <div class="gc-transport" role="toolbar" aria-label="Controles del partido">
     <div class="gc-live-actions">
      <button id="autoplay-toggle" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true">Ⅱ</span><span class="gc-action-label">Pausar</span></button>
      <button id="next-at-bat" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true">⏭</span><span class="gc-action-label">Mi turno</span></button>
@@ -26,9 +29,7 @@
     </div>
     <div class="gc-speed-control" role="group" aria-label="Velocidad de simulación"><button type="button" data-speed="slow">Lenta</button><button type="button" data-speed="normal" class="is-active">Normal</button><button type="button" data-speed="fast">Rápida</button></div>
     <select id="simulation-speed" class="sr-only" aria-label="Velocidad de simulación"><option value="slow">Lenta</option><option value="normal" selected>Normal</option><option value="fast">Rápida</option></select>
-   </div><div class="gc-infield"></div><div class="gc-base gc-base-second"><i></i><span id="gc-runner-2">—</span></div><div class="gc-base gc-base-third"><i></i><span id="gc-runner-3">—</span></div><div class="gc-base gc-base-first"><i></i><span id="gc-runner-1">—</span></div><div class="gc-home-plate"></div><div class="gc-mound"></div>
-   </div>
-   <div class="gc-venue" id="gc-venue">Estadio</div>
+   </div>   <div class="gc-venue" id="gc-venue">Estadio</div>
   </section>
   
  </div>
