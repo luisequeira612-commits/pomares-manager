@@ -649,12 +649,21 @@ function selectPitcher(team,inning,lead,pitchingState){
 }
 function batterAt(team){
  const lineup=team.lineup?.length?team.lineup:team.players.filter(p=>p.role==="position").slice(0,9).map(p=>p.id);
- const start=(team.battingCursor||0)%lineup.length;
+ if(!lineup.length)return null;
+ const start=((team.battingCursor||0)%lineup.length+lineup.length)%lineup.length;
  for(let offset=0;offset<lineup.length;offset++){
   const slot=(start+offset)%lineup.length,player=team.players.find(p=>p.id===lineup[slot]);
   if(player&&playerAvailable(player)){team.battingCursor=(slot+1)%lineup.length;return player;}
  }
- return (team.bench||[]).map(id=>team.players.find(p=>p.id===id)).find(p=>p?.role==="position"&&playerAvailable(p))||team.players.find(p=>p.role==="position"&&playerAvailable(p))||null;
+ const bench=(team.bench||[]).map(id=>team.players.find(p=>p.id===id)).find(p=>p?.role==="position"&&playerAvailable(p));
+ if(!bench)return team.players.find(p=>p.role==="position"&&playerAvailable(p))||null;
+ // Emergency replacement occupies the unavailable batting slot so it is not
+ // selected repeatedly as an untracked bench fallback on every plate appearance.
+ lineup[start]=bench.id;
+ team.lineup=lineup;
+ team.bench=(team.bench||[]).filter(id=>id!==bench.id);
+ team.battingCursor=(start+1)%lineup.length;
+ return bench;
 }
 function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingState,decisionState){
  const previousLead=decisionState.homeRuns-decisionState.awayRuns;
