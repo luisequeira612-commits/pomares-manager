@@ -22,15 +22,85 @@ function caribbeanLastName(teamIndex,i){
 const fieldPositions=["C","1B","2B","3B","SS","OF","OF","OF","OF","C","1B","2B","3B","SS"];
 const pitchers=["SP","SP","SP","SP","SP","RP","RP","RP","RP","RP","CP"];
 const hash=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
-const qualityOrder=Array.from({length:500},(_,n)=>({teamIndex:Math.floor(n/25),playerIndex:n%25,score:hash((Math.floor(n/25)+1)*733+(n%25)*97+41)})).sort((a,b)=>a.score-b.score);
-const qualityRank=new Map(qualityOrder.map((entry,rank)=>[entry.teamIndex+":"+entry.playerIndex,rank]));
-function targetOverall(teamIndex,playerIndex){
- const rank=qualityRank.get(teamIndex+":"+playerIndex);
- const roll=hash((teamIndex+1)*811+playerIndex*53+17);
- if(rank<5)return 90+Math.floor(roll*4);
- if(rank<80)return 80+Math.floor(roll*10);
- if(rank<410)return 60+Math.floor(roll*20);
- return 50+Math.floor(roll*10);
+const starterSlots=[0,1,2,3,4,5,6,7,8,14,15,16,17,18,24];
+const benchSlots=[9,10,11,12,13,19,20,21,22,23];
+function makeRatingValues(){
+ const bands=[[90,99,4],[85,89,13],[80,84,35],[75,79,80],[70,74,100],[65,69,100],[60,64,80],[50,59,70],[40,49,18]];
+ const values=[];
+ bands.forEach(([min,max,count],bandIndex)=>{
+  for(let i=0;i<count;i++){
+   if(bandIndex===0){values.push([95,92,91,90][i]);continue;}
+   values.push(min+Math.floor(hash((bandIndex+1)*10007+i*113+29)*(max-min+1)));
+  }
+ });
+ return values.sort((a,b)=>b-a);
+}
+function buildRatingPlan(){
+ const values=makeRatingValues(),plan=new Map(),starterState=Array.from({length:20},()=>({sum:0,count:0,slots:[...starterSlots]})),benchState=Array.from({length:20},()=>({sum:0,count:0,slots:[...benchSlots]}));
+ function assign(teamIndex,slot,value,state){plan.set(teamIndex+":"+slot,value);state[teamIndex].sum+=value;state[teamIndex].count++;state[teamIndex].slots.splice(state[teamIndex].slots.indexOf(slot),1);}
+ // Los 17 jugadores de 85+ se reservan primero, uno por equipo como máximo.
+ for(let teamIndex=0;teamIndex<17;teamIndex++){
+  const slotOrder=[14,0,15,5,16,1,17,6,18,2,24,7,3,8,4,14,0];
+  const slot=slotOrder[teamIndex];
+  assign(teamIndex,slot,values[teamIndex],starterState);
+ }
+ // El resto de titulares se distribuye por promedio acumulado, no por equipo aislado.
+ for(let n=17;n<300;n++){
+  let best=-1,bestAverage=Infinity;
+  for(let t=0;t<20;t++){const x=starterState[t];if(x.slots.length&&x.sum/x.count<bestAverage){best=t;bestAverage=x.sum/x.count;}}
+  const x=starterState[best],slot=x.slots[0];
+  assign(best,slot,values[n],starterState);
+ }
+ // Los 200 jugadores restantes forman banca y bullpen secundario.
+ for(let n=300;n<500;n++){
+  let best=-1,bestAverage=Infinity;
+  for(let t=0;t<20;t++){const x=benchState[t];if(x.slots.length&&(x.count===0?0:x.sum/x.count)<bestAverage){best=t;bestAverage=x.count?x.sum/x.count:0;}}
+  const x=benchState[best],slot=x.slots[0];
+  assign(best,slot,values[n],benchState);
+ }
+ return plan;
+}
+const ratingPlan=buildRatingPlan();
+const prospectCandidates=[];
+for(let t=0;t<20;t++)for(let i=0;i<25;i++){
+ const overall=ratingPlan.get(t+":"+i),age=18+Math.floor(hash(t*31+i*13+5)*19);
+ if(age>=18&&age<=23&&overall>=40&&overall<=65)prospectCandidates.push({key:t+":"+i,score:hash((t+1)*1777+i*83+101)});
+}
+prospectCandidates.sort((a,b)=>a.score-b.score);
+const eliteProspects=new Set(prospectCandidates.slice(0,3).map(x=>x.key));
+function potentialFor(teamIndex,playerIndex,age,overall){
+ const roll=hash((teamIndex+1)*431+iSeed(playerIndex)+83);
+ if(eliteProspects.has(teamIndex+":"+playerIndex))return 90+Math.floor(roll*10);
+ if(overall>=90)return Math.min(99,overall+Math.floor(roll*2));
+ const bonus=age<=23?4+Math.floor(roll*12):age<=29?2+Math.floor(roll*6):Math.floor(roll*4);
+ return Math.max(overall,Math.min(89,overall+bonus));
+}
+function iSeed(value){return value*59+7;}
+
+function ratingDistribution(players){
+ const ranges=[["90-99",90,99],["85-89",85,89],["80-84",80,84],["75-79",75,79],["70-74",70,74],["65-69",65,69],["60-64",60,64],["50-59",50,59],["40-49",40,49]];
+ return ranges.map(([label,min,max])=>({range:label,count:players.filter(p=>p.overall>=min&&p.overall<=max).length}));
+}
+function validateRatings(teams){
+ const players=teams.flatMap(t=>t.players||[]),distribution=ratingDistribution(players),counts=Object.fromEntries(distribution.map(x=>[x.range,x.count]));
+ const teamReports=teams.map(team=>{
+  const players=team.players||[],starters=players.filter((p,i)=>starterSlots.includes(i));
+  const average=starters.reduce((sum,p)=>sum+p.overall,0)/(starters.length||1);
+  return {team:team.name,average:Number(average.toFixed(2)),high85:players.filter(p=>p.overall>=85).length,starters:starters.length};
+ });
+ const averages=teamReports.map(x=>x.average),leagueAverage=averages.reduce((a,b)=>a+b,0)/(averages.length||1);
+ const errors=[];
+ if(players.length!==500)errors.push("La liga debe tener 500 jugadores");
+ const expected={"90-99":4,"85-89":13,"80-84":35,"75-79":80,"70-74":100,"65-69":100,"60-64":80,"50-59":70,"40-49":18};
+ for(const [range,count] of Object.entries(expected))if(counts[range]!==count)errors.push("Rango "+range+": esperado "+count+", obtenido "+counts[range]);
+ if(players.filter(p=>p.overall>=95).length>1)errors.push("Hay más de un jugador con OVR 95+");
+ if(teamReports.some(x=>x.high85>1))errors.push("Un equipo supera el máximo de un jugador con OVR 85+");
+ if(teamReports.some(x=>x.starters!==15))errors.push("Cada equipo debe tener 15 titulares evaluables");
+ if(averages.length&&Math.max(...averages)-Math.min(...averages)>4)errors.push("Los promedios titulares difieren más de ±2 puntos");
+ if(players.some(p=>p.potential<p.overall||p.potential>99))errors.push("Hay potencial fuera de los límites permitidos");
+ const prospects=players.filter(p=>p.age>=18&&p.age<=23&&p.overall<=65&&p.potential>=90);
+ if(prospects.length>3)errors.push("Hay más de tres prospectos con potencial 90+");
+ return {valid:errors.length===0,errors,distribution,teamReports,starterAverageRange:averages.length?Number((Math.max(...averages)-Math.min(...averages)).toFixed(2)):0,leagueStarterAverage:Number(leagueAverage.toFixed(2))};
 }
 
 function build(team,teamIndex){
@@ -44,18 +114,14 @@ function build(team,teamIndex){
   let name=fn[a]+" "+surname,attempt=0;
   while(used.has(name)){a=(a+7)%fn.length;surname=regional?caribbeanLastName(teamIndex,i+attempt+1):ln[(b+11)%ln.length];b=(b+11)%ln.length;name=fn[a]+" "+surname;attempt++;if(attempt>fn.length*80)throw Error("No se pudo generar un nombre único");}
   used.add(name);
-  const overall=targetOverall(teamIndex,i);
-  const spread=[-6,-2,2,6].sort((a,b)=>hash((teamIndex+1)*997+i*31+a+0)-hash((teamIndex+1)*997+i*31+b+offsetSeed()));
-  const rating=(offset)=>Math.max(0,Math.min(100,overall+spread[(offset-1)%4]));
+  const overall=ratingPlan.get(teamIndex+":"+i);
+  const spread=[-3,-1,1,3].sort((a,b)=>hash((teamIndex+1)*997+i*31+a)-hash((teamIndex+1)*997+i*31+b));
+  const rating=(offset)=>Math.max(0,Math.min(99,overall+spread[(offset-1)%4]));
   const attributes=isPitcher?{velocity:rating(1),control:rating(2),movement:rating(3),stamina:rating(4)}:{contact:rating(1),power:rating(2),speed:rating(3),defense:rating(4)};
   const age=18+Math.floor(hash(teamIndex*31+i*13+5)*19);
-  // El techo depende de la edad: la mayoría progresa de forma moderada; 90+ es excepcional. 
-  const potentialRoll=hash(teamIndex*43+i*19+8); 
-  const potentialBonus=age<=21?1+potentialRoll*5:age<=25?1+potentialRoll*4:age<=29?potentialRoll*3:potentialRoll*2;
-  // No se rebaja el OVR: los techos superiores a 94 solo pueden existir si el OVR ya los supera.
-  const potential=Math.max(overall,Math.min(94,overall+Math.round(potentialBonus)));
+  const potential=potentialFor(teamIndex,i,age,overall);
   return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age,potential,overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
  });
 }
-window.PM_ROSTERS={build};
+window.PM_ROSTERS={build,validateRatings:validateRatings,distribution:ratingDistribution};
 })();
