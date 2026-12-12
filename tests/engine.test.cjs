@@ -1023,6 +1023,47 @@ test("sustitución de bateador: reemplaza al próximo bateador y conserva su pos
  assert.ok(!club.bench.includes(incoming));
  assert.throws(()=>e.changeGameBatter(s,club.id,outgoing));
 });
+test("sustitución en turno pendiente: el bateador emergente hereda la aparición y no altera el siguiente puesto",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.away;
+ const session=e.startGameSession(s,g),club=s.teams.find(t=>t.id===g.away);
+ e.advanceGameSession(s,{pitchByPitch:true});
+ assert.ok(session.pendingAtBat);
+ const originalId=session.pendingAtBat.batterId,slot=club.lineup.indexOf(originalId),cursor=club.battingCursor;
+ assert.equal(slot,0);
+ const position=Object.entries(club.fielding).find(([,id])=>id===originalId)[0];
+ const compatible=position==="LF"||position==="CF"||position==="RF"?"OF":position;
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position===compatible);
+ assert.ok(incoming);
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  const change=e.changeGameBatter(s,club.id,incoming);
+  assert.equal(change.slot,slot+1);
+  assert.equal(session.pendingAtBat.batterId,incoming);
+  assert.equal(club.lineup[slot],incoming);
+  assert.equal(club.fielding[position],incoming);
+  assert.equal(club.battingCursor,cursor);
+  assert.ok(!club.bench.includes(incoming));
+  let result,steps=0;
+  do{result=e.advanceGameSession(s,{pitchByPitch:true});steps++;}while(!session.lastPlay&&steps<15);
+  assert.ok(session.lastPlay);
+  assert.equal(session.lastPlay.batterId,incoming);
+  assert.equal(club.battingCursor,cursor);
+ }finally{Math.random=original;}
+});
+test("sustitución defensiva antes del primer turno: conserva al primer bateador para la próxima media entrada",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;
+ const session=e.startGameSession(s,g),club=s.teams.find(t=>t.id===g.home);
+ assert.equal(session.half,"T");
+ const outgoing=club.fielding.LF,slot=club.lineup.indexOf(outgoing);
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF");
+ assert.ok(incoming);assert.ok(slot>=0);
+ e.changeGameDefender(s,club.id,"LF",incoming);
+ assert.equal(club.lineup[slot],incoming);
+ assert.equal(club.battingCursor,0);
+ assert.equal(club.lineup[club.battingCursor],club.lineup[0]);
+});
 test("partido interactivo: avanza por medias entradas y permite relevo manual",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);s.userTeamId=g.away;
  const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===g.home),away=s.teams.find(t=>t.id===g.away);
