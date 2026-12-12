@@ -31,7 +31,7 @@
    if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1)&&(Number(stats.AB)||0)>0;
    if(metric==="ERA")return stats.IPouts>0&&stats.IPouts>=games*3;
    return (Number(stats[metric])||0)>0;
-  }).map(({player,team,stats})=>({...player,teamName:team.name,value:metric==="AVG"?battingAverage(stats):metric==="ERA"?earnedRunAverage(stats):Number(stats[metric])||0,rawStats:stats}));
+  }).map(({player,team,stats})=>({...player,teamId:team.id,teamName:team.name,value:metric==="AVG"?battingAverage(stats):metric==="ERA"?earnedRunAverage(stats):Number(stats[metric])||0,rawStats:stats}));
   const lower=metric==="ERA";
   return eligible.sort((a,b)=>lower?a.value-b.value:b.value-a.value||a.name.localeCompare(b.name));
  }
@@ -53,7 +53,7 @@
    const rows=leaderboard(teams,metric);if(!rows.length)continue;
    const row=rows[0];if(metric==="AVG"&&row.rawStats.AB===0)continue;if(metric==="ERA"&&row.rawStats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&row.value<=0)continue;
    const old=next.players[metric],better=!old||(metric==="ERA"?row.value<old.value:row.value>old.value);
-   if(better)next.players[metric]={metric,label,value:row.value,playerId:row.id,playerName:row.name,teamName:row.teamName,season};
+   if(better)next.players[metric]={metric,label,value:row.value,playerId:row.id,playerName:row.name,teamId:row.teamId||null,teamName:row.teamName,season};
   }
   for(const [metric,label] of teamRecordMetrics){
    const rows=teamLeaderboard(teams,metric);if(!rows.length)continue;
