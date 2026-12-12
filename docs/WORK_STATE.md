@@ -1,3 +1,17 @@
+## Eventos de mitad de temporada: experiencia interactiva o simulación — 2026-12-12
+
+Decisión funcional confirmada por el usuario:
+- El Juego de Estrellas y el Festival de Cuadrangulares deben poder jugarse en modo interactivo o resolverse mediante simulación automática.
+- La elección es independiente para cada evento: el usuario puede jugar uno y simular el otro.
+- En modo interactivo, el Juego de Estrellas se presenta como un Gamecast de béisbol: avance jugada a jugada y entrada por entrada, con marcador por entrada, cuenta/outs, corredores, bateador, lanzador, acciones y estadísticas del evento. No debe resolverse el marcador completo al pulsar «Disputar».
+- En modo simulado, el motor completa el evento sin requerir acciones del usuario y presenta resultado, líneas por entrada, estadísticas y MVP.
+- El Festival de Cuadrangulares debe permitir seguir cada turno y cada swing en vivo, con opción de simular automáticamente el evento completo o cada duelo. La experiencia debe mostrar el bracket, participante activo, cuadrangulares y outs; conservar desempates y resultados de cada ronda.
+- Ambos eventos deben poder pausarse/continuarse tras guardar y cargar la partida, sin duplicar estadísticas, premios, noticias ni campeones.
+- Las exhibiciones no alteran las estadísticas oficiales de temporada regular ni el récord de victorias/derrotas de los clubes.
+- La pausa de mitad de temporada no se levanta hasta que ambos eventos estén completados, independientemente del modo elegido.
+- No se deben volver a insertar paneles de estos eventos en la vista Liga compacta; su acceso corresponde al flujo de temporada/centro de eventos.
+Estado técnico observado en main: el Festival ya tiene acciones manuales de swing/take, pero carece de una ruta de simulación automática y el Juego de Estrellas se resuelve íntegramente con `simulateAllStarGame()`. La implementación debe reutilizar la lógica de sesión/Gamecast existente cuando sea posible, sin contabilizar las exhibiciones como partidos de liga.
+
 ## Calendario anual y estadísticas acumuladas — decisión de diseño 2026-12-12
 
 ### Calendario propuesto
