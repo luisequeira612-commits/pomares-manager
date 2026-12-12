@@ -240,7 +240,7 @@ function aiRenewContract(club,player,season){
  const performanceAdjustment=performance.available?Math.max(-.02,Math.min(.025,(performance.score-50)*.0007)):0;
  const raise=Math.max(0,baseRaise+performanceAdjustment);
  const current=Math.max(18000,Number(player.salary)||80000),salary=Math.round(current*(1+raise));
- const years=age>=34?1:age<=24&&growthGap>=15?3:2;
+ const years=age>=34?1:age<=24&&growthGap>=15?3:age<=30&&performance.available&&performance.score>=75?3:age>=26&&performance.available&&performance.score<35?1:2;
  player.salary=salary;player.contractYears=years;
  finance.contractHistory=Array.isArray(finance.contractHistory)?finance.contractHistory:[];
  finance.contractHistory.push({season,playerId:player.id,playerName:player.name,previousSalary:current,newSalary:salary,years,overall,potential,performanceScore:performance.available?performance.score:null});
