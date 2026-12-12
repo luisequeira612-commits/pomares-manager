@@ -101,6 +101,21 @@ test("lesiones: conserva la posición defensiva si no existe suplente compatible
  assert.ok(e.playerAvailable(injured)===false);
  assert.ok(!defense.removedPlayers?.includes(injured.id));
 });
+
+test("lesiones: nunca usa lanzadores como sustitutos defensivos de emergencia",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const selected=Object.entries(defense.fielding||{}).find(([,id])=>defense.players.find(p=>p.id===id)?.role==="position");
+ assert.ok(selected);
+ const [position,id]=selected,injured=defense.players.find(p=>p.id===id);
+ defense.bench=defense.players.filter(p=>p.role==="pitcher").map(p=>p.id);
+ const event={playEvent:{fieldingEvents:[{fielderId:id,cause:"error"}]}};
+ const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,0,.2);
+ assert.ok(injury);
+ assert.equal(injury.replacementUnavailable,true);
+ assert.equal(defense.fielding[position],id);
+ assert.ok(defense.bench.every(pid=>defense.players.find(p=>p.id===pid)?.role==="pitcher"));
+ assert.ok(Object.values(defense.fielding).every(pid=>!defense.players.find(p=>p.id===pid&&p.role==="pitcher")));
+});
 test("lesiones: un lanzador lesionado durante un turno es reemplazado sin atribuirle nuevos lanzamientos",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[s.round][0];
  e.startGameSession(s,game);
