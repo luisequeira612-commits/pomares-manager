@@ -123,6 +123,25 @@ test("lesiones: nunca usa lanzadores como sustitutos defensivos de emergencia",(
  assert.ok(defense.bench.every(pid=>defense.players.find(p=>p.id===pid)?.role==="pitcher"));
  assert.ok(Object.values(defense.fielding).every(pid=>!defense.players.find(p=>p.id===pid&&p.role==="pitcher")));
 });
+
+test("lesiones: dos bajas defensivas consecutivas reciben suplentes distintos",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],session={pitchingState:{}};
+ const initial=Object.entries(defense.fielding||{}).filter(([,id])=>defense.players.find(p=>p.id===id)?.role==="position");
+ assert.ok(initial.length>=2,"Se necesitan al menos dos posiciones defensivas");
+ const first=initial[0],second=initial[1];
+ const firstInjury=e.maybeInjureDuringPlay(s,session,offense,defense,{playEvent:{fieldingEvents:[{fielderId:first[1],cause:"error"}]}},0,.2);
+ assert.ok(firstInjury?.replacementPlayerId);
+ const secondInjury=e.maybeInjureDuringPlay(s,session,offense,defense,{playEvent:{fieldingEvents:[{fielderId:second[1],cause:"error"}]}},0,.2);
+ assert.ok(secondInjury?.replacementPlayerId);
+ assert.notEqual(firstInjury.replacementPlayerId,secondInjury.replacementPlayerId);
+ assert.notEqual(defense.fielding[first[0]],first[1]);
+ assert.notEqual(defense.fielding[second[0]],second[1]);
+ assert.ok(!defense.bench.includes(firstInjury.replacementPlayerId));
+ assert.ok(!defense.bench.includes(secondInjury.replacementPlayerId));
+ assert.equal(defense.players.find(p=>p.id===first[1]).injury.gamesRemaining,2);
+ assert.equal(defense.players.find(p=>p.id===second[1]).injury.gamesRemaining,2);
+ assert.equal(new Set(Object.values(defense.fielding)).size,Object.values(defense.fielding).length);
+});
 test("lesiones: un lanzador lesionado durante un turno es reemplazado sin atribuirle nuevos lanzamientos",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[s.round][0];
  e.startGameSession(s,game);
