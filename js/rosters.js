@@ -41,7 +41,8 @@ function build(team,teamIndex){
   // El techo depende de la edad: la mayoría progresa de forma moderada; 90+ es excepcional. 
   const potentialRoll=hash(teamIndex*43+i*19+8); 
   const potentialBonus=age<=21?5+potentialRoll*13:age<=25?3+potentialRoll*10:age<=29?1+potentialRoll*7:potentialRoll*4; 
-  const potential=Math.min(94,Math.max(overall,overall+Math.round(potentialBonus)));\n  return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age,potential,overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
+  const potential=Math.min(94,Math.max(overall,overall+Math.round(potentialBonus)));
+  return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age,potential,overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
  });
 }
 window.PM_ROSTERS={build};
