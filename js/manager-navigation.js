@@ -52,7 +52,7 @@
   const viewsRoot = document.createElement("div");
   viewsRoot.className = "app-views";
   const specs = [
-    ["inicio","Inicio","CENTRO DE GESTIÓN","Resumen de tu franquicia, el siguiente partido y las novedades."],
+    ["inicio","Inicio","CENTRO DE GESTIÓN",""],
     ["plantilla","Plantilla y alineación","GESTIÓN DEPORTIVA","Prepara titulares, banca, rotación y estrategia."],
     ["finanzas","Finanzas e instalaciones","GESTIÓN DEL CLUB","Controla el presupuesto, los contratos y el estadio."],
     ["mercado","Mercado de jugadores","FICHAJES","Explora jugadores disponibles y oportunidades de contratación."],
@@ -64,7 +64,7 @@
     const view = document.createElement("section");
     view.className = "app-view" + (id==="inicio"?" active":"");
     view.dataset.view = id;
-    view.innerHTML = '<div class="app-view-heading"><div><span class="app-kicker">'+kicker+'</span><h1>'+title+'</h1><p>'+description+'</p></div></div>';
+    view.innerHTML = '<div class="app-view-heading"><div><span class="app-kicker">'+kicker+'</span><h1>'+title+'</h1>'+(description?'<p>'+description+'</p>':'')+'</div></div>';
     viewsRoot.append(view);
     viewMap[id] = view;
   });
@@ -81,7 +81,7 @@
   const mainCol = $(".maincol", columns);
   const aside = $("aside", columns);
 
-  move($(".hero",originalMain), dashboard);
+  $(".hero",originalMain)?.remove();
   move($(".toolbar",originalMain), dashboard);
   move($("#midseason-event",mainCol), dashboard);
   move(sectionFor("game-title"), dashboard);

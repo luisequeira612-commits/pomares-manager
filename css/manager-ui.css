@@ -454,3 +454,42 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
 .league-table th,.league-table td{overflow-wrap:anywhere;word-break:normal}
 .league-wide-table{font-size:9px}
 .league-wide-table th,.league-wide-table td{padding:4px 2px;font-size:9px}
+
+
+/* Inicio: panel de control compacto y mobile-first. */
+.app-view[data-view="inicio"] .app-view-heading { margin-bottom:12px; }
+.app-view[data-view="inicio"] .app-view-heading h1 { margin:2px 0 0; }
+.app-view[data-view="inicio"] .app-dashboard-summary {
+  grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,auto));
+  gap:12px 18px; padding:16px 18px; margin-bottom:12px;
+}
+.app-view[data-view="inicio"] .app-dashboard-summary .app-org-card {
+  grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(62px,auto)); gap:8px 12px;
+}
+.app-view[data-view="inicio"] .app-dashboard-summary .app-org-card h2 { font-size:21px; }
+.app-view[data-view="inicio"] .app-dashboard-summary .app-org-card .record { font-size:25px; }
+.app-view[data-view="inicio"] .app-next-game { padding:16px 18px; margin-bottom:12px; }
+.app-view[data-view="inicio"] .app-next-game .matchup { padding:16px 0; }
+.app-view[data-view="inicio"] .app-progress-card { padding:13px 16px; margin-bottom:12px; }
+.app-view[data-view="inicio"] .app-progress-card .track { margin:8px 0; }
+.app-view[data-view="inicio"] .app-dashboard-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.app-view[data-view="inicio"] .app-dashboard-grid > .panel { padding:13px 14px; margin-bottom:12px; }
+.app-view[data-view="inicio"] .app-dashboard-grid h2 { font-size:15px; }
+.app-view[data-view="inicio"] .app-dashboard-grid .finance-balance b { font-size:19px; }
+.app-view[data-view="inicio"] .app-dashboard-news .press-item:nth-child(n+4) { display:none; }
+.app-view[data-view="inicio"] .app-dashboard-news { gap:7px; }
+.app-view[data-view="inicio"] .app-dashboard-news .press-item { padding:10px 12px; }
+@media(max-width:650px) {
+  .app-view[data-view="inicio"] .app-dashboard-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 12px; padding:14px; }
+  .app-view[data-view="inicio"] .app-dashboard-summary .app-org-card { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 10px; }
+  .app-view[data-view="inicio"] .app-dashboard-summary .app-org-card > .eyebrow,
+  .app-view[data-view="inicio"] .app-dashboard-summary .app-org-card h2 { grid-column:1/-1; }
+  .app-view[data-view="inicio"] .app-dashboard-summary .app-org-card .record { font-size:24px; }
+  .app-view[data-view="inicio"] .app-dashboard-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .app-view[data-view="inicio"] .app-dashboard-grid > .panel { padding:12px; }
+  .app-view[data-view="inicio"] .app-next-game { padding:14px; }
+  .app-view[data-view="inicio"] .app-next-game .matchup { padding:13px 0; }
+}
+@media(max-width:360px) {
+  .app-view[data-view="inicio"] .app-dashboard-grid { grid-template-columns:1fr; }
+}
