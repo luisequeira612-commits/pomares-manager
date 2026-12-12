@@ -723,6 +723,23 @@ test("no permite iniciar playoffs antes de completar temporada",()=>{
   const e=engine(),s=e.newState();assert.throws(()=>e.startPlayoffs(s));
 });
 
+test("una partida nueva comienza en 2027 con el historial vacío",()=>{
+ const s=engine().newState();
+ assert.equal(s.season,2027);
+ assert.equal(s.round,0);
+ assert.equal(s.championsHistory.length,0);
+ assert.equal(Object.keys(s.records.players||{}).length,0);
+ assert.equal(Object.keys(s.records.teams||{}).length,0);
+ assert.ok(s.teams.every(t=>t.players.every(p=>!p.awards?.length)));
+});
+test("la interfaz ofrece reiniciar explícitamente una partida en 2027",()=>{
+ const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
+ assert.ok(html.includes('id="new-game"'));
+ assert.ok(ui.includes('$("new-game").addEventListener("click"'));
+ assert.ok(ui.includes("state=PM_ENGINE.newState()"));
+ assert.ok(ui.includes("Se borrará el guardado actual de este navegador"));
+});
+
 test("cada franquicia recibe una plantilla completa y válida de 25 jugadores",()=>{
  const s=engine().newState(),all=[];
  for(const club of s.teams){
