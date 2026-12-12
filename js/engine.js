@@ -234,8 +234,9 @@ function aiPlayerSaleTerms(club,player){
  const protectedPlayer=overall>=85||(age<=23&&overall>=70&&potential>=88);
  const value=aiPlayerMarketValue(player);
  const contract=Math.max(0,Number(player.contractYears)||0);
- const premium=1.08+Math.min(.18,Math.max(0,potential-overall)*.004)+Math.min(.12,contract*.04);
- return {protected:protectedPlayer,askingPrice:Math.round(value*premium),marketValue:value};
+ const prospectPremium=age<=24&&potential>=80?Math.min(.20,.05+(potential-80)*.01):0;
+ const premium=1.08+Math.min(.18,Math.max(0,potential-overall)*.004)+Math.min(.12,contract*.04)+prospectPremium;
+ return {protected:protectedPlayer,prospect:age<=24&&potential>=80,prospectPremium,askingPrice:Math.round(value*premium),marketValue:value};
 }
 function aiPlayerOfferDecision(club,player,offer){
  const terms=aiPlayerSaleTerms(club,player),overall=Number(player.overall)||0,potential=Number(player.potential)||overall,age=Number(player.age)||25,contract=Math.max(0,Number(player.contractYears)||0);
