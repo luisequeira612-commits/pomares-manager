@@ -2567,3 +2567,27 @@ test("mercado visible: no ofrece figuras protegidas y usa el precio de salida",(
  assert.ok(listing);
  assert.equal(listing.price,e.aiPlayerSaleTerms(seller,ordinary).askingPrice);
 });
+
+
+test("managers: registra temporadas dirigidas una sola vez y deriva hitos de carrera",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],rival=s.teams[1],manager=club.currentManager;
+ e.recordManagerGame(s,club,rival,club);
+ e.recordManagerGame(s,club,rival,rival);
+ assert.deepEqual(manager.career.seasonsManaged,[s.season]);
+ manager.career.wins=250;manager.career.championships=1;manager.career.championshipSeasons=[s.season];
+ const history=e.managerCareerHistory(s).find(item=>item.id===manager.id);
+ assert.equal(history.seasonsManagedCount,1);
+ assert.ok(history.achievements.includes("Primera victoria"));
+ assert.ok(history.achievements.includes("250 victorias"));
+ assert.ok(history.achievements.includes("Campeón nacional"));
+});
+
+test("managers: normaliza temporadas y títulos duplicados sin alterar las cifras",()=>{
+ const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
+ manager.career.seasonsManaged=[2025,2025,2026];
+ manager.career.championshipSeasons=[2025,2025];
+ const history=e.managerCareerHistory(s).find(item=>item.id===manager.id);
+ assert.deepEqual(history.career.seasonsManaged,[2025,2026]);
+ assert.deepEqual(history.career.championshipSeasons,[2025]);
+ assert.equal(history.seasonsManagedCount,2);
+});
