@@ -286,6 +286,7 @@
     if (id === "finanzas" && financePanel && financePanel.parentElement !== financeView) financeView.append(financePanel);
     financePanel?.classList.toggle("market-mode-panel",market);
     Object.entries(viewMap).forEach(([key,view]) => view.classList.toggle("active",key===id));
+    window.dispatchEvent(new Event("pomares:viewchange"));
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
     });
@@ -302,6 +303,6 @@
     }
     if (event.target.closest("[data-more-menu]")) openSidebar();
   });
-  window.POMARES_NAV = { showView };\n  window.dispatchEvent(new Event("pomares:viewchange"));
+  window.POMARES_NAV = { showView };
   showView("inicio");
 })();
