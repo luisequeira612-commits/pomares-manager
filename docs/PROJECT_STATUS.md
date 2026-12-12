@@ -623,3 +623,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Prueba de distribución de gravedad: verifica los límites de 86% leve, 12% moderada y 2% grave, junto con sus duraciones respectivas (2, 6 y 14 fechas). Se mantiene la rareza de las lesiones y la gravedad severa no se vuelve frecuente. CI pendiente.
 
 - Sustitución defensiva sin reserva: si no existe suplente compatible, el motor conserva provisionalmente la asignación de la posición en vez de borrar la plaza del campo. El jugador queda lesionado/no disponible y el evento registra que no había reemplazo; así se evita una defensa con huecos. Prueba automatizada añadida; CI pendiente.
+
+- Sustitución de emergencia: si no hay reserva natural para la posición lesionada, el motor intenta cubrirla con el jugador de posición sano disponible con mejor defensa, marcándolo como reemplazo de emergencia. Solo mantiene al lesionado asignado si no queda ningún jugador de posición sano en la banca. Prueba automatizada añadida; CI pendiente.
