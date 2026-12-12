@@ -74,6 +74,11 @@ function renderEventHistory(){
  const derby=(state.derbyHistory||[]).slice().sort((a,b)=>b.season-a.season),allstar=(state.allStarHistory||[]).slice().sort((a,b)=>(b.result?.season||0)-(a.result?.season||0));
  $("event-history").innerHTML="<h3>Festival de Cuadrangulares</h3>"+(derby.length?derby.map(x=>"<article class=\"award-card\"><b>Temporada "+x.season+"</b><button class=\"player-link\" data-player-profile=\""+esc(x.champion)+"\">"+esc(x.playerName||"Campeón")+"</button><small>"+esc(x.teamName||"")+"</small></article>").join(""):"<p class=\"muted\">Todavía no hay campeones.</p>")+"<h3>Juegos de Estrellas</h3>"+(allstar.length?allstar.map(x=>{const r=x.result||{};return "<article class=\"award-card\"><b>Temporada "+r.season+"</b><span>Grupo A "+r.score?.A+" – "+r.score?.B+" Grupo B</span><small>MVP: "+esc(r.mvp?.playerName||"—")+" · "+esc(r.mvp?.teamName||"")+"</small></article>";}).join(""):"<p class=\"muted\">Todavía no hay partidos archivados.</p>");
 }
+function renderManagerHistory(){
+ const inducted=PM_ENGINE.managerHallOfFame(state),leaders=PM_ENGINE.managerCareerLeaders(state);
+ $("manager-hall-of-fame").innerHTML=inducted.length?'<div class="award-grid">'+inducted.map(manager=>'<article class="award-card"><b>'+esc(manager.name)+'</b><span>'+esc(manager.clubName||"Franquicia histórica")+' · '+manager.career.championships+' títulos</span><small>'+manager.career.wins+' victorias en '+manager.career.games+' partidos · '+manager.winPct.toFixed(3).replace(/^0/,"")+' · '+(manager.status==="active"?"En activo":manager.status==="retired"?"Retirado":"Despedido")+'</small></article>').join("")+'</div>':'<p class="muted">Todavía no hay managers que cumplan los méritos de ingreso. Los primeros miembros surgirán de las carreras que construyas en esta partida.</p>';
+ $("manager-leaders").innerHTML=leaders.length?leaders.map((manager,index)=>'<tr><td>'+(index+1)+'</td><td>'+esc(manager.name)+'</td><td>'+esc(manager.clubName||"—")+'</td><td>'+manager.career.games+'</td><td>'+manager.career.wins+'</td><td>'+manager.career.losses+'</td><td>'+manager.winPct.toFixed(3).replace(/^0/,"")+'</td><td>'+manager.career.championships+'</td><td>'+(manager.status==="active"?"En activo":manager.status==="retired"?"Retirado":"Despedido")+'</td></tr>').join(""):'<tr><td colspan="9">Sin trayectoria registrada.</td></tr>';
+}
 function renderLeaguePalmares(){
  const history=(state.championsHistory||[]).slice().sort((a,b)=>b.season-a.season),counts={};
  history.forEach(item=>{counts[item.championName]=(counts[item.championName]||0)+1;});
@@ -84,7 +89,7 @@ function render(){
  const m=me();
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
  sel.value=state.userTeamId;$("season").textContent=state.season;
- renderMidseason();renderClubFinance();renderEventHistory();renderLeaguePalmares();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
+ renderMidseason();renderClubFinance();renderEventHistory();renderLeaguePalmares();renderManagerHistory();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
  $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo:(state.midseasonBreak&&!state.midseasonBreak.completed?"Pausa de mitad de temporada":"Temporada regular finalizada");
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
  const ps=state.postseason,finished=state.round===76;
