@@ -17,7 +17,7 @@
       <span class="app-brand-mark">PM</span>
       <span><strong>Pomares Manager</strong><small>BÉISBOL NICARAGÜENSE</small></span>
     </a>
-    <div class="app-club-picker"><label for="team-select">MI FRANQUICIA</label></div>
+    <div class="app-club-picker"><label for="team-select">ELEGIR CLUB PARA NUEVA PARTIDA</label><strong id="current-club-name">Mi franquicia</strong></div>
     <nav class="app-nav">
       <button type="button" data-view-target="inicio" class="active"><span class="nav-symbol">⌂</span>Inicio</button>
       <button type="button" data-view-target="plantilla"><span class="nav-symbol">♙</span>Plantilla y alineación</button>

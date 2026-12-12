@@ -1845,7 +1845,7 @@ test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>
  assert.equal(fin.cash,2500000);assert.equal(fin.capacity,5000);assert.equal(fin.stadiumLevel,0);
  assert.equal(fin.academyLevel,1);assert.equal(fin.trainingLevel,1);
 });
-test("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
+test("economyReady conserva las finanzas del club y sincroniza state.economy",()=>{\n const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);\n club.finance.cash=1234567;s.economy={cash:9};\n const finance=e.economyReady(s);\n assert.equal(finance.cash,1234567);assert.equal(club.finance,finance);assert.equal(s.economy,club.finance);\n});\ntest("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
  fin.cash=Number.MAX_SAFE_INTEGER;
  while(club.stadium.capacity<50000)e.facilityUpgrade(s,"stadium");
