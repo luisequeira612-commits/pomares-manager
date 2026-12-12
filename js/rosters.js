@@ -46,15 +46,15 @@ function buildRatingPlan(){
  }
  // El resto de titulares se distribuye por promedio acumulado, no por equipo aislado.
  for(let n=17;n<300;n++){
-  let best=-1,bestAverage=Infinity;
-  for(let t=0;t<20;t++){const x=starterState[t];if(x.slots.length&&(x.count===0?0:x.sum/x.count)<bestAverage){best=t;bestAverage=x.count?x.sum/x.count:0;}}
+  let best=-1,bestSum=Infinity;
+  for(let t=0;t<20;t++){const x=starterState[t];if(x.slots.length&&x.sum<bestSum){best=t;bestSum=x.sum;}}
   const x=starterState[best],slot=x.slots[0];
   assign(best,slot,values[n],starterState);
  }
  // Los 200 jugadores restantes forman banca y bullpen secundario.
  for(let n=300;n<500;n++){
-  let best=-1,bestAverage=Infinity;
-  for(let t=0;t<20;t++){const x=benchState[t];if(x.slots.length&&(x.count===0?0:x.sum/x.count)<bestAverage){best=t;bestAverage=x.count?x.sum/x.count:0;}}
+  let best=-1,bestSum=Infinity;
+  for(let t=0;t<20;t++){const x=benchState[t];if(x.slots.length&&x.sum<bestSum){best=t;bestSum=x.sum;}}
   const x=benchState[best],slot=x.slots[0];
   assign(best,slot,values[n],benchState);
  }
