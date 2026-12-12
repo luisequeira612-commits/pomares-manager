@@ -87,11 +87,27 @@ function renderLeaguePalmares(){
  $("league-palmares").innerHTML="<div class=\"palmares-summary\"><div><b>"+history.length+"</b><small>Campeonatos disputados</small></div><div><b>"+(ranking[0]?.[1]||0)+"</b><small>Máximo de títulos</small></div></div><h3>Clubes más laureados</h3>"+(ranking.length?"<ol class=\"palmares-ranking\">"+ranking.map(([name,titles])=>"<li><span>"+esc(name)+"</span><b>"+titles+" "+(titles===1?"título":"títulos")+"</b></li>").join("")+"</ol>":"<p class=\"muted\">Aún no hay títulos. El primer campeón se registrará al ganar la Gran Final.</p>")+"<h3>Campeones por temporada</h3>"+(history.length?"<div class=\"scroll\"><table><thead><tr><th>Temporada</th><th>Campeón</th><th>Subcampeón</th><th>Final</th></tr></thead><tbody>"+history.map(x=>"<tr><td>"+x.season+"</td><td><b>"+esc(x.championName)+"</b></td><td>"+esc(x.runnerUpName)+"</td><td>"+x.championWins+"–"+x.runnerUpWins+"</td></tr>").join("")+"</tbody></table></div>":"<p class=\"muted\">El historial está vacío: comienza tu propia historia desde cero.</p>");
 }
 function renderPress(){
- const entries=Array.isArray(state.news)?state.news.slice(0,40):[];state.news=entries;const filter=$("news-filter").value,query=$("news-search").value.trim().toLocaleLowerCase("es");
- const classify=message=>{const s=String(message).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");if(/lesion|lesionado|sufrio una lesion|recupero/.test(s))return ["injuries","Lesiones"];if(/fichaje|ficho|traspaso|mercado|contrato|renovo/.test(s))return ["transfers","Mercado"];if(/manager|directiva|objetivo|despido|deja el cargo/.test(s))return ["management","Managers"];if(/gano|resultado|jornada|playoff|campeon|finalizo/.test(s))return ["results","Resultados"];if(/juego de estrellas|festival|cuadrangulares|premio|record|temporada|estadio|academia|patrocinio|asistencia/.test(s))return ["league","Liga"];return ["club","Club"];};
- const visible=entries.map((message,index)=>({message,index,category:classify(message)})).filter(item=>(filter==="all"||item.category[0]===filter)&&(!query||item.message.toLocaleLowerCase("es").includes(query)));
- $("news-count").textContent=visible.length+" noticia(s) · "+entries.length+" registro(s) conservado(s)";
- $("press-feed").innerHTML=visible.length?visible.map(item=>'<li class="press-item"><span class="press-category">'+esc(item.category[1])+'</span><p>'+esc(item.message)+'</p><small>Registro '+(entries.length-item.index)+' · Temporada '+state.season+'</small></li>').join(""):'<li class="press-empty">No hay noticias que coincidan con esta búsqueda.</li>';
+ const entries=Array.isArray(state.news)?state.news.slice(0,40):[];state.news=entries;
+ const filter=$("news-filter").value,query=$("news-search").value.trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es");
+ const classify=message=>{const s=String(message).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es");
+  if(/lesion|lesionado|sufrio una lesion|recupero/.test(s))return ["injuries","Lesiones"];
+  if(/fichaje|ficho|traspaso|mercado|contrato|renovo/.test(s))return ["transfers","Mercado"];
+  if(/manager|directiva|objetivo|despido|deja el cargo/.test(s))return ["management","Managers"];
+  if(/playoff|serie final|gran final|semifinal|clasifica|eliminatoria/.test(s))return ["league","Postemporada"];
+  if(/gano|resultado|jornada|\u2013|\u2014/.test(s))return ["results","Resultados"];
+  if(/juego de estrellas|festival|cuadrangulares|premio|record|temporada|estadio|academia|patrocinio|asistencia|campeon|subcampeon/.test(s))return ["league","Liga"];
+  return ["club","Club"];
+ };
+ const ranked=state.teams.slice().sort((a,b)=>{const ap=(a.wins||0)+(a.losses||0),bp=(b.wins||0)+(b.losses||0),ar=ap?(a.wins||0)/ap:0,br=bp?(b.wins||0)/bp:0;return br-ar||(b.wins||0)-(a.wins||0)||a.name.localeCompare(b.name,"es");});
+ const best=ranked[0],userClub=state.teams.find(t=>t.id===state.userTeamId),record=t=>(t?.wins||0)+"-"+(t?.losses||0);
+ const headlineCards=[];
+ if(best&&(best.wins||best.losses))headlineCards.push('<article class="press-headline"><span>MEJOR RÉCORD</span><b>'+esc(best.name)+'</b><strong>'+record(best)+'</strong><small>Balance actual de temporada</small></article>');
+ if(userClub)headlineCards.push('<article class="press-headline"><span> TU FRANQUICIA</span><b>'+esc(userClub.name)+'</b><strong>'+record(userClub)+'</strong><small>Victorias y derrotas</small></article>');
+ if(entries.length)headlineCards.push('<article class="press-headline press-latest"><span>ÚLTIMO ACONTECIMIENTO</span><b>'+esc(entries[0])+'</b><small>Último registro añadido al archivo</small></article>');
+ $("press-headlines").innerHTML=headlineCards.join("");
+ const visible=entries.map((message,index)=>({message,index,category:classify(message)})).filter(item=>(filter==="all"||item.category[0]===filter)&&(!query||item.message.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es").includes(query)));
+ $("news-count").textContent=visible.length+" noticia(s) · Archivo de "+entries.length+" registros recientes";
+ $("press-feed").innerHTML=visible.length?visible.map(item=>'<li class="press-item"><span class="press-category">'+esc(item.category[1])+'</span><p>'+esc(item.message)+'</p><small>Registro '+(entries.length-item.index)+' · Más reciente primero</small></li>').join(""):'<li class="press-empty">No hay noticias que coincidan con esta búsqueda.</li>';
 }
 function render(){
  const m=me();
