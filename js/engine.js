@@ -409,7 +409,7 @@ function newSeason(state){
  const economy=economyReady(state);
  awardSeasonEconomy(state);
  aiStadiumInvestment(state);
- const nextSeason=Number(state.season)+1,retired=[];
+ const nextSeason=Number(state.season)+1,retired=[],managerRetirements=[];
  state.freeAgents=Array.isArray(state.freeAgents)?state.freeAgents:[];
  state.teams.forEach((club,clubIndex)=>{
   const generated=PM_ROSTERS.build(club,clubIndex+nextSeason*17),players=[];
@@ -454,7 +454,7 @@ function newSeason(state){
    state.managerArchive.push({...manager,career:{...manager.career},objective:{...manager.objective}});
    club.managerSequence=(Number(club.managerSequence)||1)+1;
    club.currentManager=createManager(club,nextSeason,club.managerSequence);
-   state.news.unshift(club.name+" anuncia el retiro de su manager "+manager.name+".");
+   managerRetirements.push(club.name+" anuncia el retiro de su manager "+manager.name+".");
   }
   club.currentManager.objective={targetRank:managerTargetRank(club),competition:"group",season:nextSeason};
   club.wins=0;club.losses=0;club.runsFor=0;club.runsAgainst=0;
@@ -499,6 +499,7 @@ function newSeason(state){
  state.lastArchivedSeason=nextSeason-1;
  const promoted=state.teams.find(t=>t.id===state.userTeamId)?.players.filter(player=>player.promotedFromAcademy).length||0;
  state.news=["Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; "+promoted+" prospecto(s) de la academia ascendieron al primer equipo."];
+ if(managerRetirements.length)state.news.unshift(...managerRetirements);
  if(aiSignings.length)state.news.unshift("Mercado de temporada: "+aiSignings.map(x=>x.club+" fichó a "+x.player+" ("+formatCordobas(x.price)+")").join("; ")+".");
  return state;
 }
