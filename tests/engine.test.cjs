@@ -1903,6 +1903,17 @@ test("renovación IA: rendimiento de temporada influye en la oferta salarial",()
  assert.equal(club.finance.contractHistory.at(-1).performanceScore,strongScore.score);
 });
 
+test("renovación IA: modera aumentos cuando la franquicia tiene poca liquidez",()=>{
+ const e=engine();
+ const makeClub=(id,cash)=>{const player={id:id+"-player",role:"position",age:28,overall:60,potential:60,salary:100000};return {id,finance:{cash},players:[player]};};
+ const strained=makeClub("strained",0),wealthy=makeClub("wealthy",2000000);
+ const strainedOffer=e.aiRenewContract(strained,strained.players[0],2026);
+ const wealthyOffer=e.aiRenewContract(wealthy,wealthy.players[0],2026);
+ assert.ok(wealthyOffer.salary>strainedOffer.salary);
+ assert.equal(strained.finance.contractHistory[0].financialAdjustment,-.015);
+ assert.equal(wealthy.finance.contractHistory[0].financialAdjustment,.005);
+});
+
 test("renovación IA: premia potencial joven con aumento y contrato largo",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId),player=club.players[0];
  player.age=22;player.overall=55;player.potential=90;player.salary=80000;
