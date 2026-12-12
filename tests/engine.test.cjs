@@ -70,7 +70,7 @@ test("lesiones: un defensor lesionado es sustituido por el mejor suplente compat
  assert.equal(defense.fielding[selected.position],injury.replacementPlayerId);
  assert.equal(defense.lineup[slot],injury.replacementPlayerId);
  assert.ok(!defense.bench.includes(injury.replacementPlayerId));
- assert.match(s.news[0],/cubierto de emergencia por/);
+ assert.match(s.news[0],/Fue sustituido por/);
  assert.ok(defense.removedPlayers.includes(selected.id));
 });
 
@@ -84,6 +84,7 @@ test("lesiones: usa un suplente de emergencia si no hay reserva de la posición 
  const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,0,.2);
  assert.ok(injury);
  assert.equal(injury.emergencyReplacement,true);
+ assert.match(s.news[0],/cubierto de emergencia por/);
  assert.notEqual(defense.fielding[selected.position],injured.id);
  assert.equal(defense.lineup[defense.lineup.indexOf(injury.replacementPlayerId)],injury.replacementPlayerId);
  assert.ok(!defense.bench.includes(injury.replacementPlayerId));
