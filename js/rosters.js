@@ -22,6 +22,17 @@ function caribbeanLastName(teamIndex,i){
 const fieldPositions=["C","1B","2B","3B","SS","OF","OF","OF","OF","C","1B","2B","3B","SS"];
 const pitchers=["SP","SP","SP","SP","SP","RP","RP","RP","RP","RP","CP"];
 const hash=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const qualityOrder=Array.from({length:500},(_,n)=>({teamIndex:Math.floor(n/25),playerIndex:n%25,score:hash((Math.floor(n/25)+1)*733+(n%25)*97+41)})).sort((a,b)=>a.score-b.score);
+const qualityRank=new Map(qualityOrder.map((entry,rank)=>[entry.teamIndex+":"+entry.playerIndex,rank]));
+function targetOverall(teamIndex,playerIndex){
+ const rank=qualityRank.get(teamIndex+":"+playerIndex);
+ const roll=hash((teamIndex+1)*811+playerIndex*53+17);
+ if(rank<5)return 90+Math.floor(roll*4);
+ if(rank<80)return 80+Math.floor(roll*10);
+ if(rank<410)return 60+Math.floor(roll*20);
+ return 50+Math.floor(roll*10);
+}
+
 function build(team,teamIndex){
  const regional=["club-caribe-norte","club-caribe-sur","club-las-minas","club-zelaya-central"].includes(team.id);
  const fn=regional?caribbeanMaleFirst:firstNames,ln=regional?null:lastNames;
@@ -33,9 +44,10 @@ function build(team,teamIndex){
   let name=fn[a]+" "+surname,attempt=0;
   while(used.has(name)){a=(a+7)%fn.length;surname=regional?caribbeanLastName(teamIndex,i+attempt+1):ln[(b+11)%ln.length];b=(b+11)%ln.length;name=fn[a]+" "+surname;attempt++;if(attempt>fn.length*80)throw Error("No se pudo generar un nombre único");}
   used.add(name);
-  const rating=(offset)=>Math.max(0,Math.min(100,Math.round(team.strength-8+hash((teamIndex+1)*100+i*7+offset)*25)));
+  const overall=targetOverall(teamIndex,i);
+  const spread=[-6,-2,2,6].sort((a,b)=>hash((teamIndex+1)*997+i*31+a+0)-hash((teamIndex+1)*997+i*31+b+offsetSeed()));
+  const rating=(offset)=>Math.max(0,Math.min(100,overall+spread[(offset-1)%4]));
   const attributes=isPitcher?{velocity:rating(1),control:rating(2),movement:rating(3),stamina:rating(4)}:{contact:rating(1),power:rating(2),speed:rating(3),defense:rating(4)};
-  const overall=Math.round(Object.values(attributes).reduce((s,v)=>s+v,0)/4);
   const age=18+Math.floor(hash(teamIndex*31+i*13+5)*19);
   // El techo depende de la edad: la mayoría progresa de forma moderada; 90+ es excepcional. 
   const potentialRoll=hash(teamIndex*43+i*19+8); 
