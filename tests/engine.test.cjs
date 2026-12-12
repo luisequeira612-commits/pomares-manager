@@ -1882,3 +1882,20 @@ test("renovación IA: contratos cortos para veteranos y registros separados por 
  assert.equal((user.finance.contractHistory||[]).length,userHistoryLength);
  assert.equal(club.finance.contractHistory.length,1);
 });
+
+test("mercado IA: protege prospectos excepcionales y jugadores franquicia",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId);
+ const elite={id:"elite-protected",age:21,overall:75,potential:96,contractYears:3};
+ const star={id:"star-protected",age:29,overall:88,potential:90,contractYears:1};
+ const ordinary={id:"ordinary-sale",age:27,overall:62,potential:68,contractYears:1};
+ assert.equal(e.aiPlayerSaleTerms(club,elite).protected,true);
+ assert.equal(e.aiPlayerSaleTerms(club,star).protected,true);
+ assert.equal(e.aiPlayerSaleTerms(club,ordinary).protected,false);
+ assert.ok(e.aiPlayerSaleTerms(club,ordinary).askingPrice>e.aiPlayerMarketValue(ordinary));
+});
+test("mercado IA: aumenta la exigencia por potencial y años de contrato",()=>{
+ const e=engine(),club={id:"club-test"};
+ const basic={age:27,overall:60,potential:60,contractYears:1};
+ const prospect={age:22,overall:60,potential:82,contractYears:4};
+ assert.ok(e.aiPlayerSaleTerms(club,prospect).askingPrice>e.aiPlayerSaleTerms(club,basic).askingPrice);
+});
