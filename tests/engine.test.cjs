@@ -1637,6 +1637,17 @@ test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Gu
  assert.ok(hitter.awards.length>0||pitcher.awards.length>0);
  assert.equal(s.awardsHistory.length,1);
 });
+test("prensa: los premios de temporada generan noticias vinculadas a la ficha del jugador",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position");
+ Object.assign(club.playerStats[hitter.id],{G:70,PA:300,AB:260,H:100,HR:25,RBI:80});
+ const awards=e.calculateSeasonAwards(s),won=awards.find(item=>item.playerId===hitter.id);
+ assert.ok(won);
+ const event=s.news.find(item=>(item.playerIds||[]).includes(hitter.id)&&item.message.includes(won.label));
+ assert.ok(event);
+ assert.equal(event.season,s.season);
+ assert.deepEqual(event.teamIds,[club.id]);
+});
+
 test("los premios se archivan al cerrar temporada y siguen en la ficha del jugador",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position");
  Object.assign(club.playerStats[hitter.id],{G:70,PA:300,AB:260,H:100,HR:25,RBI:80});
