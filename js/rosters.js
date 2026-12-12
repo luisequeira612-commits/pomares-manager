@@ -33,11 +33,15 @@ function build(team,teamIndex){
   let name=fn[a]+" "+surname,attempt=0;
   while(used.has(name)){a=(a+7)%fn.length;surname=regional?caribbeanLastName(teamIndex,i+attempt+1):ln[(b+11)%ln.length];b=(b+11)%ln.length;name=fn[a]+" "+surname;attempt++;if(attempt>fn.length*80)throw Error("No se pudo generar un nombre único");}
   used.add(name);
-  // La fuerza del club influye, pero no convierte a casi toda la plantilla en estrellas.\n  const rating=(offset)=>Math.max(35,Math.min(88,Math.round(team.strength-20+hash((teamIndex+1)*100+i*7+offset)*24)));
+  // La fuerza del club influye, pero no convierte a casi toda la plantilla en estrellas. 
+  const rating=(offset)=>Math.max(35,Math.min(88,Math.round(team.strength-20+hash((teamIndex+1)*100+i*7+offset)*24)));
   const attributes=isPitcher?{velocity:rating(1),control:rating(2),movement:rating(3),stamina:rating(4)}:{contact:rating(1),power:rating(2),speed:rating(3),defense:rating(4)};
   const overall=Math.round(Object.values(attributes).reduce((s,v)=>s+v,0)/4);
   const age=18+Math.floor(hash(teamIndex*31+i*13+5)*19);
-  // El techo depende de la edad: la mayoría progresa de forma moderada; 90+ es excepcional.\n  const potentialRoll=hash(teamIndex*43+i*19+8);\n  const potentialBonus=age<=21?5+potentialRoll*13:age<=25?3+potentialRoll*10:age<=29?1+potentialRoll*7:potentialRoll*4;\n  const potential=Math.min(94,Math.max(overall,overall+Math.round(potentialBonus)));\n  return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age,potential,overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
+  // El techo depende de la edad: la mayoría progresa de forma moderada; 90+ es excepcional. 
+  const potentialRoll=hash(teamIndex*43+i*19+8); 
+  const potentialBonus=age<=21?5+potentialRoll*13:age<=25?3+potentialRoll*10:age<=29?1+potentialRoll*7:potentialRoll*4; 
+  const potential=Math.min(94,Math.max(overall,overall+Math.round(potentialBonus)));\n  return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age,potential,overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
  });
 }
 window.PM_ROSTERS={build};
