@@ -2887,7 +2887,7 @@ test("UI: los nodos opcionales no provocan errores al actualizar récords",()=>{
  assert.doesNotMatch(source,/\$\("pre-league-records"\)\.innerHTML=/);
 });
 
-test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alterar el motor",()=>{
+test("Gamecast: reinicia la cuenta cuando termina la aparición al plato y narra el lanzamiento con su media entrada original",()=>{\n const source=fs.readFileSync("js/ui.js","utf8");\n assert.match(source,/const pitch=pending\\?\\(s\\.lastPitchEvent\\|\\|pending\\):\\{\\}/);\n assert.match(source,/pitch\\.half\\|\\|before\\?\\.half\\|\\|primary\\.half/);\n});\n\ntest("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alterar el motor",()=>{
  const source=fs.readFileSync("js/ui.js","utf8"),html=fs.readFileSync("index.html","utf8");
  assert.match(html,/id="gamecast-view"/);
  assert.match(html,/id="gc-score-head"/);
@@ -2975,7 +2975,7 @@ test("Gamecast: el boleto conserva como corredor al mismo bateador reservado al 
  assert.equal(offense.battingCursor,1);
 });
 
-test("Gamecast: el motor acumula errores defensivos por equipo durante el partido",()=>{
+test("Gamecast: el lanzamiento conserva la entrada y media entrada de su bateador aunque la jugada cambie de lado",()=>{\n const e=engine(),s=e.newState(),session=e.startGameSession(s,s.schedule[0][0]);\n const half=session.half,inning=session.inning,batterId=session.pendingAtBat?.batterId||session.awayId;\n e.advanceGameSession(s,{pitchByPitch:true});\n assert.equal(session.lastPitchEvent.half,half);\n assert.equal(session.lastPitchEvent.inning,inning);\n assert.equal(session.lastPitchEvent.batterId,batterId);\n});\n\ntest("Gamecast: el motor acumula errores defensivos por equipo durante el partido",()=>{
  const source=fs.readFileSync("js/engine.js","utf8");
  assert.match(source,/gameFielding:\{\[home\.id\]:\{E:0\},\[away\.id\]:\{E:0\}\}/);
  assert.match(source,/s\.gameFielding\[defense\.id\]\.E\+=/);
