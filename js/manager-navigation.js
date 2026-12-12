@@ -216,7 +216,7 @@
     const market = id === "mercado";
     const actual = market ? "finanzas" : id;
     Object.entries(viewMap).forEach(([key,view]) => view.classList.toggle("active",key===actual));
-    financePanel?.classList.toggle("market-mode",market);
+    financePanel?.classList.toggle("market-mode-panel",market);
     financeContent?.classList.toggle("market-mode",market);
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
