@@ -2858,6 +2858,13 @@ test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=
  assert.match(ui,/¿Empezar una nueva carrera con /);
  assert.doesNotMatch(ui,/new-season/);
 });
+test("Navegación: conserva Nueva partida en la barra lateral después de retirar la barra principal",()=>{
+ const source=fs.readFileSync("js/manager-navigation.js","utf8");
+ assert.match(source,/const newGame = \$\("#new-game"\)/);
+ assert.match(source,/if \(newGame\) \$\("\.app-sidebar-bottom", sidebar\)\.append\(newGame\)/);
+ assert.doesNotMatch(source,/new-season/);
+});
+
 test("UI: las noticias se renderizan solo en la sala de prensa y mantienen formato estructurado",()=>{
  const source=fs.readFileSync("js/ui.js","utf8");
  assert.doesNotMatch(source,/\$\(["']news["']\)\.innerHTML/);
