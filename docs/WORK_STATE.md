@@ -1,3 +1,15 @@
+## Implementación de modos de eventos de mitad de temporada — 2026-12-12
+
+Rama de trabajo: `feat/play-or-simulate-midseason-events`.
+
+- Festival de Cuadrangulares: se conserva el control manual swing/take y se añade simulación automática de todo el bracket; el motor resuelve cada duelo, desempates, rondas y campeón usando el mismo sistema.
+- Juego de Estrellas: se añade una sesión de exhibición independiente con dos equipos temporales formados por las convocatorias de Grupo A y B. Puede jugarse lanzamiento a lanzamiento o simularse automáticamente desde el punto guardado.
+- El estado de la sesión interactiva queda dentro de `midseasonBreak.allStar` y se persiste con el guardado normal de la carrera.
+- Las sesiones de exhibición no registran estadísticas oficiales de bateo/pitcheo, victorias/derrotas, rachas, récords ni ingresos de clubes. Los jugadores reales reciben únicamente la convocatoria y, al finalizar, el premio MVP correspondiente.
+- La finalización de los eventos archiva noticias e historiales una sola vez; el avance de temporada sigue bloqueado hasta completar ambos.
+- Se agregan pruebas para simulación automática del Derby, avance interactivo del All-Star, persistencia/reanudación y aislamiento de estadísticas oficiales.
+- Pendiente: validar toda la suite en GitHub Actions y corregir cualquier fallo antes de fusionar.
+
 ## Eventos de mitad de temporada: experiencia interactiva o simulación — 2026-12-12
 
 Decisión funcional confirmada por el usuario:

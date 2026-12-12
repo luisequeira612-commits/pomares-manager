@@ -1795,7 +1795,7 @@ test("el Juego de Estrellas convoca 25 por grupo y archiva participaciones y MVP
  const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
  const before=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);
  const original=Math.random;let roll=0;Math.random=()=> (++roll%2?.1:.9);
- try{const a=e.selectAllStarRoster(s,"A"),b=e.selectAllStarRoster(s,"B");assert.equal(a.length,25);assert.equal(b.length,25);finishDerby(e,s);const result=e.simulateAllStarGame(s);assert.ok(["A","B"].includes(result.winner));assert.equal(result.innings,9);assert.equal(s.midseasonBreak.completed,true);assert.equal(s.allStarHistory.length,1);const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);assert.equal(after,before);const selected=s.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0);assert.equal(selected.length,50);assert.equal(s.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);}finally{Math.random=original;}
+ try{const a=e.selectAllStarRoster(s,"A"),b=e.selectAllStarRoster(s,"B");assert.equal(a.length,25);assert.equal(b.length,25);finishDerby(e,s);const result=e.simulateAllStarGame(s);assert.ok(["A","B"].includes(result.winner));assert.ok(result.innings>=9);assert.equal(s.midseasonBreak.completed,true);assert.equal(s.allStarHistory.length,1);const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);assert.equal(after,before);const selected=s.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0);assert.equal(selected.length,50);assert.equal(s.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);}finally{Math.random=original;}
 });
 
 
@@ -2927,3 +2927,53 @@ test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar est
  assert.ok(html.includes("Rápida · 3,5 s"));
  assert.ok(ui.includes('simulationSpeed==="slow"?7000:simulationSpeed==="fast"?3500:5500'));
 });
+
+test("festival: permite simular automáticamente todas las rondas y archiva un único campeón",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
+ const result=e.simulateDerby(s);
+ assert.ok(result.champion);
+ assert.equal(s.midseasonBreak.phase,"all-star");
+ assert.equal(s.midseasonBreak.derby.history.length,7);
+ assert.equal(s.derbyHistory.length,1);
+ assert.equal(s.teams.flatMap(t=>t.players).filter(p=>(p.derbyTitles||0)>0).length,1);
+});
+
+test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y reanudar sin tocar estadísticas oficiales",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
+ finishDerby(e,s);
+ const recordsBefore=JSON.stringify(s.teams.map(t=>({id:t.id,wins:t.wins,losses:t.losses,stats:t.playerStats})));
+ const session=e.startAllStarGame(s);
+ assert.equal(session.exhibition,true);
+ assert.equal(session.track,false);
+ const step=e.advanceAllStarGame(s,{pitchByPitch:true});
+ assert.ok(step.session.lastPitchEvent);
+ assert.equal(s.round,40);
+ assert.equal(JSON.stringify(s.teams.map(t=>({id:t.id,wins:t.wins,losses:t.losses,stats:t.playerStats}))),recordsBefore);
+ e.save(s);
+ const resumed=e.load();
+ assert.ok(resumed.midseasonBreak.allStar.session);
+ const result=e.simulateAllStarGame(resumed);
+ assert.ok(["A","B"].includes(result.winner));
+ assert.ok(result.innings>=9);
+ assert.equal(resumed.midseasonBreak.completed,true);
+ assert.equal(resumed.allStarHistory.length,1);
+ assert.equal(resumed.round,40);
+ assert.equal(JSON.stringify(resumed.teams.map(t=>({id:t.id,wins:t.wins,losses:t.losses,stats:t.playerStats}))),recordsBefore);
+ assert.equal(resumed.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0).length,50);
+ assert.equal(resumed.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);
+});
+
+test("Juego de Estrellas: la simulación automática y la interactiva comparten resultado y no duplican premios",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
+ finishDerby(e,s);
+ e.startAllStarGame(s);
+ const result=e.simulateAllStarGame(s);
+ assert.ok(result.mvp.playerId);
+ assert.equal(s.midseasonBreak.allStar.awardsApplied,true);
+ assert.equal(s.allStarHistory.length,1);
+ assert.throws(()=>e.simulateAllStarGame(s),/ya se disputó/i);
+ assert.equal(s.allStarHistory.length,1);
+});
+
