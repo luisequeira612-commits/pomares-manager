@@ -15,9 +15,10 @@ function schedule(teams){
     matchupRounds.push(games);
     ids.splice(1,0,ids.pop());
   }
-  const dates=[];
+  const dates=[],seasonStart=new Date(Date.UTC(PM_DATA.season,1,2));
   matchupRounds.forEach((series,seriesIndex)=>{
     for(let gameNo=0;gameNo<4;gameNo++){
+      const weekOffset=seriesIndex+(seriesIndex>=10?1:0),gameDate=new Date(seasonStart.getTime()+(weekOffset*7+gameNo)*86400000),dateLabel=gameDate.toISOString().slice(0,10);
       const date=series.map((pair,i)=>{
         const flip=gameNo%2===1;
         const firstHome=(seriesIndex+i)%2===0;
@@ -29,7 +30,7 @@ function schedule(teams){
         else if(hasBoer)home=gameNo%2===0?boer:(pair.a===boer?pair.b:pair.a);
         else if(hasDantos)home=gameNo%2===1?dantos:(pair.a===dantos?pair.b:pair.a);
         away=home===pair.a?pair.b:pair.a;
-        return {home,away,series:seriesIndex+1,game:gameNo+1};
+        return {home,away,series:seriesIndex+1,game:gameNo+1,date:dateLabel,startTime:"18:00"};
       });
       dates.push(date);
     }
@@ -1137,7 +1138,7 @@ function createGameSession(state,g){
  const home=state.teams.find(t=>t.id===g.home),away=state.teams.find(t=>t.id===g.away);
  if(!home||!away||home.id===away.id)throw new Error("Enfrentamiento inválido");
  ensureFielding(home);ensureFielding(away);
- return {homeId:home.id,awayId:away.id,homeRuns:0,awayRuns:0,inning:1,half:"T",linescore:[],appeared:[],pitchingState:{
+ return {homeId:home.id,awayId:away.id,date:g.date||null,startTime:g.startTime||"18:00",homeRuns:0,awayRuns:0,inning:1,half:"T",linescore:[],appeared:[],pitchingState:{
   [home.id]:{pitcherId:activePitcher(home)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}},
   [away.id]:{pitcherId:activePitcher(away)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}}
  },decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},gameBatting:{},gameFielding:{[home.id]:{E:0},[away.id]:{E:0}},attendance:Math.min(Number(home.stadium?.capacity)||5000,Math.round((900+home.wins*35+Math.max(0,home.strength-away.strength)*18)*(0.85+stableRoll(state.season+":"+state.round+":"+home.id)*.3)*clamp(1.15-(home.id===state.userTeamId?economyReady(state).ticketPrice:120-100)/500,.65,1.2))),track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
@@ -1408,9 +1409,9 @@ function homeRunLeaders(state,count=8){
  return rows.sort((a,b)=>b.HR-a.HR||b.AB-a.AB||a.playerName.localeCompare(b.playerName,"es")).slice(0,count);
 }
 function startMidseasonBreak(state){
- if(state.round!==36||state.midseasonBreak)return state.midseasonBreak||null;
+ if(state.round!==40||state.midseasonBreak)return state.midseasonBreak||null;
  const leaders=homeRunLeaders(state,8);
- state.midseasonBreak={season:state.season,afterGames:36,day:1,phase:"derby",derby:{roundIndex:0,matchupIndex:0,champion:null,history:[],rounds:[{label:"Cuartos de final",matchups:Array.from({length:4},(_,i)=>({id:"qf-"+(i+1),players:[leaders[i].playerId,leaders[7-i].playerId],turns:[{outs:0,HR:0,done:false},{outs:0,HR:0,done:false}],active:0,winner:null,suddenDeath:0}))}]}};
+ state.midseasonBreak={season:state.season,afterGames:40,day:1,phase:"derby",derby:{roundIndex:0,matchupIndex:0,champion:null,history:[],rounds:[{label:"Cuartos de final",matchups:Array.from({length:4},(_,i)=>({id:"qf-"+(i+1),players:[leaders[i].playerId,leaders[7-i].playerId],turns:[{outs:0,HR:0,done:false},{outs:0,HR:0,done:false}],active:0,winner:null,suddenDeath:0}))}]}};
  addNews(state,"Pausa de mitad de temporada: los ocho líderes de jonrones disputarán el Festival de Cuadrangulares.",{round:state.round});
  return state.midseasonBreak;
 }
@@ -1523,7 +1524,7 @@ function simulateRound(s){
   prepareRound(s);
   const games=s.schedule[s.round],results=games.map(g=>play(s,g));
   s.played[s.round]=results;s.roundSessions=games.map((g,i)=>({homeId:g.home,awayId:g.away,homeRuns:results[i].homeRuns,awayRuns:results[i].awayRuns,inning:results[i].innings,game:g,result:results[i]}));
-  s.round++;s.roundPrepared=false;evaluateManagerChanges(s,"midseason");if(s.round===36)startMidseasonBreak(s);
+  s.round++;s.roundPrepared=false;evaluateManagerChanges(s,"midseason");if(s.round===40)startMidseasonBreak(s);
   addNews(s,"Serie "+results[0].series+", juego "+results[0].game+" completado.",{category:"results",round:s.round,stage:"temporada regular"});return results;
 }
 
