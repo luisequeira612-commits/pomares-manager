@@ -932,3 +932,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El nivel de especialidad se expresa como En desarrollo, Competente, Avanzado o Élite según su habilidad principal. No añade nuevas bonificaciones ni altera la simulación: describe de forma legible las habilidades ya existentes.
 - Los perfiles se normalizan también en partidas guardadas antiguas y se conservan en el archivo cuando el manager sale del club.
 - La ficha del club muestra especialidad y nivel junto a récord y habilidades. Pruebas de perfiles, equilibrio, migración y archivo añadidas. GitHub Actions #983: 195/195 pruebas aprobadas.
+
+
+## Trayectoria ampliada de managers
+- La carrera registra las temporadas en las que el manager dirigió al menos un partido oficial; varios juegos en la misma temporada cuentan una sola vez.
+- Se conserva el año de cada campeonato nacional ganado. El título se acredita una sola vez por temporada.
+- El historial deriva hitos verificables: primera victoria, 100/250/500 victorias, primer campeonato, tres campeonatos y diez temporadas dirigidas.
+- La ficha del Salón de la Fama muestra temporadas dirigidas e hitos, además de victorias, partidos, porcentaje y títulos.
+- Los datos nuevos se normalizan en partidas antiguas sin inventar temporadas ni títulos pasados.
