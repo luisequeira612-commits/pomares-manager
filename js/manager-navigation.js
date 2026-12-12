@@ -86,6 +86,7 @@
 
   $(".hero",originalMain)?.remove();
   move($(".toolbar",originalMain), dashboard);
+  move($("#postseason-panel",mainCol), dashboard);
   move($("#midseason-event",mainCol), dashboard);
   move(sectionFor("game-title"), dashboard);
   move(sectionFor("club-name"), dashboard);
