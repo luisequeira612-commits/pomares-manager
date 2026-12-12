@@ -669,3 +669,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 - La edad del manager avanza al cambiar de temporada. Al alcanzar su edad individual de retiro (65–70), pasa al archivo como retirado y la franquicia nombra un reemplazo con identidad e historial nuevos. El objetivo del nuevo ciclo se recalcula para la temporada siguiente. La noticia del retiro se conserva en la prensa de inicio de temporada.
 - La primera ejecución de las pruebas detectó comparaciones de arrays entre contextos VM, no un fallo del motor; se corrigieron las aserciones para comprobar el resultado. La validación de esta ampliación está en curso.
+
+
+## Managers — fase 4: archivo histórico y Salón de la Fama
+- `managerCareerHistory(state)` reúne managers activos y archivados, evita IDs duplicados y normaliza sus totales de carrera.
+- `managerCareerLeaders(state)` ofrece los diez managers con más victorias, con porcentaje y partidos como criterios secundarios.
+- `managerHallOfFame(state)` reconoce a quienes ganen al menos tres campeonatos, o acumulen al menos 600 partidos, 350 victorias y porcentaje de .550 o superior. Son criterios exigentes para que el ingreso sea excepcional.
+- Los managers despedidos y retirados conservan ID, nombre, franquicia, temporadas, motivo de salida y estadísticas vitalicias. El panel histórico muestra miembros del Salón de la Fama y tabla de máximos ganadores.
+- Pruebas cubren ambos caminos de ingreso, exclusión por méritos insuficientes, managers activos/archivados y ausencia de duplicados. CI pendiente.
