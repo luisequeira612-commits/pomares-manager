@@ -846,3 +846,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Décima etapa de lesiones: prueba de integración sobre las diez sesiones simultáneas. Se lesiona el lanzador de un partido distinto al del usuario, se guarda y carga la jornada completa y se comprueba que el relevo ocurra solo en la sesión afectada, sin perder las otras nueve ni duplicar enfrentamientos. CI pendiente.
 
 - Ajuste de frecuencia de lesiones por petición del usuario: se redujeron las probabilidades de colisión de 0.8% a 0.2%, carrera de 0.15% a 0.05%, error defensivo de 0.1% a 0.05%; sobrecarga del pitcher pasa de 0.2% a 0.05% y solo se evalúa desde fatiga 95/100 (antes 85). Se conserva la distribución de gravedad y recuperación. El objetivo es que las lesiones sean eventos poco frecuentes y no una carga constante para las plantillas. CI pendiente.
+
+- Prueba de calibración de frecuencia: se comprueba que una colisión con tirada 0.2% no produce lesión, una tirada inferior al umbral sí puede producirla y la sobrecarga del pitcher solo se evalúa desde 95/100 de fatiga. Las lesiones permanecen raras y no alteran atributos ni estadísticas. CI pendiente.
