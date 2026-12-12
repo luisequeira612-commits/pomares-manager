@@ -283,7 +283,15 @@ function aiClubPositionNeed(club,reservePlayer){
  const starters=(club.players||[]).filter(p=>ids.includes(p.id)&&p.role===reservePlayer.role&&p.position===reservePlayer.position);
  if(!starters.length)return 30;
  const average=starters.reduce((sum,p)=>sum+(Number(p.overall)||0),0)/starters.length;
- return Math.max(0,Math.round(average-(Number(reservePlayer.overall)||0)));
+ const immediateGap=Math.max(0,Math.round(average-(Number(reservePlayer.overall)||0)));
+ const successionRisk=starters.reduce((risk,p)=>{
+  const age=Number(p.age)||0,overall=Number(p.overall)||0,potential=Math.max(overall,Number(p.potential)||overall);
+  if(age<31)return risk;
+  const agePressure=Math.max(0,age-30)*2;
+  const limitedUpside=Math.max(0,12-(potential-overall))*.5;
+  return Math.max(risk,Math.min(18,Math.round(agePressure+limitedUpside)));
+ },0);
+ return immediateGap+successionRisk;
 }
 function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set();
