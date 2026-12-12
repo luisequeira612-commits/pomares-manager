@@ -307,7 +307,7 @@ test("lesiones: un defensor lesionado es sustituido por el mejor suplente compat
  assert.equal(defense.fielding[selected.position],injury.replacementPlayerId);
  assert.equal(defense.lineup[slot],injury.replacementPlayerId);
  assert.ok(!defense.bench.includes(injury.replacementPlayerId));
- assert.match(s.news[0].message,/Fue sustituido por/);assert.equal(s.news[0].category,"injuries");
+ assert.match(s.news[0].message,/Fue sustituido por/);assert.equal(s.news[0].category,"injuries");assert.equal(s.news[0].round,1);
  assert.ok(defense.removedPlayers.includes(selected.id));
  assert.equal(selected.player.overall,before.overall);
  assert.equal(JSON.stringify(defense.playerStats[selected.id]),before.stats);
