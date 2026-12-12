@@ -109,9 +109,9 @@ test("managers: los nuevos perfiles quedan asociados al manager y sobreviven al 
 });
 test("managers: el Salón de la Fama exige méritos de campeonato o una carrera histórica",()=>{
  const e=engine(),s=e.newState(),a=s.teams[0].currentManager,b=s.teams[1].currentManager,c=s.teams[2].currentManager;
- a.career={games:200,wins:100,losses:100,championships:3};
- b.career={games:700,wins:400,losses:300,championships:0};
- c.career={games:599,wins:350,losses:249,championships:2};
+ a.status="retired";a.career={games:200,wins:100,losses:100,championships:3};
+ b.status="retired";b.career={games:700,wins:400,losses:300,championships:0};
+ c.status="retired";c.career={games:599,wins:350,losses:249,championships:2};
  const inducted=e.managerHallOfFame(s);
  assert.ok(inducted.some(manager=>manager.id===a.id));
  assert.ok(inducted.some(manager=>manager.id===b.id));
@@ -213,7 +213,7 @@ test("managers: guarda y recupera carreras activas y archivadas",()=>{
  const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
  const e=engine(storage),s=e.newState(),club=s.teams[0];
  club.currentManager.career={games:720,wins:410,losses:310,championships:2};
- const archived={...club.currentManager,id:"manager-archive-roundtrip",name:"Manager archivado",status:"dismissed",clubId:club.id,clubName:club.name,career:{games:650,wins:360,losses:290,championships:3}};
+ const archived={...club.currentManager,id:"manager-archive-roundtrip",name:"Manager archivado",status:"retired",clubId:club.id,clubName:club.name,career:{games:650,wins:360,losses:290,championships:3}};
  s.managerArchive.push(archived);
  e.save(s);
  const loaded=e.load(),restored=loaded.teams[0].currentManager,former=loaded.managerArchive.find(manager=>manager.id===archived.id);
