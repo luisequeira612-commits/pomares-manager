@@ -88,7 +88,7 @@ function renderLeaguePalmares(){
 }
 function renderPress(){
  const entries=Array.isArray(state.news)?state.news.slice(0,40):[];state.news=entries;
- const filter=$("news-filter").value,query=$("news-search").value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
+ const filter=$("news-filter").value,teamFilter=$("news-team-filter").value,playerFilter=$("news-player-filter").value,query=$("news-search").value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
  const labels={injuries:"Lesiones",transfers:"Mercado",management:"Managers",league:"Liga",results:"Resultados",club:"Club"};
  const classify=entry=>{if(entry?.category==="league"&&entry?.stage&&/playoffs|wild card|semifinal|gran final/i.test(entry.stage))return ["league","Postemporada"];if(entry?.category&&labels[entry.category])return [entry.category,labels[entry.category]];const s=String(entry?.message??entry).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
   if(/lesion|lesionado|sufrio una lesion|recupero/.test(s))return ["injuries",labels.injuries];
@@ -105,6 +105,10 @@ function renderPress(){
  const userStreak=userClub?PM_ENGINE.teamCurrentStreak(state,userClub.id):null;
  const teamNames=new Map(state.teams.map(team=>[team.id,team.name]));
  const playerNames=new Map([...state.teams.flatMap(team=>team.players||[]),...(state.retiredPlayers||[])].map(player=>[player.id,player.name]));
+ const playerOptions=[...playerNames.entries()].filter(([id])=>entries.some(entry=>(entry?.playerIds||[]).includes(id))).sort((a,b)=>a[1].localeCompare(b[1],"es"));
+ const setOptions=(element,first,options,selected)=>{element.innerHTML='<option value="">'+first+'</option>'+options.map(([id,name])=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join("");element.value=options.some(([id])=>id===selected)?selected:"";};
+ setOptions($("news-team-filter"),"Todos los equipos",state.teams.map(team=>[team.id,team.name]).sort((a,b)=>a[1].localeCompare(b[1],"es")),teamFilter);
+ setOptions($("news-player-filter"),"Todos los jugadores",playerOptions,playerFilter);
  const latest=entries[0],latestMessage=latest?.message??latest??"";
  const headlineCards=[];
  if(best&&(best.wins||best.losses))headlineCards.push('<article class="press-headline"><span>MEJOR RÉCORD</span><b>'+esc(best.name)+'</b><strong>'+record(best)+'</strong><small>Balance actual de temporada</small></article>');
@@ -113,7 +117,7 @@ function renderPress(){
  if(streaks.length){const leader=streaks[0];headlineCards.push('<article class="press-headline"><span>RACHA DESTACADA</span><b>'+esc(leader.team.name)+'</b><strong>'+leader.streak.count+' '+(leader.streak.type==="W"?"victorias":"derrotas")+'</strong><small>Secuencia consecutiva actual</small></article>');}
  if(latest)headlineCards.push('<article class="press-headline press-latest"><span>ÚLTIMO ACONTECIMIENTO</span><b>'+esc(latestMessage)+'</b><small>'+(Number.isInteger(latest.season)?"Temporada "+latest.season:"Archivo sin temporada identificada")+'</small></article>');
  $("press-headlines").innerHTML=headlineCards.join("");
- const visible=entries.map((entry,index)=>{const message=String(entry?.message??entry??"");return {entry,message,index,category:classify(entry)};}).filter(item=>(filter==="all"||item.category[0]===filter)&&(!query||item.message.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").includes(query)));
+ const visible=entries.map((entry,index)=>{const message=String(entry?.message??entry??"");return {entry,message,index,category:classify(entry)};}).filter(item=>(filter==="all"||item.category[0]===filter)&&(!teamFilter||(item.entry?.teamIds||[]).includes(teamFilter))&&(!playerFilter||(item.entry?.playerIds||[]).includes(playerFilter))&&(!query||item.message.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").includes(query)));
  $("news-count").textContent=visible.length+" noticia(s) · Archivo de "+entries.length+" registros recientes";
  $("press-feed").innerHTML=visible.length?visible.map(item=>{const entry=item.entry,details=[];if(Number.isInteger(entry?.season))details.push("Temporada "+entry.season);if(Number.isInteger(entry?.round))details.push("Jornada "+entry.round);if(entry?.stage)details.push(entry.stage);details.push("Registro "+(entries.length-item.index));const relatedTeams=(entry?.teamIds||[]).map(id=>teamNames.get(id)).filter(Boolean),relatedPlayers=(entry?.playerIds||[]).map(id=>playerNames.get(id)).filter(Boolean);const context=[relatedTeams.length?"Equipos: "+relatedTeams.join(", "):"",relatedPlayers.length?"Jugadores: "+relatedPlayers.join(", "):""].filter(Boolean);return '<li class="press-item"><span class="press-category">'+esc(item.category[1])+'</span><p>'+esc(item.message)+'</p>'+(context.length?'<small class="press-context">'+esc(context.join(" · "))+'</small>':"")+'<small>'+esc(details.join(" · "))+'</small></li>';}).join(""):'<li class="press-empty">No hay noticias que coincidan con esta búsqueda.</li>';
 }
