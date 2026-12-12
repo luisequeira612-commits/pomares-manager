@@ -578,3 +578,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La disposición a vender también considera la profundidad de plantilla: una franquicia con una sola reserva comparable exige un 15% adicional. La prima se suma a la de importancia deportiva cuando corresponda; las plantillas con profundidad suficiente mantienen el umbral base. Prueba automatizada añadida; CI pendiente.
 
 - La capacidad de inversión de la IA ahora depende también del rendimiento deportivo: el primer clasificado puede fichar con una reserva mínima de 1.25× el precio, mientras el último debe conservar 1.8×. La regla limita el gasto de clubes en reconstrucción y permite mayor agresividad a contendientes; prueba automatizada añadida, CI pendiente.
+
+- El mercado de IA prioriza refuerzos para posiciones débiles: compara cada reserva candidata con los titulares de su misma posición y rol, favoreciendo brechas mayores y posiciones sin titular. Solo después desempata por mejora de OVR, potencial y precio. Incluye prueba unitaria; validación CI pendiente.
