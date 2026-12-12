@@ -62,5 +62,11 @@
   }
   return next;
  }
- function recordChanged(previous,current,kind="player") {\n  if(!current)return false;\n  if(!previous)return true;\n  const holderChanged=kind==="team"?current.teamId!==previous.teamId:current.playerId!==previous.playerId;\n  return holderChanged||current.season!==previous.season||current.value!==previous.value;\n }\n window.PM_STATS={battingAverage,earnedRunAverage,innings,teamTotals,leaderboard,teamLeaderboard,updateRecords,recordChanged,battingMetrics,pitchingMetrics};
+ function recordChanged(previous,current,kind="player") {
+  if(!current)return false;
+  if(!previous)return true;
+  const holderChanged=kind==="team"?current.teamId!==previous.teamId:current.playerId!==previous.playerId;
+  return holderChanged||current.season!==previous.season||current.value!==previous.value;
+ }
+ window.PM_STATS={battingAverage,earnedRunAverage,innings,teamTotals,leaderboard,teamLeaderboard,updateRecords,recordChanged,battingMetrics,pitchingMetrics};
 })();
