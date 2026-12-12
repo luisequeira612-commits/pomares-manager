@@ -1,3 +1,9 @@
+## Inicio de temporada 2027 y nueva partida — 2026-12-12
+- La temporada inicial de toda partida nueva es 2027 (`PM_DATA.season=2027` y `PM_ENGINE.newState()` hereda ese valor).
+- La carga automática conserva el guardado existente y su año; no se debe reescribir una partida guardada de 2028 a 2027 porque alteraría su continuidad e historial.
+- Se añade el control «Nueva partida». Solo tras confirmación reinicia el estado local con `PM_ENGINE.newState()`, guarda la partida nueva y comienza en 2027 con estadísticas, récords, premios, noticias y palmarés vacíos. «Nueva temporada» sigue avanzando un año y conserva el historial.
+- Se advierte claramente que reiniciar elimina el guardado actual de ese navegador. Pruebas cubren el año inicial, el historial vacío y el control de reinicio.
+
 ## Identidad de plantillas caribeñas — 2026-12-12
 - Los equipos Costa Caribe Norte, Costa Caribe Sur, Las Minas y Zelaya Central comparten un generador regional exclusivamente masculino; el juego representa béisbol masculino y no genera nombres femeninos.
 - Los nombres de pila son masculinos y de uso anglófono/creole/local. Los apellidos combinan familias caribeñas documentadas, apellidos miskitos/locales, alemanes, irlandeses, un banco pequeño neerlandés/flamenco y apellidos chinos documentados en genealogía nicaragüense.
