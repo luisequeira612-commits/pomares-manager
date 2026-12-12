@@ -15,6 +15,39 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("managers: despide en pretemporada solo al incumplir claramente el objetivo",()=>{
+ const e=engine(),s=e.newState(),group=s.teams.filter(t=>t.group==="A"),target=group[0],safe=group[9];
+ target.currentManager.objective={targetRank:1,competition:"group",season:s.season};
+ safe.currentManager.objective={targetRank:10,competition:"group",season:s.season};
+ group.forEach((club,index)=>{club.wins=index===0?10:60-index;club.losses=76-club.wins;});
+ const oldId=target.currentManager.id;
+ const changes=e.evaluateManagerChanges(s,"preseason");
+ assert.ok(changes.some(change=>change.clubId===target.id));
+ assert.ok(!changes.some(change=>change.clubId===safe.id));
+ assert.notEqual(target.currentManager.id,oldId);
+ assert.equal(s.managerArchive.length,1);
+ assert.equal(s.managerArchive[0].id,oldId);
+ assert.equal(s.managerArchive[0].status,"dismissed");
+ assert.equal(target.managerChangeSeason,s.season);
+ assert.deepEqual(e.evaluateManagerChanges(s,"preseason"),[]);
+});
+test("managers: despido durante la temporada requiere un récord verdaderamente desastroso",()=>{
+ const e=engine(),s=e.newState(),group=s.teams.filter(t=>t.group==="B"),target=group[0];
+ s.round=48;
+ group.forEach((club,index)=>{club.wins=index===0?10:35-index;club.losses=48-club.wins;});
+ const before=target.currentManager.id;
+ const changes=e.evaluateManagerChanges(s,"midseason");
+ assert.ok(changes.some(change=>change.clubId===target.id));
+ assert.notEqual(target.currentManager.id,before);
+ assert.equal(s.managerArchive[0].departureReason,"rendimiento desastroso durante la temporada");
+ assert.deepEqual(e.evaluateManagerChanges(s,"midseason"),[]);
+});
+test("managers: un récord razonable no provoca despidos a mitad de temporada",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ s.round=55;club.wins=25;club.losses=30;
+ assert.deepEqual(e.evaluateManagerChanges(s,"midseason"),[]);
+ assert.equal(s.managerArchive.length,0);
+});
 test("managers: cada franquicia inicia con una identidad persistente y estadísticas en cero",()=>{
  const e=engine(),s=e.newState();
  assert.equal(s.teams.length,20);
