@@ -2666,6 +2666,26 @@ test("rachas: calcula la secuencia consecutiva desde resultados de jornadas comp
  assert.deepEqual(JSON.parse(JSON.stringify(streak.lastResults)),["W","W","L"]);
  assert.equal(streak.played,3);
 });
+test("rachas: no une resultados separados por una jornada ausente o inválida",()=>{
+ const e=engine(),s=e.newState(),team=s.teams[0];
+ const makeRound=(won)=>s.schedule[0].map(game=>{
+  const home=game.home===team.id,away=game.away===team.id;
+  if(!home&&!away)return {homeRuns:2,awayRuns:1};
+  const homeWon=home?won:!won;
+  return {homeRuns:homeWon?4:1,awayRuns:homeWon?1:4};
+ });
+ s.played[0]=makeRound(true);
+ s.played[2]=makeRound(false);
+ let streak=e.teamCurrentStreak(s,team.id);
+ assert.equal(streak.count,1);
+ assert.equal(streak.type,"W");
+ s.played[1]=s.schedule[1].slice(0,9).map(()=>({homeRuns:5,awayRuns:1}));
+ streak=e.teamCurrentStreak(s,team.id);
+ assert.equal(streak.count,1);
+ assert.equal(streak.type,"W");
+ assert.equal(streak.played,1);
+});
+
 test("rachas: no cuenta una jornada parcial ni inventa rachas sin resultados",()=>{
  const e=engine(),s=e.newState(),team=s.teams[0];
  s.played[0]=s.schedule[0].slice(0,9).map(()=>({homeRuns:5,awayRuns:1}));
