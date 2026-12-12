@@ -242,7 +242,7 @@ function renderGamecast(){
  $("gc-batter-stats").innerHTML='<b>HOY</b> '+(bGame.H||0)+'-'+(bGame.AB||0)+' · HR '+(bGame.HR||0)+'<br><b>TEMP.</b> AVG '+bAvg+' · OBP '+bObp+' · HR '+(bStats.HR||0)+' · RBI '+(bStats.RBI||0);
  $("gc-batting-team").textContent=batting.name.toUpperCase()+" AL BATE";
  $("gc-field-status").textContent=s.result?"FINAL":(s.lastPitchEvent?.type==="IN_PLAY"?"BOLA EN JUEGO":"EN JUEGO");
- const bases=Array.isArray(half.bases)?half.bases:[],occupantAt=base=>bases.length>=4?bases[base]:bases[base-1];
+ const bases=Array.isArray(half.bases)?half.bases:[],occupantAt=base=>bases[base-1]??null;
  [1,2,3].forEach(base=>setGamecastRunner(base,gamecastRunnerFullName(occupantAt(base),batting)));
  const pitch=pending?(s.lastPitchEvent||pending):{},balls=Number(pitch.balls)||0,strikes=Number(pitch.strikes)||0,outs=Number(half.outs)||0;
  gamecastLights("gc-balls",balls,4);gamecastLights("gc-strikes",strikes,3);gamecastLights("gc-outs",outs,3);
