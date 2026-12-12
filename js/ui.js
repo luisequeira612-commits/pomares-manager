@@ -420,7 +420,6 @@ $("postseason-panel")?.addEventListener("click",e=>{
 $("autoplay-toggle")?.addEventListener("click",()=>{if(autoplayRunning){stopAutoplay();$("autoplay-status").textContent="Partido detenido para cambios.";}else{startAutoplay();}});
 $("simulate-to-final")?.addEventListener("click",()=>{try{simulateUserGameToEnd();}catch(err){$("game-result").textContent=err.message;render();}});
 $("next-at-bat")?.addEventListener("click",()=>{try{advanceToNextUserAtBat();}catch(err){$("game-result").textContent=err.message;}});
-$("simulation-speed")?.addEventListener("change",e=>{simulationSpeed=e.target.value;if(autoplayRunning){stopAutoplay();startAutoplay();}});
 $("export-save")?.addEventListener("click",()=>{
  const payload=JSON.stringify(state,null,2),blob=new Blob([payload],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="pomares-manager-temporada-"+state.season+".json";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
