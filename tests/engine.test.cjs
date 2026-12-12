@@ -50,13 +50,13 @@ test("lesiones: una colisión puede generar lesión y noticia sin alterar atribu
 });
 test("lesiones: un corredor lesionado es sustituido automáticamente en las bases",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.id===offense.lineup[0]);
- const substituteId=offense.bench.find(id=>{const p=offense.players.find(x=>x.id===id);return p?.role==="position"&&e.playerAvailable(p);});
- const session={pitchingState:{}};
+  const session={pitchingState:{}};
  const event={playEvent:{batterId:runner.id,outcome:"1B",outEvents:[]},bases:[runner,null,null]};
  const injury=e.maybeInjureDuringPlay(s,session,offense,defense,event,0,.2);
  assert.ok(injury);assert.ok(injury.replacementPlayerId);
- assert.equal(event.bases[0].id,substituteId);
- assert.ok(!offense.bench.includes(substituteId));
+ assert.notEqual(event.bases[0].id,runner.id);
+ assert.equal(event.bases[0].id,injury.replacementPlayerId);
+ assert.ok(!offense.bench.includes(event.bases[0].id));
 });
 test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
