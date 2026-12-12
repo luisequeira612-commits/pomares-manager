@@ -1082,3 +1082,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las opciones de jugadores se limitan a personas que aparecen referenciadas en los eventos recientes y que se pueden resolver en plantillas actuales o archivo de retirados. Los filtros usan teamIds/playerIds; no dependen de coincidencias aproximadas en el texto.
 - CI detectó que una prueba anterior de rachas generaba empates artificiales en partidos no relacionados. Se corrigió el fixture para producir marcadores válidos en los diez juegos de la jornada; la validación estricta del motor se mantiene.
 - La última ejecución de CI para el commit previo falló en una sola prueba por ese fixture; esta corrección y los filtros se enviaron en commits posteriores. Nueva ejecución pendiente. No se ha probado visualmente en Android.
+
+
+## Archivo histórico de prensa por temporadas — 2026-12-12
+- Se separan las 40 noticias recientes de un archivo histórico persistente (hasta 500 acontecimientos relevantes).
+- Al salir del bloque reciente, se conservan en el archivo únicamente eventos de alto valor histórico: campeonatos y finales, playoffs, premios, récords, retiros, cambios de manager y eventos destacados de liga. Las noticias ordinarias no llenan el archivo.
+- La sala de prensa combina noticias recientes e históricas, permite filtrar por temporada y mantiene los filtros por categoría, equipo, jugador y texto.
+- La normalización migra registros antiguos sin inventar temporada ni participantes; mantiene secuencia e identificadores para evitar duplicados.
+- Se añadieron pruebas de retención, descarte de noticias ordinarias y persistencia de metadatos al normalizar. CI pendiente; no se ha realizado prueba visual en Android.
