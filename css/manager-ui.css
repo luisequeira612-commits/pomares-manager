@@ -416,3 +416,35 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
  .leader-table-heading{align-items:flex-start;flex-direction:column;gap:3px}
  .league-playoff-grid{grid-template-columns:1fr}
 }
+
+
+/* Liga: tablas compactas en dos grupos sin desbordamiento horizontal */
+.league-hub{width:100%;max-width:1180px;min-width:0;box-sizing:border-box;overflow-x:clip}
+.league-hub *{min-width:0;box-sizing:border-box}
+.league-tab-panel,.league-inner-card,.league-details{width:100%;max-width:100%;min-width:0}
+.league-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;min-width:0}
+.standings-group{min-width:0;padding:10px;background:#14231b;border:1px solid #304738;border-radius:8px}
+.standings-group h4{margin:0 0 8px;color:#c8ee8c;font-size:13px}
+.standings-group .league-table-scroll{width:100%;overflow:hidden}
+.standings-table{width:100%;min-width:0;table-layout:fixed;white-space:nowrap;font-size:12px}
+.standings-table th,.standings-table td{padding:9px 6px;line-height:1.2}
+.standings-table th:first-child,.standings-table td:first-child{width:42px;text-align:center}
+.standings-table th:nth-child(2),.standings-table td:nth-child(2){text-align:left;overflow:hidden;text-overflow:ellipsis}
+.standings-table th:nth-child(n+3),.standings-table td:nth-child(n+3){width:60px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ .league-groups{gap:7px}
+ .standings-group{padding:6px}
+ .standings-table{font-size:10px}
+ .standings-table th,.standings-table td{padding:8px 3px}
+ .standings-table th:first-child,.standings-table td:first-child{width:24px}
+ .standings-table th:nth-child(n+3),.standings-table td:nth-child(n+3){width:30px}
+ .standings-table .league-you-tag{font-size:7px;padding:1px 3px}
+}
+@media(max-width:360px){
+ .league-groups{gap:5px}
+ .standings-group{padding:4px}
+ .standings-group h4{font-size:11px}
+ .standings-table{font-size:9px}
+ .standings-table th:nth-child(n+3),.standings-table td:nth-child(n+3){width:27px}
+ .standings-table .league-you-tag{display:none}
+}
