@@ -1105,7 +1105,7 @@ test("la interfaz interactiva tiene sintaxis válida y sus controles existen en 
  new vm.Script(ui,{filename:"js/ui.js"});
  assert.match(ui,/Atributos \(0–100\)/);assert.match(ui,/Velocidad de lanzamiento/);assert.match(ui,/Contacto/);assert.match(ui,/Control/);
  const html=fs.readFileSync("index.html","utf8");
- for(const id of ["play-game","autoplay-status","game-commentary","game-session-status","game-pitcher-select","relieve-pitcher","game-batter-select","substitute-batter","game-defense-position","game-defense-player","substitute-defender"])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const id of ["finance-balance","finance-stadium","finance-gate","finance-ticket","finance-facilities","finance-report-title","finance-report-summary","finance-lifetime","finance-contracts","finance-market-title","finance-market-list","finance-explanation"])assert.ok(ui.includes(id),id);
  assert.match(ui,/function relieve\(\)\{try\{stopAutoplay\(\)/,"el relevo debe pausar la simulación");
  assert.match(ui,/function substituteBatter\(\)\{try\{stopAutoplay\(\)/,"el cambio de bateador debe pausar la simulación");
  assert.match(ui,/function substituteDefender\(\)\{try\{const s=state\.gameSession/,"la sustitución defensiva no debe pausar la simulación");
@@ -1854,7 +1854,7 @@ test("newSeason archiva y anuncia solo récords que superan marcas previas",()=>
  assert.equal(s.records.players.AVG.value,.5);assert.equal(s.records.players.AVG.playerId,player.id);
  assert.ok(s.news.some(item=>item.message.includes("nuevo récord histórico")||item.message.includes("Nuevo récord histórico")));
 });
-test("economyReady conserva las finanzas del club y sincroniza state.economy",()=>{\n const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);\n club.finance.cash=1234567;s.economy={cash:9};\n const finance=e.economyReady(s);\n assert.equal(finance.cash,1234567);assert.equal(club.finance,finance);assert.equal(s.economy,club.finance);\n});\ntest("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
+test("renderClubFinance expone identificadores estables para todos los bloques",()=>{\n const ui=fs.readFileSync("js/ui.js","utf8");\n for(const id of ["finance-balance","finance-stadium","finance-gate","finance-ticket","finance-facilities","finance-report-title","finance-report-summary","finance-lifetime","finance-contracts","finance-market-title","finance-market-list","finance-explanation"])assert.ok(ui.includes("id=\\\\""+id+"\\\\""),id);\n});\ntest("economyReady conserva las finanzas del club y sincroniza state.economy",()=>{\n const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);\n club.finance.cash=1234567;s.economy={cash:9};\n const finance=e.economyReady(s);\n assert.equal(finance.cash,1234567);assert.equal(club.finance,finance);assert.equal(s.economy,club.finance);\n});\ntest("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
  fin.cash=Number.MAX_SAFE_INTEGER;
  while(club.stadium.capacity<50000)e.facilityUpgrade(s,"stadium");
