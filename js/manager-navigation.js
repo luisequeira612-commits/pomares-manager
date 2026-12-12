@@ -302,6 +302,6 @@
     }
     if (event.target.closest("[data-more-menu]")) openSidebar();
   });
-  window.POMARES_NAV = { showView };
+  window.POMARES_NAV = { showView };\n  window.dispatchEvent(new Event("pomares:viewchange"));
   showView("inicio");
 })();
