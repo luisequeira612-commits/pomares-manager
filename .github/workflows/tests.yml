@@ -14,5 +14,7 @@ jobs:
           node-version: 22
       - name: Run automated tests
         run: node --test tests/engine.test.cjs
+      - name: Print real league ratings distribution and team averages
+        run: node scripts/ratings-report.cjs
       - name: Run 10-season facilities comparison
         run: node scripts/facilities-simulation.cjs
