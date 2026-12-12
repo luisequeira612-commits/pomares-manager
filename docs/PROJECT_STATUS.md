@@ -802,3 +802,13 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - GitHub Actions #1078 (`Engine tests`) terminó con `success`; el job `test` y el paso `node --test` finalizaron correctamente tras corregir la prueba del Salón de la Fama de managers.
 - El resultado valida la suite automatizada en GitHub Actions; no equivale a una prueba visual o funcional en Android.
 - PR #1 permanece abierto, en borrador y sin fusionar. La siguiente tarea de arquitectura de prensa sigue siendo convertir `state.news` de textos libres a eventos estructurados con migración compatible de partidas guardadas.
+
+
+## Prensa: eventos estructurados y migración compatible
+- `state.news` pasa de una lista de textos a eventos con `id`, `type`, `category`, `season`, `round`, `stage`, `teamIds`, `playerIds`, `message`, `createdOrder` y marca `legacy`.
+- El motor centraliza las nuevas noticias en `addNews`; se registran resultados, lesiones, movimientos de mercado, contratos, cambios/retiradas de managers, mejoras de instalaciones, premios, eventos de mitad de temporada y postemporada.
+- La migración de partidas existentes conserva el texto y el orden reciente. Los registros antiguos cuyo año/jornada no puede demostrarse quedan con `season: null` y `round: null`; no se asignan fechas ni temporadas supuestas.
+- El archivo conserva los 40 eventos más recientes, con orden de creación y referencias de equipos/jugadores cuando se pueden identificar. No se usa timestamp ficticio.
+- La sala de prensa filtra y busca por `message` y `category`, y muestra temporada/jornada/etapa solo cuando están disponibles.
+- Se añadieron pruebas para migración, metadatos, referencias, límite de 40 y conservación entre temporadas. Se adaptaron las pruebas de lesiones a la nueva forma de evento.
+- Validación pendiente: GitHub Actions #1086 está ejecutando `node --test`; no declarar la suite verde hasta que termine.
