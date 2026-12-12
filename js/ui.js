@@ -419,7 +419,10 @@ function startAutoplay(){if(autoplayRunning||!state.roundSessions?.some(item=>!i
 function simulateUserGameToEnd(){
  stopAutoplay();if(!state.gameSession||state.gameSession.result)return;
  let guard=0;
- while(state.gameSession&&!state.gameSession.result&&guard++<5000)PM_ENGINE.advanceGameSession(state,{pitchByPitch:false});
+ while(state.gameSession&&!state.gameSession.result&&guard++<5000){
+  const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:false});
+  if(step.halfCompleted)PM_ENGINE.save(state);
+ }
  if(!state.gameSession?.result)throw new Error("La simulación superó el límite de seguridad");
  completeRemainingRound();
  $("game-result").textContent="Tu partido terminó y la jornada está completa.";render();setGamecastMode(true);
@@ -431,7 +434,8 @@ function advanceToNextUserAtBat(){
  while(session&&!session.result&&guard++<5000){
   batting=session.half==="T"?session.awayId:session.homeId;
   if(batting===user&&(team(user)?.battingCursor||0)!==initialCursor){advanced=true;break;}
-  PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
+  const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
+  if(step.halfCompleted)PM_ENGINE.save(state);
  }
  if(session.result){completeRemainingRound();PM_ENGINE.save(state);render();setGamecastMode(true);return;}
  if(!advanced)throw new Error("No se pudo avanzar hasta el próximo turno al bate");
