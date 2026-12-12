@@ -570,3 +570,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 - Se añadieron criterios de protección para figuras y prospectos de potencial excepcional; la IA no los ofrece automáticamente en traspasos.
 - Los precios de salida consideran OVR, potencial, edad y años restantes de contrato. Se añadieron pruebas de protección y valoración; CI pendiente.
+
+- Corrección adicional: el mercado que ve el usuario también oculta jugadores protegidos de clubes rivales y muestra el mismo precio de salida calculado para los traspasos de IA. Se añadió una prueba específica; CI pendiente.
