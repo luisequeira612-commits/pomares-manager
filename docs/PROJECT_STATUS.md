@@ -704,3 +704,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La acreditación de un campeonato queda protegida contra duplicados por temporada.
 - La interfaz histórica muestra el número de temporadas y los logros acumulados.
 - Compatibilidad: las partidas antiguas inicializan los nuevos campos sin inventar temporadas ni títulos pasados.
+
+## Historia ficticia anterior a la creación de Pomares Manager
+- Cada partida inicia la nueva liga sin campeonatos, subcampeonatos, récords oficiales ni miembros del Salón de la Fama.
+- Los 500 jugadores actuales pueden tener antecedentes ficticios de circuitos y torneos anteriores: temporadas, partidos y estadísticas previas, más marcas personales de temporada según su rol. Los jóvenes pueden comenzar sin temporadas previas.
+- Los antecedentes de jugadores se guardan en `priorCareer` y sus marcas en `priorCareer.records`; no se suman a `careerStats`, `seasonHistory`, líderes, premios ni récords oficiales de Pomares Manager.
+- Los managers reciben nombre propio y trayectoria ficticia externa (temporadas, partidos, victorias, derrotas y títulos previos). Esa trayectoria se conserva en `priorCareer`, separada de `career`, por lo que no concede títulos ni elegibilidad para el Salón de la Fama de la nueva liga.
+- Las fichas distinguen expresamente antecedentes anteriores y estadísticas oficiales de Pomares Manager. La experiencia externa no modifica las habilidades deportivas ni los resultados de los equipos.
+- El Salón de la Fama oficial y el palmarés de la partida permanecen vacíos al iniciar; solo se llenan con logros obtenidos dentro de esa partida.
+- Pruebas añadidas para los 500 jugadores, separación de estadísticas oficiales y antecedentes de managers; CI pendiente.
