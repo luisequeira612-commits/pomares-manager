@@ -189,7 +189,7 @@ test("managers: cada franquicia inicia con una identidad persistente y estadíst
   assert.ok(manager.name);
   assert.ok(manager.age>=18);
   assert.ok(manager.retirementAge>=65&&manager.retirementAge<=70);
-  assert.equal(manager.career.games,0);assert.equal(manager.career.wins,0);assert.equal(manager.career.losses,0);assert.equal(manager.career.championships,0);assert.equal(manager.career.seasonsManaged.length,0);assert.equal(manager.career.championshipSeasons.length,0);assert.ok(manager.priorCareer.games>0);
+  assert.equal(manager.career.games,0);assert.equal(manager.career.wins,0);assert.equal(manager.career.losses,0);assert.equal(manager.career.championships,0);assert.equal(manager.career.seasonsManaged.length,0);assert.equal(manager.career.championshipSeasons.length,0);
   assert.equal(manager.status,"active");
  }
 });
@@ -2592,126 +2592,18 @@ test("managers: normaliza temporadas y títulos duplicados sin alterar las cifra
  assert.equal(history.seasonsManagedCount,2);
 });
 
-test("historia previa: jugadores tienen antecedentes ficticios separados de sus estadísticas oficiales",()=>{
+test("inicio limpio: jugadores y managers activos no tienen antecedentes ni premios previos",()=>{
  const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
  assert.equal(players.length,500);
  for(const player of players){
-  assert.ok(player.priorCareer&&Number.isInteger(player.priorCareer.seasons));
-  assert.ok(player.priorCareer.records&&typeof player.priorCareer.records==="object");
-  assert.equal(player.careerStats.G,0);
-  assert.equal(player.careerStats.H,0);
-  assert.equal(player.careerStats.HR,0);
-  if(player.role==="pitcher")assert.equal(player.careerStats.W,0);
+  assert.equal(player.priorCareer,undefined);assert.equal(player.priorAchievements,undefined);
+  assert.equal(player.careerStats.G,0);assert.equal(player.careerStats.H,0);assert.equal(player.careerStats.HR,0);
+  assert.deepEqual(player.awards||[],[]);assert.equal(player.allStarSelections||0,0);assert.equal(player.allStarMvp||0,0);assert.equal(player.derbyTitles||0,0);
  }
- assert.deepEqual(JSON.parse(JSON.stringify(s.records)),{players:{},teams:{}});
- assert.deepEqual(JSON.parse(JSON.stringify(s.championsHistory)),[]);
- assert.equal(e.managerHallOfFame(s).length,0);
- const veteran=players.find(player=>player.age>=30);
- assert.ok(veteran.priorCareer.games>0);
+ for(const club of s.teams){const manager=club.currentManager;assert.equal(manager.priorCareer,undefined);assert.equal(manager.career.games,0);assert.equal(manager.career.wins,0);assert.equal(manager.career.losses,0);assert.equal(manager.career.championships,0);}
+ assert.deepEqual(JSON.parse(JSON.stringify(s.records)),{players:{},teams:{}});assert.deepEqual(JSON.parse(JSON.stringify(s.championsHistory)),[]);assert.equal(e.managerHallOfFame(s).length,0);
 });
-test("historia previa: managers tienen nombres y trayectoria externa sin contaminar Pomares ni el Salón de la Fama",()=>{
- const e=engine(),s=e.newState();
- for(const club of s.teams){
-  const manager=club.currentManager;
-  assert.ok(manager.name.split(" ").length>=2);
-  assert.ok(manager.priorCareer.seasons>=4);
-  assert.equal(manager.career.games,0);
-  assert.equal(manager.career.wins,0);
-  assert.equal(manager.career.championships,0);
- }
- const manager=s.teams[0].currentManager;
- manager.priorCareer.titles=9;manager.priorCareer.wins=500;
- assert.equal(e.managerHallOfFame(s).some(item=>item.id===manager.id),false);
-});
-
-test("reputación previa distingue leyendas, destacados, veteranos y trayectorias cortas",()=>{
- const e=engine();
- const legend=e.priorPlayerReputation({role:"position",priorCareer:{seasons:8,games:220,hits:250,homeRuns:62,average:.318,records:{}}});
- const standout=e.priorPlayerReputation({role:"position",priorCareer:{seasons:5,games:110,hits:125,homeRuns:19,average:.285,records:{singleSeasonHomeRuns:15}}});
- const veteran=e.priorPlayerReputation({role:"pitcher",priorCareer:{seasons:4,games:70,wins:15,strikeouts:90,era:4.5,records:{}}});
- const newcomer=e.priorPlayerReputation({role:"position",priorCareer:{seasons:0,games:0,records:{}}});
- assert.equal(legend.tier,"legend");
- assert.equal(standout.tier,"standout");
- assert.equal(veteran.tier,"veteran");
- assert.equal(newcomer.tier,"newcomer");
-});
-
-test("reputación previa de managers distingue campeones, ganadores y trayectorias regionales",()=>{
- const e=engine();
- const legend=e.priorManagerReputation({priorCareer:{seasons:10,games:220,wins:130,losses:90,titles:3}});
- const champion=e.priorManagerReputation({priorCareer:{seasons:6,games:120,wins:58,losses:62,titles:1}});
- const winner=e.priorManagerReputation({priorCareer:{seasons:8,games:180,wins:100,losses:80,titles:0}});
- const experienced=e.priorManagerReputation({priorCareer:{seasons:5,games:100,wins:48,losses:52,titles:0}});
- const newcomer=e.priorManagerReputation({priorCareer:{seasons:0,games:0,wins:0,losses:0,titles:0}});
- assert.equal(legend.tier,"legend");
- assert.equal(champion.tier,"champion");
- assert.equal(winner.tier,"winner");
- assert.equal(experienced.tier,"experienced");
- assert.equal(newcomer.tier,"newcomer");
-});
-
-test("antecedentes ficticios: marcas de temporada nunca superan los totales de carrera",()=>{
- const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
- for(const player of players){
-  const prior=player.priorCareer,records=prior.records||{};
-  assert.ok(prior.games>=0&&prior.seasons>=0);
-  if(player.role==="position"){
-   assert.ok(prior.hits<=prior.atBats);
-   assert.ok(prior.homeRuns<=prior.hits);
-   assert.ok(prior.rbi>=prior.homeRuns*2);
-   assert.ok(records.singleSeasonHits<=prior.hits);
-   assert.ok(records.singleSeasonHomeRuns<=prior.homeRuns);
-   assert.ok(records.singleSeasonRbi<=prior.rbi);
-   assert.ok(prior.average<=1&&prior.average>=0);
-   assert.equal(prior.average,prior.atBats?Number((prior.hits/prior.atBats).toFixed(3)):0);
-  }else{
-   assert.ok(prior.starts<=prior.games);
-   assert.ok(prior.wins+prior.losses<=prior.games);
-   assert.ok(prior.saves<=prior.games);
-   assert.ok(records.singleSeasonWins<=prior.wins);
-   assert.ok(records.singleSeasonStrikeouts<=prior.strikeouts);
-  }
- }
-});
-test("antecedentes ficticios: títulos previos de managers son limitados y balances coherentes",()=>{
- const e=engine(),s=e.newState();
- for(const club of s.teams){
-  const prior=club.currentManager.priorCareer;
-  assert.ok(prior.seasons>=4&&prior.seasons<=14);
-  assert.equal(prior.wins+prior.losses,prior.games);
-  assert.ok(prior.titles>=0&&prior.titles<=3);
- }
- const titleCount=s.teams.filter(club=>club.currentManager.priorCareer.titles>0).length;
- assert.ok(titleCount<=8,"los títulos previos no deben ser habituales entre los managers iniciales");
-});
-
-test("antecedentes ficticios: reputación de jugadores tiene una distribución equilibrada",()=>{
- const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
- const counts={legend:0,standout:0,veteran:0,experienced:0,newcomer:0};
- for(const player of players){
-  const reputation=e.priorPlayerReputation(player);
-  counts[reputation.tier]=(counts[reputation.tier]||0)+1;
-  const altered=e.priorPlayerReputation({...player,overall:1,potential:100});
-  assert.equal(altered.tier,reputation.tier,"la reputación previa no debe depender del OVR ni del potencial");
- }
- assert.ok(counts.legend<=Math.ceil(players.length*.15),"las leyendas deben ser excepcionales");
- assert.ok(counts.standout<=Math.ceil(players.length*.45),"los destacados no deben dominar las plantillas");
- assert.ok(counts.veteran>0&&counts.newcomer>0,"deben existir veteranos y jugadores sin trayectoria previa");
-});
-
-test("antecedentes ficticios: reconocimientos previos dependen del rendimiento histórico",()=>{
- const e=engine(),s=e.newState(),players=s.teams.flatMap(team=>team.players);
- for(const player of players){
-  const prior=player.priorCareer,awards=player.priorAchievements||[];
-  if(awards.includes("Selección estelar de circuito regional")){
-   assert.ok(prior.seasons>=3&&prior.games>=60);
-   if(player.role==="pitcher")assert.ok(prior.era<=3.8&&prior.strikeouts>=100);
-   else assert.ok(prior.average>=.275&&prior.hits>=60);
-  }
-  if(awards.some(a=>a.includes("destacado en torneo previo"))){
-   assert.ok(prior.seasons>=3&&prior.games>=60);
-   if(player.role==="pitcher")assert.ok(prior.era<=4&&prior.strikeouts>=75);
-   else assert.ok(prior.average>=.27&&(prior.hits>=60||prior.homeRuns>=8));
-  }
- }
+test("migración: partidas guardadas eliminan antecedentes ficticios de activos",()=>{
+ const e=engine(),s=e.newState();s.teams[0].players[0].priorCareer={seasons:8,games:200};s.teams[0].players[0].priorAchievements=["Guante de Oro"];s.teams[0].currentManager.priorCareer={seasons:10,titles:3};
+ e.save(s);const loaded=e.load();assert.equal(loaded.teams[0].players[0].priorCareer,undefined);assert.equal(loaded.teams[0].players[0].priorAchievements,undefined);assert.equal(loaded.teams[0].currentManager.priorCareer,undefined);
 });
