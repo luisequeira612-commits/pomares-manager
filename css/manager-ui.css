@@ -188,3 +188,8 @@ body { background:var(--ui-bg); color:var(--ui-text); }
  .app-finance-details .ticket-control label { grid-column:auto; }
  .app-market-card .market-player { align-items:flex-start; }
 }
+
+.app-view[data-view="mercado"] .market-mode-panel > :not(#club-finances) { display:none !important; }
+.app-view[data-view="mercado"] #club-finances > :not(.app-market-card) { display:none !important; }
+.app-view[data-view="finanzas"] #club-finances > .app-market-card { display:none !important; }
+.app-view[data-view="mercado"] #club-finances .app-market-card { display:block; }
