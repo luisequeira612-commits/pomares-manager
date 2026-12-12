@@ -48,13 +48,13 @@
      <button id="simulate-to-final" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5v13l9-6.5z"/><path d="M12.5 5.5v13l9-6.5z"/></svg></span><span class="gc-action-label">Al final</span></button>
     </div>
     <div class="gc-speed-control" role="group" aria-label="Velocidad de simulación"><button type="button" data-speed="slow">Lenta</button><button type="button" data-speed="normal" class="is-active">Normal</button><button type="button" data-speed="fast">Rápida</button></div>
-    <select id="simulation-speed" class="sr-only" aria-label="Velocidad de simulación"><option value="slow">Lenta · 1,5 s</option><option value="normal" selected>Normal · 0,8 s</option><option value="fast">Rápida · 0,3 s</option></select>
+    <select id="simulation-speed" class="sr-only" aria-label="Velocidad de simulación"><option value="slow">Lenta · 1 s</option><option value="normal" selected>Normal · 0,5 s</option><option value="fast">Rápida · 0,15 s</option></select>
    </div>   <div class="gc-venue" id="gc-venue">Estadio</div>
   </section>
   
  </div>
 </div>
-  <section id="gc-final-panel" class="gc-final-panel" hidden><div><small>FINAL DEL PARTIDO</small><h2 id="gc-final-score">—</h2><p id="gc-final-detail">El encuentro ha terminado.</p></div><div class="gc-final-actions"><button id="gc-final-return" type="button">Volver al club</button><button id="gc-final-summary" class="secondary" type="button">Ver resumen de la jornada</button></div></section>
+  <section id="gc-final-panel" class="gc-final-panel" hidden><div><small>FINAL DEL PARTIDO</small><h2 id="gc-final-score">—</h2><p id="gc-final-detail">El encuentro ha terminado.</p></div><div class="gc-final-actions"><button id="gc-final-return" type="button">Volver al club</button><button id="gc-next-round" type="button" hidden>Siguiente jornada</button><button id="gc-final-summary" class="secondary" type="button">Ver resumen de la jornada</button></div></section>
   <section class="gc-manager-dock" aria-label="Acciones del manager"><button id="changes-open" class="gc-changes-open" type="button">Cambios <span id="changes-count" class="gc-changes-count">0</span></button></section>
   <dialog id="changes-sheet" class="gc-changes-sheet" aria-labelledby="changes-title">
    <div class="gc-sheet-header"><h2 id="changes-title">Cambios del partido</h2><button id="changes-close" class="secondary" type="button" aria-label="Cerrar cambios">✕</button></div>
@@ -88,8 +88,8 @@
  </section>
  <section id="league-panel-leaders" class="league-tab-panel" role="tabpanel" aria-labelledby="league-tab-leaders" hidden>
   <section class="league-inner-card"><div class="league-section-heading"><div><p class="eyebrow">ESTADÍSTICAS INDIVIDUALES</p><h3>Líderes de la liga</h3><p class="muted">Selecciona un área y consulta sus diez mejores jugadores.</p></div></div><div id="league-leaders"></div></section>
-  <details class="league-details"><summary>Estadísticas colectivas de los 20 equipos</summary><div class="scroll league-table-scroll"><table class="league-table league-wide-table"><thead><tr><th>Equipo</th><th>AVG</th><th>H</th><th>HR</th><th>2B</th><th>3B</th><th>BR</th><th>R</th><th>RBI</th><th>SO</th><th>E</th><th>PO</th><th>A</th><th>CS</th><th>JG-JP</th><th>PCT</th><th>CA</th><th>CP</th><th>ERA</th></tr></thead><tbody id="team-statistics"></tbody></table></div></details>
-  <details class="league-details"><summary>Libro de récords históricos</summary><div class="scroll league-table-scroll"><table class="league-table"><thead><tr><th>Marca</th><th>Jugador/equipo</th><th>Club</th><th>Valor</th><th>Temporada</th></tr></thead><tbody id="record-book"></tbody></table></div></details>
+  <details class="league-details"><summary>Estadísticas colectivas de los 20 equipos</summary><div class="scroll league-table-scroll league-table-scroll-wide"><table class="league-table league-wide-table"><thead><tr><th>Equipo</th><th>AVG</th><th>H</th><th>HR</th><th>2B</th><th>3B</th><th>BR</th><th>R</th><th>RBI</th><th>SO</th><th>E</th><th>PO</th><th>A</th><th>CS</th><th>JG-JP</th><th>PCT</th><th>CA</th><th>CP</th><th>ERA</th></tr></thead><tbody id="team-statistics"></tbody></table></div></details>
+  <details class="league-details"><summary>Libro de récords históricos</summary><div class="scroll league-table-scroll league-table-scroll-wide league-record-scroll"><table class="league-table"><thead><tr><th>Marca</th><th>Jugador/equipo</th><th>Club</th><th>Valor</th><th>Temporada</th></tr></thead><tbody id="record-book"></tbody></table></div></details>
  </section>
  <section id="league-panel-awards" class="league-tab-panel" role="tabpanel" aria-labelledby="league-tab-awards" hidden>
   <section class="league-inner-card"><p class="eyebrow">DISTINCIONES</p><h3>Premios de la temporada actual</h3><div id="season-awards-current"></div></section>
