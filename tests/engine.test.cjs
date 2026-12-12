@@ -70,6 +70,7 @@ test("lesiones: un defensor lesionado es sustituido por el mejor suplente compat
  assert.equal(defense.fielding[selected.position],injury.replacementPlayerId);
  assert.equal(defense.lineup[slot],injury.replacementPlayerId);
  assert.ok(!defense.bench.includes(injury.replacementPlayerId));
+ assert.match(s.news[0],/cubierto de emergencia por/);
  assert.ok(defense.removedPlayers.includes(selected.id));
 });
 
@@ -100,6 +101,7 @@ test("lesiones: conserva la posición defensiva si no existe suplente compatible
  assert.equal(defense.fielding[selected.position],injured.id);
  assert.ok(e.playerAvailable(injured)===false);
  assert.ok(!defense.removedPlayers?.includes(injured.id));
+ assert.match(s.news[0],/puesto queda asignado provisionalmente/);
 });
 
 test("lesiones: nunca usa lanzadores como sustitutos defensivos de emergencia",()=>{
