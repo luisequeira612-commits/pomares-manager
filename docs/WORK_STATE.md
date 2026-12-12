@@ -875,3 +875,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 
 - Cierre de la validación de sustituciones por lesiones: GitHub Actions #925–#930 aprobaron. Se cubren dos bajas consecutivas, agotamiento de la banca, uso único de cada suplente, exclusión de lanzadores, conservación provisional de posiciones sin reservas y mantenimiento de jugadores lesionados fuera de disponibilidad. PR #1 continúa abierto como borrador; no fusionado.
+
+
+## Sistema de managers — fase 1: identidad persistente
+- Cada una de las 20 franquicias recibe un manager activo con ID único, nombre visible provisional, edad, edad individual de retiro entre 65 y 70 años, temporada de nombramiento y estadísticas vitalicias inicializadas en cero (partidos, victorias, derrotas y campeonatos).
+- Se añade `managerArchive` para conservar managers que sean reemplazados en fases posteriores.
+- `load()` migra partidas guardadas antiguas sin manager y conserva los datos de la franquicia; la creación de identidades es determinista por club y temporada.
+- Esta fase no registra todavía resultados, no despide ni contrata managers, no ejecuta retiros y no activa el Salón de la Fama. Esas funciones se implementarán y probarán por separado.
+- Pruebas añadidas para 20 identidades únicas y migración de partidas anteriores. CI pendiente.
