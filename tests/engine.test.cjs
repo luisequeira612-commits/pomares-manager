@@ -35,6 +35,25 @@ test("lesiones: el turno al bate salta a un jugador sano",()=>{
  e.advanceGameSession(s,{pitchByPitch:true});
  assert.notEqual(game.pendingAtBat?.batterId,first.id);
 });
+test("lesiones: una colisión puede generar lesión y noticia sin alterar atributos ni estadísticas",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
+ const before={overall:runner.overall,stats:JSON.stringify(offense.playerStats[runner.id])};
+ const session={pitchingState:{},lastInjuryEvent:null};
+ const event={playEvent:{batterId:runner.id,outcome:"CS",outEvents:[{runnerId:runner.id,cause:"caught_stealing"}]}};
+ const injury=e.maybeInjureDuringPlay(s,session,offense,defense,event,0,.2);
+ assert.ok(injury);assert.equal(injury.severity,"minor");
+ assert.equal(runner.injury.gamesRemaining,2);
+ assert.equal(runner.overall,before.overall);
+ assert.equal(JSON.stringify(offense.playerStats[runner.id]),before.stats);
+ assert.equal(session.lastInjuryEvent.playerId,runner.id);
+ assert.ok(s.news.some(item=>item.includes(runner.name)&&item.includes("lesión")));
+});
+test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
+ const session={pitchingState:{}};
+ const result=e.maybeInjureDuringPlay(s,session,offense,defense,{playEvent:{batterId:runner.id,outcome:"BB"}},0);
+ assert.equal(result,null);assert.equal(runner.injury,undefined);
+});
 test("lesiones: el motor omite bateadores y lanzadores lesionados",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  const starter=club.players.find(p=>p.role==="pitcher"&&p.position==="SP");
