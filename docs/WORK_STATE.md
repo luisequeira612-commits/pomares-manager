@@ -1214,3 +1214,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La previa muestra fecha y hora del partido siguiente; el estado del partido en curso conserva y muestra los mismos datos. No se asignan fechas a jornadas de playoffs en esta fase.
 - Se añadieron pruebas para las 76 jornadas, los diez partidos/20 clubes por fecha, inicio, pausa, cierre regular y persistencia de fecha/hora en la sesión.
 - Esta fase implementa calendario de temporada regular y presentación de fecha/hora. La suma estadística de playoffs se realizará en una fase separada; no se debe marcar como completada todavía.
+
+
+## Nueva carrera desde cualquier equipo — 2026-12-12
+- Se elimina de la barra principal la opción «Nueva temporada». La experiencia principal ofrece «Nueva partida» para comenzar otra carrera desde cero, sin avanzar una temporada ni conservar la carrera anterior.
+- El usuario selecciona primero el equipo en el selector «Tu equipo» y después pulsa «Nueva partida». El diálogo de confirmación identifica el club seleccionado y advierte que el guardado actual, resultados, plantillas, estadísticas, premios, noticias y progreso serán reemplazados.
+- El motor acepta un ID de equipo opcional en newState(userTeamId); si el ID es válido, ese club pasa a ser el equipo controlado. Si no se especifica, conserva el comportamiento predeterminado anterior.
+- Se agregan pruebas para elegir uno de los 20 clubes y para verificar que el botón Nueva temporada desapareció de la interfaz.
