@@ -709,6 +709,17 @@ function setTeamStrategy(team,strategy){
  if(!team||!["aggressive","balanced","conservative"].includes(strategy))throw new Error("Estrategia inválida");
  team.strategy=strategy;return team.strategy;
 }
+function calculateOutcomeProbabilities(offense,defense,pitcher,batter){
+ const bs=batter?.attributes||{},ps=pitcher?.attributes||{},contact=bs.contact||60,power=bs.power||60;
+ const fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),ratio=fatigue/100;
+ const control=clamp((ps.control||60)-ratio*12,0,100),velocity=clamp((ps.velocity||60)-ratio*8,0,100),movement=clamp((ps.movement||60)-ratio*10,0,100);
+ const walk=clamp(.075+(65-control)*.0007,.035,.12),strike=clamp(.19+(velocity-65)*.001+(movement-65)*.0007-(contact-65)*.0008,.12,.31);
+ const homer=clamp(.025+(power-65)*.0012-(movement-65)*.00025,.012,.065),triple=clamp(.012+((bs.speed||60)-65)*.00035,.004,.03),double=clamp(.065+(power-65)*.00065,.035,.11),single=clamp(.17+(contact-65)*.001,.12,.23);
+ const fielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean),activeDefenders=[...fielders,pitcher].filter(Boolean);
+ const defenseQuality=activeDefenders.length?activeDefenders.reduce((n,p)=>n+(p.attributes?.defense||60),0)/activeDefenders.length:60;
+ const errorChance=clamp(.012+(65-defenseQuality)*.00035,.004,.035),edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012);
+ return {walk,strike,homer,triple,double,single,errorChance,edge,singleEnd:walk+strike+homer+triple+double+single+edge,fielders,activeDefenders};
+}
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const tactics=strategyProfile(target.strategy||offense.strategy,offense.currentManager);
  let outs=target.halfState?.outs||0,runs=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[],tagUpEvents=[],defensiveActionEvents=[],defensiveActionSequence=0;
@@ -766,20 +777,9 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   const basesBefore=bases.map(runner=>runner?.id||null),outsBefore=outs,runsBefore=runs;
   if(target.pitchingState?.[defense.id]&&!target.pitchCountRecorded){const pitching=target.pitchingState[defense.id],thrown=3+Math.floor(Math.random()*4);pitching.pitches=(pitching.pitches||0)+thrown;pitching.pitchesByPitcher=pitching.pitchesByPitcher||{};pitching.pitchesByPitcher[pitcherId]=(pitching.pitchesByPitcher[pitcherId]||0)+thrown;}
   if(target.track&&batter){stat(offense,batter.id,"PA");if(!target.appeared.has(batter.id)){target.appeared.add(batter.id);stat(offense,batter.id,"G");}}
-  const contact=(bs.contact||60),power=(bs.power||60),fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),fatigueRatio=fatigue/100;
-  const control=clamp((ps.control||60)-fatigueRatio*12,0,100),velocity=clamp((ps.velocity||60)-fatigueRatio*8,0,100),movement=clamp((ps.movement||60)-fatigueRatio*10,0,100);
-  const walk=clamp(.075+(65-control)*.0007,.035,.12);
-  const strike=clamp(.19+(velocity-65)*.001+(movement-65)*.0007-(contact-65)*.0008,.12,.31);
-  const homer=clamp(.025+(power-65)*.0012-(movement-65)*.00025,.012,.065);
-  const triple=clamp(.012+((bs.speed||60)-65)*.00035,.004,.03);
-  const double=clamp(.065+(power-65)*.00065,.035,.11);
-  const single=clamp(.17+(contact-65)*.001,.12,.23);
-  const fielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean);
-  const activeDefenders=[...fielders,pitcher].filter(Boolean);
-  const defenseQuality=activeDefenders.length?activeDefenders.reduce((n,p)=>n+(p.attributes?.defense||60),0)/activeDefenders.length:60;
-  const errorChance=clamp(.012+(65-defenseQuality)*.00035,.004,.035);
-  const x=Math.random(),edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012);
-  const singleEnd=walk+strike+homer+triple+double+single+edge;
+  const probabilities=calculateOutcomeProbabilities(offense,defense,pitcher,batter);
+  const {walk,strike,homer,triple,double,single,errorChance,edge,singleEnd,fielders,activeDefenders}=probabilities;
+  const x=Math.random();
   let outcome;
   if(x<walk)outcome="BB";
   else if(x<walk+strike)outcome="SO";
@@ -790,7 +790,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   else if(x<singleEnd+errorChance)outcome="ERR";
   else outcome="OUT";
   if(target.forcedOutcome)outcome=target.forcedOutcome;
-  const battedBall=outcome==="OUT"?(x>=singleEnd+errorChance+.55*(1-singleEnd-errorChance)?"fly":"ground"):null;
+  const battedBall=outcome==="OUT"?(Math.random()<.45?"fly":"ground"):null;
   if(target.track){
    if(outcome!=="BB")stat(offense,batter.id,"AB");
    if(outcome==="BB")stat(offense,batter.id,"BB");
@@ -1257,14 +1257,15 @@ function finishSession(state,s){
 function chooseSessionOutcome(offense,defense,pitcher,reservedBatterId=null){
  const batterId=reservedBatterId||offense.lineup?.[(offense.battingCursor||0)%(offense.lineup?.length||1)];
  const batter=offense.players.find(p=>p.id===batterId)||offense.players.find(p=>p.role==="position");
- const bs=batter?.attributes||{},ps=pitcher?.attributes||{};
- const contact=bs.contact||60,power=bs.power||60,fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),ratio=fatigue/100;
- const control=clamp((ps.control||60)-ratio*12,0,100),velocity=clamp((ps.velocity||60)-ratio*8,0,100),movement=clamp((ps.movement||60)-ratio*10,0,100);
- const walk=clamp(.075+(65-control)*.0007,.035,.12),strike=clamp(.19+(velocity-65)*.001+(movement-65)*.0007-(contact-65)*.0008,.12,.31);
- const homer=clamp(.025+(power-65)*.0012-(movement-65)*.00025,.012,.065),triple=clamp(.012+((bs.speed||60)-65)*.00035,.004,.03),double=clamp(.065+(power-65)*.00065,.035,.11),single=clamp(.17+(contact-65)*.001,.12,.23);
- const fielders=Object.values(defense.fielding||{}).map(id=>defense.players.find(p=>p.id===id)).filter(Boolean),quality=fielders.length?fielders.reduce((n,p)=>n+(p.attributes?.defense||60),0)/fielders.length:60;
- const error=clamp(.012+(65-quality)*.00035,.004,.035),edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012),x=Math.random();
- if(x<walk)return "BB";if(x<walk+strike)return "SO";if(x<walk+strike+homer)return "HR";if(x<walk+strike+homer+triple)return "3B";if(x<walk+strike+homer+triple+double)return "2B";if(x<walk+strike+homer+triple+double+single+edge)return "1B";if(x<walk+strike+homer+triple+double+single+edge+error)return "ERR";return "OUT";
+ const probabilities=calculateOutcomeProbabilities(offense,defense,pitcher,batter),x=Math.random();
+ if(x<probabilities.walk)return "BB";
+ if(x<probabilities.walk+probabilities.strike)return "SO";
+ if(x<probabilities.walk+probabilities.strike+probabilities.homer)return "HR";
+ if(x<probabilities.walk+probabilities.strike+probabilities.homer+probabilities.triple)return "3B";
+ if(x<probabilities.walk+probabilities.strike+probabilities.homer+probabilities.triple+probabilities.double)return "2B";
+ if(x<probabilities.singleEnd)return "1B";
+ if(x<probabilities.singleEnd+probabilities.errorChance)return "ERR";
+ return "OUT";
 }
 function createPitchSequence(outcome,initialBalls=0,initialStrikes=0){
  const pitches=[],count={balls:initialBalls,strikes:initialStrikes};
