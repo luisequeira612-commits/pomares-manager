@@ -3047,10 +3047,17 @@ test("Compact Gamecast removes play-by-play and provides animated play flash",()
 test("Gamecast: elimina los resultados de otros partidos de la transmisión compacta",()=>{
  const ui=fs.readFileSync("js/ui.js","utf8"),html=fs.readFileSync("index.html","utf8");
  new vm.Script(ui,{filename:"js/ui.js"});
- assert.ok(ui.includes("function gamecastRunnerName(occupant,offense)"));
- assert.ok(ui.includes("el.textContent=name"));
+ assert.ok(ui.includes("function gamecastRunnerFullName(occupant,offense)"));
+ assert.ok(ui.includes("function gamecastRunnerLabel(fullName)"));
+ assert.ok(ui.includes("text.textContent=label"));
+ assert.ok(ui.includes("tag.setAttribute(\"aria-label\",\"Corredor en \""));
+ assert.ok(ui.includes("const bases=Array.isArray(half.bases)?half.bases:[]"));
+ assert.ok(ui.includes("[1,2,3].forEach(base=>setGamecastRunner(base,gamecastRunnerFullName(occupantAt(base),batting)))"));
+ assert.ok(html.includes("id=\"gc-runner-1\"")&&html.includes("id=\"gc-runner-2\"")&&html.includes("id=\"gc-runner-3\""));
+ assert.ok(html.includes("id=\"simulate-to-final\""));
  assert.doesNotMatch(html,/gc-other-games|gc-other-scores|gc-round-progress/);
  assert.doesNotMatch(ui,/gc-other-scores|gc-round-progress|gc-other-game/);
+ assert.match(ui,/\$\("simulate-to-final"\)\?\.addEventListener\("click"/);
 });
 
 

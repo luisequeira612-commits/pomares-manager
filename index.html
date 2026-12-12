@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1317"><title>Pomares Manager — Béisbol Nica</title><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/manager-ui.css"><script defer src="js/data.js"></script><script defer src="js/facilities-config.js"></script><script defer src="js/rosters.js"></script><script defer src="js/stats.js"></script><script defer src="js/engine.js"></script><script defer src="js/ui.js"></script><script defer src="js/manager-navigation.js"></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1317"><title>Pomares Manager — Béisbol Nica</title><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/manager-ui.css"><link rel="stylesheet" href="css/gamecast-field.css"><script defer src="js/data.js"></script><script defer src="js/facilities-config.js"></script><script defer src="js/rosters.js"></script><script defer src="js/stats.js"></script><script defer src="js/engine.js"></script><script defer src="js/ui.js"></script><script defer src="js/manager-navigation.js"></script></head>
 <body><header><div class="brand"><b>PM</b><span><strong>Pomares Manager</strong><small>BÉISBOL NICA</small></span></div><span>Temporada <span id="season">2027</span></span></header><div id="gamecast-screen" class="gamecast-screen" aria-label="Vista de partido">
  <div class="gc-screen-topbar"><div><span class="gc-live-dot"></span><b>POMARES MANAGER</b><small>TRANSMISIÓN EN VIVO</small></div><button id="gc-exit" class="gc-exit-button" type="button">← Volver al club</button></div>
  <div id="gamecast-screen-content" class="gc-screen-content">
@@ -18,14 +18,34 @@
    <div class="gc-field-title"><b id="gc-batting-team">AL BATE</b><span id="gc-field-status">EN JUEGO</span></div>
    <div id="gc-play-flash" class="gc-play-flash" aria-live="polite" aria-atomic="true"></div>
    <div class="gc-diamond">
-    <div class="gc-outfield"></div><div class="gc-infield"></div><div class="gc-base gc-base-second"><i></i><span id="gc-runner-2">—</span></div><div class="gc-base gc-base-third"><i></i><span id="gc-runner-3">—</span></div><div class="gc-base gc-base-first"><i></i><span id="gc-runner-1">—</span></div><div class="gc-home-plate"></div><div class="gc-mound"></div>
+    <svg class="gc-field-svg" viewBox="0 0 380 290" role="img" aria-label="Diamante de béisbol con los corredores en base" xmlns="http://www.w3.org/2000/svg">
+     <defs>
+      <clipPath id="gc-wedge-clip"><path d="M190 248 L40 98 A212.13 212.13 0 0 1 340 98 Z"/></clipPath>
+      <linearGradient id="gc-grass-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c6e45"/><stop offset="1" stop-color="#3a8656"/></linearGradient>
+     </defs>
+     <path d="M190 248 L40 98 A212.13 212.13 0 0 1 340 98 Z" fill="url(#gc-grass-grad)"/>
+     <path d="M46.5 104.5 A203 203 0 0 1 333.5 104.5" fill="none" stroke="#8a6a44" stroke-width="14" opacity=".75"/>
+     <g clip-path="url(#gc-wedge-clip)"><circle cx="190" cy="176" r="98" fill="#a97f55"/></g>
+     <polygon points="190,226 240,176 190,126 140,176" fill="#3f9060"/>
+     <path d="M40 98 A212.13 212.13 0 0 1 340 98" fill="none" stroke="#e8eef0" stroke-width="3"/>
+     <path d="M40 98 L190 248 L340 98" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+     <circle cx="190" cy="176" r="12" fill="#b98f60" stroke="#8f6a44" stroke-width="1.5"/>
+     <rect x="185" y="174.5" width="10" height="3" rx="1" fill="#fff"/>
+     <polygon points="183,242 197,242 197,249 190,256 183,249" fill="#fff" stroke="#c9d2d6"/>
+     <rect id="gc-base-shape-1" class="gc-base-shape" x="-6.5" y="-6.5" width="13" height="13" transform="translate(262 176) rotate(45)"/>
+     <rect id="gc-base-shape-2" class="gc-base-shape" x="-6.5" y="-6.5" width="13" height="13" transform="translate(190 104) rotate(45)"/>
+     <rect id="gc-base-shape-3" class="gc-base-shape" x="-6.5" y="-6.5" width="13" height="13" transform="translate(118 176) rotate(45)"/>
+     <g id="gc-tag-1" class="gc-runner-tag" data-side="right" transform="translate(273 176)"><rect class="gc-tag-bg" x="0" y="-12" width="60" height="24" rx="7"/><text id="gc-runner-1" class="gc-tag-text" x="30" y="5"></text></g>
+     <g id="gc-tag-2" class="gc-runner-tag" data-side="top" transform="translate(190 76)"><rect class="gc-tag-bg" x="-30" y="-12" width="60" height="24" rx="7"/><text id="gc-runner-2" class="gc-tag-text" x="0" y="5"></text></g>
+     <g id="gc-tag-3" class="gc-runner-tag" data-side="left" transform="translate(107 176)"><rect class="gc-tag-bg" x="-60" y="-12" width="60" height="24" rx="7"/><text id="gc-runner-3" class="gc-tag-text" x="-30" y="5"></text></g>
+    </svg>
    </div>
 
    <div id="gc-manager-controls" class="gc-transport" role="toolbar" aria-label="Controles del partido">
     <div class="gc-live-actions">
-     <button id="autoplay-toggle" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true">Ⅱ</span><span class="gc-action-label">Pausar</span></button>
-     <button id="next-at-bat" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true">⏭</span><span class="gc-action-label">Mi turno</span></button>
-     <button id="simulate-to-final" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true">⏩</span><span class="gc-action-label">Al final</span></button>
+     <button id="autoplay-toggle" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span class="gc-action-label">Pausar</span></button>
+     <button id="next-at-bat" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 5.5v13l10-6.5z"/><rect x="16.5" y="5" width="3" height="14" rx="1"/></svg></span><span class="gc-action-label">Mi turno</span></button>
+     <button id="simulate-to-final" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5v13l9-6.5z"/><path d="M12.5 5.5v13l9-6.5z"/></svg></span><span class="gc-action-label">Al final</span></button>
     </div>
     <div class="gc-speed-control" role="group" aria-label="Velocidad de simulación"><button type="button" data-speed="slow">Lenta</button><button type="button" data-speed="normal" class="is-active">Normal</button><button type="button" data-speed="fast">Rápida</button></div>
     <select id="simulation-speed" class="sr-only" aria-label="Velocidad de simulación"><option value="slow">Lenta · 1,5 s</option><option value="normal" selected>Normal · 0,8 s</option><option value="fast">Rápida · 0,3 s</option></select>
