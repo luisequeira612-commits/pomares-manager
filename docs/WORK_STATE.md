@@ -799,3 +799,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los clubes compradores deben poder cubrir el precio de venta y mantener una reserva presupuestaria del 50%. Las pruebas verifican protección y valoración; CI pendiente.
 
 - Corrección adicional: el mercado que ve el usuario también oculta jugadores protegidos de clubes rivales y muestra el mismo precio de salida calculado para los traspasos de IA. Se añadió una prueba específica; CI pendiente.
+
+- Rechazo de ofertas por importancia deportiva: los clubes rivales pueden exigir un 22% adicional sobre el precio de salida por jugadores no protegidos pero importantes (OVR 78+, prospectos jóvenes de potencial alto o contratos largos). La decisión se calcula en el motor y permite aceptar una oferta que alcance el mínimo. Prueba específica añadida; CI #799 pendiente.
