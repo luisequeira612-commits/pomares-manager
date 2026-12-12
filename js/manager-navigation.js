@@ -44,9 +44,9 @@
 
   const clubPicker = $(".app-club-picker", sidebar);
   const teamSelect = $("#team-select");
-  const newSeason = $("#new-season");
+  const newGame = $("#new-game");
   if (teamSelect) clubPicker.append(teamSelect);
-  if (newSeason) $(".app-sidebar-bottom", sidebar).append(newSeason);
+  if (newGame) $(".app-sidebar-bottom", sidebar).append(newGame);
   $(".toolbar",originalMain)?.remove();
 
   const viewsRoot = document.createElement("div");
@@ -181,7 +181,7 @@
   const progressPanel = sectionFor("progress");
   if (progressPanel) progressPanel.classList.add("app-progress-card");
 
-  // El selector de equipo y la acción de nueva temporada se conservan con sus IDs originales.
+  // El selector de equipo y la acción de nueva partida se conservan con sus IDs originales.
   const seasonSync = () => {
     const season = $("#season")?.textContent || "2027";
     const target = $("#sidebar-season");
