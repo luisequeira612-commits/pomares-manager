@@ -72,6 +72,22 @@ test("lesiones: un defensor lesionado es sustituido por el mejor suplente compat
  assert.ok(!defense.bench.includes(injury.replacementPlayerId));
  assert.ok(defense.removedPlayers.includes(selected.id));
 });
+test("lesiones: un lanzador lesionado durante un turno es reemplazado sin atribuirle nuevos lanzamientos",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[s.round][0];
+ e.startGameSession(s,game);
+ const session=s.gameSession,defense=s.teams.find(t=>t.id===session.homeId),ps=session.pitchingState[defense.id];
+ const injured=defense.players.find(p=>p.id===ps.pitcherId),oldPitcherId=injured.id;
+ e.injurePlayer(defense,oldPitcherId,"moderate","game");
+ session.half="T";
+ session.pendingAtBat={batterId:s.teams.find(t=>t.id===session.awayId).lineup[0],pitcherId:oldPitcherId,outcome:"BB",pitches:["BALL","BALL","BALL"],pitchIndex:0,balls:1,strikes:1,pitchCount:1};
+ e.advanceGameSession(s,{pitchByPitch:true});
+ assert.notEqual(session.pendingAtBat?.pitcherId,oldPitcherId);
+ assert.ok(e.playerAvailable(defense.players.find(p=>p.id===session.pendingAtBat?.pitcherId)));
+ assert.equal(ps.pitchesByPitcher[oldPitcherId]||0,0);
+ assert.equal(ps.pitchesByPitcher[session.pendingAtBat.pitcherId],1);
+ assert.equal(session.pendingAtBat.balls,2);
+ assert.equal(session.pendingAtBat.strikes,1);
+});
 test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
  const session={pitchingState:{}};
