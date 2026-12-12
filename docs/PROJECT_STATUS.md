@@ -870,3 +870,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El evento usa el archivo de prensa y queda disponible desde la ficha del jugador, sin duplicarse en cada renderizado mientras la marca no cambie.
 - Corregida una aserción de prueba que comparaba arrays creados en contextos VM distintos; ahora compara longitud y valor.
 - GitHub Actions anterior falló únicamente por esa aserción de referencia entre contextos; la corrección y el nuevo bloque de récords esperan una nueva ejecución.
+
+
+## Récords colectivos enlazados con prensa — 2026-12-12
+- Las marcas históricas colectivas ahora generan noticias propias al establecerse o superarse, identificando al equipo, la temporada, la categoría y el valor.
+- Estos eventos se vinculan solo al equipo; no atribuyen la marca a un jugador.
+- Se amplió la prueba del libro de récords para comprobar que el poseedor colectivo conserva su ID, nombre y temporada.
+- La ejecución CI del commit anterior terminó correctamente: 211 pruebas, 210 pasaron y una aserción falló; esa aserción quedó corregida y CI posterior #1133 terminó con éxito.
+- El nuevo bloque colectivo está pendiente de CI.
