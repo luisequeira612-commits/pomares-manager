@@ -1953,7 +1953,7 @@ test("la academia prioriza la misma posición al reemplazar un retiro",()=>{
  try{
   club.players.forEach(p=>{p.age=25;p.retirementAge=99;});
   e.newSeason(s);
-  const prospects=s.freeAgents.filter(p=>p.bornAs==="academy");
+  const prospects=s.freeAgents.filter(p=>p.bornAs==="academy"&&p.academyTeamId===s.userTeamId);
   assert.equal(prospects.length,2);
   const retiring=club.players.find(p=>p.role==="position"&&p.position!=="C");
   assert.ok(retiring);
