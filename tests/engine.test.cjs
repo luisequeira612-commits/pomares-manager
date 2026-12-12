@@ -2692,7 +2692,10 @@ test("rachas: no cuenta una jornada parcial ni inventa rachas sin resultados",()
  const empty=e.teamCurrentStreak(s,team.id);
  assert.equal(empty.count,0);
  assert.equal(empty.type,null);
- s.played[0]=s.schedule[0].map(game=>({homeRuns:game.home===team.id?5:1,awayRuns:game.away===team.id?5:1}));
+ s.played[0]=s.schedule[0].map(game=>{
+  const teamIsHome=game.home===team.id,teamIsAway=game.away===team.id;
+  return {homeRuns:teamIsHome?5:1,awayRuns:teamIsAway?5:1};
+ });
  const streak=e.teamCurrentStreak(s,team.id);
  assert.equal(streak.count,1);
  assert.equal(streak.type,"W");
