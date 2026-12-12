@@ -15,6 +15,36 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("managers: cada franquicia inicia con una identidad persistente y estadísticas en cero",()=>{
+ const e=engine(),s=e.newState();
+ assert.equal(s.teams.length,20);
+ assert.equal(new Set(s.teams.map(t=>t.currentManager.id)).size,20);
+ assert.equal(s.managerArchive.length,0);
+ for(const club of s.teams){
+  const manager=club.currentManager;
+  assert.ok(manager.id);
+  assert.ok(manager.name);
+  assert.ok(manager.age>=18);
+  assert.ok(manager.retirementAge>=65&&manager.retirementAge<=70);
+  assert.deepEqual(JSON.parse(JSON.stringify(manager.career)),{games:0,wins:0,losses:0,championships:0});
+  assert.equal(manager.status,"active");
+ }
+});
+test("managers: las partidas guardadas antiguas reciben managers sin perder datos",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),original=e.newState();
+ original.teams[0].wins=17;
+ original.teams[0].currentManager=undefined;
+ original.managerArchive=undefined;
+ e.save(original);
+ const loaded=e.load();
+ assert.ok(loaded);
+ assert.equal(loaded.teams[0].wins,17);
+ assert.ok(loaded.teams.every(t=>t.currentManager&&t.currentManager.id));
+ assert.equal(new Set(loaded.teams.map(t=>t.currentManager.id)).size,20);
+ assert.deepEqual(JSON.parse(JSON.stringify(loaded.managerArchive)),[]);
+});
 test("lesiones: selección automática evita abridores y relevistas lesionados",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  const starter=club.players.find(p=>p.role==="pitcher"&&p.position==="SP");
