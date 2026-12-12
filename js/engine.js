@@ -174,6 +174,8 @@ function managerReady(team,season){
  current.age=Number.isFinite(Number(current.age))?Math.max(18,Number(current.age)):45;
  current.retirementAge=Number.isFinite(Number(current.retirementAge))?clamp(Number(current.retirementAge),65,70):67;
  current.appointedSeason=Number(current.appointedSeason)||season;
+ current.objective=current.objective&&typeof current.objective==="object"?current.objective:{targetRank:managerTargetRank(team),competition:"group",season};
+ current.objective.targetRank=Math.max(1,Math.min(10,Number(current.objective.targetRank)||managerTargetRank(team)));
  current.status="active";
  current.career=current.career&&typeof current.career==="object"?current.career:{};
  ["games","wins","losses","championships"].forEach(key=>current.career[key]=Math.max(0,Number(current.career[key])||0));
