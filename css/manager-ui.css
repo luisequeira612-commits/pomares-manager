@@ -493,3 +493,43 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
 @media(max-width:360px) {
   .app-view[data-view="inicio"] .app-dashboard-grid { grid-template-columns:1fr; }
 }
+
+
+/* Compactación adicional: Inicio y ficha de jugador (mobile-first) */
+.app-view[data-view="inicio"] > .panel,
+.app-view[data-view="inicio"] .app-dashboard-grid > .panel {
+ padding:13px;
+ margin-bottom:10px;
+ border-radius:12px;
+}
+.app-view[data-view="inicio"] .app-dashboard-summary {
+ gap:8px 12px;
+ padding:12px 14px;
+ margin-bottom:10px;
+ border-radius:13px;
+}
+.app-view[data-view="inicio"] .app-dashboard-summary .app-org-card h2 { font-size:19px; }
+.app-view[data-view="inicio"] .app-dashboard-summary .app-org-card .record { font-size:23px; }
+.app-view[data-view="inicio"] .app-dashboard-summary .app-org-card .stats b { font-size:18px; }
+.app-view[data-view="inicio"] .app-dashboard-summary .app-org-card .stats small { font-size:9px; }
+.app-view[data-view="inicio"] .app-next-game .matchup { padding:13px 0; }
+.app-view[data-view="inicio"] .app-next-game > .eyebrow { margin-bottom:5px; }
+.app-view[data-view="inicio"] .app-next-game h2,
+.app-view[data-view="inicio"] .app-dashboard-grid h2 { margin-bottom:8px; font-size:17px; }
+.app-view[data-view="inicio"] .app-progress-card .track { margin:9px 0; }
+.app-view[data-view="inicio"] .app-dashboard-grid { gap:9px; }
+.app-view[data-view="inicio"] .app-dashboard-news { gap:6px; }
+.app-view[data-view="inicio"] .app-dashboard-news .press-item { padding:8px 10px; }
+.app-view[data-view="inicio"] .app-dashboard-grid .muted { margin:6px 0; font-size:11px; }
+@media(max-width:560px) {
+ .app-view[data-view="inicio"] > .panel,
+ .app-view[data-view="inicio"] .app-dashboard-grid > .panel { padding:11px; margin-bottom:8px; }
+ .app-view[data-view="inicio"] .app-dashboard-summary { padding:10px 12px; gap:7px 10px; }
+ .app-view[data-view="inicio"] .app-dashboard-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ .app-view[data-view="inicio"] .app-dashboard-grid > .panel { min-width:0; }
+ .app-view[data-view="inicio"] .app-dashboard-grid h2 { font-size:15px; }
+ .app-view[data-view="inicio"] .app-dashboard-grid .text-action { font-size:11px; }
+}
+@media(max-width:359px) {
+ .app-view[data-view="inicio"] .app-dashboard-grid { grid-template-columns:1fr; }
+}
