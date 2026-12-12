@@ -89,6 +89,27 @@
   move(sectionFor("progress"), dashboard);
   move(sectionFor("lineup"), rosterView);
   move(sectionFor("roster"), rosterView);
+  const lineupPanel = sectionFor("lineup");
+  if (lineupPanel && !$(".app-lineup-intro",lineupPanel)) {
+    const intro = document.createElement("div");
+    intro.className = "app-lineup-intro";
+    intro.innerHTML = '<div><span class="app-kicker">PIZARRA DEL EQUIPO</span><h3>Orden al bate</h3><p>Organiza tus nueve titulares y comprueba sus posiciones antes del primer lanzamiento.</p></div><span class="app-lineup-count">9 TITULARES</span>';
+    const strategy = $("#team-strategy",lineupPanel);
+    strategy?.closest("label")?.before(intro);
+    if (!strategy?.closest("label")) lineupPanel.insertBefore(intro,$("h2",lineupPanel)?.nextSibling || lineupPanel.firstChild);
+    const lineupTable = $("#lineup",lineupPanel)?.closest("table");
+    if (lineupTable) {
+      lineupTable.classList.add("app-lineup-table");
+      const header = lineupTable.querySelector("thead");
+      if (header) header.setAttribute("aria-hidden","true");
+    }
+    const bench = $("#bench",lineupPanel);
+    if (bench) bench.closest("p")?.classList.add("app-bench-summary");
+    $("#rotation",lineupPanel)?.closest("ol")?.classList.add("app-rotation-list");
+    $("#bullpen",lineupPanel)?.classList.add("app-bullpen-list");
+    const strategyLabel = strategy?.closest("label");
+    strategyLabel?.classList.add("app-strategy-label");
+  }
   move(sectionFor("club-finances"), financeView);
   move($(".press-room",mainCol), newsView);
 
