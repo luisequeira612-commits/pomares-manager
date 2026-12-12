@@ -304,17 +304,10 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
 @keyframes gc-play-pop{0%{opacity:0;transform:translate(-50%,-42%) scale(.86)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}76%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.97)}}
 
 
-.gc-manager-dock{position:fixed;z-index:10002;left:0;right:0;bottom:0;height:68px;max-height:68px;margin:0;border-radius:0;border:0;border-top:2px solid #92743b;background:#152229;box-shadow:0 -5px 18px #0008;overflow:hidden}
-.gc-manager-dock>.gc-panel-heading{display:none}.gc-manager-controls{height:66px;max-height:66px;padding:5px 12px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
-.gc-manager-controls>label,.gc-manager-controls .substitution-controls label,.gc-manager-controls .defense-controls label{font-size:8px;line-height:1.1;color:#d3dcdf;white-space:nowrap}
-.gc-manager-controls select{height:30px;min-height:30px;width:auto;min-width:92px;max-width:150px;padding:3px 6px;font-size:9px}
-.gc-manager-controls button{height:30px;min-height:30px;width:auto;white-space:nowrap;margin:0;padding:4px 9px;font-size:8px}
-.gc-manager-controls>p{display:none}.gc-manager-controls .substitution-controls,.gc-manager-controls .defense-controls{display:contents}
-.gc-manager-controls #game-pitcher-select{min-width:115px}.gc-manager-controls #game-batter-select,.gc-manager-controls #game-defense-player{min-width:115px}.gc-manager-controls #game-defense-position{min-width:90px}
 .gc-session-status{display:none}
 .gc-final-panel{flex:0 0 auto;margin:4px auto;padding:8px 14px;width:100%;min-height:58px}.gc-final-panel h2{font-size:20px;margin:2px 0}.gc-final-panel p{font-size:9px}.gc-final-panel small{font-size:8px}.gc-final-actions button{padding:5px 9px;font-size:9px}
 @media(max-width:900px){.gc-screen-content{overflow-y:auto;padding:6px 8px 78px}.gc-main-grid{grid-template-columns:minmax(200px,.8fr) minmax(300px,1.2fr)}.gc-diamond{width:min(34vh,320px)}}
-@media(max-width:600px){.gc-screen-content{overflow-y:auto;padding:5px 5px 76px}.gc-scoreboard{max-height:74px}.gc-linescore{font-size:8px}.gc-linescore th,.gc-linescore td{padding:3px 3px}.gc-main-grid{grid-template-columns:1fr;max-height:none;overflow:visible;flex:0 0 auto}.gc-left{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.gc-player-card{padding:4px 6px}.gc-count-card{grid-column:1/-1}.gc-field-panel{min-height:310px}.gc-diamond{width:min(72vw,285px);max-height:none}.gc-manager-dock{height:68px;max-height:68px}.gc-manager-controls{justify-content:flex-start}.gc-play-flash{top:48%;font-size:19px;padding:8px 12px}}
+@media(max-width:600px){.gc-screen-content{overflow-y:auto;padding:5px 5px 76px}.gc-scoreboard{max-height:74px}.gc-linescore{font-size:8px}.gc-linescore th,.gc-linescore td{padding:3px 3px}.gc-main-grid{grid-template-columns:1fr;max-height:none;overflow:visible;flex:0 0 auto}.gc-left{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.gc-player-card{padding:4px 6px}.gc-count-card{grid-column:1/-1}.gc-field-panel{min-height:310px}.gc-diamond{width:min(72vw,285px);max-height:none}.gc-play-flash{top:48%;font-size:19px;padding:8px 12px}}
 @media(max-height:760px) and (min-width:601px){.gc-main-grid{max-height:350px}.gc-diamond{width:min(31vh,310px)}.gc-player-card{padding:3px 8px}.gc-scoreboard{max-height:70px}}
 
 
@@ -546,3 +539,25 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
 .team-roster-scroll .league-table th,.team-roster-scroll .league-table td{padding:7px 6px}
 .team-roster-scroll .player-link{font-size:inherit}
 @media(max-width:420px){.team-profile-summary{gap:5px}.team-profile-summary>div{padding:8px 3px}.team-profile-summary b{font-size:15px}.team-roster-scroll .league-table{font-size:10px}.team-roster-scroll .league-table th,.team-roster-scroll .league-table td{padding:6px 4px}}
+
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.gc-transport{display:grid;gap:8px;width:100%;max-width:390px;margin:5px auto 7px;flex:0 0 auto}
+.gc-live-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.gc-transport-button{height:54px;min-height:54px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px!important;background:var(--surface-2)!important;border:1px solid var(--line)!important;border-radius:10px!important;color:var(--text)!important}
+.gc-action-icon{font-size:24px;line-height:1}.gc-action-label{font-size:11px;line-height:1.1}
+.gc-speed-control{display:flex;justify-content:center;gap:6px}.gc-speed-control button{min-height:32px!important;padding:6px 15px!important;border:1px solid var(--line)!important;border-radius:999px!important;background:var(--surface-2)!important;color:var(--text)!important;font-size:11px}
+.gc-speed-control button.is-active{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+.gc-manager-dock{position:fixed;z-index:10002;left:0;right:0;bottom:0;height:auto;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);border-radius:0;background:var(--surface-0);box-shadow:0 -5px 18px #0008;overflow:visible}
+.gc-changes-open{width:100%;height:44px;min-height:44px!important;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:10px;background:var(--accent)!important;color:var(--accent-ink)!important;font-size:14px;font-weight:900}
+.gc-changes-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent-ink);color:var(--accent);font-size:11px}
+.gc-screen-content{padding-bottom:72px!important}
+.gc-changes-sheet{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:70dvh;padding:0;border:1px solid var(--line-strong);border-bottom:0;border-radius:16px 16px 0 0;background:var(--surface);color:var(--text);overflow:hidden;box-shadow:0 -12px 40px #0009}
+.gc-changes-sheet::backdrop{background:#0009}
+.gc-sheet-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:var(--surface-0);border-bottom:1px solid var(--line)}
+.gc-sheet-header h2{margin:0;font-size:17px}.gc-sheet-header button{min-height:36px!important;padding:6px 12px}
+.gc-sheet-content{max-height:calc(70dvh - 58px);overflow:auto;padding:12px 15px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.gc-change-section{display:grid;gap:8px;margin:0 0 13px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-0)}
+.gc-change-section h3{margin:0 0 3px;font-size:14px;color:var(--accent)}.gc-change-section label{font-size:11px;color:var(--muted)}
+.gc-change-section select,.gc-change-section button{width:100%;min-width:0;min-height:44px}.gc-change-section button{margin:0}
+#changes-hint,#game-attendance,#game-live-stats{font-size:11px;line-height:1.45;margin:8px 2px}
+@media(max-width:600px){.gc-screen-content{overflow-y:auto;padding:5px 7px 72px!important}.gc-transport{margin:5px auto 7px}.gc-manager-dock{padding-left:10px;padding-right:10px}.gc-field-panel{min-height:0!important}.gc-diamond{width:min(66vw,255px)!important;max-height:none!important}.gc-main-grid{max-height:none!important;overflow:visible!important}.gc-live-actions{gap:6px}.gc-speed-control button{padding:6px 13px!important}}
