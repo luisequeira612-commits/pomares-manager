@@ -681,9 +681,9 @@ test("cada serie alterna localía y visitante dos juegos por equipo",()=>{
 });
 test("simula 76 partidos por club y equilibra victorias y derrotas",()=>{
   const e=engine(),s=e.newState();
-  for(let i=0;i<36;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
+  for(let i=0;i<40;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
   assert.ok(s.midseasonBreak&&!s.midseasonBreak.completed);finishMidseason(e,s);
-  for(let i=36;i<76;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
+  for(let i=40;i<76;i++){const result=e.simulateRound(s);assert.equal(result.length,10);assert.equal(s.round,i+1);for(const game of result){assert.ok(game.innings>=9);assert.notEqual(game.homeRuns,game.awayRuns);}}
   assert.equal(e.simulateRound(s),null);
   for(const club of s.teams)assert.equal(club.wins+club.losses,76);
   assert.equal(s.teams.reduce((n,t)=>n+t.wins,0),760);assert.equal(s.teams.reduce((n,t)=>n+t.losses,0),760);
@@ -1724,10 +1724,10 @@ test("el palmarés individual cuenta Guantes de Oro por separado y conserva los 
 });
 
 
-test("la pausa de mitad de temporada aparece tras 36 fechas y convoca a los ocho líderes de HR",()=>{
+test("la pausa de mitad de temporada aparece tras 40 fechas y convoca a los ocho líderes de HR",()=>{
  const e=engine(),s=e.newState();
- for(let i=0;i<36;i++)e.simulateRound(s);
- assert.equal(s.round,36);assert.equal(s.midseasonBreak.phase,"derby");
+ for(let i=0;i<40;i++)e.simulateRound(s);
+ assert.equal(s.round,40);assert.equal(s.midseasonBreak.phase,"derby");
  assert.equal(s.midseasonBreak.derby.rounds[0].matchups.length,4);
  const ids=s.midseasonBreak.derby.rounds[0].matchups.flatMap(m=>m.players);
  assert.equal(new Set(ids).size,8);
@@ -1736,21 +1736,21 @@ test("la pausa de mitad de temporada aparece tras 36 fechas y convoca a los ocho
  assert.equal(e.simulateRound(s),null);
 });
 test("festival: dejar pasar no consume out y un swing sin HR suma uno",()=>{
- const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
  const current=e.currentDerbyTurn(s),before=current.turn.outs;
  const take=e.derbyAction(s,"take");assert.equal(take.taken,true);assert.equal(e.currentDerbyTurn(s).turn.outs,before);
  const original=Math.random;Math.random=()=>0.999;
  try{const swing=e.derbyAction(s,"swing");assert.equal(swing.homerun,false);assert.equal(e.currentDerbyTurn(s).turn.outs,before+1);}finally{Math.random=original;}
 });
 test("festival: cada bateador dispone de diez outs y el turno pasa al rival",()=>{
- const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
  const original=Math.random;Math.random=()=>0.999;
  try{for(let i=0;i<10;i++)e.derbyAction(s,"swing");assert.equal(e.currentDerbyTurn(s).match.active,1);assert.equal(e.currentDerbyTurn(s).turn.outs,0);}finally{Math.random=original;}
 });
 
 
 test("el Juego de Estrellas convoca 25 por grupo y archiva participaciones y MVP sin alterar estadísticas de liga",()=>{
- const e=engine(),s=e.newState();for(let i=0;i<36;i++)e.simulateRound(s);
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
  const before=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);
  const original=Math.random;let roll=0;Math.random=()=> (++roll%2?.1:.9);
  try{const a=e.selectAllStarRoster(s,"A"),b=e.selectAllStarRoster(s,"B");assert.equal(a.length,25);assert.equal(b.length,25);finishDerby(e,s);const result=e.simulateAllStarGame(s);assert.ok(["A","B"].includes(result.winner));assert.equal(result.innings,9);assert.equal(s.midseasonBreak.completed,true);assert.equal(s.allStarHistory.length,1);const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);assert.equal(after,before);const selected=s.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0);assert.equal(selected.length,50);assert.equal(s.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);}finally{Math.random=original;}
