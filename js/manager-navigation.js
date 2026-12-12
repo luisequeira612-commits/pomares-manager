@@ -126,12 +126,6 @@
   // El mercado ya se renderiza dentro del panel financiero; se presenta como pantalla
   // independiente sin mover sus botones fuera del listener existente de #club-finances.
   const financePanel = sectionFor("club-finances");
-  const financeContent = $("#club-finances");
-  const marketHeading = financeContent && $("h3",financeContent).find(h => h.textContent.trim()==="Mercado de jugadores");
-  if (marketHeading) {
-    marketHeading.classList.add("market-heading");
-    marketHeading.id = "market-heading";
-  }
   const marketIntro = document.createElement("p");
   marketIntro.className = "muted market-intro";
   marketIntro.textContent = "Jugadores disponibles para reforzar tu franquicia. Las contrataciones se descuentan del presupuesto.";
