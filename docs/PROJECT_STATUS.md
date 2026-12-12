@@ -588,3 +588,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La IA considera también la sucesión generacional al priorizar fichajes: una posición con titular de 31+ años y poco potencial disponible recibe hasta 18 puntos extra de necesidad, además de la brecha de nivel con la reserva. Así puede preparar reemplazos sin esperar al declive del titular. Prueba automatizada añadida; CI pendiente.
 
 - La duración de contratos de IA también refleja el rendimiento: jugadores de hasta 30 años con campaña excelente (>=75/100) pueden recibir 3 años, mientras jugadores desde 26 años con rendimiento muy bajo (<35/100) reciben 1 año. Se mantienen las reglas por edad y potencial ya existentes. Prueba automatizada añadida; CI pendiente.
+
+- La IA adapta los aumentos salariales a la solvencia de cada franquicia: reduce el incremento si el efectivo es inferior al 35% de la nómina anual estimada y concede un pequeño margen adicional a clubes con efectivo superior a 1.5 nóminas. El aumento total queda limitado entre 0% y 12%, y se registra la relación efectivo/nómina y el ajuste financiero. Prueba automatizada añadida; CI pendiente.
