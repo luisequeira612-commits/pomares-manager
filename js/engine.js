@@ -1603,7 +1603,7 @@ function simulateRound(s){
   const games=s.schedule[s.round],results=games.map(g=>play(s,g));
   s.played[s.round]=results;s.roundSessions=games.map((g,i)=>({homeId:g.home,awayId:g.away,homeRuns:results[i].homeRuns,awayRuns:results[i].awayRuns,inning:results[i].innings,game:g,result:results[i]}));
   s.round++;s.roundPrepared=false;evaluateManagerChanges(s,"midseason");if(s.round===40)startMidseasonBreak(s);
-  addNews(s,"Serie "+results[0].series+", juego "+results[0].game+" completado.",{category:"results",round:s.round,stage:"temporada regular"});return results;
+  addNews(s,"Jornada "+s.round+" completada: los diez partidos finalizaron.",{category:"results",round:s.round,stage:"temporada regular"});return results;
 }
 
 function playoffSeries(id,group,high,low,bestOf,round){
