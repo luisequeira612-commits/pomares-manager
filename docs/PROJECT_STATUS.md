@@ -609,3 +609,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Relevo automático por lesión: los turnos pendientes cambian a un lanzador sano y mantienen el conteo de bolas/strikes; no se cargan lanzamientos al pitcher lesionado. Prueba añadida; CI pendiente.
 
 - Persistencia de lesiones durante partidos: prueba añadida para guardar/cargar el turno pendiente y comprobar que un lanzador lesionado sea sustituido correctamente al reanudar. CI pendiente.
+
+- Integración de lesiones con marcador simultáneo: prueba añadida para verificar persistencia de las diez sesiones y sustitución del lanzador lesionado en el partido correspondiente, sin contaminar las demás sesiones. CI pendiente.
