@@ -862,3 +862,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Exclusión de lanzadores en sustituciones defensivas: una nueva prueba garantiza que el sistema nunca use un pitcher como reemplazo de posición, incluso cuando la banca disponible solo contiene lanzadores. En ese caso mantiene la asignación temporal del lesionado. CI pendiente.
 
 - Corrección de prueba de emergencia: el selector del caso de prueba ahora exige que no exista ningún suplente compatible, pero sí al menos un jugador de posición sano de otra posición. La primera ejecución detectó una selección incorrecta del escenario de prueba, no un fallo del motor; la prueba fue corregida para representar el caso previsto. Nueva CI pendiente.
+
+- Noticias de lesiones más claras: la bitácora ahora indica si el jugador fue sustituido normalmente, cubierto por un reemplazo de emergencia o si el equipo tuvo que mantener provisionalmente la asignación por falta de reservas. Se añaden aserciones para los dos últimos casos. CI pendiente.
