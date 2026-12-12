@@ -2875,6 +2875,44 @@ test("Gamecast: un suplente de emergencia ocupa el puesto del bateador lesionado
  assert.equal(offense.battingCursor,1);
 });
 
+test("Gamecast: recorre los nueve bateadores, vuelve al primero y conserva el orden al cambiar de entrada",()=>{
+ const e=engine(),s=e.newState(),game=e.startGameSession(s,s.schedule[0][0]);
+ const away=s.teams.find(team=>team.id===game.awayId),home=s.teams.find(team=>team.id===game.homeId);
+ const step=(team,outcome)=>{
+  const slot=team.battingCursor||0,batterId=team.lineup[slot];
+  const defense=team===away?home:away;
+  team.battingCursor=(slot+1)%team.lineup.length;
+  game.pendingAtBat={batterId,pitcherId:game.pitchingState[defense.id].pitcherId,outcome,pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+  e.advanceGameSession(s,{pitchByPitch:true});
+  assert.equal(game.lastPlay.batterId,batterId);
+  return batterId;
+ };
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  for(let slot=0;slot<9;slot++)assert.equal(step(away,"HR"),away.lineup[slot]);
+  assert.equal(away.battingCursor,0,"después del noveno debe volver al primero");
+  for(let out=0;out<3;out++)step(away,"SO");
+  assert.equal(game.half,"B");
+  assert.equal(away.battingCursor,3,"los cambios de entrada no deben reiniciar el orden");
+  assert.equal(home.battingCursor,0,"el equipo local comienza con su primer bateador");
+  for(let out=0;out<3;out++)step(home,"SO");
+  assert.equal(game.inning,2);
+  assert.equal(game.half,"T");
+  assert.equal(home.battingCursor,3);
+  assert.equal(away.battingCursor,3);
+  assert.equal(step(away,"HR"),away.lineup[3],"la segunda entrada debe continuar con el cuarto bateador");
+ }finally{Math.random=original;}
+});
+
+test("Gamecast: un partido nuevo reinicia ambos órdenes de bateo al primer puesto",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0][0];
+ const home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
+ home.battingCursor=7;away.battingCursor=5;
+ e.startGameSession(s,game);
+ assert.equal(home.battingCursor,0);
+ assert.equal(away.battingCursor,0);
+});
+
 test("Gamecast: el hit conserva como corredor al mismo bateador reservado al iniciar el turno",()=>{
  const e=engine(),s=e.newState(),game=e.startGameSession(s,s.schedule[0][0]);
  const offense=s.teams.find(team=>team.id===game.awayId),expected=offense.players.find(player=>player.id===offense.lineup[offense.battingCursor||0]);offense.battingCursor=1;
