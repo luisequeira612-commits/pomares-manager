@@ -1476,18 +1476,24 @@ function teamCurrentStreak(state,teamId){
  if(!team||!Array.isArray(state.schedule)||!state.played||typeof state.played!=="object")return {teamId,type:null,count:0,label:"Sin partidos",lastResults:[],played:0};
  const outcomes=[];
  const rounds=Object.keys(state.played).map(Number).filter(Number.isInteger).sort((a,b)=>a-b);
- rounds.forEach(round=>{
-  const games=state.schedule[round],results=state.played[round];
-  // Solo se procesa una fecha cerrada y alineada con su calendario; no se infieren resultados de jornadas parciales.
-  if(!Array.isArray(games)||!Array.isArray(results)||results.length!==games.length)return;
-  games.forEach((game,index)=>{
-   if(game.home!==teamId&&game.away!==teamId)return;
-   const result=results[index];
-   if(!result||!Number.isFinite(Number(result.homeRuns))||!Number.isFinite(Number(result.awayRuns))||Number(result.homeRuns)===Number(result.awayRuns))return;
-   const won=game.home===teamId?Number(result.homeRuns)>Number(result.awayRuns):Number(result.awayRuns)>Number(result.homeRuns);
-   outcomes.push(won?"W":"L");
-  });
- });
+ // Una racha no puede saltarse jornadas ausentes, incompletas o con marcadores inválidos.
+ // La secuencia válida de una temporada debe comenzar en la primera jornada.
+ if(rounds.length&&rounds[0]===0){
+  for(let position=0;position<rounds.length;position++){
+   const round=rounds[position];
+   if(round!==position)break;
+   const games=state.schedule[round],results=state.played[round];
+   if(!Array.isArray(games)||games.length!==10||!Array.isArray(results)||results.length!==games.length)break;
+   const valid=results.every(result=>result&&Number.isFinite(Number(result.homeRuns))&&Number.isFinite(Number(result.awayRuns))&&Number(result.homeRuns)!==Number(result.awayRuns));
+   if(!valid)break;
+   games.forEach((game,index)=>{
+    if(game.home!==teamId&&game.away!==teamId)return;
+    const result=results[index];
+    const won=game.home===teamId?Number(result.homeRuns)>Number(result.awayRuns):Number(result.awayRuns)>Number(result.homeRuns);
+    outcomes.push(won?"W":"L");
+   });
+  }
+ }
  if(!outcomes.length)return {teamId,type:null,count:0,label:"Sin partidos",lastResults:[],played:0};
  const type=outcomes[outcomes.length-1];let count=0;
  for(let i=outcomes.length-1;i>=0&&outcomes[i]===type;i--)count++;
