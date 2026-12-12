@@ -108,6 +108,30 @@ test("lesiones: la lesión y el turno pendiente sobreviven guardar y reanudar",(
  assert.equal(resumed.lastPitchEvent.pitcherId,resumed.pendingAtBat.pitcherId);
  assert.equal(resumed.pendingAtBat.balls+resumed.pendingAtBat.strikes,3);
 });
+test("lesiones: una baja en uno de los diez partidos no afecta las otras sesiones",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),userGame=s.schedule[0].find(g=>g.home===s.userTeamId||g.away===s.userTeamId);
+ e.startGameSession(s,userGame);
+ const target=s.roundSessions.find(item=>item.homeId!==userGame.home||item.awayId!==userGame.away);
+ assert.ok(target);
+ const defense=s.teams.find(t=>t.id===target.homeId),ps=target.pitchingState[defense.id];
+ const injuredId=ps.pitcherId;
+ e.injurePlayer(defense,injuredId,"moderate","game");
+ target.half="T";
+ target.pendingAtBat={batterId:s.teams.find(t=>t.id===target.awayId).lineup[0],pitcherId:injuredId,outcome:"BB",pitches:["BALL","BALL","BALL"],pitchIndex:0,balls:1,strikes:1,pitchCount:1};
+ e.save(s);
+ const loaded=e.load(),loadedTarget=loaded.roundSessions.find(item=>item.homeId===target.homeId&&item.awayId===target.awayId);
+ assert.equal(loaded.roundSessions.length,10);
+ assert.notEqual(loaded.gameSession.homeId,loadedTarget.homeId);
+ assert.ok(loaded.teams.find(t=>t.id===defense.id).players.find(p=>p.id===injuredId).injury);
+ e.advanceGameSession(loaded,{pitchByPitch:true});
+ assert.notEqual(loadedTarget.pendingAtBat?.pitcherId,injuredId);
+ assert.equal(loadedTarget.lastPitchEvent.pitcherId,loadedTarget.pendingAtBat.pitcherId);
+ assert.equal(loaded.roundSessions.length,10);
+ assert.equal(new Set(loaded.roundSessions.map(item=>item.homeId+"-"+item.awayId)).size,10);
+ assert.ok(loaded.roundSessions.every(item=>item.result||item.playSequence>0));
+});
 test("lesiones: los eventos sin riesgo no lesionan jugadores",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],runner=offense.players.find(p=>p.role==="position");
  const session={pitchingState:{}};
