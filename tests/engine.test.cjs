@@ -2635,3 +2635,17 @@ test("reputación previa distingue leyendas, destacados, veteranos y trayectoria
  assert.equal(veteran.tier,"veteran");
  assert.equal(newcomer.tier,"newcomer");
 });
+
+test("reputación previa de managers distingue campeones, ganadores y trayectorias regionales",()=>{
+ const e=engine();
+ const legend=e.priorManagerReputation({priorCareer:{seasons:10,games:220,wins:130,losses:90,titles:3}});
+ const champion=e.priorManagerReputation({priorCareer:{seasons:6,games:120,wins:58,losses:62,titles:1}});
+ const winner=e.priorManagerReputation({priorCareer:{seasons:8,games:180,wins:100,losses:80,titles:0}});
+ const experienced=e.priorManagerReputation({priorCareer:{seasons:5,games:100,wins:48,losses:52,titles:0}});
+ const newcomer=e.priorManagerReputation({priorCareer:{seasons:0,games:0,wins:0,losses:0,titles:0}});
+ assert.equal(legend.tier,"legend");
+ assert.equal(champion.tier,"champion");
+ assert.equal(winner.tier,"winner");
+ assert.equal(experienced.tier,"experienced");
+ assert.equal(newcomer.tier,"newcomer");
+});
