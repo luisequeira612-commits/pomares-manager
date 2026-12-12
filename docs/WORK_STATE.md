@@ -1098,3 +1098,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se corrigió la migración de noticias antiguas para conservar el orden cronológico original (la más reciente primero).
 - Prueba añadida para comprobar que un premio genera una noticia vinculada al jugador correcto.
 - Validación GitHub Actions pendiente para el commit actual; no se ha probado visualmente en Android.
+
+
+## Récords históricos vinculados con prensa y jugadores — 2026-12-12
+- El libro de récords conserva el identificador del equipo del poseedor individual.
+- Cuando una marca individual mejora o establece el récord histórico, la sala de prensa publica un evento con jugador, equipo, temporada y valor registrado.
+- El evento usa el archivo de prensa y queda disponible desde la ficha del jugador, sin duplicarse en cada renderizado mientras la marca no cambie.
+- Corregida una aserción de prueba que comparaba arrays creados en contextos VM distintos; ahora compara longitud y valor.
+- GitHub Actions anterior falló únicamente por esa aserción de referencia entre contextos; la corrección y el nuevo bloque de récords esperan una nueva ejecución.
