@@ -1101,6 +1101,7 @@ function advanceGameSession(state,options={}){
 }
 function setStartingPitcher(team,playerId){
  if(!team||!Array.isArray(team.rotation))throw new Error("Equipo sin rotación disponible");
+ if(!playerAvailable(team.players.find(p=>p.id===playerId)))throw new Error("Un lanzador lesionado no puede abrir el partido");
  const chosen=team.rotation.indexOf(playerId);
  if(chosen<0)throw new Error("El lanzador elegido no pertenece a la rotación abridora");
  const current=(team.nextStarter||0)%team.rotation.length;
