@@ -1,0 +1,105 @@
+/* Nueva capa de presentación de Pomares Manager. No modifica el motor. */
+:root {
+  --ui-bg:#0b1510; --ui-sidebar:#101e16; --ui-surface:#17271e;
+  --ui-surface-2:#1d3225; --ui-line:#304a38; --ui-text:#f3f6f0;
+  --ui-muted:#b0c0b3; --ui-lime:#c4e68b; --ui-radius:16px;
+}
+body { background:var(--ui-bg); color:var(--ui-text); }
+.app-shell { min-height:100vh; display:grid; grid-template-columns:248px minmax(0,1fr); }
+.app-sidebar { position:sticky; top:0; height:100vh; padding:22px 15px; display:flex; flex-direction:column; gap:22px; background:var(--ui-sidebar); border-right:1px solid var(--ui-line); z-index:30; }
+.app-brand { display:flex; align-items:center; gap:11px; color:var(--ui-text); text-decoration:none; padding:3px 5px; }
+.app-brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:var(--ui-lime); color:#17251a; font-weight:900; font-size:19px; }
+.app-brand strong,.app-brand small { display:block; }
+.app-brand strong { font-size:14px; }
+.app-brand small { margin-top:3px; color:var(--ui-lime); font-size:9px; letter-spacing:1.2px; }
+.app-club-picker { display:grid; gap:8px; padding:12px; border:1px solid var(--ui-line); border-radius:12px; background:#14231a; }
+.app-club-picker label,.app-season { color:var(--ui-muted); font-size:10px; letter-spacing:1px; font-weight:700; }
+.app-club-picker select { width:100%; min-width:0; }
+.app-nav { display:grid; gap:6px; }
+.app-nav button,.app-mobile-nav button { border:0; background:transparent; color:var(--ui-muted); cursor:pointer; }
+.app-nav button { display:flex; align-items:center; gap:12px; width:100%; padding:12px 13px; text-align:left; border-radius:10px; font-weight:650; }
+.app-nav button:hover,.app-nav button.active { color:var(--ui-lime); background:#203729; }
+.app-nav .nav-symbol { width:21px; text-align:center; font-size:17px; }
+.app-sidebar-bottom { margin-top:auto; display:grid; gap:12px; padding:10px 5px 2px; }
+.app-sidebar-bottom .quiet { width:100%; }
+.app-workspace { min-width:0; }
+.app-workspace > header { height:66px; padding:0 clamp(16px,3vw,38px); border-bottom:1px solid var(--ui-line); background:#101e16; }
+.app-workspace > main { max-width:1440px; margin:0 auto; padding:25px clamp(14px,3vw,40px) 70px; }
+.app-views { display:grid; gap:0; }
+.app-view { display:none; min-width:0; }
+.app-view.active { display:block; animation:pmFadeIn .18s ease-out; }
+.app-view-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin:0 0 20px; }
+.app-view-heading h1 { margin:4px 0 5px; font-size:clamp(25px,3vw,35px); line-height:1.12; }
+.app-view-heading p { margin:0; color:var(--ui-muted); font-size:13px; }
+.app-kicker { color:var(--ui-lime); font-size:10px; font-weight:800; letter-spacing:1.5px; }
+.app-view .hero { margin-bottom:15px; padding:24px 30px; }
+.app-view .hero h1 { font-size:clamp(28px,4vw,42px); }
+.app-view .toolbar { margin:0 0 16px; }
+.app-view .columns { display:block; }
+.app-view .maincol,.app-view aside { display:contents; }
+.app-view .panel { margin-top:0; margin-bottom:16px; }
+.app-view .panel h2 { line-height:1.25; }
+.app-dashboard-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.app-dashboard-grid > .panel { min-width:0; }
+.app-dashboard-summary { display:grid; grid-template-columns:2fr repeat(3,minmax(80px,1fr)); gap:16px; align-items:center; padding:19px 22px; border:1px solid #456343; border-radius:16px; background:linear-gradient(115deg,#203b29,#14251b); margin-bottom:16px; }
+.app-dashboard-summary h2 { margin:5px 0; font-size:23px; }
+.app-dashboard-summary .record { margin:0; font-size:30px; }
+.app-dashboard-summary .stats { gap:22px; margin:0; padding:0; border:0; }
+.app-dashboard-summary .stats b { font-size:21px; }
+.app-dashboard-summary .muted { margin:5px 0 0; }
+.app-next-game { border-color:#4a6947; background:linear-gradient(120deg,#203b29,#14251b); }
+.app-next-game > .eyebrow { margin-bottom:8px; }
+.app-next-game .matchup { padding:27px 0; }
+.app-next-game #play-game { margin-right:7px; }
+.app-dashboard-news { display:grid; gap:9px; }
+.app-dashboard-news .press-item { margin:0; }
+.app-dashboard-news .press-item:nth-child(n+5) { display:none; }
+.app-dashboard-news:empty::after { content:"Las noticias de la partida aparecerán aquí."; color:var(--ui-muted); font-size:13px; padding:12px 0; }
+.app-view[data-view="noticias"] .press-room { margin-top:0; }
+.app-view[data-view="noticias"] .news-tools { padding:12px; border:1px solid var(--ui-line); border-radius:12px; background:#102017; }
+.app-view[data-view="noticias"] .news-tools select,.app-view[data-view="noticias"] .news-tools input { min-height:42px; }
+.app-view[data-view="liga"] > .panel { overflow:hidden; }
+.app-view[data-view="plantilla"] aside .panel { width:100%; }
+.app-view[data-view="finanzas"] .finance-balance b { font-size:29px; }
+.app-view[data-view="mercado"] .market-mode > :not(.market-heading):not(.market-list) { display:none !important; }
+.app-view[data-view="mercado"] .market-mode .market-heading { display:block; }
+.app-view[data-view="mercado"] .market-list { display:grid; }
+.app-view[data-view="mercado"] .market-player { padding:13px; }
+.app-mobile-nav { display:none; }
+.app-menu-toggle { display:none; border:0; background:transparent; color:var(--ui-text); font-size:22px; padding:5px 9px; }
+.app-view .game-controls { margin-top:14px; }
+.app-view .game-controls label { display:block; margin:10px 0 5px; color:var(--ui-muted); font-size:12px; }
+.app-view .scroll { max-width:100%; }
+.app-view table { min-width:520px; }
+.app-sidebar-backdrop { display:none; }
+@keyframes pmFadeIn { from { opacity:.65; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+@media (max-width:900px) {
+ .app-shell { grid-template-columns:1fr; }
+ .app-sidebar { position:fixed; left:0; top:0; bottom:0; width:min(285px,86vw); height:100dvh; transform:translateX(-105%); transition:transform .22s ease; box-shadow:20px 0 50px #0007; }
+ .app-sidebar.open { transform:translateX(0); }
+ .app-sidebar-backdrop.visible { display:block; position:fixed; inset:0; z-index:25; background:#0009; }
+ .app-workspace > header { justify-content:flex-start; gap:12px; }
+ .app-menu-toggle { display:block; }
+ .app-mobile-nav { position:fixed; z-index:20; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:8px 5px calc(8px + env(safe-area-inset-bottom)); background:#101e16; border-top:1px solid var(--ui-line); }
+ .app-mobile-nav button { display:grid; justify-items:center; gap:3px; padding:3px 0; font-size:18px; }
+ .app-mobile-nav small { font-size:9px; }
+ .app-mobile-nav button.active { color:var(--ui-lime); }
+ .app-workspace > main { padding-bottom:100px; }
+ .app-dashboard-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .app-dashboard-summary > :first-child { grid-column:1/-1; }
+}
+@media (max-width:560px) {
+ .app-workspace > main { padding:15px 12px 100px; }
+ .app-view .hero { padding:20px; }
+ .app-view .panel { padding:16px; border-radius:13px; }
+ .app-dashboard-grid { grid-template-columns:1fr; gap:0; }
+ .app-dashboard-summary { gap:12px; padding:16px; }
+ .app-dashboard-summary .record { font-size:26px; }
+ .app-view-heading { align-items:flex-start; }
+ .app-view .matchup { gap:7px; padding:20px 0; font-size:18px; }
+ .app-view .game-actions button { min-height:44px; }
+ .app-view .news-tools { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .app-view.active,.app-sidebar { animation:none; transition:none; }
+}
