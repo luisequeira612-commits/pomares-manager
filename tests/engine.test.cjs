@@ -1913,6 +1913,20 @@ test("mercado IA: rechaza ofertas estándar por jugadores importantes no protegi
  assert.equal(e.aiPlayerOfferDecision(club,ordinary,ordinaryTerms.askingPrice).accepted,true);
 });
 
+test("mercado IA: exige más por una posición con poca profundidad de plantilla",()=>{
+ const e=engine(),player={id:"thin-depth",age:27,overall:65,potential:68,contractYears:2,role:"position",position:"SS"};
+ const thin={id:"thin",players:[player],bench:[player.id],bullpen:[]};
+ const deep={id:"deep",players:[player,{...player,id:"backup-2"}],bench:[player.id,"backup-2"],bullpen:[]};
+ const asking=e.aiPlayerSaleTerms(thin,player).askingPrice;
+ const thinDecision=e.aiPlayerOfferDecision(thin,player,asking);
+ assert.equal(thinDecision.scarcity,true);
+ assert.equal(thinDecision.accepted,false);
+ assert.equal(thinDecision.minimumOffer,Math.round(asking*1.15));
+ const deepDecision=e.aiPlayerOfferDecision(deep,player,asking);
+ assert.equal(deepDecision.scarcity,false);
+ assert.equal(deepDecision.accepted,true);
+});
+
 test("mercado visible: no ofrece figuras protegidas y usa el precio de salida",()=>{
  const e=engine(),s=e.newState(),seller=s.teams.find(t=>t.id!==s.userTeamId);
  const reserveId=seller.bench[0],reserve=seller.players.find(p=>p.id===reserveId);
