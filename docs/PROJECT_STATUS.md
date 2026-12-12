@@ -725,3 +725,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Pruebas deterministas cubren los niveles y el caso sin trayectoria previa. CI pendiente.
 
 - Ajustada la distribución de títulos externos de managers: la mayoría no tendrá campeonatos previos; uno o más títulos serán progresivamente menos frecuentes. Esto evita que la mayoría de los managers parezcan campeones o leyendas antes de iniciar la partida.
+
+- Auditoría de realismo: las marcas de temporada de jugadores ahora quedan limitadas por sus totales de carrera (hits, jonrones, RBI, victorias y ponches). Se evita que un récord individual de una temporada supere lo acumulado en toda su trayectoria previa.
+- Añadidas pruebas de coherencia para los 500 jugadores y managers iniciales: relaciones entre juegos, turnos, hits, jonrones, victorias, derrotas y marcas de temporada; también límites de temporadas y títulos externos.
+- Se mantiene la separación entre antecedentes ficticios y estadísticas oficiales de la partida. CI de esta revisión pendiente.
