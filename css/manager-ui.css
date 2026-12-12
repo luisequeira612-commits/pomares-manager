@@ -328,3 +328,64 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
 @media(max-width:900px){.gc-screen-content{overflow-y:auto;padding:6px 8px 78px}.gc-main-grid{grid-template-columns:minmax(200px,.8fr) minmax(300px,1.2fr)}.gc-diamond{width:min(34vh,320px)}.gc-other-score-grid{grid-template-columns:repeat(5,minmax(110px,1fr));overflow-x:auto}}
 @media(max-width:600px){.gc-screen-content{overflow-y:auto;padding:5px 5px 76px}.gc-scoreboard{max-height:74px}.gc-linescore{font-size:8px}.gc-linescore th,.gc-linescore td{padding:3px 3px}.gc-main-grid{grid-template-columns:1fr;max-height:none;overflow:visible;flex:0 0 auto}.gc-left{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.gc-player-card{padding:4px 6px}.gc-count-card{grid-column:1/-1}.gc-field-panel{min-height:310px}.gc-diamond{width:min(72vw,285px);max-height:none}.gc-other-games{max-height:96px}.gc-other-score-grid{grid-template-columns:repeat(5,125px);overflow-x:auto}.gc-manager-dock{height:68px;max-height:68px}.gc-manager-controls{justify-content:flex-start}.gc-play-flash{top:48%;font-size:19px;padding:8px 12px}}
 @media(max-height:760px) and (min-width:601px){.gc-main-grid{max-height:350px}.gc-diamond{width:min(31vh,310px)}.gc-player-card{padding:3px 8px}.gc-scoreboard{max-height:70px}.gc-other-games{max-height:88px}}
+
+
+/* Gamecast stability fixes: preserve scoreboard, runners and all round scores */
+.gc-scoreboard{
+ box-sizing:border-box;
+ position:relative;
+ z-index:3;
+ flex:0 0 auto;
+ height:auto;
+ min-height:88px;
+ max-height:none;
+ overflow:visible;
+}
+.gc-score-scroll{overflow-x:auto;overflow-y:visible;max-width:100%;overscroll-behavior-x:contain}
+.gc-linescore{width:max-content;min-width:100%;table-layout:auto}
+.gc-linescore tbody th:first-child{min-width:150px;white-space:nowrap}
+.gc-linescore tbody th{white-space:nowrap}
+.gc-main-grid{position:relative;z-index:1;min-width:0}
+.gc-field-panel{overflow:visible}
+.gc-diamond{position:relative;flex-shrink:0}
+.gc-other-games{
+ display:block!important;
+ position:relative;
+ z-index:2;
+ flex:0 0 auto;
+ height:auto;
+ min-height:0;
+ max-height:none!important;
+ overflow:visible!important;
+ visibility:visible;
+ opacity:1;
+}
+.gc-other-score-grid{
+ display:grid;
+ grid-auto-flow:column;
+ grid-auto-columns:150px;
+ grid-template-columns:none;
+ grid-template-rows:1fr;
+ min-height:52px;
+ max-width:100%;
+ overflow-x:auto;
+ overflow-y:hidden;
+ overscroll-behavior-x:contain;
+ scrollbar-width:thin;
+}
+.gc-other-game{min-height:46px;scroll-snap-align:start}
+.gc-play-flash{z-index:4;top:50%;max-width:min(78%,390px);padding:8px 14px}
+.gc-play-flash.is-visible{animation:gc-play-pop 1.9s ease both}
+@media(max-width:600px){
+ .gc-scoreboard{min-height:86px;max-height:none!important;overflow:visible!important}
+ .gc-score-scroll{overflow-x:auto;overflow-y:visible}
+ .gc-linescore{min-width:580px}
+ .gc-linescore tbody th:first-child{min-width:145px}
+ .gc-other-games{max-height:none!important;overflow:visible!important}
+ .gc-other-score-grid{grid-auto-columns:138px;grid-template-columns:none;overflow-x:auto;overflow-y:hidden}
+ .gc-field-panel{overflow:visible}
+}
+@media(max-height:760px) and (min-width:601px){
+ .gc-scoreboard{min-height:88px;max-height:none;overflow:visible}
+ .gc-other-games{max-height:none;overflow:visible}
+}
