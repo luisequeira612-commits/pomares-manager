@@ -3,9 +3,9 @@
 ### Calendario propuesto
 - La temporada 2027 inicia el **2 de febrero**.
 - La temporada regular contiene exactamente **76 partidos por equipo**, organizados en **19 series de cuatro juegos** contra los otros 19 clubes; cada serie conserva dos juegos en casa y dos fuera.
-- Ritmo recomendado: una serie de cuatro juegos por semana. Así, las 19 series ocupan 19 semanas (133 días de competición), con días de descanso/viaje entre series.
-- La pausa de mitad de temporada se ubica después de la décima serie (40 partidos por club), con una semana reservada para Juego de Estrellas y Festival de Cuadrangulares. Ambos eventos mantienen la decisión individual de jugarse o simularse.
-- Con inicio el 2 de febrero, 19 semanas de series más una semana de pausa sitúan el cierre regular aproximadamente entre el **21 y el 27 de junio**. La fecha exacta de la última jornada debe salir del calendario generado, no de un texto fijo.
+- Ritmo recomendado: una serie de cuatro juegos de martes a viernes por semana. Las 19 series ocupan 19 semanas de juego, con descanso/viaje sábado-lunes entre series.
+- La pausa de mitad de temporada se ubica después de la décima serie (40 partidos por club): series 1–10 van del 2 de febrero al 9 de abril; la semana del 13 al 19 de abril queda reservada para Juego de Estrellas y Festival de Cuadrangulares. Ambos eventos mantienen la decisión individual de jugarse o simularse.
+- Con inicio el martes 2 de febrero de 2027, la serie 11 empieza el 20 de abril y la serie 19 va del **15 al 18 de junio de 2027**. Por tanto, el cierre regular calculado es el **18 de junio de 2027**; la fecha exacta de cada jornada debe salir del calendario generado, no de un texto fijo.
 - Playoffs: seis clasificados; Wild Card al mejor de 3, semifinales al mejor de 5 y Gran Final al mejor de 7. Se reserva julio y agosto para la postemporada, descansos y posibles juegos adicionales; objetivo de cierre: **31 de agosto**. No forzar la final a 10 de noviembre: 76 partidos con cuatro juegos por semana no justifican extender la competición hasta entonces.
 - Septiembre a diciembre quedan para descanso, contratos, movimientos de plantilla, premios/cierre de temporada y preparación de la siguiente campaña; enero es la pretemporada inmediata. El calendario debe distinguir fases y fechas reales de partidos, no inventar juegos en días de descanso.
 - Cada juego debe mostrar fecha, hora local del juego y estadio en la previa y Gamecast. La fecha debe derivarse de su registro del calendario y persistir en el guardado.
