@@ -1377,7 +1377,7 @@ test("partido administrado: tercer out al intentar anotar desde primera en un do
  const pitcherId=session.pitchingState[g.home].pitcherId,pitcher=state.teams.find(t=>t.id===g.home).players.find(p=>p.id===pitcherId);
  if(pitcher)Object.assign(pitcher.attributes,{velocity:60,control:60,movement:60});
  offense.strategy="aggressive";const original=Math.random;session.pendingAtBat={batterId:offense.lineup[0],pitcherId,outcome:"2B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};Math.random=()=>.001;
- let result;try{result=e.advanceGameSession(state);}finally{Math.random=original;}
+ let result;try{result=e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=original;}
  assert.equal(result.halfCompleted,true);
  assert.equal(result.battersProcessed,1);
  assert.equal(result.runs,0);
@@ -1677,8 +1677,8 @@ test("las partidas antiguas normalizan el potencial sin dejarlo por debajo del O
  e.newSeason(s);
  assert.equal(missing.potential,60,"una partida antigua sin potencial usa su OVR actual");
  assert.equal(below.potential,65,"un potencial inferior al OVR se eleva hasta el OVR");
- assert.equal(above.potential,100,"un potencial fuera de escala se limita a 100");
- assert.equal(maximum.potential,100,"un jugador de OVR 100 conserva el techo máximo");
+ assert.equal(above.potential,99,"un potencial fuera de escala se limita a 99");
+ assert.equal(maximum.potential,99,"un jugador de OVR 100 se normaliza al techo máximo de 99");
 });
 
 test("un potencial legendario no garantiza alcanzar 99 de OVR en pocas temporadas",()=>{
