@@ -1899,3 +1899,19 @@ test("mercado IA: aumenta la exigencia por potencial y años de contrato",()=>{
  const prospect={age:22,overall:60,potential:82,contractYears:4};
  assert.ok(e.aiPlayerSaleTerms(club,prospect).askingPrice>e.aiPlayerSaleTerms(club,basic).askingPrice);
 });
+
+test("mercado visible: no ofrece figuras protegidas y usa el precio de salida",()=>{
+ const e=engine(),s=e.newState(),seller=s.teams.find(t=>t.id!==s.userTeamId);
+ const reserveId=seller.bench[0],reserve=seller.players.find(p=>p.id===reserveId);
+ reserve.age=22;reserve.overall=74;reserve.potential=95;
+ const protectedId=seller.bench[1],protectedPlayer=seller.players.find(p=>p.id===protectedId);
+ protectedPlayer.age=29;protectedPlayer.overall=89;protectedPlayer.potential=93;
+ const ordinaryId=seller.bench[2],ordinary=seller.players.find(p=>p.id===ordinaryId);
+ ordinary.age=27;ordinary.overall=61;ordinary.potential=66;
+ const listings=e.marketListings(s,1000);
+ assert.equal(listings.some(item=>item.playerId===reserve.id),false);
+ assert.equal(listings.some(item=>item.playerId===protectedPlayer.id),false);
+ const listing=listings.find(item=>item.playerId===ordinary.id);
+ assert.ok(listing);
+ assert.equal(listing.price,e.aiPlayerSaleTerms(seller,ordinary).askingPrice);
+});
