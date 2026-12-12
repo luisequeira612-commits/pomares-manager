@@ -147,9 +147,15 @@ function managerProfile(manager){
  const level=value>=88?"Élite":value>=78?"Avanzado":value>=65?"Competente":"En desarrollo";
  return {type:balanced?"balanced":primary,label:balanced?"Manager equilibrado":labels[primary],level,summary:balanced?"Combina sus tres áreas sin una especialidad dominante.":summaries[primary],rating:value};
 }
+const MANAGER_FIRST_NAMES=["Arturo","Bernardo","Camilo","Damián","Esteban","Federico","Gustavo","Héctor","Ismael","Joaquín","Leonardo","Mauricio","Nicolás","Octavio","Patricio","Ramiro","Salvador","Tomás","Valentín","Wilfredo"];
+const MANAGER_LAST_NAMES=["Aguilera","Báez","Cabrera","Córdoba","Espinal","Figueroa","Gaitán","Huerta","Larios","Montalván","Narváez","Orellana","Pastrán","Quintana","Rosales","Salinas","Toruño","Urbina","Valdivia","Zúñiga"];
+function managerPriorCareer(seed){
+ const seasons=4+Math.floor(stableRoll(seed+":prior-seasons")*11),games=seasons*(22+Math.floor(stableRoll(seed+":prior-games")*25)),winPct=.39+stableRoll(seed+":prior-win")*.27;
+ return {competition:"Circuitos regionales y torneos anteriores",seasons,games,wins:Math.round(games*winPct),losses:games-Math.round(games*winPct),titles:Math.floor(stableRoll(seed+":prior-titles")*4),note:"Estos antecedentes pertenecen a competiciones anteriores y no cuentan para Pomares Manager."};
+}
 function createManager(team,season,sequence=1,candidateIndex=0){
  const seed=team.id+":"+season+":manager:"+sequence+":candidate:"+candidateIndex;
- const manager={id:"manager-"+team.id+"-"+season+"-"+sequence,name:"Manager de "+team.name,age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",skills:{bullpenManagement:35+Math.floor(stableRoll(seed+":bullpen")*61),offensiveStrategy:35+Math.floor(stableRoll(seed+":offense")*61),playerDevelopment:35+Math.floor(stableRoll(seed+":development")*61)},objective:{targetRank:managerTargetRank(team),competition:"group",season},career:{games:0,wins:0,losses:0,championships:0,seasonsManaged:[],championshipSeasons:[]}};
+ const manager={id:"manager-"+team.id+"-"+season+"-"+sequence,name:MANAGER_FIRST_NAMES[Math.floor(stableRoll(seed+":first")*MANAGER_FIRST_NAMES.length)]+" "+MANAGER_LAST_NAMES[Math.floor(stableRoll(seed+":last")*MANAGER_LAST_NAMES.length)],age:38+Math.floor(stableRoll(seed+":age")*20),retirementAge:65+Math.floor(stableRoll(seed+":retirement")*6),appointedSeason:season,status:"active",skills:{bullpenManagement:35+Math.floor(stableRoll(seed+":bullpen")*61),offensiveStrategy:35+Math.floor(stableRoll(seed+":offense")*61),playerDevelopment:35+Math.floor(stableRoll(seed+":development")*61)},objective:{targetRank:managerTargetRank(team),competition:"group",season},priorCareer:managerPriorCareer(seed),career:{games:0,wins:0,losses:0,championships:0,seasonsManaged:[],championshipSeasons:[]}};
  manager.profile=managerProfile(manager);
  return manager;
 }
@@ -233,6 +239,7 @@ function managerReady(team,season){
  const current=team.currentManager;
  current.id=current.id||("manager-"+team.id+"-"+season+"-legacy");
  current.name=current.name||("Manager de "+team.name);
+ current.priorCareer=current.priorCareer&&typeof current.priorCareer==="object"?current.priorCareer:managerPriorCareer(current.id);
  current.age=Number.isFinite(Number(current.age))?Math.max(18,Number(current.age)):45;
  current.retirementAge=Number.isFinite(Number(current.retirementAge))?clamp(Number(current.retirementAge),65,70):67;
  current.appointedSeason=Number(current.appointedSeason)||season;
