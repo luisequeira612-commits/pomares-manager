@@ -151,6 +151,18 @@ test("lesiones: respeta los umbrales reducidos y la fatiga extrema del lanzador"
  assert.ok(e.maybeInjureDuringPlay(s,fatigueSession,offense,defense,ordinaryPlay,0));
 });
 
+
+test("lesiones: la gravedad conserva la distribución de 86% leve, 12% moderada y 2% grave",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const runners=offense.players.filter(p=>p.role==="position").slice(0,3);
+ const rolls=[.859999,.86,.98],expected=["minor","moderate","severe"];
+ runners.forEach((runner,index)=>{
+  const event={playEvent:{batterId:runner.id,outcome:"CS",outEvents:[{runnerId:runner.id,cause:"caught_stealing"}]}};
+  const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,.001,rolls[index]);
+  assert.equal(injury.severity,expected[index]);
+  assert.equal(injury.gamesRemaining,[2,6,14][index]);
+ });
+});
 test("lesiones: la recuperación avanza una sola fecha aunque se preparen los diez partidos",()=>{
  let saved=null;
  const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
