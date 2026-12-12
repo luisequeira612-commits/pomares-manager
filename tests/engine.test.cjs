@@ -2128,7 +2128,7 @@ test("el partido administrado avanza un lanzamiento y registra un boleto tras cu
  const batterId=away.lineup[away.battingCursor||0],pitcherId=session.pitchingState[home.id].pitcherId;
  session.pendingAtBat={batterId,pitcherId,outcome:"BB",pitches:["BALL","BALL","BALL","BALL"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  e.advanceGameSession(s,{pitchByPitch:true});
- assert.deepEqual(JSON.parse(JSON.stringify(session.lastPitchEvent)),{type:"BALL",balls:1,strikes:0,batterId,pitcherId});
+ assert.deepEqual(JSON.parse(JSON.stringify(session.lastPitchEvent)),{type:"BALL",balls:1,strikes:0,batterId,pitcherId,inning:session.inning,half:session.half});
  assert.equal(session.gameBatting[batterId],undefined);
  assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],1);
  assert.equal(session.pitchingState[home.id].ballsByPitcher[pitcherId],1);
@@ -2887,6 +2887,12 @@ test("UI: los nodos opcionales no provocan errores al actualizar récords",()=>{
  assert.doesNotMatch(source,/\$\("pre-league-records"\)\.innerHTML=/);
 });
 
+test("Gamecast: reinicia la cuenta cuando termina la aparición al plato y narra el lanzamiento con su media entrada original",()=>{
+ const source=fs.readFileSync("js/ui.js","utf8");
+ assert.match(source,/const pitch=pending\?\(s\.lastPitchEvent\|\|pending\):\{\}/);
+ assert.match(source,/pitch\.half\|\|before\?\.half\|\|primary\.half/);
+});
+
 test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alterar el motor",()=>{
  const source=fs.readFileSync("js/ui.js","utf8"),html=fs.readFileSync("index.html","utf8");
  assert.match(html,/id="gamecast-view"/);
@@ -2973,6 +2979,15 @@ test("Gamecast: el boleto conserva como corredor al mismo bateador reservado al 
  assert.equal(game.halfState.bases[0]?.id,expected.id);
  assert.equal(game.halfState.bases[0]?.name,expected.name);
  assert.equal(offense.battingCursor,1);
+});
+
+test("Gamecast: el lanzamiento conserva la entrada y media entrada de su bateador aunque la jugada cambie de lado",()=>{
+ const e=engine(),s=e.newState(),session=e.startGameSession(s,s.schedule[0][0]);
+ const away=s.teams.find(team=>team.id===session.awayId),batterId=away.lineup[away.battingCursor||0],half=session.half,inning=session.inning;
+ e.advanceGameSession(s,{pitchByPitch:true});
+ assert.equal(session.lastPitchEvent.half,half);
+ assert.equal(session.lastPitchEvent.inning,inning);
+ assert.equal(session.lastPitchEvent.batterId,batterId);
 });
 
 test("Gamecast: el motor acumula errores defensivos por equipo durante el partido",()=>{

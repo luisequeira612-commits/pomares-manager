@@ -1307,7 +1307,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   else if(pitch==="STRIKE")pending.strikes++;
   else if(pitch==="FOUL")pending.strikes=Math.min(2,pending.strikes+1);
   ps.pitches=(ps.pitches||0)+1;ps.pitchesByPitcher=ps.pitchesByPitcher||{};ps.pitchesByPitcher[pending.pitcherId]=(ps.pitchesByPitcher[pending.pitcherId]||0)+1;
-  s.lastPitchEvent={type:pitch,balls:pending.balls,strikes:pending.strikes,batterId:pending.batterId,pitcherId:pending.pitcherId};
+  s.lastPitchEvent={type:pitch,balls:pending.balls,strikes:pending.strikes,batterId:pending.batterId,pitcherId:pending.pitcherId,inning:s.inning,half:s.half};
   const terminal=pitch==="IN_PLAY"||pitch==="BALL"&&pending.balls===4||pitch==="STRIKE"&&pending.strikes===3;
   if(!terminal)return {inning:s.inning,half:s.half,homeRuns:s.homeRuns,awayRuns:s.awayRuns,outs:s.halfState.outs,bases:s.halfState.bases.map(p=>p?.name||null),pitch:s.lastPitchEvent,completed:false};
   event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
