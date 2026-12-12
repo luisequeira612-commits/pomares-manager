@@ -13,6 +13,7 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/facilities-config.js","utf8"),context);
   vm.runInNewContext(fs.readFileSync("js/rosters.js","utf8"),context);
   context.PM_ROSTERS=context.window.PM_ROSTERS;
+  vm.runInNewContext(fs.readFileSync("js/stats.js","utf8"),context);
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
@@ -1844,6 +1845,14 @@ test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>
  const e=engine(),s=e.newState(),fin=e.economyReady(s);
  assert.equal(fin.cash,2500000);assert.equal(fin.capacity,5000);assert.equal(fin.stadiumLevel,0);
  assert.equal(fin.academyLevel,1);assert.equal(fin.trainingLevel,1);
+});
+test("newSeason archiva y anuncia solo récords que superan marcas previas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),player=club.players.find(p=>p.role==="position");
+ club.playerStats[player.id]={AB:100,H:50,PA:100,HR:0,2B:0,3B:0,SB:0,CS:0,RBI:0,R:0,BB:0,SO:0,TB:50};
+ s.records={players:{AVG:{metric:"AVG",label:"AVG",value:.4,playerId:"old",playerName:"Récord anterior",teamId:club.id,teamName:club.name,season:s.season-1}},teams:{}};
+ e.newSeason(s);
+ assert.equal(s.records.players.AVG.value,.5);assert.equal(s.records.players.AVG.playerId,player.id);
+ assert.ok(s.news.some(item=>item.message.includes("nuevo récord histórico")||item.message.includes("Nuevo récord histórico")));
 });
 test("economyReady conserva las finanzas del club y sincroniza state.economy",()=>{\n const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);\n club.finance.cash=1234567;s.economy={cash:9};\n const finance=e.economyReady(s);\n assert.equal(finance.cash,1234567);assert.equal(club.finance,finance);assert.equal(s.economy,club.finance);\n});\ntest("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);

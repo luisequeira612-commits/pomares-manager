@@ -305,26 +305,6 @@ function render(){
  for(const group of ["A","B"]){const rows=PM_ENGINE.standings(state,group);$("standings-"+group.toLowerCase()).innerHTML=rows.map((t,i)=>{const played=(t.wins||0)+(t.losses||0),mine=t.id===state.userTeamId;return '<tr class="'+(mine?"is-user-team":"")+'"'+(mine?' aria-label="Tu equipo"':"")+'><td>'+(i+1)+'</td><td class="standings-team-name" title="'+esc(t.name)+'"><button type="button" class="team-roster-link" data-team-roster="'+esc(t.id)+'" aria-label="Ver plantilla de '+esc(t.name)+'"><b>'+esc(t.name)+'</b></button>'+(mine?'<span class="league-you-tag">TÚ</span>':"")+'</td><td>'+(t.wins||0)+'</td><td>'+(t.losses||0)+'</td><td>'+(played?(t.wins/played).toFixed(3).replace(/^0/,""):".000")+'</td></tr>';}).join("");}
 
  $("progress").style.width=(state.round/76*100)+"%";$("progress-label").textContent=state.round+" de 76 partidos · "+Math.floor(state.round/4)+" de 19 series";
- if(state.records&&PM_STATS){
-  const previous=JSON.parse(JSON.stringify(state.records));
-  state.records=PM_STATS.updateRecords(state.records,state.teams,state.season);
-  Object.entries(state.records.players||{}).forEach(([metric,record])=>{
-   const oldRecord=previous.players?.[metric];
-   if(record&&PM_STATS.recordChanged(oldRecord,record,"player")){
-    const metricLabel=record.label||metric;
-    const value=metric==="AVG"?Number(record.value).toFixed(3):metric==="ERA"?Number(record.value).toFixed(2):record.value;
-    PM_ENGINE.addNews(state,"¡Nuevo récord histórico de la liga! "+record.playerName+" ("+record.teamName+") establece "+metricLabel.toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord histórico",teamIds:record.teamId?[record.teamId]:[],playerIds:[record.playerId]});
-   }
-  });
-  Object.entries(state.records.teams||{}).forEach(([metric,record])=>{
-   const oldRecord=previous.teams?.[metric];
-   if(record&&PM_STATS.recordChanged(oldRecord,record,"team")){
-    const metricLabel=record.label||metric;
-    const value=metric==="AVG"?Number(record.value).toFixed(3):metric==="ERA"?Number(record.value).toFixed(2):record.value;
-    PM_ENGINE.addNews(state,"¡Nuevo récord histórico colectivo de la liga! "+record.teamName+" establece "+metricLabel.toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord colectivo",teamIds:record.teamId?[record.teamId]:[],playerIds:[]});
-   }
-  });
- }
  renderLeagueStats();
  renderLegends();
  renderPress();

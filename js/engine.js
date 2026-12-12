@@ -516,10 +516,18 @@ function aiPlayerMarket(state,rankByClub={}){
  });
  return signed;
 }
+function updateSeasonRecords(state){
+ const stats=window.PM_STATS;if(!stats?.updateRecords)return;
+ const previous=JSON.parse(JSON.stringify(state.records||{players:{},teams:{}}));
+ state.records=stats.updateRecords(state.records,state.teams,state.season);
+ Object.entries(state.records.players||{}).forEach(([metric,record])=>{const old=previous.players?.[metric];if(!old||!record||!stats.recordChanged(old,record,"player"))return;const label=record.label||metric,value=metric==="AVG"?Number(record.value).toFixed(3):metric==="ERA"?Number(record.value).toFixed(2):record.value;addNews(state,"¡Nuevo récord histórico de la liga! "+record.playerName+" ("+record.teamName+") establece "+label.toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord histórico",teamIds:record.teamId?[record.teamId]:[],playerIds:[record.playerId]});});
+ Object.entries(state.records.teams||{}).forEach(([metric,record])=>{const old=previous.teams?.[metric];if(!old||!record||!stats.recordChanged(old,record,"team"))return;const label=record.label||metric,value=metric==="AVG"?Number(record.value).toFixed(3):metric==="ERA"?Number(record.value).toFixed(2):record.value;addNews(state,"¡Nuevo récord histórico colectivo de la liga! "+record.teamName+" establece "+label.toLocaleLowerCase("es")+" con "+value+" en la temporada "+record.season+".",{category:"league",season:record.season,round:null,stage:"récord colectivo",teamIds:record.teamId?[record.teamId]:[],playerIds:[]});});
+}
 function newSeason(state){
  if(!state||!Array.isArray(state.teams)||state.teams.length!==20)throw new Error("Partida inválida");
  if(state.gameSession&&!state.gameSession.result||state.roundSessions?.some(session=>!session.result))throw new Error("Termina todos los partidos de la jornada antes de iniciar otra temporada");
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
+ updateSeasonRecords(state);
  const awards=calculateSeasonAwards(state);
  evaluateManagerChanges(state,"preseason");
  const rankByClub=Object.fromEntries(standings(state).map((club,index)=>[club.id,index]));
