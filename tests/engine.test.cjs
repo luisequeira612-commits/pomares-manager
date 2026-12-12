@@ -76,6 +76,37 @@ test("managers: despidos y retiros eligen un reemplazo ajustado al club y conser
  assert.equal(s.managerArchive[0].id,old.id);
  assert.ok(club.currentManager.skills);
 });
+test("managers: los perfiles reflejan la especialidad y el nivel de sus habilidades",()=>{
+ const e=engine();
+ const bullpen=e.managerProfile({skills:{bullpenManagement:94,offensiveStrategy:70,playerDevelopment:55}});
+ assert.equal(bullpen.type,"bullpenManagement");
+ assert.equal(bullpen.label,"Especialista en bullpen");
+ assert.equal(bullpen.level,"Élite");
+ assert.equal(bullpen.rating,94);
+ const offense=e.managerProfile({skills:{bullpenManagement:65,offensiveStrategy:86,playerDevelopment:60}});
+ assert.equal(offense.type,"offensiveStrategy");
+ assert.equal(offense.label,"Estratega ofensivo");
+ assert.equal(offense.level,"Avanzado");
+ const development=e.managerProfile({skills:{bullpenManagement:55,offensiveStrategy:62,playerDevelopment:82}});
+ assert.equal(development.type,"playerDevelopment");
+ assert.equal(development.label,"Formador de talento");
+ const balanced=e.managerProfile({skills:{bullpenManagement:81,offensiveStrategy:84,playerDevelopment:82}});
+ assert.equal(balanced.type,"balanced");
+ assert.equal(balanced.label,"Manager equilibrado");
+ assert.match(balanced.summary,/sin una especialidad dominante/);
+});
+test("managers: los nuevos perfiles quedan asociados al manager y sobreviven al archivo",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],manager=club.currentManager;
+ assert.ok(manager.profile);
+ assert.deepEqual(JSON.parse(JSON.stringify(manager.profile)),JSON.parse(JSON.stringify(e.managerProfile(manager))));
+ club.wins=5;club.losses=71;manager.objective={targetRank:1,competition:"group",season:s.season};
+ s.teams.filter(t=>t.group===club.group&&t.id!==club.id).forEach(t=>{t.wins=60;t.losses=16;});
+ e.evaluateManagerChanges(s,"preseason");
+ const archived=s.managerArchive.find(item=>item.id===manager.id);
+ assert.ok(archived.profile);
+ assert.equal(archived.profile.label,manager.profile.label);
+ assert.ok(club.currentManager.profile);
+});
 test("managers: el Salón de la Fama exige méritos de campeonato o una carrera histórica",()=>{
  const e=engine(),s=e.newState(),a=s.teams[0].currentManager,b=s.teams[1].currentManager,c=s.teams[2].currentManager;
  a.career={games:200,wins:100,losses:100,championships:3};
