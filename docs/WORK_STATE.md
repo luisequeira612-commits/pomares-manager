@@ -1114,3 +1114,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se amplió la prueba del libro de récords para comprobar que el poseedor colectivo conserva su ID, nombre y temporada.
 - La ejecución CI del commit anterior terminó correctamente: 211 pruebas, 210 pasaron y una aserción falló; esa aserción quedó corregida y CI posterior #1133 terminó con éxito.
 - El nuevo bloque colectivo está pendiente de CI.
+
+
+## Persistencia de récords entre temporadas — 2026-12-12
+- Verificado mediante prueba automatizada que los récords individuales y colectivos conservan poseedor, equipo, valor y temporada al cerrar campaña e iniciar la siguiente.
+- La misma prueba comprueba que las noticias históricas de ambos tipos sobreviven al límite de noticias recientes, al cambio de temporada y al ciclo de guardar/cargar.
+- newSeason() no reinicializa el libro state.records; el cambio de campaña reinicia calendario y estadísticas de temporada, no el registro histórico.
