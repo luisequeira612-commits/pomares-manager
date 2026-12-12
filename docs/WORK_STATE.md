@@ -899,3 +899,6 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Evaluación durante la temporada: solo después de 48 fechas y 45 partidos disputados, si el equipo tiene porcentaje de victorias de .250 o inferior y está entre los dos últimos de su grupo.
 - Cada club solo puede cambiar de manager una vez por temporada. El manager saliente se conserva en `managerArchive` con motivo, temporada y récord final; el nuevo recibe identidad e historial propios.
 - El panel de la franquicia muestra manager actual, récord vitalicio y objetivo. Se añadieron pruebas para despidos excepcionales, permanencia con rendimiento razonable y prevención de duplicados. CI pendiente.
+
+- La edad del manager avanza al cambiar de temporada. Al alcanzar su edad individual de retiro (65–70), pasa al archivo como retirado y la franquicia nombra un reemplazo con identidad e historial nuevos. El objetivo del nuevo ciclo se recalcula para la temporada siguiente. La noticia del retiro se conserva en la prensa de inicio de temporada.
+- La primera ejecución de las pruebas detectó comparaciones de arrays entre contextos VM, no un fallo del motor; se corrigieron las aserciones para comprobar el resultado. La validación de esta ampliación está en curso.
