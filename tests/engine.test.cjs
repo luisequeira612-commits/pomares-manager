@@ -109,14 +109,16 @@ test("managers: los nuevos perfiles quedan asociados al manager y sobreviven al 
 });
 test("managers: el Salón de la Fama exige méritos de campeonato o una carrera histórica",()=>{
  const e=engine(),s=e.newState(),a=s.teams[0].currentManager,b=s.teams[1].currentManager,c=s.teams[2].currentManager;
- a.status="retired";a.career={games:200,wins:100,losses:100,championships:3};
- b.status="retired";b.career={games:700,wins:400,losses:300,championships:0};
- c.status="retired";c.career={games:599,wins:350,losses:249,championships:2};
+ const archiveA={...a,id:"hof-manager-a",status:"retired",career:{games:200,wins:100,losses:100,championships:3}};
+ const archiveB={...b,id:"hof-manager-b",status:"retired",career:{games:700,wins:400,losses:300,championships:0}};
+ const archiveC={...c,id:"hof-manager-c",status:"retired",career:{games:599,wins:350,losses:249,championships:2}};
+ s.managerArchive=[archiveA,archiveB,archiveC];
  const inducted=e.managerHallOfFame(s);
- assert.ok(inducted.some(manager=>manager.id===a.id));
- assert.ok(inducted.some(manager=>manager.id===b.id));
- assert.ok(!inducted.some(manager=>manager.id===c.id));
- assert.equal(e.managerCareerLeaders(s)[0].id,b.id);
+ assert.ok(inducted.some(manager=>manager.id===archiveA.id));
+ assert.ok(inducted.some(manager=>manager.id===archiveB.id));
+ assert.ok(!inducted.some(manager=>manager.id===archiveC.id));
+ assert.ok(!inducted.some(manager=>manager.id===a.id));
+ assert.equal(e.managerCareerLeaders(s)[0].id,archiveB.id);
 });
 test("managers: el historial reúne managers activos y archivados sin duplicarlos",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],active=club.currentManager;
