@@ -2607,3 +2607,13 @@ test("migración: partidas guardadas eliminan antecedentes ficticios de activos"
  let saved=null;const storage={getItem(){return saved;},setItem(key,value){saved=value;}};const e=engine(storage),s=e.newState();s.teams[0].players[0].priorCareer={seasons:8,games:200};s.teams[0].players[0].priorAchievements=["Guante de Oro"];s.teams[0].currentManager.priorCareer={seasons:10,titles:3};
  e.save(s);const loaded=e.load();assert.ok(loaded);assert.equal(loaded.teams[0].players[0].priorCareer,undefined);assert.equal(loaded.teams[0].players[0].priorAchievements,undefined);assert.equal(loaded.teams[0].currentManager.priorCareer,undefined);
 });
+
+test("historia: solo jugadores retirados y managers retirados pueden figurar en los salones de la fama",()=>{
+ const e=engine(),s=e.newState();
+ const active=s.teams[0].currentManager;active.career.games=900;active.career.wins=700;active.career.championships=4;
+ const retired={...active,id:"manager-retired-hof",name:"Manager Retirado",status:"retired",clubName:"Club histórico",career:{games:900,wins:700,losses:200,championships:4,seasonsManaged:[1,2,3,4],championshipSeasons:[1,2,3,4]}};
+ s.managerArchive.push(retired);
+ assert.equal(e.managerHallOfFame(s).length,1);
+ assert.equal(e.managerHallOfFame(s)[0].id,"manager-retired-hof");
+ assert.equal(e.managerHallOfFame(s).some(manager=>manager.id===active.id),false);
+});
