@@ -214,6 +214,17 @@ function aiStadiumInvestment(state){
   if(club.id===state.userTeamId){state.economy=f;state.news.unshift("La directiva amplió el estadio a "+stadium.capacity.toLocaleString("es-NI")+" espectadores.");}
  });
 }
+function aiRenewContract(club,player,season){
+ const finance=clubFinanceReady(club),overall=Number(player.overall)||40,potential=Math.max(overall,Number(player.potential)||overall),age=Number(player.age)||25;
+ const growthGap=potential-overall,raise=age>=34?.015:Math.min(.10,.035+growthGap*.0015+(player.role==="pitcher"?.01:0));
+ const current=Math.max(18000,Number(player.salary)||80000),salary=Math.round(current*(1+raise));
+ const years=age>=34?1:age<=24&&growthGap>=15?3:2;
+ player.salary=salary;player.contractYears=years;
+ finance.contractHistory=Array.isArray(finance.contractHistory)?finance.contractHistory:[];
+ finance.contractHistory.push({season,playerId:player.id,playerName:player.name,previousSalary:current,newSalary:salary,years,overall,potential});
+ finance.contractHistory=finance.contractHistory.slice(-50);
+ return {player:player.name,salary,years};
+}
 function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set();
  const clubs=state.teams.filter(club=>club.id!==state.userTeamId);
@@ -296,7 +307,7 @@ function newSeason(state){
     }
     careerReady(replacement);players.push(replacement);
    }else{
-    if(player.contractYears===0){player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;}
+    if(player.contractYears===0){if(club.id===state.userTeamId){player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;}else{aiRenewContract(club,player,state.season);}}
     player.status="active";
     developPlayer(player,nextSeason,club.id===state.userTeamId?economy.trainingLevel*.12:0);
     players.push(player);
@@ -1216,5 +1227,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,selectAllStarRoster,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
