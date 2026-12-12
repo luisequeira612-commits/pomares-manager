@@ -1471,6 +1471,12 @@ function advanceAllStarGame(state,options={}){
  const session=event.allStar?.session||startAllStarGame(state),allStar=event.allStar;
  const wrapper={teams:allStar.teams,season:state.season,round:state.round,trackStats:false};
  const step=advanceSingleGameSession(wrapper,session,options.pitchByPitch!==false);
+ if(!session.result&&session.inning>=16&&session.homeRuns===session.awayRuns){
+  const winner=Math.random()<.5?"home":"away",row=session.linescore.find(item=>item.inning===session.inning)||{inning:session.inning,away:0,home:0};
+  if(!session.linescore.includes(row))session.linescore.push(row);
+  if(winner==="home"){session.homeRuns++;row.home++;}else{session.awayRuns++;row.away++;}
+  session.result=finishSession(wrapper,session);
+ }
  let result=null;if(session.result)result=finishAllStarEvent(state,event);
  save(state);return {...step,eventResult:result,session};
 }
@@ -1478,7 +1484,7 @@ function simulateAllStarGame(state){
  const event=state.midseasonBreak;if(event?.allStar?.result)throw new Error("El Juego de Estrellas ya se disputó");
  if(!event||event.phase!=="all-star")throw new Error("El Juego de Estrellas todavía no está disponible");
  startAllStarGame(state);let guard=0;
- while(!event.allStar?.result&&guard++<10000)advanceAllStarGame(state,{pitchByPitch:false});
+ while(!event.allStar?.result&&guard++<500)advanceAllStarGame(state,{pitchByPitch:false});
  if(!event.allStar?.result)throw new Error("La simulación del Juego de Estrellas no pudo completarse");
  return event.allStar.result;
 }
