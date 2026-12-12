@@ -812,3 +812,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La sala de prensa filtra y busca por `message` y `category`, y muestra temporada/jornada/etapa solo cuando están disponibles.
 - Se añadieron pruebas para migración, metadatos, referencias, límite de 40 y conservación entre temporadas. Se adaptaron las pruebas de lesiones a la nueva forma de evento.
 - Validación pendiente: GitHub Actions #1086 está ejecutando `node --test`; no declarar la suite verde hasta que termine.
+
+
+## Validación de eventos de prensa — 2026-12-12
+- GitHub Actions #1086 (`Engine tests`) terminó en `success`: `node --test` ejecutó 204 pruebas, con 204 aprobadas y 0 fallidas.
+- Quedaron verificadas la migración de textos antiguos sin temporada inventada, la categoría/tipo y referencias de eventos nuevos, el orden y el límite de 40 noticias, y la persistencia al cambiar de temporada.
+- Las actualizaciones documentales posteriores (#1087 y #1088) están ejecutando CI por separado; confirmar su resultado antes de dar por cerrada la validación final de la rama.
