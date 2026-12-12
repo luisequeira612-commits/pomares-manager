@@ -1886,6 +1886,7 @@ test("el campo de entrenamiento acelera el desarrollo sin exceder el potencial",
 
 test("el entrenamiento máximo produce una ventaja acumulada sin saltarse el potencial",()=>{
  const e=engine(),normal=e.newState(),upgraded=e.newState();
+ const upgradedClub=upgraded.teams.find(club=>club.id===upgraded.userTeamId);upgradedClub.finance.trainingLevel=10;upgraded.economy=upgradedClub.finance;
  for(const s of [normal,upgraded]){
   const p=s.teams[0].players[0];
   p.age=20;p.retirementAge=39;p.overall=60;p.potential=99;p.developmentRate=1.3;
