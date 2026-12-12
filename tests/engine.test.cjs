@@ -15,6 +15,36 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("managers: cada entrenador recibe atributos propios y persistentes",()=>{
+ const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
+ for(const key of ["bullpenManagement","offensiveStrategy","playerDevelopment"]){
+  assert.ok(manager.skills[key]>=35&&manager.skills[key]<=95);
+ }
+ const original={...manager.skills};
+ const loaded=e.managerCareerHistory(s).find(item=>item.id===manager.id);
+ assert.deepEqual(JSON.parse(JSON.stringify(loaded.skills)),JSON.parse(JSON.stringify(original)));
+});
+test("managers: la gestión del bullpen cambia moderadamente el umbral de relevo",()=>{
+ const e=engine();
+ const elite=e.managerBullpenFatigueThreshold({skills:{bullpenManagement:95}});
+ const weak=e.managerBullpenFatigueThreshold({skills:{bullpenManagement:35}});
+ assert.ok(elite<weak);
+ assert.ok(elite>=64&&weak<=76);
+ assert.equal(e.managerBullpenFatigueThreshold({skills:{bullpenManagement:60}}),70);
+});
+test("managers: la estrategia ofensiva influye sin reemplazar la táctica elegida",()=>{
+ const e=engine(),low=e.strategyProfile("balanced",{skills:{offensiveStrategy:35}}),high=e.strategyProfile("balanced",{skills:{offensiveStrategy:95}});
+ assert.ok(high.stealSuccess>low.stealSuccess);
+ assert.ok(high.doubleAdvance>low.doubleAdvance);
+ assert.equal(low.stealAttempt,high.stealAttempt);
+ assert.ok(e.strategyProfile("aggressive",{skills:{offensiveStrategy:60}}).stealAttempt>high.stealAttempt);
+});
+test("managers: el desarrollo de jugadores recibe una bonificación pequeña según la capacidad",()=>{
+ const e=engine(),low=e.managerDevelopmentBonus({skills:{playerDevelopment:35}}),high=e.managerDevelopmentBonus({skills:{playerDevelopment:95}});
+ assert.ok(low<0&&high>0);
+ assert.ok(high-low<.06);
+ assert.equal(e.managerDevelopmentBonus({skills:{playerDevelopment:60}}),0);
+});
 test("managers: el Salón de la Fama exige méritos de campeonato o una carrera histórica",()=>{
  const e=engine(),s=e.newState(),a=s.teams[0].currentManager,b=s.teams[1].currentManager,c=s.teams[2].currentManager;
  a.career={games:200,wins:100,losses:100,championships:3};
