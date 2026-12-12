@@ -2648,6 +2648,36 @@ test("prensa: conserva noticias anteriores al iniciar una nueva temporada",()=>{
  assert.ok(s.news.every(item=>typeof item==="object"&&typeof item.message==="string"));
 });
 
+test("prensa: conserva en el archivo histórico los acontecimientos importantes al superar 40 noticias",()=>{
+ const e=engine(),s=e.newState();
+ e.addNews(s,"¡"+s.teams[0].name+" gana el campeonato nacional!",{category:"league",season:s.season,teamIds:[s.teams[0].id],round:null,stage:"gran final"});
+ const historicId=s.news[0].id;
+ for(let index=0;index<40;index++)e.addNews(s,"Actividad cotidiana de la franquicia "+index,{category:"club",season:s.season,round:index+1});
+ assert.equal(s.news.length,40);
+ assert.ok(s.newsArchive.some(item=>item.id===historicId));
+ assert.equal(s.newsArchive.find(item=>item.id===historicId).season,s.season);
+ assert.equal(s.newsArchive.find(item=>item.id===historicId).teamIds[0],s.teams[0].id);
+});
+test("prensa: no archiva noticias ordinarias ni duplica eventos al normalizar",()=>{
+ const e=engine(),s=e.newState();
+ e.addNews(s,"Movimiento rutinario de la plantilla",{category:"club",season:s.season});
+ for(let index=0;index<40;index++)e.addNews(s,"Actualización rutinaria "+index,{category:"club",season:s.season});
+ assert.equal(s.newsArchive.length,0);
+ e.normalizeNews(s);
+ assert.equal(s.newsArchive.length,0);
+ assert.equal(s.news.length,40);
+});
+test("prensa: la normalización conserva el archivo histórico y su secuencia",()=>{
+ const e=engine(),s=e.newState();
+ s.newsArchive=[{id:"news-archive-legacy",category:"league",message:"Campeonato histórico",season:2,createdOrder:900,teamIds:["team-a"],playerIds:[]}];
+ s.news=[{id:"news-current",category:"club",message:"Noticia reciente",season:3,createdOrder:901}];
+ e.normalizeNews(s);
+ assert.equal(s.newsArchive.length,1);
+ assert.equal(s.newsArchive[0].season,2);
+ assert.equal(s.newsSequence,901);
+ assert.equal(s.news[0].teamIds.length,0);
+});
+
 test("rachas: calcula la secuencia consecutiva desde resultados de jornadas completas",()=>{
  const e=engine(),s=e.newState(),team=s.teams[0];
  const outcomes=["W","W","L"];
