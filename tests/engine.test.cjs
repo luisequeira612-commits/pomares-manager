@@ -2800,3 +2800,31 @@ test("UI: los nodos opcionales no provocan errores al actualizar récords",()=>{
  assert.match(source,/const emptyRecords=\$\("pre-league-records"\);if\(emptyRecords\)emptyRecords\.innerHTML=/);
  assert.doesNotMatch(source,/\$\("pre-league-records"\)\.innerHTML=/);
 });
+
+test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alterar el motor",()=>{
+ const source=fs.readFileSync("js/ui.js","utf8"),html=fs.readFileSync("index.html","utf8");
+ assert.match(html,/id="gamecast-view"/);
+ assert.match(html,/id="gc-score-head"/);
+ assert.match(html,/id="gc-runner-1"/);
+ assert.match(html,/id="gc-play-list"/);
+ assert.match(source,/function renderGamecast\(\)/);
+ assert.match(source,/renderGamecast\(\);/);
+ assert.match(source,/half\.bases/);
+ assert.match(source,/gameBatting/);
+});
+test("Gamecast: el motor acumula errores defensivos por equipo durante el partido",()=>{
+ const source=fs.readFileSync("js/engine.js","utf8");
+ assert.match(source,/gameFielding:\{\[home\.id\]:\{E:0\},\[away\.id\]:\{E:0\}\}/);
+ assert.match(source,/s\.gameFielding\[defense\.id\]\.E\+=/);
+});
+
+test("Gamecast: acumula la línea individual de pitcheo del partido",()=>{
+ const source=fs.readFileSync("js/engine.js","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
+ assert.match(source,/s\.gamePitching/);
+ assert.match(source,/day\.HA\+=/);
+ assert.match(source,/day\.ER\+=/);
+ assert.match(source,/day\.BB\+=/);
+ assert.match(source,/day\.K\+=/);
+ assert.match(ui,/pGame\.IPouts/);
+ assert.match(ui,/pGame\.HA/);
+});
