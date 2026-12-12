@@ -64,6 +64,7 @@ test("lesiones: un defensor lesionado es sustituido por el mejor suplente compat
  const selected=candidates.find(({position})=>defense.bench.some(id=>{const p=defense.players.find(x=>x.id===id);return p&&p.role==="position"&&(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position)&&e.playerAvailable(p);}));
  assert.ok(selected,"Debe existir un suplente compatible para el puesto elegido");
  const slot=defense.lineup.indexOf(selected.id),session={pitchingState:{}};
+ const before={overall:selected.player.overall,stats:JSON.stringify(defense.playerStats[selected.id]),roster: defense.players.some(p=>p.id===selected.id)};
  const event={playEvent:{fieldingEvents:[{fielderId:selected.id,cause:"error"}]}};
  const injury=e.maybeInjureDuringPlay(s,session,offense,defense,event,0,.2);
  assert.ok(injury);assert.equal(injury.playerId,selected.id);
@@ -72,6 +73,9 @@ test("lesiones: un defensor lesionado es sustituido por el mejor suplente compat
  assert.ok(!defense.bench.includes(injury.replacementPlayerId));
  assert.match(s.news[0],/Fue sustituido por/);
  assert.ok(defense.removedPlayers.includes(selected.id));
+ assert.equal(selected.player.overall,before.overall);
+ assert.equal(JSON.stringify(defense.playerStats[selected.id]),before.stats);
+ assert.equal(defense.players.some(p=>p.id===selected.id),before.roster);
 });
 
 
