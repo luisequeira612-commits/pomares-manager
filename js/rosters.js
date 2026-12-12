@@ -92,8 +92,8 @@ function validateRatings(teams){
  const players=teams.flatMap(t=>t.players||[]),distribution=ratingDistribution(players),counts=Object.fromEntries(distribution.map(x=>[x.range,x.count]));
  const teamReports=teams.map(team=>{
   const players=team.players||[],lineup=(team.lineup||[]).map(id=>players.find(p=>p.id===id)).filter(Boolean),rotation=(team.rotation||[]).map(id=>players.find(p=>p.id===id)).filter(Boolean),closer=players.find(p=>p.position==="CP"),starters=[...lineup,...rotation,...(closer?[closer]:[])];
-  const average=starters.reduce((sum,p)=>sum+p.overall,0)/(starters.length||1);
-  return {team:team.name,average:Number(average.toFixed(2)),high85:players.filter(p=>p.overall>=85).length,starters:starters.length};
+  const average=starters.reduce((sum,p)=>sum+p.overall,0)/(starters.length||1),bench=players.filter(p=>!starters.includes(p)),benchAverage=bench.reduce((sum,p)=>sum+p.overall,0)/(bench.length||1);
+  return {team:team.name,average:Number(average.toFixed(2)),benchAverage:Number(benchAverage.toFixed(2)),weightedAverage:Number((average*.75+benchAverage*.25).toFixed(2)),high85:players.filter(p=>p.overall>=85).length,ace80:players.filter(p=>p.position==="SP"&&p.overall>=80).length,starters:starters.length};
  });
  const averages=teamReports.map(x=>x.average),leagueAverage=averages.reduce((a,b)=>a+b,0)/(averages.length||1);
  const errors=[];
@@ -102,6 +102,7 @@ function validateRatings(teams){
  for(const [range,count] of Object.entries(expected))if(counts[range]!==count)errors.push("Rango "+range+": esperado "+count+", obtenido "+counts[range]);
  if(players.filter(p=>p.overall>=95).length>1)errors.push("Hay más de un jugador con OVR 95+");
  if(teamReports.some(x=>x.high85>1))errors.push("Un equipo supera el máximo de un jugador con OVR 85+");
+ if(teamReports.some(x=>x.ace80>1))errors.push("Un equipo tiene más de un abridor con OVR 80+");
  if(teamReports.some(x=>x.starters!==15))errors.push("Cada equipo debe tener 15 titulares evaluables");
  if(averages.length&&Math.max(...averages)-Math.min(...averages)>4)errors.push("Los promedios titulares difieren más de ±2 puntos");
  if(players.some(p=>p.potential<p.overall||p.potential>99))errors.push("Hay potencial fuera de los límites permitidos");
