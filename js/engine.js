@@ -10,7 +10,7 @@ const PM_FACILITY_CONFIG=window.PM_FACILITY_CONFIG||{
  prospectCount:n=>Math.round(2+(clamp(Number(n)||1,1,10)-1)/3),
  fieldBonus:n=>.5*Math.pow((clamp(Number(n)||1,1,10)-1)/9,.72),
  attainmentMean:n=>.85+(clamp(Number(n)||1,1,10)-1)*.12/9,
- baseDevelopmentRate:.10,randomDevelopmentMin:.7,randomDevelopmentMax:1.3,aiLevelMin:5,aiLevelMax:7
+ baseDevelopmentRate:.13,randomDevelopmentMin:.7,randomDevelopmentMax:1.3,aiLevelMin:5,aiLevelMax:7
 };
  const formatCordobas=value=>"C$ "+Math.round(Number(value)||0).toLocaleString("es-NI");
 function schedule(teams){
@@ -320,9 +320,9 @@ function developPlayer(player,season,trainingLevel=1,managerBonus=0){
  const before=clamp(Number(player.overall)||Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length),0,99),potential=clamp(Number(player.potential)||before,before,99),level=clamp(Math.round(Number(trainingLevel)||1),1,10),bonus=PM_FACILITY_CONFIG.fieldBonus(level);
  const workEthic=Number.isFinite(Number(player.workEthic))?clamp(Number(player.workEthic),.75,1.25):.85+stableRoll(player.id+":makeup")*.3;player.workEthic=workEthic;
  if(!Number.isFinite(Number(player.developmentCeiling))||level>(Number(player.developmentCeilingLevel)||0)){const variation=(stableRoll(player.id+":attainment")-.5)*.04,target=Math.min(potential-1,Math.max(before,Math.round(potential*clamp(PM_FACILITY_CONFIG.attainmentMean(level)+variation,.72,.995))));player.developmentCeiling=Math.max(Number(player.developmentCeiling)||before,target);player.developmentCeilingLevel=level;}
- const ceiling=Math.max(before,Math.min(potential-1,Number(player.developmentCeiling)||potential-1)),gap=Math.max(0,ceiling-before),ageFactor=age<=22?1.25:age<=25?1.05:age<=28?.7:age<=31?.35:.12;
+ const ceiling=Math.max(before,Math.min(potential-1,Number(player.developmentCeiling)||potential-1)),gap=Math.max(0,ceiling-before),ageFactor=age<=22?1.5:age<=25?1.4:age<=28?1.25:age<=31?1.1:age<=34?.9:0;
  const random=.7+stableRoll(player.id+":"+season+":growth")*.6,managerFactor=1+clamp(Number(managerBonus)||0,0,.15);
- let progress=gap*.10*(1+bonus)*ageFactor*random*workEthic*managerFactor;if(age>=27)progress=0;
+ let progress=gap*PM_FACILITY_CONFIG.baseDevelopmentRate*(1+bonus)*ageFactor*random*workEthic*managerFactor;
  if(age>=35){const key=keys[Math.floor(stableRoll(player.id+":"+season+":aging-key")*keys.length)];attrs[key]=Math.max(0,(Number(attrs[key])||0)-(age>=37?2:1));}
  else if(gap>0){const increment=Math.min(gap,progress),stagnantKey=keys[Math.floor(stableRoll(player.id+":"+season+":stagnant")*keys.length)];keys.forEach(key=>{if(key!==stagnantKey){const variation=.75+stableRoll(player.id+":"+season+":"+key+":skill")*.5;attrs[key]=clamp((Number(attrs[key])||20)+increment*variation,0,99);}});}
  player.overall=Math.min(potential,Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length));
