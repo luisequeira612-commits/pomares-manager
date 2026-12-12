@@ -1069,3 +1069,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La función devuelve tipo, longitud, últimos cinco resultados y cantidad de partidos procesados; no depende de textos de noticias ni de estadísticas acumuladas que no conservan el orden de los juegos.
 - Se añadieron pruebas para secuencias victoria-victoria-derrota y para excluir jornadas incompletas.
 - Validación CI pendiente para este cambio. PR #1 continúa abierto, en borrador y sin fusionar; la prueba Android sigue pendiente.
+
+
+## Prensa contextual y continuidad estricta de rachas — 2026-12-12
+- La sala de prensa muestra, debajo del acontecimiento, los nombres de los equipos y jugadores vinculados mediante los identificadores estructurados del evento. Solo se presentan referencias que siguen resolviendo contra las plantillas, el archivo de retirados y el registro de clubes; no se deducen participantes a partir de texto ambiguo.
+- El cálculo de rachas ahora exige una secuencia continua desde la primera jornada: diez partidos programados, diez resultados válidos y marcadores no empatados. Se detiene ante una jornada ausente, parcial o con resultados inválidos, en lugar de unir resultados separados como si fueran consecutivos.
+- Se añadió una prueba que coloca una jornada ausente y luego una jornada parcial entre resultados; ambas deben cortar la secuencia. Validación GitHub Actions pendiente; no se ha realizado prueba visual en Android.
