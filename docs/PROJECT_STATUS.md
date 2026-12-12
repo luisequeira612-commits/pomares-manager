@@ -586,3 +586,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las renovaciones de contratos de IA ahora consideran el rendimiento de la última temporada: bateadores por promedio, jonrones y boletos; lanzadores por ERA y ponches, con ajuste por volumen de juego. Esto modula el aumento salarial (hasta -2 o +2.5 puntos porcentuales) sin alterar contratos cuando faltan estadísticas fiables. Se registra la puntuación en el historial y se añadió prueba automatizada; CI pendiente.
 
 - La IA considera también la sucesión generacional al priorizar fichajes: una posición con titular de 31+ años y poco potencial disponible recibe hasta 18 puntos extra de necesidad, además de la brecha de nivel con la reserva. Así puede preparar reemplazos sin esperar al declive del titular. Prueba automatizada añadida; CI pendiente.
+
+- La duración de contratos de IA también refleja el rendimiento: jugadores de hasta 30 años con campaña excelente (>=75/100) pueden recibir 3 años, mientras jugadores desde 26 años con rendimiento muy bajo (<35/100) reciben 1 año. Se mantienen las reglas por edad y potencial ya existentes. Prueba automatizada añadida; CI pendiente.
