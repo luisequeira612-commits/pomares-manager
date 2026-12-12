@@ -593,3 +593,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 
 - Infraestructura inicial de lesiones añadida al motor: estado por jugador, tres duraciones, consulta de disponibilidad y recuperación por fecha. Atributos y estadísticas permanecen intactos. Pendiente conectar eventos de juego y sustituciones automáticas; no se considera terminado el sistema de lesiones. CI pendiente.
+
+- Lesiones: añadida exclusión automática de jugadores lesionados en selección de lanzadores y bateadores, más validaciones para impedir alineaciones/cambios manuales con lesionados. CI pendiente.
