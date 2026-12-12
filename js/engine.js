@@ -846,6 +846,14 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
  if(!owner)return null;
  const injury=injurePlayer(owner,candidate.id,severity,reason);
  const record={...injury,teamId:owner.id,teamName:owner.name,reason};
+ if(reason==="molestia al correr las bases"&&Array.isArray(event.bases)){
+  const baseIndex=event.bases.findIndex(runner=>runner?.id===candidate.id);
+  if(baseIndex>=0){
+   const substitute=(owner.bench||[]).map(id=>owner.players.find(p=>p.id===id)).filter(p=>p&&p.role==="position"&&playerAvailable(p)).sort((a,b)=>(b.attributes?.speed||0)-(a.attributes?.speed||0))[0];
+   if(substitute){event.bases[baseIndex]=substitute;owner.bench=owner.bench.filter(id=>id!==substitute.id);record.replacementPlayerId=substitute.id;record.replacementPlayerName=substitute.name;}
+   else event.bases[baseIndex]=null;
+  }
+ }
  candidate.injury.startedAt=state.season+":"+state.round;
  session.lastInjuryEvent=record;
  state.news=state.news||[];
