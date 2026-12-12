@@ -197,7 +197,7 @@
 
   const syncFinanceViews = () => {
     const financeRoot = $("#club-finances");
-    if (!financeRoot) return;
+    if (!financeRoot || financeRoot.querySelector(".app-finance-details")) return;
     const block = name => financeRoot.querySelector('[data-finance-block="'+name+'"]');
     const balance=block("balance"),stadium=block("stadium"),gate=block("gate"),ticket=block("ticket"),facilities=block("facilities");
     const reportTitle=block("report-title"),reportSummary=block("report-summary"),reportBreakdown=block("report-breakdown"),lifetime=block("lifetime");
