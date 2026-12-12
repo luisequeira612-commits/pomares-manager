@@ -633,3 +633,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Noticias de lesiones más claras: la bitácora ahora indica si el jugador fue sustituido normalmente, cubierto por un reemplazo de emergencia o si el equipo tuvo que mantener provisionalmente la asignación por falta de reservas. Se añaden aserciones para los dos últimos casos. CI pendiente.
 
 - Ajuste de aserciones de noticias: el caso de sustitución defensiva natural comprueba «Fue sustituido por», mientras que el escenario de suplente no natural comprueba «cubierto de emergencia por». La implementación generaba correctamente ambos mensajes; una aserción había quedado asociada al escenario equivocado. CI de corrección pendiente.
+
+- Integridad estadística en sustitución defensiva: la prueba de lesión de un defensor ahora conserva y compara OVR, estadísticas individuales y presencia del jugador en el roster antes/después de la sustitución. La lesión y el cambio de posición no deben borrar ni modificar su historial. CI pendiente.
