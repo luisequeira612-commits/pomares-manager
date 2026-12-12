@@ -158,14 +158,15 @@ function renderPress(){
 }
 
 function gamecastTeamAbbr(club){const parts=String(club?.abbr||club?.shortName||club?.name||"—").split(/\s+/);return (parts.length===1?parts[0].slice(0,3):parts.map(part=>part[0]).join("").slice(0,3)).toUpperCase();}
+function gamecastHandLabel(value){const hand=String(value||"").trim().toLowerCase();if(!hand)return "";if(["r","right","right-handed","derecho","derecha"].includes(hand))return "Derecho";if(["l","left","left-handed","zurdo","zurda"].includes(hand))return "Zurdo";if(["s","switch","ambidextrous","ambidiestro"].includes(hand))return "Ambidiestro";return "";}
 function gamecastLights(id,count,max){const node=$(id);if(!node)return;node.innerHTML=Array.from({length:max},(_,i)=>'<i class="'+(i<count?'is-on':'')+'"></i>').join("");}
 function gamecastPlayLabel(session){
  const p=session?.lastPlay;if(!p)return "";
  if(Number(p.runsScored)>0)return Number(p.runsScored)>1?"¡"+p.runsScored+" CARRERAS!":"¡CARRERA ANOTADA!";
- const labels={HR:"¡JONRÓN!", "3B":"¡TRIPLE!", "2B":"¡DOBLE!", "1B":"HIT", BB:"BASE POR BOLAS", SO:"STRIKEOUT", ERR:"ERROR DEFENSIVO", SB:"ROBO DE BASE", CS:"ATRAPADO ROBANDO", OUT:"OUT"};
- if(p.outcome==="OUT"&&p.outEvents?.some(e=>e.cause==="double_play"))return "DOBLE PLAY";
- if(p.outcome==="OUT"&&p.outEvents?.some(e=>e.cause==="out_at_home"))return "OUT EN HOME";
- if(p.outcome==="OUT")return "OUT EN JUGADA";
+ const labels={HR:"¡JONRÓN!", "3B":"¡TRIPLE!", "2B":"¡DOBLE!", "1B":"IMPARABLE", HIT:"IMPARABLE", BB:"BASE POR BOLAS", SO:"PONCHE", STRIKEOUT:"PONCHE", ERR:"ERROR DEFENSIVO", SB:"ROBO DE BASE", CS:"ATRAPADO ROBANDO", OUT:"ELIMINADO"};
+ if(p.outcome==="OUT"&&p.outEvents?.some(e=>e.cause==="double_play"))return "DOBLE MATANZA";
+ if(p.outcome==="OUT"&&p.outEvents?.some(e=>e.cause==="out_at_home"))return "ELIMINADO EN HOME";
+ if(p.outcome==="OUT")return "ELIMINADO EN JUGADA";
  return labels[p.outcome]||"JUGADA";
 }
 function updateGamecastPlayFlash(session){
@@ -214,14 +215,14 @@ function renderGamecast(){
  const outsP=Number(pGame.IPouts??ps.outsByPitcher?.[pitcher?.id])||0,pitches=Number(ps.pitchesByPitcher?.[pitcher?.id])||0,ballsThrown=Number(ps.ballsByPitcher?.[pitcher?.id])||0;
  const inningsP=(outsP/3).toFixed(0)+(outsP%3?'.'+(outsP%3):'');
  const pEra=PM_STATS.earnedRunAverage(pStats).toFixed(2),bAvg=PM_STATS.battingAverage(bStats).toFixed(3),bObp=(Number(bStats.AB)+Number(bStats.BB))?((Number(bStats.H||0)+Number(bStats.BB||0))/(Number(bStats.AB||0)+Number(bStats.BB||0))).toFixed(3):".000";
- $("gc-inning-label").textContent=(top?"ALTA ":"BAJA ")+s.inning+(s.inning===1?"ST":s.inning===2?"ND":s.inning===3?"RD":"TH");
+ $("gc-inning-label").textContent=(top?"ALTA ":"BAJA ")+s.inning+".ª";
  $("gc-pitcher-avatar").textContent=(pitcher?.name||"P").trim().charAt(0).toUpperCase();
  $("gc-pitcher-name").textContent=pitcher?.name||"Lanzador no disponible";
- $("gc-pitcher-hand").textContent="Lanza: "+(pitcher?.throws||pitcher?.throwHand||pitcher?.hand||"—");
+ const pitcherHand=gamecastHandLabel(pitcher?.throws||pitcher?.throwHand||pitcher?.hand);$("gc-pitcher-hand").textContent=pitcherHand;$("gc-pitcher-hand").hidden=!pitcherHand;
  $("gc-pitcher-stats").innerHTML='<b>HOY</b> IP '+inningsP+' · H '+(pGame.HA||0)+' · ER '+(pGame.ER||0)+' · BB '+(pGame.BB||0)+' · K '+(pGame.K||0)+' · BOLAS '+ballsThrown+' · '+pitches+' LANZAMIENTOS<br><b>TEMP.</b> ERA '+pEra+' · H '+(pStats.HA||0)+' · ER '+(pStats.ER||0)+' · BB '+(pStats.BB_allowed||0)+' · K '+(pStats.SO_pitch||0);
  $("gc-batter-avatar").textContent=(batter?.name||"B").trim().charAt(0).toUpperCase();
  $("gc-batter-name").textContent=batter?.name||"Bateador no disponible";
- $("gc-batter-hand").textContent="Batea: "+(batter?.bats||batter?.batHand||batter?.hand||"—");
+ const batterHand=gamecastHandLabel(batter?.bats||batter?.batHand||batter?.hand);$("gc-batter-hand").textContent=batterHand;$("gc-batter-hand").hidden=!batterHand;
  $("gc-batter-stats").innerHTML='<b>HOY</b> '+(bGame.H||0)+'-'+(bGame.AB||0)+' · HR '+(bGame.HR||0)+'<br><b>TEMP.</b> AVG '+bAvg+' · OBP '+bObp+' · HR '+(bStats.HR||0)+' · RBI '+(bStats.RBI||0);
  $("gc-batting-team").textContent=batting.name.toUpperCase()+" AL BATE";
  $("gc-field-status").textContent=s.result?"FINAL":(s.lastPitchEvent?.type==="IN_PLAY"?"BOLA EN JUEGO":"EN JUEGO");
@@ -229,7 +230,7 @@ function renderGamecast(){
  [1,2,3].forEach(base=>{const el=$("gc-runner-"+base);if(!el)return;const name=gamecastRunnerName(occupantAt(base),batting);el.textContent=name;el.parentElement?.classList.toggle("occupied",!!name);});
  const pitch=pending?(s.lastPitchEvent||pending):{},balls=Number(pitch.balls)||0,strikes=Number(pitch.strikes)||0,outs=Number(half.outs)||0;
  gamecastLights("gc-balls",balls,4);gamecastLights("gc-strikes",strikes,3);gamecastLights("gc-outs",outs,3);
- $("gc-count-text").textContent=balls+"–"+strikes+"–"+outs;
+ $("gc-count-text").textContent=balls+"-"+strikes+" · "+outs+" out";
  const venue=home.stadium||{};$("gc-venue").textContent=(venue.name||("Estadio de "+home.name))+" · "+(venue.city||"Nicaragua")+" · Asistencia "+(Number(s.attendance)||0).toLocaleString("es-NI");
  updateGamecastPlayFlash(s);
 }
