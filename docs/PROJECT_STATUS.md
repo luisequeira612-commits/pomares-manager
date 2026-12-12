@@ -762,3 +762,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se añadió una prueba que confirma que un manager activo con cifras de Salón de la Fama queda fuera y que un manager retirado que cumple los méritos sí ingresa.
 - GitHub Actions #1047, #1048 y #1049: `success`. Los ajustes nuevos de esta fase (#1050–#1052) están pendientes de terminar CI.
 - Esto no impide que los jugadores activos acumulen estadísticas oficiales de la partida, ni que se registren récords conseguidos en ella; impide presentar a jugadores o managers activos como figuras históricas retiradas.
+
+## Preparación para primera prueba jugable — 2026-12-12
+- La aplicación es un juego web estático: `index.html` carga `css/styles.css` y los módulos `js/data.js`, `js/rosters.js`, `js/stats.js`, `js/engine.js` y `js/ui.js` sin dependencias de instalación en el navegador.
+- Existe suite automatizada con Node.js (`node --test`) para motor y estadísticas. El workflow actual ejecuta esas pruebas en Node 20.
+- Para probarlo en Android falta disponer de una URL servida por HTTPS (por ejemplo, GitHub Pages) o abrir el proyecto desde un servidor de vista previa. El repositorio no contiene actualmente un workflow de publicación ni evidencia de que GitHub Pages esté habilitado.
+- No se considera completada la prueba real en móvil hasta abrir el juego en Android y revisar el flujo visual y funcional. No afirmar que se ha probado en dispositivo.
+- Estado actual: PR #1 sigue en borrador y sin fusionar; Actions #1050–#1054 pendientes al momento de esta nota. Próximos pasos: cerrar CI, hacer una revisión funcional de los flujos principales, preparar una vista previa publicable y entonces iniciar la prueba Android.
