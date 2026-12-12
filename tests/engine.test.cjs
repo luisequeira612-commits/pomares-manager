@@ -2604,6 +2604,6 @@ test("inicio limpio: jugadores y managers activos no tienen antecedentes ni prem
  assert.deepEqual(JSON.parse(JSON.stringify(s.records)),{players:{},teams:{}});assert.deepEqual(JSON.parse(JSON.stringify(s.championsHistory)),[]);assert.equal(e.managerHallOfFame(s).length,0);
 });
 test("migración: partidas guardadas eliminan antecedentes ficticios de activos",()=>{
- const e=engine(),s=e.newState();s.teams[0].players[0].priorCareer={seasons:8,games:200};s.teams[0].players[0].priorAchievements=["Guante de Oro"];s.teams[0].currentManager.priorCareer={seasons:10,titles:3};
- e.save(s);const loaded=e.load();assert.equal(loaded.teams[0].players[0].priorCareer,undefined);assert.equal(loaded.teams[0].players[0].priorAchievements,undefined);assert.equal(loaded.teams[0].currentManager.priorCareer,undefined);
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};const e=engine(storage),s=e.newState();s.teams[0].players[0].priorCareer={seasons:8,games:200};s.teams[0].players[0].priorAchievements=["Guante de Oro"];s.teams[0].currentManager.priorCareer={seasons:10,titles:3};
+ e.save(s);const loaded=e.load();assert.ok(loaded);assert.equal(loaded.teams[0].players[0].priorCareer,undefined);assert.equal(loaded.teams[0].players[0].priorAchievements,undefined);assert.equal(loaded.teams[0].currentManager.priorCareer,undefined);
 });
