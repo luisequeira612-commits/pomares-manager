@@ -1898,6 +1898,8 @@ test("renovación IA: rendimiento de temporada influye en la oferta salarial",()
  assert.ok(strongScore.score>poorScore.score);
  const poorOffer=e.aiRenewContract(club,poor,2026),strongOffer=e.aiRenewContract(club,strong,2026);
  assert.ok(strongOffer.salary>poorOffer.salary);
+ assert.equal(poorOffer.years,1);
+ assert.equal(strongOffer.years,3);
  assert.equal(club.finance.contractHistory.at(-1).performanceScore,strongScore.score);
 });
 
