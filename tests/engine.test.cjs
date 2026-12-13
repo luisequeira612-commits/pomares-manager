@@ -1356,6 +1356,42 @@ test("salvamento: un empate invalida el candidato y el siguiente cambio de venta
  assert.equal(decision.losingPitcherId,away.rotation[0]);
 });
 
+test("salvamento: cualquier relevista puede ser candidato al entrar con ventaja de tres carreras o menos",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.home),rp=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="RP");
+ s.gameSession.inning=8;s.gameSession.half="T";s.gameSession.homeRuns=3;s.gameSession.awayRuns=0;
+ s.gameSession.decisionState.homeRuns=3;s.gameSession.decisionState.awayRuns=0;
+ e.changeGamePitcher(s,club.id,rp);
+ assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,rp);
+});
+
+test("salvamento: tres entradas completas permiten salvar aunque no se entrara en situación tradicional",()=>{
+ const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
+ const finalReliever=winner.bullpen.find(id=>winner.players.find(p=>p.id===id).position==="RP");
+ const pitchingState={
+  [winner.id]:{pitcherId:finalReliever,used:[finalReliever],outsByPitcher:{[finalReliever]:9},saveCandidate:null},
+  [loser.id]:{pitcherId:loser.rotation[0],used:[],outsByPitcher:{},saveCandidate:null}
+ };
+ const decision={leadTeamId:winner.id,winningPitcherId:winner.rotation[0],losingPitcherId:loser.rotation[0]};
+ const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true);
+ assert.equal(result.save,finalReliever);
+ assert.equal(winner.playerStats[finalReliever].SV,1);
+});
+
+test("salvamento: un relevista sustituido no conserva el salvamento",()=>{
+ const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
+ const replaced=winner.bullpen[0],finalReliever=winner.bullpen[1];
+ const pitchingState={
+  [winner.id]:{pitcherId:finalReliever,used:[replaced,finalReliever],outsByPitcher:{[replaced]:3,[finalReliever]:3},saveCandidate:replaced},
+  [loser.id]:{pitcherId:loser.rotation[0],used:[],outsByPitcher:{},saveCandidate:null}
+ };
+ const decision={leadTeamId:winner.id,winningPitcherId:winner.rotation[0],losingPitcherId:loser.rotation[0]};
+ const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true);
+ assert.equal(result.save,null);
+ assert.equal(winner.playerStats[replaced].SV||0,0);
+});
+
 test("salvamento: el cerrador manual entra como candidato solo con ventaja de tres o menos",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
  s.userTeamId=g.home;
