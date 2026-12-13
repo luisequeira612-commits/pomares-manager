@@ -1340,3 +1340,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se corrigió una llamada de la interfaz que enviaba el estado y el ID a `availableGameBench` en lugar del equipo, dejando vacía la lista de bateadores emergentes.
 - El helper ahora admite tanto el objeto equipo como la firma compatible `(state, teamId)` para evitar que una llamada equivalente vuelva a vaciar la banca.
 - Se amplió la prueba de regresión para comprobar ambas formas de invocación. La versión anterior sí se había desplegado; el workflow de GitHub Pages terminó correctamente, así que este seguimiento corrige un defecto real de la implementación y no solo un problema de caché.
+
+
+## Corrección del flujo de controles de sustitución en vivo — 2026-12-13
+- Incidencia reportada tras desplegar PR #57: las listas ya muestran jugadores, pero al intentar ejecutar una sustitución el Gamecast queda bloqueado y dejan de responder Reanudar, Mi turno, Al final y los tres botones de cambios.
+- Se centraliza la ejecución de los tres cambios en `applyLiveGameChange`: detiene y limpia el temporizador de autoplay antes de mutar el partido, guarda el estado, cierra el diálogo de cambios, vuelve a renderizar y reanuda únicamente si la simulación estaba activa antes de abrir el diálogo.
+- El cambio defensivo también pausa la simulación antes de modificar alineación/defensa, igual que los otros dos controles.
+- Se evita una doble reanudación: el cierre programático del diálogo ya no puede disparar una segunda llamada a `startAutoplay`; el cierre manual conserva la reanudación de una simulación que estaba activa.
+- En caso de error de validación, el diálogo permanece disponible y la simulación queda pausada para corregir la selección; al cerrar el diálogo se reanuda si corresponde.
+- No se modifica el motor de resultados ni el esquema/versionado de `localStorage`. Rama `fix/live-substitution-controls-flow`, commit inicial `33eb8ba`; pendiente validación CI y despliegue.

@@ -480,9 +480,39 @@ function playGame(){
  try{PM_ENGINE.save(state);startAutoplay();render();}
  catch(err){stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error.";}
 }
-function relieve(){try{stopAutoplay();const s=state.gameSession,teamId=state.userTeamId;PM_ENGINE.changeGamePitcher(state,teamId,$("game-pitcher-select").value);$("game-result").textContent="Cambio de lanzador realizado. El partido continúa.";PM_ENGINE.save(state);render();setGamecastMode(true);$("changes-sheet")?.close();}catch(err){$("game-result").textContent=err.message;}}
-function substituteBatter(){try{stopAutoplay();const s=state.gameSession,teamId=s.half==="T"?s.awayId:s.homeId;const result=PM_ENGINE.changeGameBatter(state,teamId,$("game-batter-select").value);$("game-result").textContent=result.incoming+" entra por "+result.outgoing+" en el turno al bate "+result.slot+". El partido continúa.";PM_ENGINE.save(state);render();$("changes-sheet")?.close();}catch(err){$("game-result").textContent=err.message;}}
-function substituteDefender(){try{const s=state.gameSession,teamId=state.userTeamId;const result=PM_ENGINE.changeGameDefender(state,teamId,$("game-defense-position").value,$("game-defense-player").value);$("game-result").textContent=result.incoming+" sustituye a "+result.outgoing+" en "+result.position+" y ocupa su puesto al bate. El partido continúa.";PM_ENGINE.save(state);render();$("changes-sheet")?.close();}catch(err){$("game-result").textContent=err.message;}}
+function applyLiveGameChange(change){
+ const wasRunning=autoplayRunning||changesWasRunning;
+ stopAutoplay();
+ try{
+  const message=change();
+  PM_ENGINE.save(state);
+  changesWasRunning=false;
+  $("game-result").textContent=message;
+  $("changes-sheet")?.close();
+  render();
+  setGamecastMode(true);
+  if(wasRunning&&state.roundSessions?.some(item=>!item.result))startAutoplay();
+ }catch(err){
+  changesWasRunning=wasRunning;
+  $("game-result").textContent=err?.message||String(err);
+  updateAutoplayButton();
+ }
+}
+function relieve(){applyLiveGameChange(()=>{
+ const teamId=state.userTeamId;
+ PM_ENGINE.changeGamePitcher(state,teamId,$("game-pitcher-select").value);
+ return "Cambio de lanzador realizado. El partido continúa.";
+});}
+function substituteBatter(){applyLiveGameChange(()=>{
+ const s=state.gameSession,teamId=s.half==="T"?s.awayId:s.homeId;
+ const result=PM_ENGINE.changeGameBatter(state,teamId,$("game-batter-select").value);
+ return result.incoming+" entra por "+result.outgoing+" en el turno al bate "+result.slot+". El partido continúa.";
+});}
+function substituteDefender(){applyLiveGameChange(()=>{
+ const s=state.gameSession,teamId=state.userTeamId;
+ const result=PM_ENGINE.changeGameDefender(state,teamId,$("game-defense-position").value,$("game-defense-player").value);
+ return result.incoming+" sustituye a "+result.outgoing+" en "+result.position+" y ocupa su puesto al bate. El partido continúa.";
+});}
 $("roster").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
 $("profile-content").addEventListener("click",e=>{const button=e.target.closest("[data-retire-number]");if(!button)return;try{const result=PM_ENGINE.retirePlayerNumber(state,button.dataset.retireNumber);$("game-result").textContent="Dorsal #"+result.number+" retirado en "+result.team+" en honor a "+result.player+".";render();showPlayerProfile(button.dataset.retireNumber);}catch(err){$("game-result").textContent=err.message;}});
 $("club-museum").addEventListener("click",e=>{const button=e.target.closest("[data-player-profile]");if(button)showPlayerProfile(button.dataset.playerProfile);});
@@ -507,7 +537,7 @@ document.querySelectorAll("[data-speed]").forEach(button=>button.addEventListene
 $("changes-open")?.addEventListener("click",()=>{const sheet=$("changes-sheet");if(!sheet)return;changesWasRunning=autoplayRunning;if(changesWasRunning)stopAutoplay();if(sheet.showModal)sheet.showModal();else sheet.setAttribute("open","");});
 $("changes-close")?.addEventListener("click",()=>$("changes-sheet")?.close());
 $("changes-sheet")?.addEventListener("click",e=>{if(e.target===$("changes-sheet"))$("changes-sheet").close();});
-$("changes-sheet")?.addEventListener("close",()=>{if(changesWasRunning){changesWasRunning=false;startAutoplay();}});
+$("changes-sheet")?.addEventListener("close",()=>{if(changesWasRunning){const resume=changesWasRunning;changesWasRunning=false;if(resume&&state.roundSessions?.some(item=>!item.result))startAutoplay();}});
 $("play-game").addEventListener("click",playGame);
 
 $("relieve-pitcher").addEventListener("click",relieve);
