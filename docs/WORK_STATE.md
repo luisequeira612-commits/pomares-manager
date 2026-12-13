@@ -1523,3 +1523,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Registra nómina, mantenimiento, taquilla, mercancía, patrocinio, premios, traspasos y mejoras de instalaciones. Los clubes vendedores reciben el importe de un traspaso del usuario.
 - Los movimientos de pretemporada se asignan al nuevo año contable; el libro nuevo queda inicializado antes de los movimientos de mercado de IA.
 - Pruebas cubren fusión de balances antiguos, gastos de instalaciones y entradas/salidas de traspasos. Pendiente CI.
+
+- La pantalla de finanzas muestra ahora los gastos completos y desglosa premios, mantenimiento, traspasos, instalaciones, partidos y asistencia, además de taquilla, mercancía, patrocinio y nómina.
