@@ -201,13 +201,14 @@
     const block = name => financeRoot.querySelector('[data-finance-block="'+name+'"]');
     const balance=block("balance"),stadium=block("stadium"),gate=block("gate"),ticket=block("ticket"),facilities=block("facilities");
     const reportTitle=block("report-title"),reportSummary=block("report-summary"),reportBreakdown=block("report-breakdown"),lifetime=block("lifetime");
+    const postseason=block("postseason");
     const contracts=block("contracts"),marketTitle=block("market-title"),marketList=block("market-list"),explanation=block("explanation");
     if (!balance || !stadium || !gate || !ticket || !facilities || !contracts || !marketTitle || !marketList) return;
     const facilitiesDetails=document.createElement("details");facilitiesDetails.className="app-finance-details";facilitiesDetails.open=true;facilitiesDetails.innerHTML="<summary>Taquilla e instalaciones</summary>";
     const facilitiesBody=document.createElement("div");facilitiesBody.className="app-finance-details-body";[stadium,gate,ticket,facilities].forEach(node=>node&&facilitiesBody.append(node));facilitiesDetails.append(facilitiesBody);
     const reportDetails=document.createElement("details");reportDetails.className="app-finance-details";reportDetails.innerHTML="<summary>Balance e historial económico</summary>";
     const reportBody=document.createElement("div");reportBody.className="app-finance-details-body";[reportTitle,reportSummary,reportBreakdown,lifetime].forEach(node=>node&&reportBody.append(node));reportDetails.append(reportBody);
-    financeRoot.replaceChildren(...[balance,facilitiesDetails,reportDetails,contracts].filter(Boolean));
+    financeRoot.replaceChildren(...[balance,facilitiesDetails,reportDetails,postseason,contracts].filter(Boolean));
     marketCard.querySelectorAll("h3,.market-list").forEach(node=>node.remove());marketCard.append(marketTitle,marketList);financeRoot.append(marketCard);if(explanation){const help=document.createElement("details");help.className="app-finance-details app-finance-help";help.innerHTML="<summary>Cómo funcionan las instalaciones</summary>";help.append(explanation);financeRoot.append(help);}
 
   };
