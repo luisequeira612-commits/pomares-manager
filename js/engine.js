@@ -812,14 +812,15 @@ function selectPitcher(team,inning,lead,pitchingState){
  const starter=current?.position==="SP";
  let next=null;
  const fatigueThreshold=managerBullpenFatigueThreshold(team.currentManager);
- if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=team.players.find(p=>p.role==="pitcher"&&p.position==="RP"&&team.bullpen?.includes(p.id)&&!ps.used.includes(p.id));}
+ if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=team.players.find(p=>p.role==="pitcher"&&p.position==="RP"&&team.bullpen?.includes(p.id)&&!ps.used.includes(p.id)&&playerAvailable(p));}
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
  if(!ps.manual&&inning>=9&&lead>0&&lead<=3){
   next=team.players.find(p=>p.position==="CP"&&team.bullpen?.includes(p.id)&&!ps.used.includes(p.id)&&playerAvailable(p));
  }else if(!ps.manual&&(inning>=7||(inning>=6&&ps.pitches>=85))&&starter){
-  next=team.players.find(p=>p.id===team.bullpen?.find(id=>team.players.find(x=>x.id===id)?.position==="RP"));
+  const firstAvailableRP=team.bullpen?.find(id=>{const candidate=team.players.find(x=>x.id===id);return candidate?.role==="pitcher"&&candidate.position==="RP"&&!ps.used.includes(id)&&playerAvailable(candidate);});
+  next=team.players.find(p=>p.id===firstAvailableRP);
  }else if(!ps.manual&&inning>=8&&ps.pitches>=30&&current?.position==="RP"){
-  next=team.players.find(p=>p.id===team.bullpen?.find(id=>team.players.find(x=>x.id===id)?.position==="RP"&&!ps.used.includes(id)));
+  next=team.players.find(p=>p.id===team.bullpen?.find(id=>{const candidate=team.players.find(x=>x.id===id);return candidate?.position==="RP"&&!ps.used.includes(id)&&playerAvailable(candidate);}));
  }
  if(next&&next.id!==ps.pitcherId){
   if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;
