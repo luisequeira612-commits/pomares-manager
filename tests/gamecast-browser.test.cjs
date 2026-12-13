@@ -1,0 +1,76 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const root = path.resolve(__dirname, "..");
+const mime = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json; charset=utf-8",".svg":"image/svg+xml"};
+
+function startServer() {
+  const server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+    const file = path.resolve(root, relative);
+    if (!file.startsWith(root + path.sep) && file !== path.join(root, "index.html")) return res.writeHead(403).end("Forbidden");
+    fs.readFile(file, (error, data) => {
+      if (error) return res.writeHead(404).end("Not found");
+      res.writeHead(200, {"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(data);
+    });
+  });
+  return new Promise(resolve => server.listen(0,"127.0.0.1",()=>resolve(server)));
+}
+
+test("Gamecast: una sustitución real no bloquea los controles del partido", {timeout:120000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  const errors = [];
+  try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    page.on("pageerror",error=>errors.push(error.message));
+    page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    page.once("dialog",dialog=>dialog.accept());
+    await page.locator("#new-game").click();
+    await page.locator("#play-game").click();
+    await page.waitForFunction(()=>document.body.classList.contains("gamecast-mode"));
+    await page.locator("#autoplay-toggle").click();
+    await page.locator("#changes-open").click();
+    await page.locator("#changes-sheet").waitFor({state:"visible"});
+
+    const pitcher=page.locator("#game-pitcher-select");
+    await page.waitForFunction(()=>document.querySelector("#game-pitcher-select")?.options.length>0);
+    assert.ok(await pitcher.locator("option").count()>0,"debe haber relevistas disponibles");
+    await pitcher.selectOption({index:0});
+    await page.locator("#relieve-pitcher").click();
+    await page.locator("#changes-sheet").waitFor({state:"hidden"});
+    await page.waitForFunction(()=>document.querySelector("#autoplay-toggle .gc-action-label")?.textContent==="Pausar",{timeout:5000});
+
+    await page.locator("#autoplay-toggle").click();
+    await page.locator("#changes-open").click();
+    const defender=page.locator("#game-defense-player");
+    await page.waitForFunction(()=>document.querySelector("#game-defense-player")?.options.length>0);
+    assert.ok(await defender.locator("option").count()>0,"debe haber jugadores de banca");
+    await defender.selectOption({index:0});
+    await page.locator("#substitute-defender").click();
+    await page.locator("#changes-sheet").waitFor({state:"hidden"});
+    await page.waitForFunction(()=>document.querySelector("#autoplay-toggle .gc-action-label")?.textContent==="Pausar",{timeout:5000});
+
+    await page.locator("#autoplay-toggle").click();
+    await page.waitForFunction(()=>document.querySelector("#autoplay-toggle .gc-action-label")?.textContent==="Reanudar");
+    await page.locator("#autoplay-toggle").click();
+    await page.waitForFunction(()=>document.querySelector("#autoplay-toggle .gc-action-label")?.textContent==="Pausar");
+    await page.locator("#next-at-bat").click();
+    await page.waitForFunction(()=>document.querySelector("#autoplay-status")?.textContent!=="Partido en juego · simulación automática",{timeout:15000});
+    await page.locator("#simulate-to-final").click();
+    await page.locator("#gc-final-panel").waitFor({state:"visible",timeout:90000});
+    assert.deepEqual(errors,[],"el navegador no debe registrar errores de ejecución");
+    await context.close();
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
