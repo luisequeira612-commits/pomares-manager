@@ -1393,3 +1393,13 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Corrección: el flujo automático utiliza lotes de 12 avances, guarda el estado y cede el hilo al navegador entre lotes. Respeta la pausa de autoplay y conserva el progreso parcial.
 - Compatibilidad: no modifica el motor ni el esquema de partidas guardadas.
 - Estado: pendiente de CI y revisión.
+
+
+## Protección de importaciones de partidas — 2026-12-13
+
+- Rama: `fix/validate-imported-saves`.
+- Las importaciones de versión 2 ahora validan los 20 equipos, identificadores únicos, plantillas no vacías, jugadores completos y únicos, equipo controlado y las 76 jornadas con 10 partidos válidos cada una.
+- Antes de sustituir el progreso actual, se guarda una copia JSON en localStorage bajo `pomares-manager-import-backup-v1`.
+- Si falla el guardado de la importación, se restaura el estado anterior en memoria y se informa del error.
+- No cambia la versión ni el formato de las partidas existentes; no se modifica el proceso de carga automática.
+- Estado: pendiente de CI y revisión.
