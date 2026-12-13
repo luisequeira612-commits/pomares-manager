@@ -1977,7 +1977,7 @@ function simulatePostseasonGame(s,id){
  recoverPlayerInjuries([h,a]);
  // Asegura que el objeto del manager exista antes de compartir referencias con las copias del juego.
  managerReady(h,s.season);managerReady(a,s.season);
- const temp={trackStats:true,trackRivalries:false,postseason:true,round:76+n,season:s.season,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats||{})),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats||{})),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
+ const temp={trackStats:true,trackRivalries:false,postseason:true,round:76+n,season:s.season,userTeamId:s.userTeamId,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats||{})),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats||{})),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
  recordRivalryGame(s,homeId,awayId,result.homeRuns,result.awayRuns,"playoffs",`playoffs:${s.season}:${q.id}:${n}`);
  // play() trabaja sobre copias de las estadísticas regulares; solo copiamos sus deltas a playoffs.
