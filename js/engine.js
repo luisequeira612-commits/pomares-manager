@@ -1771,7 +1771,7 @@ function finishAllStarEvent(state,event){
 }
 function advanceAllStarGame(state,options={}){
  const event=state.midseasonBreak;if(!event||event.phase!=="all-star")throw new Error("El Juego de Estrellas todavía no está disponible");
- const session=event.allStar?.session||startAllStarGame(state),allStar=event.allStar;
+ const session=event.allStar?.session||startAllStarGame(state),allStar=event.allStar;session.extraRunnerRule=true;
  const wrapper={teams:allStar.teams,season:state.season,round:state.round,trackStats:false};
  const step=advanceSingleGameSession(wrapper,session,options.pitchByPitch!==false);
  let result=null;if(session.result)result=finishAllStarEvent(state,event);

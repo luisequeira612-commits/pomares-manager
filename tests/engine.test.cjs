@@ -3512,9 +3512,10 @@ test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y re
 test("Juego de Estrellas: coloca corredor fantasma en segunda desde la décima entrada",()=>{
  const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);finishDerby(e,s);
  const session=e.startAllStarGame(s);session.inning=10;session.half="T";session.halfState={outs:0,bases:[null,null,null],unearnedRunners:[]};
- const step=e.advanceAllStarGame(s,{pitchByPitch:false});
- assert.ok(step.session.lastPlay.basesBefore[1]);
- assert.ok(step.session.halfState.unearnedRunners.length>=0);
+ const step=e.advanceAllStarGame(s,{pitchByPitch:true});
+ const runnerId=step.session.halfState.bases[1]?.id;
+ assert.ok(runnerId);
+ assert.ok(step.session.halfState.unearnedRunners.includes(runnerId));
 });
 
 test("Juego de Estrellas: la simulación automática y la interactiva comparten resultado y no duplican premios",()=>{
