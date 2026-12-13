@@ -1314,7 +1314,7 @@ test("decisiones de pitcheo: la derrota se carga al pitcher responsable del corr
  const e=engine(),s=e.newState(),home=s.teams[0],away=s.teams[1];
  const currentPitcher=home.bullpen[0],responsiblePitcher=home.rotation[0],batterPitcher=away.rotation[0];
  const pitchingState={
-  [home.id]:{pitcherId:currentPitcher,runnerPitcherIds:{runner-1:responsiblePitcher},saveCandidate:null},
+  [home.id]:{pitcherId:currentPitcher,runnerPitcherIds:{"runner-1":responsiblePitcher},saveCandidate:null},
   [away.id]:{pitcherId:batterPitcher,saveCandidate:null}
  };
  const decision={homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null};
