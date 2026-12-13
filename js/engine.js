@@ -128,7 +128,7 @@ function clubFinanceReady(club){
  f.financialHistory=Array.isArray(f.financialHistory)?f.financialHistory:[];return f;
 }
 function freshSeasonFinance(season){
- return {season:Number(season),revenue:0,expenses:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,transferIncome:0,transferExpenses:0,facilityExpenses:0,contractExpenses:0,prizeRevenue:0,otherRevenue:0,otherExpenses:0,attendance:0,homeGames:0,awayGames:0,profit:0};
+ return {season:Number(season),revenue:0,expenses:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,transferIncome:0,transferExpenses:0,facilityExpenses:0,contractExpenses:0,scouting:0,prizeRevenue:0,otherRevenue:0,otherExpenses:0,attendance:0,homeGames:0,awayGames:0,profit:0};
 }
 function ensureSeasonFinance(finance,season){
  if(!finance.currentSeason||Number(finance.currentSeason.season)!==Number(season))finance.currentSeason=freshSeasonFinance(season);
@@ -145,8 +145,8 @@ function archiveSeasonFinance(state){
  state.teams.forEach(club=>{
   const finance=clubFinanceReady(club),current=finance.currentSeason&&Number(finance.currentSeason.season)===Number(state.season)?finance.currentSeason:null;
   const index=finance.financialHistory.findIndex(item=>Number(item.season)===Number(state.season)),previous=index>=0?finance.financialHistory[index]:null;
-  const currentData=current||freshSeasonFinance(state.season),previousExpenses=Number(previous?.expenses)||((Number(previous?.payroll)||0)+(Number(previous?.upkeep)||0)+(Number(previous?.transferExpenses)||0)+(Number(previous?.facilityExpenses)||0)+(Number(previous?.contractExpenses)||0)),currentExpenses=Number(currentData.expenses)||((Number(currentData.payroll)||0)+(Number(currentData.upkeep)||0)+(Number(currentData.transferExpenses)||0)+(Number(currentData.facilityExpenses)||0)+(Number(currentData.contractExpenses)||0));
-  const fields=["revenue","gate","merchandise","sponsorship","payroll","upkeep","transferIncome","transferExpenses","facilityExpenses","contractExpenses","prizeRevenue","otherRevenue","otherExpenses","attendance","homeGames","awayGames"];
+  const currentData=current||freshSeasonFinance(state.season),previousExpenses=Number(previous?.expenses)||((Number(previous?.payroll)||0)+(Number(previous?.upkeep)||0)+(Number(previous?.transferExpenses)||0)+(Number(previous?.facilityExpenses)||0)+(Number(previous?.contractExpenses)||0)+(Number(previous?.scouting)||0)),currentExpenses=Number(currentData.expenses)||((Number(currentData.payroll)||0)+(Number(currentData.upkeep)||0)+(Number(currentData.transferExpenses)||0)+(Number(currentData.facilityExpenses)||0)+(Number(currentData.contractExpenses)||0)+(Number(currentData.scouting)||0));
+  const fields=["revenue","gate","merchandise","sponsorship","payroll","upkeep","transferIncome","transferExpenses","facilityExpenses","contractExpenses","scouting","prizeRevenue","otherRevenue","otherExpenses","attendance","homeGames","awayGames"];
   const archived=freshSeasonFinance(state.season);
   fields.forEach(key=>archived[key]=(Number(previous?.[key])||0)+(Number(currentData[key])||0));
   archived.expenses=previousExpenses+currentExpenses;archived.profit=archived.revenue-archived.expenses;
@@ -1204,9 +1204,7 @@ function scoutPlayer(state,playerId){
  const sourceTeamName=freeAgent?"Agente libre":found?.team?.name||"Rival";
  const report={playerId:player.id,playerName:player.name,sourceTeamName,role:player.role,position:player.position,age:player.age,overall,potentialLow,potentialHigh,confidence,quality,strengths,weaknesses,fit,cost,season:state.season,round:state.round};
  club.scoutingReports.push(report);club.scoutingReports=club.scoutingReports.slice(-30);
- finance.cash-=cost;finance.lifetimeExpenses+=cost;
- if(!finance.currentSeason||finance.currentSeason.season!==state.season)finance.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,scouting:0,profit:0,homeGames:0,awayGames:0};
- finance.currentSeason.scouting=(Number(finance.currentSeason.scouting)||0)+cost;finance.currentSeason.profit=(Number(finance.currentSeason.profit)||0)-cost;
+ finance.cash-=cost;finance.lifetimeExpenses+=cost;recordSeasonFinance(finance,state.season,{expenses:cost,scouting:cost});
  addNews(state,"Informe de scouting: "+player.name+" · POT estimado "+potentialLow+"–"+potentialHigh+" · Confianza "+confidence+"%.",{category:"scouting",teamIds:[club.id],playerIds:[player.id],round:null});
  save(state);return report;
 }
