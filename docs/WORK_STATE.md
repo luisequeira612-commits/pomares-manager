@@ -1,3 +1,17 @@
+## Actualización de elegibilidad de cambios al abrir el panel — 2026-12-13
+
+- La elegibilidad de relevo, defensor y bateador emergente se calcula al renderizar la interfaz. Durante la simulación automática el estado del partido avanza sin ejecutar el render general en cada lanzamiento.
+- El botón de cambios ahora refresca la interfaz después de pausar la simulación y antes de mostrar el panel, evitando que el selector/botón de bateador emergente conserve un estado desactualizado.
+- La prueba E2E abre el panel, comprueba la elegibilidad actual y lo cierra para dejar avanzar el juego si todavía batea el rival.
+- El cambio no altera las reglas de sustitución ni el formato de guardado/localStorage.
+
+## Cobertura E2E del bateador emergente en Gamecast — 2026-12-13
+
+- La regresión de navegador ahora comprueba también el flujo real de bateador emergente, además del relevo y la sustitución defensiva.
+- La prueba espera a que el equipo del usuario esté bateando, pausa el Gamecast, abre el panel, realiza el cambio y verifica que el partido reanuda automáticamente.
+- La espera usa el estado persistido de la partida y no modifica ni migra el formato de guardado.
+- No se modifican js/engine.js, js/ui.js ni la estructura de localStorage; es una ampliación exclusiva de cobertura automatizada.
+
 ## Implementación de modos de eventos de mitad de temporada — 2026-12-12
 
 Rama de trabajo: `feat/play-or-simulate-midseason-events`.
