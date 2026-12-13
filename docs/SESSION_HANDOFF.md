@@ -90,3 +90,10 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - Nueva rama: `feature/board-expectations`. Panel de directiva con meta de posición, posición actual, confianza de 0–100 e historial. La confianza se evalúa al pasar de temporada; una confianza crítica junto a resultados muy por debajo del objetivo puede provocar sustitución del manager.
 - Reutiliza `manager.objective.targetRank`; no duplicar objetivos existentes.
 - PR #37 sigue abierto y divergente; revisar sus cambios por bloques, no fusionar directamente.
+
+
+## Expectativas de directiva integradas y rivalidades — 2026-12-13
+- PR #52 se fusionó en `main` con commit `620ff13eb9f2f144f30a07a848cb93004be877db`. CI 3/3 success; 273 pruebas pasaron. La directiva tiene objetivo de posición, confianza e historial; confianza crítica y mala posición pueden causar sustitución de manager.
+- Nueva rama: `feature/historical-rivalries`. Registro de enfrentamientos directos por pareja de equipos, con balance, carreras, juegos de playoffs, resultados recientes e intensidad. Se actualiza en simulación de jornada, Gamecast y playoffs, evitando duplicados por clave de juego.
+- Historial persistente con últimos 12 marcadores y últimas 50 claves por rivalidad para evitar crecimiento excesivo.
+- PR #37 sigue abierto y divergente; no fusionar directamente.

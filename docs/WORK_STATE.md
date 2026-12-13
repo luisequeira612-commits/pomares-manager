@@ -1299,3 +1299,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Nueva fase: `feature/board-expectations`. Hace visible la meta de la directiva, la posición actual, la confianza (0–100) y el historial de evaluaciones.
 - La confianza cambia al cerrar la temporada según posición frente al objetivo y campeonato/subcampeonato. Si cae a un nivel crítico y el equipo queda lejos de la meta, la directiva puede despedir al manager. Reutiliza el objetivo de manager existente, no crea un sistema duplicado.
 - Compatibilidad: campos aditivos en cada club; no cambia versión de `localStorage`.
+
+
+## Rivalidades históricas — 2026-12-13
+- PR #52, **Add board expectations and confidence tracking**, fusionada en `main`: `620ff13eb9f2f144f30a07a848cb93004be877db`. CI 3/3 success; 273 pruebas aprobadas en el job principal.
+- Nueva fase: `feature/historical-rivalries`. Registra enfrentamientos directos entre pares de clubes a través de temporadas, separando temporada regular y playoffs, con balance W-L, carreras, últimos resultados e intensidad calculada.
+- Los historiales guardan totales y un número limitado de resultados recientes para contener el tamaño del guardado. No cambia versión de `localStorage`.

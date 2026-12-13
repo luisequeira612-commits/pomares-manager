@@ -103,6 +103,10 @@ function renderMidseason(){
   }
  }
 }
+function renderClubRivalries(){
+ const rivals=PM_ENGINE.clubRivalries(state,state.userTeamId);
+ $("club-rivalries").innerHTML=rivals.length?'<div class="stats"><div><b>'+rivals.length+'</b><small>Rivalidades registradas</small></div><div><b>'+rivals.filter(item=>item.label==="Clásico histórico").length+'</b><small>Clásicos históricos</small></div></div><ul class="award-list">'+rivals.slice(0,8).map(item=>'<li><b>'+esc(item.rivalName)+'</b> · '+item.wins+'–'+item.losses+' · '+item.games+' juegos · '+item.playoffGames+' de playoffs · '+item.intensity+'/100 · '+item.label+(item.lastMeeting?' · Último: '+item.lastMeeting.ourRuns+'–'+item.lastMeeting.rivalRuns+' ('+item.lastMeeting.season+')':'')+'</li>').join('')+'</ul>':'<p class="muted">Las rivalidades aparecerán aquí conforme juegues partidos contra los mismos equipos. Se registran temporada regular y playoffs por separado.</p>';
+}
 function renderBoardExpectations(){
  const data=PM_ENGINE.boardExpectationData(state,state.userTeamId);
  if(!data){$("board-expectations").innerHTML='<p class="muted">No hay una directiva asignada.</p>';return;}
@@ -313,7 +317,7 @@ function render(){
  const m=me();
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
  if(careerStarted&&state.userTeamId){sel.hidden=true;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=true;const clubName=$("selected-club-name");if(clubName){clubName.hidden=false;clubName.textContent=me()?.name||"";}}else{sel.hidden=false;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=false;const clubName=$("selected-club-name");if(clubName)clubName.hidden=true;}if(state.userTeamId)sel.value=state.userTeamId;$("season").textContent=state.season;
- renderMidseason();renderPostseason();const activeView=document.querySelector('.app-view.active');if(!activeView||['finanzas','mercado'].includes(activeView.dataset.view))renderClubFinance();renderClubMuseum();renderBoardExpectations();renderLeaguePalmares();renderAwards();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
+ renderMidseason();renderPostseason();const activeView=document.querySelector('.app-view.active');if(!activeView||['finanzas','mercado'].includes(activeView.dataset.view))renderClubFinance();renderClubMuseum();renderBoardExpectations();renderClubRivalries();renderLeaguePalmares();renderAwards();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
  $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo+" · "+formatGameDate(g)+" · "+formatGameTime(g.startTime):(state.midseasonBreak&&!state.midseasonBreak.completed?"Pausa de mitad de temporada":"Temporada regular finalizada");
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
  $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':(state.midseasonBreak&&!state.midseasonBreak.completed?'Eventos especiales en curso':'Temporada completada');

@@ -1941,6 +1941,32 @@ test("una mejora de estadio sin fondos informa el saldo y no descuenta dinero",(
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/Disponible: .+900,000.*Necesitas: .+1,800,000.*Te faltan: .+900,000/);
  assert.equal(fin.cash,900000);assert.equal(club.stadium.upgradeLevel,beforeLevel);assert.equal(club.stadium.capacity,beforeCapacity);
 });
+test("rivalidades: acumula enfrentamientos, balance, carreras y playoffs sin duplicar un juego",()=>{
+ const e=engine(),s=e.newState(),a=s.teams[0],b=s.teams[1];
+ e.recordRivalryGame(s,a.id,b.id,5,3,"regular","game-1");
+ e.recordRivalryGame(s,b.id,a.id,2,4,"playoffs","game-2");
+ e.recordRivalryGame(s,a.id,b.id,2,5,"regular","game-3");
+ e.recordRivalryGame(s,a.id,b.id,5,3,"regular","game-1");
+ assert.equal(s.rivalries.length,1);
+ const rivalry=e.clubRivalries(s,a.id)[0];
+ assert.equal(rivalry.games,3);assert.equal(rivalry.wins,2);assert.equal(rivalry.losses,1);
+ assert.equal(rivalry.playoffGames,1);assert.equal(rivalry.runsFor,11);assert.equal(rivalry.runsAgainst,10);
+ assert.ok(rivalry.intensity>=0&&rivalry.intensity<=100);
+});
+test("rivalidades: los partidos simulados de temporada regular se registran automáticamente",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0][0];
+ e.play(s,game);
+ const rivalry=s.rivalries.find(item=>item.teamAId===game.home||item.teamBId===game.home);
+ assert.ok(rivalry);assert.equal(rivalry.games,1);assert.equal(rivalry.regularGames,1);
+});
+test("rivalidades: los partidos de playoffs se guardan como postemporada",()=>{
+ const e=engine(),s=e.newState();s.round=76;
+ for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((team,index)=>{team.wins=60-index*5;team.losses=16+index*5;});
+ e.startPlayoffs(s);const series=s.postseason.series[0];
+ e.simulatePostseasonGame(s,series.id);
+ const rivalry=s.rivalries.find(item=>item.teamAId===series.highSeed||item.teamBId===series.highSeed);
+ assert.ok(rivalry);assert.equal(rivalry.playoffGames,1);
+});
 test("directiva: cumplir el objetivo y ganar el campeonato eleva la confianza",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  club.boardConfidence=50;club.boardExpectation={season:s.season,targetRank:3};
