@@ -717,9 +717,9 @@ function calculateOutcomeProbabilities(offense,defense,pitcher,batter){
  const control=clamp((ps.control||60)-ratio*12,0,100),velocity=clamp((ps.velocity||60)-ratio*8,0,100),movement=clamp((ps.movement||60)-ratio*10,0,100);
  const walk=clamp(.075+(65-control)*.0007,.035,.12),strike=clamp(.19+(velocity-65)*.001+(movement-65)*.0007-(contact-65)*.0008,.12,.31);
  const homer=clamp(.025+(power-65)*.0012-(movement-65)*.00025,.012,.065),triple=clamp(.012+((bs.speed||60)-65)*.00035,.004,.03),double=clamp(.065+(power-65)*.00065,.035,.11),single=clamp(.17+(contact-65)*.001,.12,.23);
- const fielders=Object.entries(defense.fielding||{}).map(([position,id])=>{const player=defense.players.find(p=>p.id===id);if(!player)return null;const expected=["LF","CF","RF"].includes(position)?"OF":position;return {player,penalty:player.position!==expected?15:0};}).filter(Boolean),activeDefenders=[...fielders.map(item=>item.player),pitcher].filter(Boolean);
- const defenseQuality=activeDefenders.length?activeDefenders.reduce((n,p)=>n+(p.attributes?.defense||60)-(fielders.find(item=>item.player===p)?.penalty||0),0)/activeDefenders.length:60;
- const mismatchCount=fielders.filter(item=>item.penalty>0).length,errorChance=clamp(.012+(65-defenseQuality)*.00035+mismatchCount*.003,.004,.05),edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012);
+ const fieldingSlots=Object.entries(defense.fielding||{}).map(([position,id])=>{const player=defense.players.find(p=>p.id===id);if(!player)return null;const expected=["LF","CF","RF"].includes(position)?"OF":position;return {player,penalty:player.position!==expected?15:0};}).filter(Boolean),fielders=fieldingSlots.map(item=>item.player),activeDefenders=[...fielders,pitcher].filter(Boolean);
+ const defenseQuality=activeDefenders.length?activeDefenders.reduce((n,p)=>n+(p.attributes?.defense||60)-(fieldingSlots.find(item=>item.player===p)?.penalty||0),0)/activeDefenders.length:60;
+ const mismatchCount=fieldingSlots.filter(item=>item.penalty>0).length,errorChance=clamp(.012+(65-defenseQuality)*.00035+mismatchCount*.003,.004,.05),edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012);
  return {walk,strike,homer,triple,double,single,errorChance,edge,singleEnd:walk+strike+homer+triple+double+single+edge,fielders,activeDefenders};
 }
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
