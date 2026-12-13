@@ -2137,6 +2137,35 @@ test("rivalidades: los partidos de playoffs se guardan como postemporada",()=>{
  const rivalry=s.rivalries.find(item=>item.teamAId===series.highSeed||item.teamBId===series.highSeed);
  assert.ok(rivalry);assert.equal(rivalry.playoffGames,1);
 });
+test("finanzas: los playoffs registran caja y balance separado hasta archivar el campeonato",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),group=club.group;
+ s.round=76;
+ const groupPeers=s.teams.filter(team=>team.group===group&&team.id!==club.id);
+ groupPeers.forEach((team,index)=>{team.wins=index===0?60:49-index;team.losses=76-team.wins;});
+ club.wins=55;club.losses=21;
+ s.teams.filter(team=>team.group!==group).forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
+ const finance=e.economyReady(s),cashBefore=finance.cash;
+ e.startPlayoffs(s);
+ const series=s.postseason.series.find(item=>item.highSeed===club.id||item.lowSeed===club.id);
+ assert.ok(series);assert.equal(series.highSeed,club.id,"el club usuario debe abrir la serie como local");
+ const game=e.simulatePostseasonGame(s,series.id);
+ assert.ok(finance.cash>cashBefore,"la taquilla y el balance del playoff deben afectar la caja real");
+ assert.ok(finance.currentPostseason);assert.equal(finance.currentPostseason.season,s.season);
+ assert.equal(finance.currentPostseason.games,1);assert.equal(finance.currentPostseason.homeGames,1);
+ assert.ok(finance.currentPostseason.gate>0);assert.ok(game.attendance>0);
+ assert.equal(finance.currentSeason,null,"los ingresos de playoffs no deben contaminar la temporada regular");
+ finance.financialHistory.push({season:s.season,revenue:100,payroll:30,upkeep:20,profit:50});
+ const runner=s.teams.find(team=>team.id!==club.id);
+ s.postseason={round:"Gran Final",champion:null,series:[{id:"final-test",highSeed:club.id,lowSeed:runner.id,winner:club.id,highWins:4,lowWins:2}],history:[]};
+ assert.equal(e.advancePostseason(s),true);
+ assert.equal(finance.currentPostseason,null,"el ledger temporal debe cerrarse al coronar al campeón");
+ assert.equal(finance.postseasonHistory.length,1);
+ const report=finance.financialHistory.find(item=>item.season===s.season);
+ assert.ok(report.postseason);assert.equal(report.postseason.games,1);
+ assert.equal(report.totalRevenue,100+report.postseason.revenue);
+ assert.equal(report.totalProfit,50+report.postseason.profit);
+ assert.equal(report.totalExpenses,report.totalRevenue-report.totalProfit);
+});
 test("directiva: cumplir el objetivo y ganar el campeonato eleva la confianza",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  club.boardConfidence=50;club.boardExpectation={season:s.season,targetRank:3};

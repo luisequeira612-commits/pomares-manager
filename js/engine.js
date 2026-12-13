@@ -118,14 +118,14 @@ function stadiumForTeam(teamId,stadiumLevel=0,shared={}){
  return stadium;
 }
 function freshClubFinance(stadium){
- return {cash:2500000,stadiumLevel:Number(stadium?.upgradeLevel)||0,academyLevel:1,trainingLevel:1,capacity:Number(stadium?.capacity)||Number(stadium?.baseCapacity)||5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0,financialHistory:[],currentSeason:null,lastAwardedSeason:null};
+ return {cash:2500000,stadiumLevel:Number(stadium?.upgradeLevel)||0,academyLevel:1,trainingLevel:1,capacity:Number(stadium?.capacity)||Number(stadium?.baseCapacity)||5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0,financialHistory:[],currentSeason:null,postseasonHistory:[],currentPostseason:null,lastAwardedSeason:null};
 }
 function clubFinanceReady(club){
  club.finance=club.finance&&typeof club.finance==="object"?club.finance:freshClubFinance(club.stadium);
  const f=club.finance;f.cash=Number(f.cash)||0;f.stadiumLevel=Number(f.stadiumLevel)||Number(club.stadium?.upgradeLevel)||0;
  f.academyLevel=clamp(Math.round(Number(f.academyLevel)||1),1,10);f.trainingLevel=clamp(Math.round(Number(f.trainingLevel)||1),1,10);
  f.ticketPrice=Number(f.ticketPrice)||120;f.lifetimeRevenue=Number(f.lifetimeRevenue)||0;f.lifetimeExpenses=Number(f.lifetimeExpenses)||0;
- f.financialHistory=Array.isArray(f.financialHistory)?f.financialHistory:[];return f;
+ f.financialHistory=Array.isArray(f.financialHistory)?f.financialHistory:[];f.postseasonHistory=Array.isArray(f.postseasonHistory)?f.postseasonHistory:[];f.currentPostseason=f.currentPostseason&&typeof f.currentPostseason==="object"?f.currentPostseason:null;return f;
 }
 function stadiumUpgradeCost(level){return Math.round(1200000*Math.pow(1.5,Math.max(0,Number(level)||0)));}
 function syncStadiumFinance(club){
@@ -1224,6 +1224,25 @@ function offerContract(state,playerId,annualSalary,years){
  addNews(state,"Nuevo contrato: "+player.name+" · "+formatCordobas(salary)+" por temporada durante "+duration+" temporadas.",{teamIds:[club.id],playerIds:[player.id],round:null});
  save(state);return {player:player.name,salary,years:duration};
 }
+function archivePostseasonFinance(state){
+ if(!state?.postseason?.champion)return false;
+ state.teams.forEach(club=>{
+  const finance=clubFinanceReady(club),current=finance.currentPostseason;
+  if(!current||current.season!==state.season)return;
+  if(finance.postseasonHistory.some(item=>item.season===state.season)){finance.currentPostseason=null;return;}
+  const report={...current};
+  finance.postseasonHistory.push(report);finance.postseasonHistory=finance.postseasonHistory.slice(-20);
+  const regular=finance.financialHistory.find(item=>item.season===state.season);
+  if(regular){
+   regular.postseason={...report};
+   regular.totalRevenue=(Number(regular.revenue)||0)+report.revenue;
+   regular.totalProfit=(Number(regular.profit)||0)+report.profit;
+   regular.totalExpenses=regular.totalRevenue-regular.totalProfit;
+  }
+  finance.currentPostseason=null;
+ });
+ return true;
+}
 function applyHomeGameFinance(state,home,away,result){
  let userFinance=null;
  [home,away].forEach(club=>{
@@ -1235,11 +1254,18 @@ function applyHomeGameFinance(state,home,away,result){
   const sponsorship=Math.round((600000+(Number(club.stadium?.upgradeLevel)||0)*150000+e.academyLevel*80000+e.trainingLevel*80000+club.wins*1200)/76);
   const revenue=gate+merchandise+sponsorship,net=revenue-payroll-upkeep;
   e.cash+=net;e.lifetimeRevenue+=revenue;e.lifetimeExpenses+=payroll+upkeep;
-  e.currentSeason=e.currentSeason||{season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
-  if(e.currentSeason.season!==state.season)e.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
-  const current=e.currentSeason;current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current[isHome?"homeGames":"awayGames"]++;
-  if(state.round===75){e.financialHistory.push({...current});e.financialHistory=e.financialHistory.slice(-20);e.currentSeason=null;}
-  if(club.id===state.userTeamId)userFinance={venue:isHome?"local":"visitante",attendance,gate,merchandise,sponsorship,payroll,upkeep,net,cash:e.cash};
+  const postseason=!!state.postseason;
+  if(postseason){
+   if(!e.currentPostseason||e.currentPostseason.season!==state.season)e.currentPostseason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,games:0,homeGames:0,awayGames:0};
+   const current=e.currentPostseason;current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current.games++;current[isHome?"homeGames":"awayGames"]++;
+   if(isHome&&result){result.attendance=attendance;result.stadium=club.stadium;}
+  }else{
+   e.currentSeason=e.currentSeason||{season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
+   if(e.currentSeason.season!==state.season)e.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
+   const current=e.currentSeason;current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current[isHome?"homeGames":"awayGames"]++;
+   if(state.round===75){e.financialHistory.push({...current});e.financialHistory=e.financialHistory.slice(-20);e.currentSeason=null;}
+  }
+  if(club.id===state.userTeamId)userFinance={venue:isHome?"local":"visitante",postseason,attendance,gate,merchandise,sponsorship,payroll,upkeep,net,cash:e.cash};
  });
  if(userFinance)result.finance=userFinance;return userFinance;
 }
@@ -1951,7 +1977,7 @@ function simulatePostseasonGame(s,id){
  recoverPlayerInjuries([h,a]);
  // Asegura que el objeto del manager exista antes de compartir referencias con las copias del juego.
  managerReady(h,s.season);managerReady(a,s.season);
- const temp={trackStats:true,trackRivalries:false,season:s.season,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats||{})),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats||{})),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
+ const temp={trackStats:true,trackRivalries:false,postseason:true,round:76+n,season:s.season,userTeamId:s.userTeamId,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats||{})),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats||{})),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
  recordRivalryGame(s,homeId,awayId,result.homeRuns,result.awayRuns,"playoffs",`playoffs:${s.season}:${q.id}:${n}`);
  // play() trabaja sobre copias de las estadísticas regulares; solo copiamos sus deltas a playoffs.
@@ -2002,6 +2028,7 @@ function advancePostseason(s){
    const runnerUpWins=championId===final.highSeed?final.lowWins:final.highWins;
    s.championsHistory.push({season:s.season,championId,championName:champion.name,runnerUpId,runnerUpName:runnerUp.name,championWins,runnerUpWins});
   }
+  archivePostseasonFinance(s);
   addNews(s,"¡"+champion.name+" es campeón nacional!",{teamIds:[champion.id,runnerUp.id],round:null,stage:"Gran Final"});
  }
  save(s);return true;
