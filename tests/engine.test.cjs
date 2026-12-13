@@ -3199,6 +3199,28 @@ test("récords históricos: no vuelve a anunciar una marca sin cambios y sí det
  assert.equal(changed(team,{...team,value:189},"team"),true);
 });
 
+test("guardado: detecta JSON corrupto sin sobrescribirlo",()=>{
+ let writes=0;const raw="{partida rota";
+ const e=engine({getItem:()=>raw,setItem:()=>{writes++;}});
+ assert.equal(e.saveStatus().status,"corrupt-json");
+ assert.equal(e.load(),null);
+ assert.equal(writes,0);
+});
+test("guardado: distingue una estructura inválida de una ausencia de partida",()=>{
+ const missing=engine({getItem:()=>null,setItem:()=>{}});
+ assert.equal(missing.saveStatus().status,"empty");
+ const invalid=engine({getItem:()=>JSON.stringify({version:1,teams:[],schedule:[]}),setItem:()=>{}});
+ assert.equal(invalid.saveStatus().status,"invalid-structure");
+});
+test("UI: bloquea guardados automáticos cuando la partida local está dañada",()=>{
+ const source=fs.readFileSync("js/ui.js","utf8");
+ assert.match(source,/const initialSaveStatus=PM_ENGINE\.saveStatus\(\)/);
+ assert.match(source,/let saveBlocked=!loadedState&&initialSaveStatus\.status!=="empty"/);
+ assert.match(source,/const persistState=\(\)=>saveBlocked\?false:PM_ENGINE\.save\(state\)/);
+ assert.match(source,/if\(saveBlocked\)\{const warning=\$\("save-warning"\)/);
+ assert.match(source,/Se detectó una partida guardada dañada o ilegible/);
+ assert.match(source,/saveBlocked=false;if\(!persistState\(\)\)/);
+});
 test("UI: valida estructura de importación y respalda la partida antes de reemplazarla",()=>{
  const source=fs.readFileSync("js/ui.js","utf8");
  assert.match(source,/function validateImportedSave\(save\)/);
