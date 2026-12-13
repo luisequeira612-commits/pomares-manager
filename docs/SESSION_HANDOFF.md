@@ -146,3 +146,12 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - El ledger de postemporada ahora se mantiene separado de temporada regular, registra caja/ingresos/gastos y se archiva al coronar al campeón sin duplicar movimientos. Prueba automatizada de regresión añadida.
 - No asumir que la auditoría financiera está completa: falta inspeccionar la UI de finanzas para confirmar que muestra el ledger de playoffs activo y archivado, y probar persistencia/migración de saves antiguos y conciliación de temporada completa.
 - Próximo paso: auditoría de UI financiera + guardado/carga y migraciones; mantener cambios pequeños en ramas y exigir CI completo antes de fusionar.
+
+
+## Continuidad — Fase 4 de auditoría integral — 2026-12-13
+- Fases técnicas 1, 2 y 3 integradas: PR #70–#74, con ampliaciones posteriores #81–#85. Última integración: PR #85, squash commit 820c41ce6c05f308dd4c7a2b8c71d27b72f818c0; checks finales de test, browser, build y deploy: success.
+- PR #86 cerrada sin merge: no limitar seasonTeamGames a session.appeared; el campo mide partidos del club durante la pertenencia del jugador y alimenta elegibilidad AVG/ERA, no apariciones personales.
+- No hay PRs abiertas en el repositorio al actualizar esta nota.
+- Fase actual: **Fase 4 — auditoría integral y consolidación**. Pendientes: apelaciones/tag-up, decisiones W/L/SV, ER/UER, pruebas estadísticas a gran escala, guardados/migraciones, validación manual Android, escenarios límite de playoffs/desempates, calendario fechado, decisión de acumulación regular+playoffs, modos interactivo/simulado de eventos de mitad de temporada y conciliación financiera.
+- Consultar docs/WORK_STATE.md, sección «Reconciliación de fases y auditoría final», para el inventario detallado y criterios de cierre.
+- Mantener PRs pequeñas, CI verde en el HEAD exacto y validación Android sin afirmar pruebas manuales que el usuario no haya realizado.
