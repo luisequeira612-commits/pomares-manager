@@ -1530,3 +1530,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - `js/engine.js` separa el ledger de playoffs (`currentPostseason`) del libro de temporada regular (`currentSeason`), conserva ingresos/gastos por partido y archiva el resumen al coronar al campeón en `postseasonHistory` y en el informe financiero regular correspondiente.
 - La caja real se actualiza una sola vez; la prueba verifica asistencia, taquilla, archivo y consistencia `totalExpenses = totalRevenue - totalProfit`.
 - Siguiente prioridad de auditoría: comprobar presentación UI del ledger activo/archivado, persistencia y migración de partidas antiguas, y conciliación financiera a través de una temporada completa. No ampliar sistemas nuevos antes de cerrar estas pruebas.
+
+
+## Ajustes financieros sobre el libro regular/playoffs — Fase 3
+- Rama `fix/phase-3-financial-adjustments`, basada en el `main` actualizado con el libro separado de playoffs.
+- Los traspasos manuales acreditan el dinero al club vendedor y registran ambas operaciones en el historial de transferencias y en el balance.
+- Premios, scouting, instalaciones e inversiones de IA se registran en el libro del año correcto; los ajustes durante playoffs se añaden al ledger de postseason y se suman al total al coronar al campeón.
+- Los gastos de nómina y mantenimiento quedan explícitos en ambos libros, sin mezclar la caja de playoffs con la temporada regular.
+- Pendiente de pruebas y CI.
