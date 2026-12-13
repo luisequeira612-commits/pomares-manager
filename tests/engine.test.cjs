@@ -1369,6 +1369,18 @@ test("salvamento: el cerrador manual entra como candidato solo con ventaja de tr
  assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,null);
 });
 
+test("relevistas: el cerrador no puede reingresar después de haber sido sustituido",()=>{
+ const e=engine(),club=e.newState().teams[0];
+ const closer=club.bullpen.find(id=>club.players.find(p=>p.id===id)?.position==="CP");
+ const reliever=club.bullpen.find(id=>club.players.find(p=>p.id===id)?.position==="RP");
+ assert.ok(closer&&reliever&&closer!==reliever);
+ const pitchingState={[club.id]:{pitcherId:reliever,pitches:24,used:[closer,reliever],saveCandidate:null,manual:false}};
+ const selected=e.selectPitcher(club,9,2,pitchingState);
+ assert.equal(selected.id,reliever);
+ assert.equal(pitchingState[club.id].pitcherId,reliever);
+ assert.deepEqual(pitchingState[club.id].used,[closer,reliever]);
+});
+
 test("sustituciones en vivo: rechaza jugadores de posición como lanzadores y duplicados defensivos",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
  s.userTeamId=g.home;
