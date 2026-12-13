@@ -1523,3 +1523,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Fase 3: PR #74 integrado en `main` mediante merge commit `5c6ba711411e82a0be442fc0d1d263a30d02db8e`. Cuatro checks del HEAD pasaron: tests, browser/Gamecast y validaciones de simulación. Incluye estadísticas por club tras traspasos, agregados individuales, elegibilidad por juegos de plantilla, compatibilidad de partidas antiguas y regresión del Gamecast.
 - PR #37 se cerró sin fusionar por estar divergente (10 commits por delante y 37 por detrás de `main`) y porque su alcance está cubierto en cambios posteriores. No rescatar ni fusionar su rama completa; cualquier diferencia futura debe portarse de forma aislada y con pruebas.
 - Próxima prioridad: auditoría de finanzas/taquilla, integridad de estadísticas regulares y postemporada, persistencia/migración de guardados y flujos completos de Gamecast. No declarar terminado un área sin pruebas de motor y navegador pertinentes.
+
+
+## Auditoría financiera — postemporada — 2026-12-13
+- PR #77 integrado en `main` mediante squash: `3f813b4f87daad144bc5bc3c0b9ab77fb4521392`. Los cuatro checks del HEAD pasaron, incluida regresión browser/Gamecast.
+- `js/engine.js` separa el ledger de playoffs (`currentPostseason`) del libro de temporada regular (`currentSeason`), conserva ingresos/gastos por partido y archiva el resumen al coronar al campeón en `postseasonHistory` y en el informe financiero regular correspondiente.
+- La caja real se actualiza una sola vez; la prueba verifica asistencia, taquilla, archivo y consistencia `totalExpenses = totalRevenue - totalProfit`.
+- Siguiente prioridad de auditoría: comprobar presentación UI del ledger activo/archivado, persistencia y migración de partidas antiguas, y conciliación financiera a través de una temporada completa. No ampliar sistemas nuevos antes de cerrar estas pruebas.
