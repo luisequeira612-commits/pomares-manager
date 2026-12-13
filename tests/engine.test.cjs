@@ -2140,10 +2140,9 @@ test("rivalidades: los partidos de playoffs se guardan como postemporada",()=>{
 test("finanzas: los playoffs registran caja y balance separado hasta archivar el campeonato",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),group=club.group;
  s.round=76;
- s.teams.filter(team=>team.group===group).forEach((team,index)=>{
-  team.wins=team.id===club.id?55:index===0?60:50-index;
-  team.losses=76-team.wins;
- });
+ const groupPeers=s.teams.filter(team=>team.group===group&&team.id!==club.id);
+ groupPeers.forEach((team,index)=>{team.wins=index===0?60:49-index;team.losses=76-team.wins;});
+ club.wins=55;club.losses=21;
  s.teams.filter(team=>team.group!==group).forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
  const finance=e.economyReady(s),cashBefore=finance.cash;
  e.startPlayoffs(s);
