@@ -3663,3 +3663,56 @@ test("Gamecast: restaura la alineación y la defensa al finalizar el partido",()
  assert.deepEqual([...club.removedPlayers],[]);
  assert.deepEqual([...club.bench],[...club.players.filter(player=>player.role==="position"&&!lineupBefore.includes(player.id)).map(player=>player.id)]);
 });
+
+
+function liveSubstitutionHarness(){
+ const ui=fs.readFileSync("js/ui.js","utf8");
+ const match=ui.match(/function applyLiveGameChange\\(change\\)\\{[\\s\\S]*?\\n\\}/);
+ assert.ok(match,"applyLiveGameChange debe existir en la interfaz");
+ const events=[],timeouts=[],elements={"game-result":{textContent:""},"changes-sheet":{close(){events.push("close");}}};
+ const context={
+  state:{roundSessions:[{result:null}]},changesWasRunning:true,
+  $(id){return elements[id]||null;},
+  stopAutoplay(){events.push("stop");},
+  persistState(){events.push("save");return true;},
+  render(){events.push("render");},
+  setGamecastMode(value){events.push("mode:"+value);},
+  startAutoplay(){events.push("resume");},
+  setTimeout(fn,delay){timeouts.push({fn,delay});events.push("defer");},
+  updateAutoplayButton(){events.push("update-controls");}
+ };
+ const apply=vm.runInNewContext("("+match[0]+")",context);
+ return {apply,context,events,timeouts,elements};
+}
+
+test("Gamecast: cada tipo de sustitución completa el flujo y programa la reanudación",()=>{
+ for(const label of ["relevo","bateador emergente","defensor"]){
+  const h=liveSubstitutionHarness();
+  h.apply(()=>{h.events.push("change:"+label);return "Cambio "+label+" realizado.";});
+  assert.deepEqual(h.events,["stop","change:"+label,"save","close","render","mode:true","defer"],label);
+  assert.equal(h.elements["game-result"].textContent,"Cambio "+label+" realizado.");
+  assert.equal(h.context.changesWasRunning,false);
+  assert.equal(h.timeouts.length,1);
+  assert.equal(h.timeouts[0].delay,0);
+  assert.ok(!h.events.includes("resume"),"la reanudación debe esperar al siguiente ciclo del navegador");
+  h.timeouts[0].fn();
+  assert.equal(h.events.at(-1),"resume");
+ }
+});
+
+test("Gamecast: un error al validar la sustitución no deja la interfaz sin respuesta",()=>{
+ const h=liveSubstitutionHarness();
+ h.apply(()=>{throw new Error("Jugador no disponible");});
+ assert.deepEqual(h.events,["stop","update-controls"]);
+ assert.equal(h.elements["game-result"].textContent,"Jugador no disponible");
+ assert.equal(h.context.changesWasRunning,false);
+ assert.equal(h.timeouts.length,0);
+});
+
+test("Gamecast: el flujo de sustitución solo reanuda si queda un partido pendiente",()=>{
+ const h=liveSubstitutionHarness();
+ h.context.state.roundSessions[0].result={homeRuns:2,awayRuns:1};
+ h.apply(()=>{h.events.push("change");return "Cambio realizado.";});
+ assert.deepEqual(h.events,["stop","change","save","close","render","mode:true"]);
+ assert.equal(h.timeouts.length,0);
+});
