@@ -69,7 +69,7 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
         const session=save?.gameSession;
         return !!session&&!session.result&&(session.half==="T"?session.awayId:session.homeId)===save?.userTeamId;
       } catch { return false; }
-    },{timeout:180000});
+    },null,{timeout:180000});
     await page.locator("#autoplay-toggle").click();
     await page.waitForFunction(()=>document.querySelector("#autoplay-toggle .gc-action-label")?.textContent==="Reanudar");
     await page.locator("#changes-open").click();
