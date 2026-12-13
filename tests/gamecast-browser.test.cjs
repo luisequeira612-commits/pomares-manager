@@ -65,7 +65,7 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
     await page.waitForFunction(()=>document.querySelector("#autoplay-toggle .gc-action-label")?.textContent==="Pausar");
     const statusBefore=await page.locator("#game-session-status").innerText();
     await page.locator("#next-at-bat").click();
-    await page.waitForFunction(previous=>document.querySelector("#game-session-status")?.textContent!==previous,{timeout:30000},statusBefore);
+    await page.waitForFunction(previous=>document.querySelector("#game-session-status")?.textContent!==previous,statusBefore,{timeout:30000});
     await page.locator("#simulate-to-final").click();
     await page.locator("#gc-final-panel").waitFor({state:"visible",timeout:90000});
     assert.deepEqual(errors,[],"el navegador no debe registrar errores de ejecución");
