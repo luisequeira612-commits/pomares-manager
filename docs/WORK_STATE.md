@@ -1270,3 +1270,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Siguiente fase en la rama `feature/postseason-player-statistics-port`: portar de forma limpia la estadística individual de playoffs del PR antiguo #36. Debe mantener separadas las estadísticas regulares y de postemporada, archivar las líneas al cambiar de temporada y mostrarlas en la ficha individual. Se añade prueba para evitar doble conteo del récord del manager.
 - PR #36 y #37 originales siguen obsoletos/divergentes; no fusionar directamente. El port de #36 se hace sobre `main` actual; revisar PR #37 por bloques, ya que varios cambios están implementados en main y otros requieren validación independiente.
 - Auditoría de mejoras aprobadas: ya existen estrategias, rotación, lesiones, premios, asistencia, taquilla, merchandising, patrocinio, mejoras de estadio, prensa/noticias, récords y Juego de Estrellas. No se encontraron aún sistemas explícitos de retiro de números, museo, scouting avanzado, rivalidades históricas, expectativas de directiva ni popularidad; verificar antes de diseñarlos.
+
+
+## Popularidad de la afición — 2026-12-13
+- PR #48, **Track player statistics separately in the playoffs**, fusionada en `main`: `59091ead243c7bc9dc938e9ebdf4f5d889cc9327`. CI 3/3 success; 262 pruebas aprobadas. PR #36 antiguo cerrado como reemplazado por el port limpio.
+- Nueva fase: `feature/fan-popularity-attendance`. Popularidad de club (0–100) influye directamente en la asistencia y por tanto en taquilla/merchandising. El nivel se actualiza gradualmente al comenzar la siguiente temporada según porcentaje de victorias, posición y título/subcampeonato.
+- Compatibilidad: valor aditivo por club; partidas anteriores reciben una puntuación inicial estable derivada de la fuerza del equipo. No cambia la versión del guardado.
+- UI: indicador de popularidad en la tarjeta de organización.
+- PR #37 sigue abierto y divergente; no fusionar directamente.

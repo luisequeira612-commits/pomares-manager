@@ -62,3 +62,11 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - Mantener fatiga/recuperación, rotación y lesiones que ya existen en `main`; no sustituir esa lógica por el código antiguo del PR #36.
 - Pruebas: aislamiento de estadísticas regulares, deltas de playoffs, archivo entre temporadas y un solo juego acreditado al récord de cada manager.
 - PR #36 y #37 originales siguen abiertos y divergentes (base antigua); no fusionarlos directamente.
+
+
+## Integración de estadísticas de playoffs y nueva fase — 2026-12-13
+- PR #48 se fusionó en `main` con commit `59091ead243c7bc9dc938e9ebdf4f5d889cc9327`. CI 3/3 success; el job principal pasó 262 pruebas. Estadísticas de playoffs ahora se guardan separadas de las regulares, se archivan por temporada y aparecen en fichas de jugadores.
+- PR #36 original se cerró como obsoleto/sustituido por el port limpio de PR #48.
+- Nueva rama: `feature/fan-popularity-attendance`. Implementa popularidad del club (0–100), visible en la tarjeta de organización y aplicada al cálculo de asistencia. La popularidad cambia al pasar de temporada según resultados, posición y campeonato/subcampeonato; esto afecta taquilla y merchandising por medio de la asistencia.
+- Las partidas antiguas reciben una puntuación estable desde la fuerza del club; el campo nuevo no requiere cambiar versión de `localStorage`.
+- PR #37 sigue abierto y divergente; revisar sus cambios por separado, no fusionar directamente.
