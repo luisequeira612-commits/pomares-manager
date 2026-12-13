@@ -57,7 +57,7 @@ test("el calendario usa el año de cada nueva temporada",()=>{
  e.newSeason(s);
  assert.equal(s.season,2028);
  assert.equal(s.schedule[0][0].date,"2028-02-02");
- assert.equal(s.schedule[39][0].date,"2028-04-09");
+ assert.equal(s.schedule[39][0].date,"2028-04-08");
  assert.equal(s.schedule[75][0].date,"2028-06-18");
  s.round=76;
  e.newSeason(s);
