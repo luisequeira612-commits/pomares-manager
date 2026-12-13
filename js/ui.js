@@ -433,7 +433,7 @@ async function completeRemainingRoundAsync(shouldContinue=()=>true){
 async function simulateUserGameToEnd(){
  if(manualAdvanceRunning)return;
  stopAutoplay();if(!state.gameSession||state.gameSession.result)return;
- manualAdvanceRunning=true;
+ manualAdvanceRunning=true;document.body.dataset.manualAdvanceRunning="true";
  try{
   let guard=0;
   while(state.gameSession&&!state.gameSession.result&&guard++<5000){
@@ -447,12 +447,12 @@ async function simulateUserGameToEnd(){
   if(!state.gameSession?.result)throw new Error("La simulación superó el límite de seguridad");
   await completeRemainingRoundAsync();
   $("game-result").textContent="Tu partido terminó y la jornada está completa.";render();setGamecastMode(true);
- }finally{manualAdvanceRunning=false;}
+ }finally{manualAdvanceRunning=false;document.body.dataset.manualAdvanceRunning="false";}
 }
 async function advanceToNextUserAtBat(){
  if(manualAdvanceRunning)return;
  stopAutoplay();const session=state.gameSession;if(!session||session.result)throw new Error("No hay un partido activo");
- manualAdvanceRunning=true;
+ manualAdvanceRunning=true;document.body.dataset.manualAdvanceRunning="true";
  try{
   const user=state.userTeamId;let batting=session.half==="T"?session.awayId:session.homeId;
   const initialCursor=team(user)?.battingCursor||0;let guard=0,advanced=false;
@@ -470,7 +470,7 @@ async function advanceToNextUserAtBat(){
   if(session.result){await completeRemainingRoundAsync();persistState();render();setGamecastMode(true);return;}
   if(!advanced)throw new Error("No se pudo avanzar hasta el próximo turno al bate");
   persistState();render();setGamecastMode(true);
- }finally{manualAdvanceRunning=false;}
+ }finally{manualAdvanceRunning=false;document.body.dataset.manualAdvanceRunning="false";}
 }
 function playGame(){
  const g=next(),active=state.roundSessions?.some(item=>!item.result);
