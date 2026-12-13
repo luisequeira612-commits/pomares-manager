@@ -1484,3 +1484,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se registra debut profesional: plantillas originales ya tienen trayectoria previa, prospectos ascendidos y regenerados reciben temporada de debut, y los prospectos de academia fichados reciben su temporada de debut al firmar. El premio de Novato del Año deja de confundir plantillas iniciales con novatos.
 - El Juego de Estrellas acumula estadísticas de pitcheo de exhibición separadas de las estadísticas oficiales (K, outs, hits, boletos y carreras limpias). Se elimina el desempate aleatorio artificial tras 16 entradas; los partidos empatados continúan en entradas extras.
 - Se amplían pruebas de premios y de estadísticas de pitcheo de exhibición. Pendiente CI.
+
+- Ajuste adicional: las entradas extras del Juego de Estrellas usan corredor automático en segunda desde la décima entrada, que además se marca como no ganado. Esto evita prolongaciones artificiales sin anotaciones y sustituye el desempate aleatorio por una regla de béisbol reconocible.

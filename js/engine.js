@@ -1561,6 +1561,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
  const offense=s.half==="T"?a:h,defense=s.half==="T"?h:a;
  const appeared=new Set(s.appeared);
  s.halfState=s.halfState||{outs:0,bases:[null,null,null],unearnedRunners:[]};
+ if(s.extraRunnerRule&&s.inning>=10){const halfKey=s.inning+":"+s.half;if(s.extraRunnerHalfKey!==halfKey){const lineup=offense.lineup?.length?offense.lineup:offense.players.filter(player=>player.role==="position").map(player=>player.id);const cursor=((Number(offense.battingCursor)||0)-1+lineup.length)%Math.max(1,lineup.length);let runner=null;for(let offset=0;offset<lineup.length;offset++){const player=offense.players.find(item=>item.id===lineup[(cursor-offset+lineup.length)%lineup.length]);if(playerAvailable(player)){runner=player;break;}}if(runner&&!s.halfState.bases.some(Boolean)){s.halfState.bases[1]=runner;s.halfState.unearnedRunners=[...(s.halfState.unearnedRunners||[]),runner.id];}s.extraRunnerHalfKey=halfKey;}}
  s.playSequence=(s.playSequence||0)+1;s.lastPlay=null;
  let gamePitcherId=s.pendingAtBat?.pitcherId||s.pitchingState?.[defense.id]?.pitcherId;
  let pitchingBefore={...(defense.playerStats?.[gamePitcherId]||{})};
@@ -1746,7 +1747,7 @@ function startAllStarGame(state){
  const teams=[allStarExhibitionTeam(state,"A",groups.A),allStarExhibitionTeam(state,"B",groups.B)];
  const exhibitionState={teams,trackStats:false,season:state.season,round:state.round};
  const session=createGameSession(exhibitionState,{home:teams[0].id,away:teams[1].id,series:"Juego de Estrellas",game:1});
- session.track=false;session.exhibition=true;
+ session.track=false;session.exhibition=true;session.extraRunnerRule=true;
  event.allStar={groups,teams,session,result:null,awardsApplied:false};
  save(state);return session;
 }
