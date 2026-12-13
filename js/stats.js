@@ -11,7 +11,7 @@
   return teams.flatMap(team=>team.players.map(player=>{
    const lines=teams.map(club=>club.playerStats?.[player.id]||{}),keys=new Set(lines.flatMap(line=>Object.keys(line))),stats={};
    keys.forEach(key=>stats[key]=sum(lines,key));
-   const teamGames=teams.reduce((total,club)=>{const line=club.playerStats?.[player.id];return total+(line&&Object.values(line).some(value=>Number(value)>0)?(Number(club.wins)||0)+(Number(club.losses)||0):0);},0);
+   const trackedGames=Object.values(player.seasonTeamGames||{}).reduce((total,value)=>total+(Number(value)||0),0),teamGames=trackedGames||teams.reduce((total,club)=>{const line=club.playerStats?.[player.id];return total+(line&&Object.values(line).some(value=>Number(value)>0)?(Number(club.wins)||0)+(Number(club.losses)||0):0);},0);
    return {player,team,stats,teamGames};
   }));
  }

@@ -3649,8 +3649,12 @@ test("traspasos: las estadísticas quedan en el club que las produjo y el jugado
  assert.ok(incoming&&outgoing);
  seller.playerStats[incoming.id]={G:10,PA:40,AB:35,H:12,HR:2,RBI:8};
  buyer.playerStats[outgoing.id]={G:20,PA:70,AB:60,H:15,HR:1,RBI:7};
+ incoming.seasonTeamGames={[seller.id]:20};
  e.economyReady(s).cash=100000000;
  e.buyPlayer(s,incoming.id,outgoing.id);
+ const buyerGame=s.schedule[0].find(game=>game.home===buyer.id||game.away===buyer.id);
+ e.play(s,buyerGame);
+ assert.equal(incoming.seasonTeamGames[buyer.id],1);
  assert.equal(seller.playerStats[incoming.id].H,12);
  assert.equal(buyer.playerStats[outgoing.id].H,15);
  assert.equal(Number(buyer.playerStats[incoming.id].H)||0,0);
@@ -3663,6 +3667,7 @@ test("traspasos: las estadísticas quedan en el club que las produjo y el jugado
  e.newSeason(s);
  assert.equal(incoming.seasonHistory.at(-1).stats.H,19);
  assert.equal(incoming.seasonHistory.at(-1).teamSplits.length,2);
+ assert.equal(incoming.seasonHistory.at(-1).teamGames[seller.id],20);assert.equal(incoming.seasonHistory.at(-1).teamGames[buyer.id],1);
 });
 
 test("mercado: permite elegir quién sale y conserva alineación y rotación",()=>{
