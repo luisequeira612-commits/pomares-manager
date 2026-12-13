@@ -1547,6 +1547,7 @@ function finishSession(state,s){
  const winner=hr>ar?h:a,loser=hr>ar?a:h;
  applyPitchingWorkload([h,a],s.pitchingState);
  winner.wins++;loser.losses++;
+ if(s.track&&!state.postseason&&Number.isInteger(state.round)&&state.round<76){[h,a].forEach(club=>club.players.forEach(player=>{player.seasonTeamGames=player.seasonTeamGames||{};player.seasonTeamGames[club.id]=(Number(player.seasonTeamGames[club.id])||0)+1;}));}
  if(s.track)recordManagerGame(state,h,a,winner);
  if(s.track){
   awardPitchingDecisions(winner,loser,s.pitchingState,s.decisionState,true);
