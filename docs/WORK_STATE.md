@@ -1374,3 +1374,13 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Corrección: la posición del jugador (`SP/RP/CP` frente a posiciones de campo) pasa a ser la fuente de verdad al normalizar roles. No se cambia el esquema ni se reinician partidas de `localStorage`.
 - Se añade una prueba de regresión con roles válidos pero invertidos, verificando que se recuperen cinco suplentes y seis relevistas.
 - Rama: `fix/recover-live-substitution-roster`; pendiente CI y revisión antes de integrar.
+
+
+## Estabilización: calendario de temporadas futuras — 2026-12-13
+
+- Rama: `fix/future-season-calendar-dates`.
+- Diagnóstico: `schedule()` calculaba fechas usando siempre `PM_DATA.season` (2027), incluso al generar temporadas siguientes.
+- Corrección propuesta: aceptar el año de temporada como argumento y generar el calendario nuevo con `nextSeason`.
+- Prueba de regresión: completar dos transiciones de temporada y comprobar fechas de 2028 y 2029.
+- Compatibilidad: no cambia la estructura ni la versión de partidas guardadas; solo corrige las fechas al crear calendarios nuevos.
+- Estado: implementación en revisión y pendiente de CI.
