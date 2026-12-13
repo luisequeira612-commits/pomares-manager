@@ -1269,7 +1269,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El enfoque se guarda en el jugador como propiedad aditiva; no se cambió la versión ni el formato base de `localStorage`.
 - Siguiente fase en la rama `feature/postseason-player-statistics-port`: portar de forma limpia la estadística individual de playoffs del PR antiguo #36. Debe mantener separadas las estadísticas regulares y de postemporada, archivar las líneas al cambiar de temporada y mostrarlas en la ficha individual. Se añade prueba para evitar doble conteo del récord del manager.
 - PR #36 y #37 originales siguen obsoletos/divergentes; no fusionar directamente. El port de #36 se hace sobre `main` actual; revisar PR #37 por bloques, ya que varios cambios están implementados en main y otros requieren validación independiente.
-- Auditoría de mejoras aprobadas: ya existen estrategias, rotación, lesiones, premios, asistencia, taquilla, merchandising, patrocinio, mejoras de estadio, prensa/noticias, récords y Juego de Estrellas. No se encontraron aún sistemas explícitos de retiro de números, museo, scouting avanzado, rivalidades históricas, expectativas de directiva ni popularidad; verificar antes de diseñarlos.
+- Auditoría consolidada de mejoras aprobadas: en `main` existen estrategias, rotación y fatiga, lesiones, entrenamiento individual por atributo (PR #47), estadísticas de postemporada (PR #48), popularidad/asistencia (PR #49), retiro de dorsales (PR #50), museo del club (PR #51), expectativas de directiva (PR #52), rivalidades históricas (PR #53) y scouting avanzado (PR #54). También existen premios, taquilla, merchandising, patrocinio, instalaciones, prensa/noticias, récords, Juego de Estrellas y Salón de la Fama de managers. Evitar duplicar estos sistemas; priorizar pruebas de juego real y correcciones reportadas por el usuario.
 
 
 ## Popularidad de la afición — 2026-12-13
@@ -1312,3 +1312,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Nueva fase: `feature/advanced-player-scouting`. Informes de jugadores rivales y agentes libres con rango estimado de potencial, nivel de confianza, fortalezas/debilidades y encaje en la plantilla.
 - El potencial y los atributos de jugadores externos se ocultan hasta solicitar scouting; la plantilla propia y jugadores retirados conservan sus datos completos. Un informe cuesta C$ 25,000 + C$ 250 por punto de OVR; no se cobra dos veces por jugador en la misma temporada.
 - Los informes expiran después de dos temporadas y se limita el historial a 30 por club. No cambia versión de `localStorage`.
+
+
+## Estado consolidado y auditoría del PR antiguo — 2026-12-13
+- PR #54, **Add advanced scouting reports for external players**, fusionada en `main`: `201dcf49bf2afec7d4046d46cefc8cc04389e7e6`. CI 3/3 success; 278 pruebas aprobadas.
+- El entrenamiento individual ya está implementado desde PR #47: selector de enfoque por jugador en la plantilla y bonificación al atributo elegido durante el desarrollo de fin de temporada. No crear un sistema duplicado.
+- Auditoría del PR #37 (`Implement postseason, live Gamecast, engine and save improvements`): permanece abierto, con base antigua `71975ebd03aff5cfc9c53e5cd2924ab182a7a263`, head `8a15ee8136c13d90d20818847b2078a910da4f59`, 10 commits y 6 archivos; GitHub lo marca no mergeable. Los bloques de exportación/importación de partidas, advertencia de guardado, navegación y actualización de récords ya tienen equivalentes en `main`. No fusionar el PR completo; revisar solo hunks únicos si se necesita recuperar algo.
+- Mejora de CI en esta rama: añade `node --check js/ui.js` para detectar errores de sintaxis de interfaz antes de ejecutar la suite.
+- Próximo paso recomendado: prueba del usuario sobre las funciones recién integradas y corrección de incidencias reales; las propuestas principales aprobadas ya tienen implementación o equivalente existente.
