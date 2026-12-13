@@ -3661,6 +3661,23 @@ test("Gamecast: cuenta los partidos de cada plantilla para la elegibilidad tras 
  assert.ok(away.players.every((player,index)=>(player.seasonTeamGames[away.id]||0)===awayGames[index]+1));
 });
 
+test("traspasos: partidas antiguas conservan el cómputo aproximado de juegos de cada club",()=>{
+ const e=engine(),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),seller=s.teams.find(team=>team.id!==buyer.id),incoming=seller.players.find(player=>seller.bench.includes(player.id)&&buyer.players.some(other=>other.role===player.role&&other.position===player.position)),outgoing=buyer.players.find(player=>buyer.bench.includes(player.id)&&player.role===incoming.role&&player.position===incoming.position);
+ assert.ok(incoming&&outgoing);
+ seller.wins=8;seller.losses=4;buyer.wins=2;buyer.losses=3;
+ seller.playerStats[incoming.id]={G:10,PA:40,AB:35,H:12,HR:2,RBI:8};
+ delete incoming.seasonTeamGames;
+ e.economyReady(s).cash=100000000;
+ e.buyPlayer(s,incoming.id,outgoing.id);
+ const game=s.schedule[0].find(item=>item.home===buyer.id||item.away===buyer.id);
+ e.play(s,game);
+ const row=statsModule().playerRows(s.teams).find(item=>item.player.id===incoming.id);
+ assert.equal(row.teamGames,13,"suma los 12 juegos históricos estimados del vendedor y el nuevo juego del comprador");
+ e.newSeason(s);
+ assert.equal(incoming.seasonHistory.at(-1).teamGames[seller.id],12);
+ assert.equal(incoming.seasonHistory.at(-1).teamGames[buyer.id],1);
+});
+
 test("traspasos: las estadísticas quedan en el club que las produjo y el jugador conserva el total agregado",()=>{
  const e=engine(),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),seller=s.teams.find(team=>team.id!==buyer.id),incoming=seller.players.find(player=>seller.bench.includes(player.id)&&buyer.players.some(other=>other.role===player.role&&other.position===player.position)),outgoing=buyer.players.find(player=>buyer.bench.includes(player.id)&&player.role===incoming.role&&player.position===incoming.position);
  assert.ok(incoming&&outgoing);
