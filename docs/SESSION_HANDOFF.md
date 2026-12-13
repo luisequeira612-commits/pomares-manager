@@ -83,3 +83,10 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - PR #50 se fusionó en `main` con commit `2a5c4d2ca1d46b120750973da30e5ec1d26d40d4`. CI 3/3 success; el job principal aprobó 269 pruebas. Dorsales únicos 1–99, reservas para jugadores retirados y acción de retiro oficial desde su ficha.
 - Nueva rama: `feature/club-museum`. Panel histórico del club que muestra campeonatos, subcampeonatos, dorsales retirados, leyendas, récords del equipo, managers históricos y MVPs del Juego de Estrellas. Se deriva de los historiales ya persistidos, sin cambiar versión del guardado.
 - PR #37 sigue abierto y divergente; no fusionar directamente.
+
+
+## Museo integrado y expectativas de la directiva — 2026-12-13
+- PR #51 se fusionó en `main` con commit `15a3016d706f4fad33c187c1171c0a6b3bcb7ba3`. CI 3/3 success; 270 pruebas pasaron. El museo del club presenta campeonatos, subcampeonatos, dorsales retirados, leyendas, récords, managers históricos y MVPs del Juego de Estrellas.
+- Nueva rama: `feature/board-expectations`. Panel de directiva con meta de posición, posición actual, confianza de 0–100 e historial. La confianza se evalúa al pasar de temporada; una confianza crítica junto a resultados muy por debajo del objetivo puede provocar sustitución del manager.
+- Reutiliza `manager.objective.targetRank`; no duplicar objetivos existentes.
+- PR #37 sigue abierto y divergente; revisar sus cambios por bloques, no fusionar directamente.
