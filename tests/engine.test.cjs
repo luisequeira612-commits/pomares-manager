@@ -1368,12 +1368,12 @@ test("salvamento: cualquier relevista puede ser candidato al entrar con ventaja 
 
 test("salvamento: tres entradas completas permiten salvar aunque no se entrara en situación tradicional",()=>{
  const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
- const finalReliever=winner.bullpen.find(id=>winner.players.find(p=>p.id===id).position==="RP");
+ const starter=winner.rotation[0],finalReliever=winner.bullpen.find(id=>winner.players.find(p=>p.id===id).position==="RP");
  const pitchingState={
-  [winner.id]:{pitcherId:finalReliever,used:[finalReliever],outsByPitcher:{[finalReliever]:9},saveCandidate:null},
+  [winner.id]:{pitcherId:finalReliever,used:[starter,finalReliever],outsByPitcher:{[starter]:15,[finalReliever]:9},saveCandidate:null},
   [loser.id]:{pitcherId:loser.rotation[0],used:[],outsByPitcher:{},saveCandidate:null}
  };
- const decision={leadTeamId:winner.id,winningPitcherId:winner.rotation[0],losingPitcherId:loser.rotation[0]};
+ const decision={leadTeamId:winner.id,winningPitcherId:starter,losingPitcherId:loser.rotation[0]};
  const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true);
  assert.equal(result.save,finalReliever);
  assert.equal(winner.playerStats[finalReliever].SV,1);
