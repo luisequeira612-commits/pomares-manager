@@ -1427,3 +1427,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se añaden pruebas de ejecución del flujo real applyLiveGameChange extraído de js/ui.js, con dependencias simuladas: relevo, bateador emergente y defensor deben guardar, cerrar el diálogo, renderizar y programar la reanudación sin bloquear el hilo.
 - También se prueba el camino de error y el caso de partido ya finalizado para impedir reanudaciones incorrectas.
 - Estas pruebas complementan las pruebas existentes del motor; no sustituyen una prueba E2E en navegador. No se cambia engine.js, la estructura de guardado ni los datos de partidas.
+
+
+## Prueba E2E de Gamecast en navegador — 2026-12-13
+- Rama `test/gamecast-browser-e2e`, basada en main tras PR #67.
+- Se añade un workflow Playwright/Chromium separado para ejecutar el juego real servido localmente, con perfil limpio y sin tocar partidas de usuarios.
+- El flujo crea una carrera, inicia un partido, ejecuta un relevo y un cambio defensivo desde el diálogo real, comprueba que se repueblan las listas y que el autoplay responde; luego pulsa Reanudar/Pausar, Mi turno y Al final hasta mostrar el panel final.
+- Captura errores JavaScript del navegador y falla si aparecen.
+- La automatización de navegador se mantiene separada de las pruebas de motor; no requiere cambios en engine.js ni en partidas guardadas de usuarios.
