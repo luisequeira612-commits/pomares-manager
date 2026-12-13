@@ -13,7 +13,7 @@ const PM_FACILITY_CONFIG=window.PM_FACILITY_CONFIG||{
  baseDevelopmentRate:.18,randomDevelopmentMin:.7,randomDevelopmentMax:1.3,aiLevelMin:5,aiLevelMax:7
 };
  const formatCordobas=value=>"C$ "+Math.round(Number(value)||0).toLocaleString("es-NI");
-function schedule(teams){
+function schedule(teams,season=PM_DATA.season){
   const ids=teams.map(t=>t.id),matchupRounds=[],n=ids.length;
   if(n!==20)throw new Error("El campeonato requiere exactamente 20 equipos");
   const boer="club-boer",dantos="club-dantos";
@@ -26,7 +26,7 @@ function schedule(teams){
     matchupRounds.push(games);
     ids.splice(1,0,ids.pop());
   }
-  const dates=[],seasonStart=new Date(Date.UTC(PM_DATA.season,1,2));
+  const dates=[],seasonStart=new Date(Date.UTC(Number(season)||PM_DATA.season,1,2));
   matchupRounds.forEach((series,seriesIndex)=>{
     for(let gameNo=0;gameNo<4;gameNo++){
       const weekOffset=seriesIndex+(seriesIndex>=10?1:0),gameDate=new Date(seasonStart.getTime()+(weekOffset*7+gameNo)*86400000),dateLabel=gameDate.toISOString().slice(0,10);
@@ -726,7 +726,7 @@ function newSeason(state){
   }
  });
  const aiSignings=aiPlayerMarket(state,rankByClub);
- state.season=nextSeason;state.schedule=schedule(state.teams);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;
+ state.season=nextSeason;state.schedule=schedule(state.teams,nextSeason);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;
  state.lastArchivedSeason=nextSeason-1;
  const promoted=state.teams.find(t=>t.id===state.userTeamId)?.players.filter(player=>player.promotedFromAcademy).length||0;
  addNews(state,"Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; "+promoted+" prospecto(s) de la academia ascendieron al primer equipo.",{season:nextSeason,round:null});
