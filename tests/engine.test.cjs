@@ -1500,16 +1500,33 @@ test("partido administrado: doble play elimina al bateador y al corredor de prim
  const putouts=session.lastPlay.fieldingEvents.filter(event=>event.cause==="putout");
  const assists=session.lastPlay.fieldingEvents.filter(event=>event.cause==="assist");
  assert.equal(putouts.length,2);
- assert.equal(assists.length,1);
+ assert.equal(assists.length,2);
  assert.ok(putouts.every(event=>event.fielderId&&event.position));
  assert.ok(assists.every(event=>event.fielderId&&event.position));
+ assert.ok(putouts.some(event=>["SS","2B"].includes(event.position)),"el pivote debe completar el out en segunda");
+ assert.ok(putouts.some(event=>event.position==="1B"),"primera base debe completar el out en primera");
  const defense=state.teams.find(t=>t.id===g.home);
  assert.equal(putouts.reduce((total,event)=>total+(defense.playerStats[event.fielderId]?.PO||0),0),2);
- assert.equal(defense.playerStats[assists[0].fielderId].A,1);
+ assert.equal(assists.reduce((total,event)=>total+(defense.playerStats[event.fielderId]?.A||0),0),2);
  const groundEvent=session.lastPlay.defensiveActionEvents.find(event=>event.type==="ground_ball_fielded");
  assert.ok(groundEvent);
  assert.deepEqual(JSON.parse(JSON.stringify(groundEvent.additionalOut)),{runnerId:runner.id,outNumber:2});
 });
+test("partido administrado: groundout acredita putout a primera y asistencia al fildeador",()=>{
+ const e=engine(),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
+ state.userTeamId=game.home;e.startGameSession(state,game);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away),defense=state.teams.find(team=>team.id===game.home);
+ session.pendingAtBat={batterId:offense.lineup[0],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"OUT",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ session.forcedBattedBall="ground";
+ const original=Math.random;Math.random=()=>.5;
+ try{e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=original;}
+ const putout=session.lastPlay.fieldingEvents.find(item=>item.cause==="putout"),assist=session.lastPlay.fieldingEvents.find(item=>item.cause==="assist");
+ assert.ok(putout);assert.equal(putout.position,"1B");
+ assert.ok(assist);assert.notEqual(assist.position,"1B");
+ assert.equal(defense.playerStats[putout.fielderId].PO,1);
+ assert.equal(defense.playerStats[assist.fielderId].A,1);
+});
+
 test("partido administrado: doble limpia las bases y anota a los corredores de segunda y tercera",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
@@ -2747,7 +2764,8 @@ test("el simulador clasifica las pelotas de los outs como elevadas o rodadas",()
     }else{
      assert.equal(Object.hasOwn(fielded,"additionalOut"),false);
     }
-    assert.ok(play.fieldingEvents.some(event=>event.fielderId===fielded.fielderId&&event.position===fielded.position&&event.cause==="putout"));
+    const expectedCredit=doublePlayOut||fielded.position!=="1B"?"assist":"putout";
+    assert.ok(play.fieldingEvents.some(event=>event.fielderId===fielded.fielderId&&event.position===fielded.position&&event.cause===expectedCredit));
    }
    found=true;break;
   }

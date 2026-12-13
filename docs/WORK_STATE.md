@@ -1488,3 +1488,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Ajuste adicional: las entradas extras del Juego de Estrellas usan corredor automático en segunda desde la décima entrada, que además se marca como no ganado. Esto evita prolongaciones artificiales sin anotaciones y sustituye el desempate aleatorio por una regla de béisbol reconocible.
 
 - Para que las simulaciones con rachas de outs deterministas no queden atrapadas en entradas extras indefinidas, el Juego de Estrellas permite empate tras completar 12 entradas. Se conserva el corredor automático desde la décima y se registra `T` como empate, nunca un ganador aleatorio.
+
+
+## Créditos defensivos PO/A — Fase 1
+- Rama `fix/phase-1-defensive-credit`, basada en `main` tras PR #71.
+- Los groundouts ahora acreditan el putout a primera base y la asistencia al fildeador que inició la jugada. En doble play se reasigna el primer putout al pivote que cubre segunda y se registran las dos asistencias del giro.
+- Se amplían pruebas para groundout simple y doble play, evitando que los Guantes de Oro dependan de PO/A incompletos.
+
+- La prueba general de clasificación de rodados ahora valida el crédito correcto: asistencia para el fildeador que lanza a primera y putout para primera base, con la excepción de doble play que añade el giro completo.
