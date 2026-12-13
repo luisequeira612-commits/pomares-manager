@@ -70,3 +70,10 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - Nueva rama: `feature/fan-popularity-attendance`. Implementa popularidad del club (0–100), visible en la tarjeta de organización y aplicada al cálculo de asistencia. La popularidad cambia al pasar de temporada según resultados, posición y campeonato/subcampeonato; esto afecta taquilla y merchandising por medio de la asistencia.
 - Las partidas antiguas reciben una puntuación estable desde la fuerza del club; el campo nuevo no requiere cambiar versión de `localStorage`.
 - PR #37 sigue abierto y divergente; revisar sus cambios por separado, no fusionar directamente.
+
+
+## Popularidad integrada y retiro de dorsales — 2026-12-13
+- PR #49 se fusionó en `main` con commit `663b29bc5a9e38e3bf80535cf1cc9a35306afa10`. CI 3/3 success; 265 pruebas pasaron en el job principal. Popularidad de afición de 0–100 ya afecta asistencia, taquilla y merchandising y evoluciona según resultados/posición/títulos.
+- Nueva rama: `feature/retired-player-numbers`. Dorsales únicos 1–99 por equipo; los números de jugadores retirados se reservan y pueden retirarse oficialmente desde la ficha del jugador. La lista de dorsales retirados se muestra en el panel de organización.
+- Las partidas antiguas deben migrar números para jugadores activos y reservar números para los retirados históricos sin cambiar la versión de `localStorage`.
+- PR #37 sigue abierto y divergente; no fusionar directamente.
