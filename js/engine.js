@@ -1124,7 +1124,8 @@ function scoutPlayer(state,playerId){
  const report={playerId:player.id,playerName:player.name,sourceTeamName,role:player.role,position:player.position,age:player.age,overall,potentialLow,potentialHigh,confidence,quality,strengths,weaknesses,fit,cost,season:state.season,round:state.round};
  club.scoutingReports.push(report);club.scoutingReports=club.scoutingReports.slice(-30);
  finance.cash-=cost;finance.lifetimeExpenses+=cost;
- if(finance.currentSeason){finance.currentSeason.scouting=(Number(finance.currentSeason.scouting)||0)+cost;finance.currentSeason.profit=(Number(finance.currentSeason.profit)||0)-cost;}
+ if(!finance.currentSeason||finance.currentSeason.season!==state.season)finance.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,scouting:0,profit:0,homeGames:0,awayGames:0};
+ finance.currentSeason.scouting=(Number(finance.currentSeason.scouting)||0)+cost;finance.currentSeason.profit=(Number(finance.currentSeason.profit)||0)-cost;
  addNews(state,"Informe de scouting: "+player.name+" · POT estimado "+potentialLow+"–"+potentialHigh+" · Confianza "+confidence+"%.",{category:"scouting",teamIds:[club.id],playerIds:[player.id],round:null});
  save(state);return report;
 }
