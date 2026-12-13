@@ -1384,3 +1384,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Prueba de regresión: completar dos transiciones de temporada y comprobar fechas de 2028 y 2029.
 - Compatibilidad: no cambia la estructura ni la versión de partidas guardadas; solo corrige las fechas al crear calendarios nuevos.
 - Estado: implementación en revisión y pendiente de CI.
+
+
+## Estabilización: finalización automática sin bloqueo — 2026-12-13
+
+- Rama: `fix/non-blocking-auto-round-completion-v2` (reaplicada sobre main tras integrar el arreglo del calendario).
+- Diagnóstico: al finalizar el partido principal, `autoAdvance()` llamaba a una función síncrona que podía ejecutar hasta 5.000 avances y bloquear la interfaz.
+- Corrección: el flujo automático utiliza lotes de 12 avances, guarda el estado y cede el hilo al navegador entre lotes. Respeta la pausa de autoplay y conserva el progreso parcial.
+- Compatibilidad: no modifica el motor ni el esquema de partidas guardadas.
+- Estado: pendiente de CI y revisión.

@@ -3410,7 +3410,7 @@ test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar est
  assert.ok(html.includes("Rápida · 0,15 s"));
  assert.ok(ui.includes('simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500'));
  assert.ok(html.includes('id="gc-next-round"'));
- assert.ok(ui.includes('function completeRemainingRound()'));
+ assert.ok(ui.includes('async function completeRemainingRoundAsync('));
  assert.ok(ui.includes('document.addEventListener("visibilitychange"'));
  assert.ok(ui.includes('window.addEventListener("pagehide"'));
  assert.ok(ui.includes("renderGamecast();renderLiveScoreboard();"));
