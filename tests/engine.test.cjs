@@ -3669,9 +3669,6 @@ test("traspasos: las estadísticas quedan en el club que las produjo y el jugado
  incoming.seasonTeamGames={[seller.id]:20};
  e.economyReady(s).cash=100000000;
  e.buyPlayer(s,incoming.id,outgoing.id);
- const buyerGame=s.schedule[0].find(game=>game.home===buyer.id||game.away===buyer.id);
- e.play(s,buyerGame);
- assert.equal(incoming.seasonTeamGames[buyer.id],1);
  assert.equal(seller.playerStats[incoming.id].H,12);
  assert.equal(buyer.playerStats[outgoing.id].H,15);
  assert.equal(Number(buyer.playerStats[incoming.id].H)||0,0);
@@ -3680,6 +3677,9 @@ test("traspasos: las estadísticas quedan en el club que las produjo y el jugado
  assert.equal(rows.find(row=>row.player.id===incoming.id).stats.H,12);
  assert.equal(rows.find(row=>row.player.id===outgoing.id).stats.H,15);
  assert.equal(rows.find(row=>row.player.id===incoming.id).team.id,buyer.id);
+ const buyerGame=s.schedule[0].find(game=>game.home===buyer.id||game.away===buyer.id);
+ e.play(s,buyerGame);
+ assert.equal(incoming.seasonTeamGames[buyer.id],1);
  buyer.playerStats[incoming.id]={G:5,PA:20,AB:18,H:7,HR:1,RBI:4};
  e.newSeason(s);
  assert.equal(incoming.seasonHistory.at(-1).stats.H,19);
