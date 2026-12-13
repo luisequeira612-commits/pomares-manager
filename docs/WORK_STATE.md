@@ -1538,3 +1538,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Premios, scouting, instalaciones e inversiones de IA se registran en el libro del año correcto; los ajustes durante playoffs se añaden al ledger de postseason y se suman al total al coronar al campeón.
 - Los gastos de nómina y mantenimiento quedan explícitos en ambos libros, sin mezclar la caja de playoffs con la temporada regular.
 - Pendiente de pruebas y CI.
+
+- La vista financiera ahora desglosa traspasos, premios, scouting, instalaciones y gastos completos; también muestra el balance de playoffs mientras la serie sigue activa y el total combinado tras el campeonato.

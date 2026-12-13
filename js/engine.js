@@ -778,7 +778,9 @@ function newSeason(state){
  state.freeAgents=state.freeAgents.filter(prospect=>prospect.bornAs!=="academy"||retainedAcademyIds.has(prospect.id));
  state.academyArchive=state.academyArchive.slice(-200);
  const aiSignings=aiPlayerMarket(state,rankByClub,nextSeason);
- state.season=nextSeason;state.schedule=schedule(state.teams,nextSeason);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;
+ state.season=nextSeason;
+ state.teams.forEach(club=>{const finance=clubFinanceReady(club);if(finance.currentSeason&&Number(finance.currentSeason.season)!==nextSeason)finance.currentSeason=null;if(finance.currentPostseason&&Number(finance.currentPostseason.season)!==nextSeason)finance.currentPostseason=null;});
+ state.schedule=schedule(state.teams,nextSeason);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;
  state.lastArchivedSeason=nextSeason-1;
  const promoted=state.teams.find(t=>t.id===state.userTeamId)?.players.filter(player=>player.promotedFromAcademy).length||0;
  addNews(state,"Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; "+promoted+" prospecto(s) de la academia ascendieron al primer equipo.",{season:nextSeason,round:null});

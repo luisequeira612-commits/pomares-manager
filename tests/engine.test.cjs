@@ -2066,6 +2066,7 @@ test("la mejora del estadio calcula el siguiente nivel desde el estadio real y s
  const result=e.facilityUpgrade(s,"stadium");
  assert.equal(result.level,2);assert.equal(club.stadium.upgradeLevel,2);assert.equal(club.stadium.capacity,club.stadium.baseCapacity+2000);
  assert.equal(fin.stadiumLevel,2);assert.equal(fin.capacity,club.stadium.capacity);assert.equal(fin.cash,200000);
+ assert.equal(fin.currentSeason.facilityExpenses,quote.cost);assert.equal(fin.currentSeason.expenses,quote.cost);
 });
 test("con C$ 900,000 la interfaz calcula por separado las mejoras de academia y entrenamiento",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s);
@@ -2089,7 +2090,7 @@ test("scouting: genera un informe con rango de potencial, fortalezas y encaje y 
  const target=e.marketListings(s,1000)[0],cashBefore=finance.cash,report=e.scoutPlayer(s,target.playerId);
  assert.equal(report.playerId,target.playerId);assert.ok(report.potentialLow>=report.overall);assert.ok(report.potentialHigh>=report.potentialLow&&report.potentialHigh<=100);
  assert.ok(report.confidence>=35&&report.confidence<=85);assert.equal(report.strengths.length,2);assert.equal(report.weaknesses.length,2);
- assert.ok(["Alta","Media","Baja"].includes(report.fit));assert.equal(finance.cash,cashBefore-report.cost);assert.equal(finance.currentSeason.scouting,report.cost);assert.equal(finance.currentSeason.profit,-report.cost);assert.equal(report.potential,undefined);
+ assert.ok(["Alta","Media","Baja"].includes(report.fit));assert.equal(finance.cash,cashBefore-report.cost);assert.equal(finance.currentSeason.scouting,report.cost);assert.equal(finance.currentSeason.expenses,report.cost);assert.equal(finance.currentSeason.profit,-report.cost);assert.equal(report.potential,undefined);
  const afterFirst=finance.cash,again=e.scoutPlayer(s,target.playerId);
  assert.equal(again.alreadyScouted,true);assert.equal(finance.cash,afterFirst);
  assert.ok(club.scoutingReports.some(item=>item.playerId===target.playerId));
@@ -2152,6 +2153,7 @@ test("finanzas: los playoffs registran caja y balance separado hasta archivar el
  assert.ok(finance.cash>cashBefore,"la taquilla y el balance del playoff deben afectar la caja real");
  assert.ok(finance.currentPostseason);assert.equal(finance.currentPostseason.season,s.season);
  assert.equal(finance.currentPostseason.games,1);assert.equal(finance.currentPostseason.homeGames,1);
+ assert.equal(finance.currentPostseason.expenses,finance.currentPostseason.payroll+finance.currentPostseason.upkeep);
  assert.ok(finance.currentPostseason.gate>0);assert.ok(game.attendance>0);
  assert.equal(finance.currentSeason,null,"los ingresos de playoffs no deben contaminar la temporada regular");
  finance.financialHistory.push({season:s.season,revenue:100,payroll:30,upkeep:20,profit:50});
@@ -2165,6 +2167,9 @@ test("finanzas: los playoffs registran caja y balance separado hasta archivar el
  assert.equal(report.totalRevenue,100+report.postseason.revenue);
  assert.equal(report.totalProfit,50+report.postseason.profit);
  assert.equal(report.totalExpenses,report.totalRevenue-report.totalProfit);
+ e.awardSeasonEconomy(s);
+ assert.ok(report.prizeRevenue>0);assert.equal(report.totalRevenue,100+report.postseason.revenue+report.prizeRevenue);
+ assert.equal(report.totalProfit,50+report.postseason.profit+report.prizeRevenue);
 });
 test("directiva: cumplir el objetivo y ganar el campeonato eleva la confianza",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
@@ -2993,6 +2998,8 @@ test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensaci
  assert.ok(actualSeller.players.some(p=>buyerIds.includes(p.id)));
  assert.ok(buyer.finance.cash<before);
  assert.ok(actualSeller.finance.cash>0);
+ assert.equal(buyer.finance.currentSeason.transferExpenses,signed[0].price);
+ assert.equal(actualSeller.finance.currentSeason.transferIncome,signed[0].price);
  assert.ok(buyer.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
  assert.ok(actualSeller.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
 });
@@ -3710,11 +3717,15 @@ test("traspasos: partidas antiguas conservan el cómputo aproximado de juegos de
 test("traspasos: las estadísticas quedan en el club que las produjo y el jugador conserva el total agregado",()=>{
  const e=engine(),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),seller=s.teams.find(team=>team.id!==buyer.id),incoming=seller.players.find(player=>seller.bench.includes(player.id)&&buyer.players.some(other=>other.role===player.role&&other.position===player.position)),outgoing=buyer.players.find(player=>buyer.bench.includes(player.id)&&player.role===incoming.role&&player.position===incoming.position);
  assert.ok(incoming&&outgoing);
+ const sellerFinance=e.clubFinanceReady(seller),sellerCash=sellerFinance.cash;
  seller.playerStats[incoming.id]={G:10,PA:40,AB:35,H:12,HR:2,RBI:8};
  buyer.playerStats[outgoing.id]={G:20,PA:70,AB:60,H:15,HR:1,RBI:7};
  incoming.seasonTeamGames={[seller.id]:20};
  e.economyReady(s).cash=100000000;
- e.buyPlayer(s,incoming.id,outgoing.id);
+ const transfer=e.buyPlayer(s,incoming.id,outgoing.id);
+ assert.equal(sellerFinance.cash,sellerCash+transfer.price);
+ assert.equal(buyer.finance.currentSeason.transferExpenses,transfer.price);
+ assert.equal(seller.finance.currentSeason.transferIncome,transfer.price);
  assert.equal(seller.playerStats[incoming.id].H,12);
  assert.equal(buyer.playerStats[outgoing.id].H,15);
  assert.equal(Number(buyer.playerStats[incoming.id].H)||0,0);
