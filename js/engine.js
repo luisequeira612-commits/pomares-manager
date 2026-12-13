@@ -647,10 +647,11 @@ function newSeason(state){
  awardSeasonEconomy(state);
  aiStadiumInvestment(state);
  normalizeNews(state);
- const seasonStatsByPlayer=new Map(),seasonSplitsByPlayer=new Map();
+ const seasonStatsByPlayer=new Map(),seasonSplitsByPlayer=new Map(),seasonGamesByPlayer=new Map();
  state.teams.forEach(club=>club.players.forEach(player=>{
   seasonStatsByPlayer.set(player.id,playerSeasonStats(state,player.id));
   seasonSplitsByPlayer.set(player.id,state.teams.filter(team=>team.playerStats?.[player.id]&&Object.values(team.playerStats[player.id]).some(value=>Number(value)>0)).map(team=>({teamId:team.id,teamName:team.name,stats:{...team.playerStats[player.id]}})));
+  seasonGamesByPlayer.set(player.id,playerSeasonTeamGames(state,player.id,player));
  }));
  const nextSeason=Number(state.season)+1,retired=[],managerRetirements=[];
  state.freeAgents=Array.isArray(state.freeAgents)?state.freeAgents:[];
@@ -661,7 +662,7 @@ function newSeason(state){
    player.promotedFromAcademy=false;
    careerReady(player);
    const seasonStats=seasonStatsByPlayer.get(player.id)||{},teamSplits=seasonSplitsByPlayer.get(player.id)||[];
-   player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats,teamSplits,teamGames:{...(player.seasonTeamGames||{})}});
+   player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats,teamSplits,teamGames:{...(seasonGamesByPlayer.get(player.id)||{})}});
    player.seasonTeamGames={};
    player.postseasonHistory=Array.isArray(player.postseasonHistory)?player.postseasonHistory:[];
    const postseasonLine=player.postseasonStats&&typeof player.postseasonStats==="object"?{...player.postseasonStats}:{};
@@ -781,6 +782,15 @@ function playerSeasonStats(state,playerId){
  const totals={};
  (state.teams||[]).forEach(club=>{const line=club.playerStats?.[playerId];if(!line)return;Object.entries(line).forEach(([key,value])=>totals[key]=(Number(totals[key])||0)+(Number(value)||0));});
  return totals;
+}
+function playerSeasonTeamGames(state,playerId,player=null){
+ const current=player||(state.teams||[]).flatMap(club=>club.players||[]).find(item=>item.id===playerId),tracked=current?.seasonTeamGames||{},games={};
+ (state.teams||[]).forEach(club=>{
+  if(Object.prototype.hasOwnProperty.call(tracked,club.id)){const count=Math.max(0,Number(tracked[club.id])||0);if(count>0)games[club.id]=count;return;}
+  const line=club.playerStats?.[playerId];
+  if(line&&Object.values(line).some(value=>Number(value)>0)){const count=Math.max(0,(Number(club.wins)||0)+(Number(club.losses)||0));if(count>0)games[club.id]=count;}
+ });
+ return games;
 }
 function stat(team,id,key,amount=1){
  const s=team.playerStats?.[id];if(s)s[key]=(Number(s[key])||0)+amount;
