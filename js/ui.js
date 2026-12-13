@@ -415,6 +415,9 @@ function renderLiveScoreboard(){
  const root=$('round-scoreboard');if(!root)return;const sessions=Array.isArray(state.roundSessions)?state.roundSessions:[],active=sessions.some(x=>!x.result);
  root.innerHTML=sessions.length?'<h3>'+(active?'Marcadores en directo':'Resultados de la última jornada')+'</h3><p class="muted">'+sessions.filter(x=>x.result).length+' de 10 partidos finalizados</p><div class="scroll"><table><thead><tr><th>Visitante</th><th>C</th><th>Local</th><th>C</th><th>Situación</th></tr></thead><tbody>'+sessions.map(item=>{const home=team(item.homeId),away=team(item.awayId),status=item.result?'FINAL':('Entrada '+item.inning+' · '+(item.half==='T'?'Alta':'Baja'));return '<tr'+(item===state.gameSession?' class="current-game"':'')+'><td>'+esc(away?.name||'—')+'</td><td><b>'+(item.result?item.result.awayRuns:item.awayRuns)+'</b></td><td>'+esc(home?.name||'—')+'</td><td><b>'+(item.result?item.result.homeRuns:item.homeRuns)+'</b></td><td>'+status+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="muted">Los marcadores de la jornada aparecerán al iniciar tu partido.</div>';
 }
+function yieldGamecastUi(){
+ return new Promise(resolve=>setTimeout(resolve,0));
+}
 async function completeRemainingRoundAsync(shouldContinue=()=>true){
  let completed=!!state.roundSessions?.length&&state.roundSessions.every(session=>!!session.result),guard=0;
  while(!completed&&guard++<5000&&shouldContinue()){
