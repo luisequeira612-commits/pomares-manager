@@ -1059,6 +1059,35 @@ test("cambios en vivo: reconstruye la banca si un guardado activo la tiene vací
  assert.ok(club.removedPlayers.includes(outgoing));
  assert.throws(()=>e.changeGameBatter(s,club.id,outgoing),/banca/);
 });
+test("cambios en vivo: recupera roles y listas de banca y bullpen dañadas en una partida guardada",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),original=e.newState(),clubId=original.userTeamId;
+ e.save(original);
+ const saved=JSON.parse(storage.value),savedClub=saved.teams.find(team=>team.id===clubId);
+ savedClub.players.forEach(player=>{delete player.role;});
+ savedClub.bench=[];savedClub.bullpen=[];
+ storage.value=JSON.stringify(saved);
+ const s=e.load(),club=s.teams.find(team=>team.id===clubId);
+ assert.ok(club.players.every(player=>player.role==="position"||player.role==="pitcher"),"load debe recuperar los roles de toda la plantilla");
+ assert.equal(club.bench.length,5,"load debe reconstruir los cinco suplentes");
+ assert.equal(club.bullpen.length,6,"load debe reconstruir los seis relevistas");
+ const game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId);
+ const session=e.startGameSession(s,game);
+ const batters=e.availableGameBench(club);
+ const relievers=e.availableGameBullpen(club,session.pitchingState[club.id]);
+ assert.equal(batters.length,5,"debe recuperar los cinco suplentes de posición");
+ assert.equal(relievers.length,6,"debe recuperar los seis relevistas cuando ninguno ha entrado");
+ const reliever=relievers[0];
+ e.changeGamePitcher(s,club.id,reliever);
+ assert.equal(session.pitchingState[club.id].pitcherId,reliever);
+ session.half=club.id===session.awayId?"T":"B";
+ const outgoing=club.lineup[0],incoming=batters[0];
+ session.pendingAtBat={batterId:outgoing,pitcherId:session.pitchingState[club.id].pitcherId,balls:0,strikes:0,pitchCount:0};
+ assert.ok(e.changeGameBatter(s,club.id,incoming).incoming);
+ const defender=e.availableGameBench(club)[0];
+ assert.ok(defender);
+ assert.ok(e.changeGameDefender(s,club.id,"LF",defender).incoming);
+});
 test("sustitución de bateador: reemplaza al próximo bateador y conserva su posición defensiva",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
  s.userTeamId=g.away;e.startGameSession(s,g);

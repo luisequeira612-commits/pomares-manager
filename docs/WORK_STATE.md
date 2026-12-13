@@ -1349,3 +1349,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se evita una doble reanudación: el cierre programático del diálogo ya no puede disparar una segunda llamada a `startAutoplay`; el cierre manual conserva la reanudación de una simulación que estaba activa.
 - En caso de error de validación, el diálogo permanece disponible y la simulación queda pausada para corregir la selección; al cerrar el diálogo se reanuda si corresponde.
 - No se modifica el motor de resultados ni el esquema/versionado de `localStorage`. Rama `fix/live-substitution-controls-flow`, commit inicial `33eb8ba`; pendiente validación CI y despliegue.
+
+
+## Recuperación robusta de las listas de sustitución — 2026-12-13
+- Se refuerza la recuperación de guardados donde falten los roles de los jugadores o los arreglos `bench` y `bullpen` estén vacíos/desactualizados.
+- Los roles ausentes o no reconocidos se infieren desde la posición: SP/RP/CP son lanzadores; el resto, jugadores de posición.
+- La banca y el bullpen se reconstruyen desde la plantilla real; los cambios respetan alineación, jugadores ya sustituidos, relevistas usados y lesiones.
+- La interfaz de relevistas consulta la misma lista reconstruida que valida el motor. La carga y el inicio de partido reparan los arreglos antiguos sin cambiar versión ni formato de `localStorage`.
+- Se añade una prueba de regresión que elimina deliberadamente roles, banca y bullpen y verifica que vuelven a funcionar los tres tipos de sustitución.
+- Rama: `fix/live-substitution-roster-recovery`; pendiente CI y revisión antes de integrar.
