@@ -73,5 +73,5 @@
   const holderChanged=kind==="team"?current.teamId!==previous.teamId:current.playerId!==previous.playerId;
   return holderChanged||current.season!==previous.season||current.value!==previous.value;
  }
- window.PM_STATS={battingAverage,earnedRunAverage,innings,teamTotals,leaderboard,teamLeaderboard,updateRecords,recordChanged,battingMetrics,pitchingMetrics};
+ window.PM_STATS={battingAverage,earnedRunAverage,innings,playerRows,teamTotals,leaderboard,teamLeaderboard,updateRecords,recordChanged,battingMetrics,pitchingMetrics};
 })();
