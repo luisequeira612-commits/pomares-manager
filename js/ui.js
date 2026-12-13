@@ -341,12 +341,12 @@ function render(){
   const fieldPositions=["C","1B","2B","3B","SS","LF","CF","RF"],posSelect=$("game-defense-position"),playerSelect=$("game-defense-player");
   const priorPosition=fieldPositions.includes(posSelect.value)?posSelect.value:"LF";
   setSelectOptions(posSelect,fieldPositions.map(pos=>'<option value="'+pos+'">'+pos+' · '+(userClub.players.find(p=>p.id===userClub.fielding?.[pos])?.name||"—")+'</option>').join(""));posSelect.value=priorPosition;
-  const eligible=userClub.bench.filter(id=>{const p=userClub.players.find(x=>x.id===id);return p&&PM_ENGINE.playerAvailable(p);});
+  const eligible=PM_ENGINE.availableGameBench(userClub);
   setSelectOptions(playerSelect,eligible.map(id=>{const p=userClub.players.find(x=>x.id===id);return '<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.position+'</option>';}).join(""));
   $("substitute-defender").disabled=eligible.length===0;
   const batterSelect=$("game-batter-select"),battingTeam=session.half==="T"?team(session.awayId):team(session.homeId),battingUser=battingTeam.id===state.userTeamId;
   const pendingBatterId=battingUser?session.pendingAtBat?.batterId:null,nextSlot=pendingBatterId?Math.max(0,(userClub.lineup||[]).indexOf(pendingBatterId)):(userClub.battingCursor||0)%(userClub.lineup||[]).length,nextId=userClub.lineup?.[nextSlot];
-  const batterEligible=userClub.bench.filter(id=>{const p=userClub.players.find(x=>x.id===id);return p&&PM_ENGINE.playerAvailable(p);});
+  const batterEligible=PM_ENGINE.availableGameBench(state,userClub.id);
   setSelectOptions(batterSelect,batterEligible.map(id=>{const p=userClub.players.find(x=>x.id===id);return '<option value="'+esc(id)+'">'+esc(p.name)+' · '+p.position+'</option>';}).join(""));
   $("substitute-batter").disabled=!battingUser||batterEligible.length===0;$("reliever-controls").hidden=false;$("defense-controls").hidden=false;$("substitution-controls").hidden=false;$("changes-hint").textContent="Los tres cambios están disponibles durante el partido. El relevo y los cambios defensivos se aplican a tu equipo; el emergente cuando te corresponda batear.";
  }else{$("game-session-status").textContent=roundActive?"Tu partido ya terminó. Los demás encuentros siguen en juego.":"No hay partido en curso.";$("game-attendance").textContent="La asistencia del estadio anfitrión aparecerá durante el partido.";$("game-live-stats").textContent="Las estadísticas del turno aparecerán durante el partido.";$("game-pitcher-select").innerHTML="";$("relieve-pitcher").disabled=true;$("game-defense-position").innerHTML="";$("game-defense-player").innerHTML="";$("substitute-defender").disabled=true;$("game-batter-select").innerHTML="";$("substitute-batter").disabled=true;}
