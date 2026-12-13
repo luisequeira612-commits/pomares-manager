@@ -1924,8 +1924,10 @@ test("desarrollo: la tasa de progresión es individual, estable y compatible con
 
 test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Guantes de Oro",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
- const hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher");
+ const hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher"),rookie=club.players.find(p=>p.role==="position"&&p.id!==hitter.id);
  const hs=club.playerStats[hitter.id],ps=club.playerStats[pitcher.id];
+ rookie.proDebutSeason=s.season;
+ const rs=club.playerStats[rookie.id];Object.assign(rs,{G:40,PA:120,AB:105,H:32,HR:4,RBI:18,R:20,BB:10,SO:25});
  Object.assign(hs,{G:70,PA:300,AB:260,H:100,HR:25,RBI:80,R:75,SB:10,BB:30,SO:35,PO:90,A:25,E:1});
  Object.assign(ps,{G:30,IPouts:300,ER:25,W:15,SO_pitch:100,BB_allowed:20,SV:5});
  const awards=e.calculateSeasonAwards(s),labels=awards.map(a=>a.label);
@@ -3479,6 +3481,12 @@ test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y re
  assert.equal(session.track,false);
  const step=e.advanceAllStarGame(s,{pitchByPitch:true});
  assert.ok(step.session.lastPitchEvent);
+ const session=step.session,pitcherId=session.pendingAtBat.pitcherId,batterId=session.pendingAtBat.batterId;
+ session.pendingAtBat.outcome="SO";session.pendingAtBat.pitches=["STRIKE","STRIKE","IN_PLAY"];session.pendingAtBat.pitchIndex=0;session.pendingAtBat.balls=0;session.pendingAtBat.strikes=0;
+ for(let i=0;i<3;i++)e.advanceAllStarGame(s,{pitchByPitch:true});
+ assert.equal(session.gamePitching[pitcherId].K,1);
+ assert.equal(session.gamePitching[pitcherId].IPouts,1);
+ assert.ok(batterId);
  assert.equal(s.round,40);
  assert.equal(JSON.stringify(s.teams.map(t=>({id:t.id,wins:t.wins,losses:t.losses,stats:t.playerStats}))),recordsBefore);
  e.save(s);
