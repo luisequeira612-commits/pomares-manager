@@ -139,3 +139,10 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - PR #37 se cerró sin fusionar: rama antigua divergente, con funciones ya implementadas en cambios posteriores. No usar su head como base.
 - Rama documental actual: `docs/phase-3-integration-handoff`; mantener el trabajo de producto en PRs pequeños y separados.
 - Próximo bloque de auditoría: finanzas/taquilla, estadísticas de temporada y playoffs, guardados/migraciones y Gamecast E2E. El usuario trabaja desde Android y no dispone de PC.
+
+
+## Continuidad tras PR #77 — 2026-12-13
+- PR #77 `fix: track postseason finances separately` está fusionado en `main`; merge SHA `3f813b4f87daad144bc5bc3c0b9ab77fb4521392`. Los cuatro checks del HEAD fueron success (incluido browser regression).
+- El ledger de postemporada ahora se mantiene separado de temporada regular, registra caja/ingresos/gastos y se archiva al coronar al campeón sin duplicar movimientos. Prueba automatizada de regresión añadida.
+- No asumir que la auditoría financiera está completa: falta inspeccionar la UI de finanzas para confirmar que muestra el ledger de playoffs activo y archivado, y probar persistencia/migración de saves antiguos y conciliación de temporada completa.
+- Próximo paso: auditoría de UI financiera + guardado/carga y migraciones; mantener cambios pequeños en ramas y exigir CI completo antes de fusionar.
