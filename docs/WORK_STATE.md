@@ -1515,3 +1515,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La elegibilidad de AVG/ERA usa `seasonTeamGames`, que aumenta por partido mientras el jugador pertenece a cada plantilla. Así, un traspaso a mitad de campaña no cuenta partidos de un club en el que el jugador aún no estaba.
 - El contador de partidos de plantilla se actualiza tanto en jornadas simuladas como al cerrar cada partido del Gamecast; las exhibiciones y la postemporada quedan excluidas.
 - En partidas antiguas sin el contador por equipo, la elegibilidad y el archivo usan como aproximación los juegos disputados por el club en el que el jugador dejó estadísticas; al avanzar, los nuevos juegos se registran con precisión.
+
+
+## Reconciliación de fases — 2026-12-13
+- Fase 1: PR #70 (integridad de PA/AB y fly/ground), PR #71 (créditos PO/A) y PR #72 (Novato del Año y MVP del Juego de Estrellas) integrados en `main`; verificar cada alcance en el historial de PR antes de ampliar esta fase.
+- Fase 2: PR #73 integrado en `main`; clasificación/desempates, academia y scouting posicional incluidos.
+- Fase 3: PR #74 integrado en `main` mediante merge commit `5c6ba711411e82a0be442fc0d1d263a30d02db8e`. Cuatro checks del HEAD pasaron: tests, browser/Gamecast y validaciones de simulación. Incluye estadísticas por club tras traspasos, agregados individuales, elegibilidad por juegos de plantilla, compatibilidad de partidas antiguas y regresión del Gamecast.
+- PR #37 se cerró sin fusionar por estar divergente (10 commits por delante y 37 por detrás de `main`) y porque su alcance está cubierto en cambios posteriores. No rescatar ni fusionar su rama completa; cualquier diferencia futura debe portarse de forma aislada y con pruebas.
+- Próxima prioridad: auditoría de finanzas/taquilla, integridad de estadísticas regulares y postemporada, persistencia/migración de guardados y flujos completos de Gamecast. No declarar terminado un área sin pruebas de motor y navegador pertinentes.
