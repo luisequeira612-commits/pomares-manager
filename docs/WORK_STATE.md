@@ -1414,3 +1414,16 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Una importación solo desbloquea el guardado después de validar y escribir correctamente; si falla, se conserva el estado previo en memoria.
 - Se mantiene `version: 2`, la clave local existente y la compatibilidad de carga.
 - Estado: pendiente de CI y revisión.
+
+
+## Protección de guardados locales dañados integrada — 2026-12-13
+- PR #66 (Protect corrupted local saves from silent overwrite) se fusionó en main.
+- La última revisión de la PR pasó Engine tests y Tests and facilities simulation; tras la fusión también pasaron ambos workflows en el SHA 86d83aeda2642203e380c7a9216603c2d21b9ce1.
+- El workflow Deploy playable preview terminó correctamente para ese mismo commit.
+- Se conserva version: 2 y no se modifica la compatibilidad de las partidas existentes.
+
+## Pruebas de interacción del Gamecast — en curso — 2026-12-13
+- Rama test/gamecast-substitution-interactions, basada en el main posterior a PR #66.
+- Se añaden pruebas de ejecución del flujo real applyLiveGameChange extraído de js/ui.js, con dependencias simuladas: relevo, bateador emergente y defensor deben guardar, cerrar el diálogo, renderizar y programar la reanudación sin bloquear el hilo.
+- También se prueba el camino de error y el caso de partido ya finalizado para impedir reanudaciones incorrectas.
+- Estas pruebas complementan las pruebas existentes del motor; no sustituyen una prueba E2E en navegador. No se cambia engine.js, la estructura de guardado ni los datos de partidas.
