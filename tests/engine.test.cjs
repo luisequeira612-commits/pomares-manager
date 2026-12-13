@@ -1990,7 +1990,7 @@ test("desarrollo: la tasa de progresión es individual, estable y compatible con
  const saved=a.developmentRate;e.newSeason(s);assert.equal(a.developmentRate,saved);
 });
 
-test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Guantes de Oro",()=>{
+test("premios: los jugadores traspasados muestran todos sus clubes en el palmarés y en las noticias",()=>{\n const e=engine(),s=e.newState(),current=s.teams[0],former=s.teams[1],player=current.players.find(p=>p.role==="position");\n player.seasonTeamGames={[current.id]:40,[former.id]:36};\n current.playerStats[player.id]={G:40,PA:180,AB:160,H:70,HR:12,RBI:35,R:30,SB:2,BB:20,SO:15,PO:20,A:5,E:1};\n former.playerStats[player.id]={G:36,PA:150,AB:140,H:55,HR:10,RBI:30,R:25,SB:1,BB:10,SO:12,PO:18,A:4,E:1};\n const awards=e.calculateSeasonAwards(s),won=awards.find(award=>award.playerId===player.id);\n assert.ok(won);assert.equal(won.teamName,"Varios equipos");\n assert.deepEqual(won.teamIds,[current.id,former.id]);\n assert.equal(won.teamSplits.length,2);\n const news=s.news.find(item=>item.playerIds?.includes(player.id)&&item.message.includes(won.label));\n assert.deepEqual(news.teamIds,[current.id,former.id]);\n});\n\ntest("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Guantes de Oro",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  const hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher"),rookie=club.players.find(p=>p.role==="position"&&p.id!==hitter.id);
  const hs=club.playerStats[hitter.id],ps=club.playerStats[pitcher.id];
