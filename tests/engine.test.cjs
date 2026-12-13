@@ -2608,22 +2608,45 @@ test("los contratos controlan salario anual y duración y se renuevan al expirar
  player.contractYears=1;const salary=player.salary;e.newSeason(s);
  assert.equal(player.contractYears,2);assert.ok(player.salary>=salary);
 });
+test("finanzas: archiva una sola temporada completa y combina playoffs con el registro antiguo",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),oldSeason=s.season,f=e.clubFinanceReady(club);
+ f.lastAwardedSeason=oldSeason;s.round=76;
+ f.financialHistory=[{season:oldSeason,homeGames:76,awayGames:76,revenue:2000000,gate:1000000,merchandise:100000,sponsorship:900000,payroll:600000,upkeep:200000,profit:1200000}];
+ f.currentSeason={season:oldSeason,homeGames:2,awayGames:2,attendance:3000,revenue:300000,gate:150000,merchandise:12000,sponsorship:138000,payroll:10000,upkeep:5000,expenses:135000,transferExpenses:100000,facilityExpenses:20000,prizeRevenue:50000,profit:165000};
+ e.newSeason(s);
+ const archived=f.financialHistory.find(item=>item.season===oldSeason);
+ assert.ok(archived);assert.equal(f.financialHistory.filter(item=>item.season===oldSeason).length,1);
+ assert.equal(archived.homeGames,78);assert.equal(archived.awayGames,78);
+ assert.equal(archived.revenue,2300000);assert.equal(archived.expenses,935000);assert.equal(archived.profit,1365000);
+ assert.equal(archived.transferExpenses,100000);assert.equal(archived.facilityExpenses,20000);assert.equal(archived.prizeRevenue,50000);
+ assert.equal(f.currentSeason.season,oldSeason+1);assert.equal(f.currentSeason.revenue,0);
+});
+
+test("finanzas: las mejoras de instalaciones se registran en el balance anual",()=>{
+ const e=engine(),s=e.newState(),f=e.economyReady(s);f.cash=100000000;
+ const quote=e.facilityUpgradeQuote(s,"academy");e.facilityUpgrade(s,"academy");
+ assert.equal(f.currentSeason.facilityExpenses,quote.cost);
+ assert.equal(f.currentSeason.expenses,quote.cost);
+});
+
 test("el balance anual archiva 76 partidos, ingresos desglosados y gastos",()=>{
  const e=engine(),s=e.newState();simulateFullSeason(e,s);
- const report=s.economy.financialHistory.at(-1);
- assert.ok(report);assert.equal(report.season,s.season);assert.equal(report.homeGames,38);assert.equal(report.awayGames,38);
- assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship);
- assert.equal(report.profit,report.revenue-report.payroll-report.upkeep);
+ const oldSeason=s.season;assert.equal(s.economy.financialHistory.some(item=>item.season===oldSeason),false);
+ assert.equal(s.economy.currentSeason.season,oldSeason);assert.equal(s.economy.currentSeason.homeGames,38);assert.equal(s.economy.currentSeason.awayGames,38);
+ e.newSeason(s);const report=s.economy.financialHistory.find(item=>item.season===oldSeason);
+ assert.ok(report);assert.equal(report.homeGames,38);assert.equal(report.awayGames,38);
+ assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship+report.prizeRevenue);
+ assert.equal(report.profit,report.revenue-report.expenses);
  assert.ok(report.sponsorship>0);assert.ok(report.merchandise>0);assert.ok(report.payroll>0);
- assert.equal(s.economy.currentSeason,null);
+ assert.equal(s.economy.currentSeason.season,oldSeason+1);assert.equal(s.economy.currentSeason.revenue,0);
 });
 test("la economía y los contratos sobreviven tres temporadas completas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),player=club.players[0];
  e.offerContract(s,player.id,130000,4);
  const starting=s.economy.cash;
- simulateFullSeason(e,s);const first=s.economy.financialHistory.at(-1);
- e.newSeason(s);simulateFullSeason(e,s);const second=s.economy.financialHistory.at(-1);
- e.newSeason(s);simulateFullSeason(e,s);const third=s.economy.financialHistory.at(-1);
+ simulateFullSeason(e,s);e.newSeason(s);const first=s.economy.financialHistory.at(-1);
+ simulateFullSeason(e,s);e.newSeason(s);const second=s.economy.financialHistory.at(-1);
+ simulateFullSeason(e,s);e.newSeason(s);const third=s.economy.financialHistory.at(-1);
  assert.equal(s.economy.financialHistory.length,3);
  assert.equal(first.homeGames+first.awayGames,76);assert.equal(second.homeGames+second.awayGames,76);assert.equal(third.homeGames+third.awayGames,76);
  assert.ok(Number.isFinite(s.economy.cash));assert.ok(s.economy.cash>0);assert.ok(s.economy.cash!==starting);
@@ -3681,11 +3704,15 @@ test("traspasos: partidas antiguas conservan el cómputo aproximado de juegos de
 test("traspasos: las estadísticas quedan en el club que las produjo y el jugador conserva el total agregado",()=>{
  const e=engine(),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),seller=s.teams.find(team=>team.id!==buyer.id),incoming=seller.players.find(player=>seller.bench.includes(player.id)&&buyer.players.some(other=>other.role===player.role&&other.position===player.position)),outgoing=buyer.players.find(player=>buyer.bench.includes(player.id)&&player.role===incoming.role&&player.position===incoming.position);
  assert.ok(incoming&&outgoing);
+ const sellerFinance=e.clubFinanceReady(seller),sellerCash=sellerFinance.cash;
  seller.playerStats[incoming.id]={G:10,PA:40,AB:35,H:12,HR:2,RBI:8};
  buyer.playerStats[outgoing.id]={G:20,PA:70,AB:60,H:15,HR:1,RBI:7};
  incoming.seasonTeamGames={[seller.id]:20};
  e.economyReady(s).cash=100000000;
- e.buyPlayer(s,incoming.id,outgoing.id);
+ const transfer=e.buyPlayer(s,incoming.id,outgoing.id);
+ assert.equal(sellerFinance.cash,sellerCash+transfer.price);
+ assert.equal(buyer.finance.currentSeason.transferExpenses,transfer.price);
+ assert.equal(seller.finance.currentSeason.transferIncome,transfer.price);
  assert.equal(seller.playerStats[incoming.id].H,12);
  assert.equal(buyer.playerStats[outgoing.id].H,15);
  assert.equal(Number(buyer.playerStats[incoming.id].H)||0,0);

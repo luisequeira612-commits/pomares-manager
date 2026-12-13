@@ -1515,3 +1515,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La elegibilidad de AVG/ERA usa `seasonTeamGames`, que aumenta por partido mientras el jugador pertenece a cada plantilla. Así, un traspaso a mitad de campaña no cuenta partidos de un club en el que el jugador aún no estaba.
 - El contador de partidos de plantilla se actualiza tanto en jornadas simuladas como al cerrar cada partido del Gamecast; las exhibiciones y la postemporada quedan excluidas.
 - En partidas antiguas sin el contador por equipo, la elegibilidad y el archivo usan como aproximación los juegos disputados por el club en el que el jugador dejó estadísticas; al avanzar, los nuevos juegos se registran con precisión.
+
+
+## Libro financiero anual — Fase 3
+- Rama `fix/phase-3-financial-ledger`, basada en `main` tras PR #74.
+- El balance anual ya no se archiva al terminar la temporada regular: se cierra al iniciar la siguiente campaña, después de premios y playoffs. Si un guardado antiguo ya contiene el cierre de jornada 76, se combina con los ingresos/gastos posteriores sin duplicar el año.
+- Registra nómina, mantenimiento, taquilla, mercancía, patrocinio, premios, traspasos y mejoras de instalaciones. Los clubes vendedores reciben el importe de un traspaso del usuario.
+- Los movimientos de pretemporada se asignan al nuevo año contable; el libro nuevo queda inicializado antes de los movimientos de mercado de IA.
+- Pruebas cubren fusión de balances antiguos, gastos de instalaciones y entradas/salidas de traspasos. Pendiente CI.

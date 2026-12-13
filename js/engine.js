@@ -127,6 +127,34 @@ function clubFinanceReady(club){
  f.ticketPrice=Number(f.ticketPrice)||120;f.lifetimeRevenue=Number(f.lifetimeRevenue)||0;f.lifetimeExpenses=Number(f.lifetimeExpenses)||0;
  f.financialHistory=Array.isArray(f.financialHistory)?f.financialHistory:[];return f;
 }
+function freshSeasonFinance(season){
+ return {season:Number(season),revenue:0,expenses:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,transferIncome:0,transferExpenses:0,facilityExpenses:0,contractExpenses:0,prizeRevenue:0,otherRevenue:0,otherExpenses:0,attendance:0,homeGames:0,awayGames:0,profit:0};
+}
+function ensureSeasonFinance(finance,season){
+ if(!finance.currentSeason||Number(finance.currentSeason.season)!==Number(season))finance.currentSeason=freshSeasonFinance(season);
+ else finance.currentSeason={...freshSeasonFinance(season),...finance.currentSeason};
+ return finance.currentSeason;
+}
+function recordSeasonFinance(finance,season,delta={}){
+ const current=ensureSeasonFinance(finance,season);
+ Object.entries(delta).forEach(([key,value])=>{if(Number.isFinite(Number(value)))current[key]=(Number(current[key])||0)+Number(value);});
+ current.profit=(Number(current.revenue)||0)-(Number(current.expenses)||0);
+ return current;
+}
+function archiveSeasonFinance(state){
+ state.teams.forEach(club=>{
+  const finance=clubFinanceReady(club),current=finance.currentSeason&&Number(finance.currentSeason.season)===Number(state.season)?finance.currentSeason:null;
+  const index=finance.financialHistory.findIndex(item=>Number(item.season)===Number(state.season)),previous=index>=0?finance.financialHistory[index]:null;
+  const currentData=current||freshSeasonFinance(state.season),previousExpenses=Number(previous?.expenses)||((Number(previous?.payroll)||0)+(Number(previous?.upkeep)||0)+(Number(previous?.transferExpenses)||0)+(Number(previous?.facilityExpenses)||0)+(Number(previous?.contractExpenses)||0)),currentExpenses=Number(currentData.expenses)||((Number(currentData.payroll)||0)+(Number(currentData.upkeep)||0)+(Number(currentData.transferExpenses)||0)+(Number(currentData.facilityExpenses)||0)+(Number(currentData.contractExpenses)||0));
+  const fields=["revenue","gate","merchandise","sponsorship","payroll","upkeep","transferIncome","transferExpenses","facilityExpenses","contractExpenses","prizeRevenue","otherRevenue","otherExpenses","attendance","homeGames","awayGames"];
+  const archived=freshSeasonFinance(state.season);
+  fields.forEach(key=>archived[key]=(Number(previous?.[key])||0)+(Number(currentData[key])||0));
+  archived.expenses=previousExpenses+currentExpenses;archived.profit=archived.revenue-archived.expenses;
+  if(index>=0)finance.financialHistory[index]=archived;else finance.financialHistory.push(archived);
+  finance.financialHistory=finance.financialHistory.sort((a,b)=>Number(a.season)-Number(b.season)).slice(-20);
+  if(current)finance.currentSeason=null;
+ });
+}
 function stadiumUpgradeCost(level){return Math.round(1200000*Math.pow(1.5,Math.max(0,Number(level)||0)));}
 function syncStadiumFinance(club){
  const f=clubFinanceReady(club),stadium=club.stadium;if(!stadium)return f;
@@ -467,28 +495,28 @@ function awardSeasonEconomy(state){
   let prize=rankPrize[index]||150000;
   if(club.id===champion)prize+=1800000;
   else if(club.id===runner)prize+=900000;
-  f.cash+=prize;f.lifetimeRevenue+=prize;f.lastAwardedSeason=state.season;
+  f.cash+=prize;f.lifetimeRevenue+=prize;recordSeasonFinance(f,state.season,{revenue:prize,prizeRevenue:prize});f.lastAwardedSeason=state.season;
   f.awardHistory=Array.isArray(f.awardHistory)?f.awardHistory:[];
   f.awardHistory.push({season:state.season,leaguePosition:index+1,performancePrize:prize,champion:club.id===champion,runnerUp:club.id===runner});
   f.awardHistory=f.awardHistory.slice(-20);
   if(club.id===state.userTeamId)addNews(state,"Premio deportivo: "+formatCordobas(prize)+" por la posición "+(index+1)+" de la liga"+(club.id===champion?" y el campeonato nacional.":club.id===runner?" y el subcampeonato nacional.":"."),{teamIds:[club.id],round:null});
  });
 }
-function aiStadiumInvestment(state){
+function aiStadiumInvestment(state,ledgerSeason=state.season){
  state.teams.forEach(club=>{
   const f=clubFinanceReady(club),stadium=club.stadium;
   if(club.id===state.userTeamId||state.teams.some(t=>t.id===state.userTeamId&&t.stadiumId===club.stadiumId))return;
-  if(!stadium||(Number(stadium.capacity)||5000)>=50000||stadium.lastUpgradeSeason===state.season)return;
+  if(!stadium||(Number(stadium.capacity)||5000)>=50000||stadium.lastUpgradeSeason===ledgerSeason)return;
   const cost=stadiumUpgradeCost(stadium.upgradeLevel||0);
   if(f.cash<cost*1.65)return;
   const rank=standings(state).findIndex(t=>t.id===club.id),success=rank<0?0:(20-rank)/19;
   const capacityNeed=1-(Number(stadium.capacity)||5000)/50000;
   const priority=clamp(.035+success*.13+capacityNeed*.08,0,.22);
-  if(stableRoll(state.season+":"+club.id+":stadium-priority")>=priority)return;
-  f.cash-=cost;f.lifetimeExpenses+=cost;
+  if(stableRoll(ledgerSeason+":"+club.id+":stadium-priority")>=priority)return;
+  f.cash-=cost;f.lifetimeExpenses+=cost;recordSeasonFinance(f,ledgerSeason,{expenses:cost,facilityExpenses:cost});
   stadium.upgradeLevel=(Number(stadium.upgradeLevel)||0)+1;
   stadium.capacity=Math.min(50000,(Number(stadium.baseCapacity)||5000)+stadium.upgradeLevel*1000);
-  stadium.lastUpgradeSeason=state.season;
+  stadium.lastUpgradeSeason=ledgerSeason;
   state.teams.filter(t=>t.stadiumId===club.stadiumId).forEach(t=>{const tf=clubFinanceReady(t);tf.stadiumLevel=stadium.upgradeLevel;tf.capacity=stadium.capacity;});
   if(club.id===state.userTeamId){state.economy=f;addNews(state,"La directiva amplió el estadio a "+stadium.capacity.toLocaleString("es-NI")+" espectadores.",{teamIds:[club.id],round:null});}
  });
@@ -604,7 +632,7 @@ function aiPlayerMarket(state,rankByClub={}){
   buyer.playerStats[old.id]=buyer.playerStats[old.id]||{};seller.playerStats[incoming.id]=seller.playerStats[incoming.id]||{};
   incoming.contractYears=Math.max(1,Number(incoming.contractYears)||2);old.contractYears=Math.max(1,Number(old.contractYears)||2);
   Object.assign(buyer,management(buyer.players));Object.assign(seller,management(seller.players));
-  finance.cash-=price;finance.lifetimeExpenses+=price;sellerFinance.cash+=price;sellerFinance.lifetimeRevenue+=price;
+  finance.cash-=price;finance.lifetimeExpenses+=price;sellerFinance.cash+=price;sellerFinance.lifetimeRevenue+=price;recordSeasonFinance(finance,state.season,{expenses:price,transferExpenses:price});recordSeasonFinance(sellerFinance,state.season,{revenue:price,transferIncome:price});
   [finance,sellerFinance].forEach(f=>{f.transferHistory=Array.isArray(f.transferHistory)?f.transferHistory:[];});
   finance.transferHistory.push({season:state.season,type:"purchase",playerId:incoming.id,playerName:incoming.name,price,fromClubId:seller.id,fromClub:seller.name,outgoingPlayerId:old.id,outgoingPlayerName:old.name});
   sellerFinance.transferHistory.push({season:state.season,type:"sale",playerId:incoming.id,playerName:incoming.name,price,toClubId:buyer.id,toClub:buyer.name,replacementPlayerId:old.id,replacementPlayerName:old.name});
@@ -645,7 +673,8 @@ function newSeason(state){
  state.teams.forEach(club=>{const f=clubFinanceReady(club);if(club.id!==state.userTeamId){f.academyLevel=5+Math.floor(stableRoll(club.id+":ai-academy")*3);f.trainingLevel=5+Math.floor(stableRoll(club.id+":ai-training")*3);}});
  const economy=economyReady(state);
  awardSeasonEconomy(state);
- aiStadiumInvestment(state);
+ if(state.round===76)archiveSeasonFinance(state);
+ aiStadiumInvestment(state,Number(state.season)+1);
  normalizeNews(state);
  const seasonStatsByPlayer=new Map(),seasonSplitsByPlayer=new Map(),seasonGamesByPlayer=new Map();
  state.teams.forEach(club=>club.players.forEach(player=>{
@@ -742,8 +771,9 @@ function newSeason(state){
  }
  state.freeAgents=state.freeAgents.filter(prospect=>prospect.bornAs!=="academy"||retainedAcademyIds.has(prospect.id));
  state.academyArchive=state.academyArchive.slice(-200);
- const aiSignings=aiPlayerMarket(state,rankByClub);
  state.season=nextSeason;state.schedule=schedule(state.teams,nextSeason);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;
+ state.teams.forEach(club=>{const finance=clubFinanceReady(club);if(!finance.currentSeason||Number(finance.currentSeason.season)!==nextSeason)finance.currentSeason=freshSeasonFinance(nextSeason);});
+ const aiSignings=aiPlayerMarket(state,rankByClub);
  state.lastArchivedSeason=nextSeason-1;
  const promoted=state.teams.find(t=>t.id===state.userTeamId)?.players.filter(player=>player.promotedFromAcademy).length||0;
  addNews(state,"Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; "+promoted+" prospecto(s) de la academia ascendieron al primer equipo.",{season:nextSeason,round:null});
@@ -1127,7 +1157,7 @@ function facilityUpgrade(state,facility){
  const quote=facilityUpgradeQuote(state,facility),e=economyReady(state),club=state.teams.find(t=>t.id===state.userTeamId);
  if(quote.maxed)throw new Error(quote.label+(facility==="stadium"?" ya alcanzó su capacidad máxima de 50,000 espectadores":" ya alcanzó el nivel máximo de 10"));
  if(!quote.canAfford)throw new Error("Fondos insuficientes. Disponible: "+formatCordobas(quote.cash)+". Necesitas: "+formatCordobas(quote.cost)+". Te faltan: "+formatCordobas(quote.shortfall)+".");
- const cost=quote.cost;e.cash-=cost;e.lifetimeExpenses+=cost;
+ const cost=quote.cost;e.cash-=cost;e.lifetimeExpenses+=cost;recordSeasonFinance(e,state.season,{expenses:cost,facilityExpenses:cost});
  if(facility==="stadium"){
   const stadium=club.stadium;
   stadium.upgradeLevel=quote.nextLevel;stadium.capacity=Math.min(50000,(Number(stadium.baseCapacity)||5000)+stadium.upgradeLevel*1000);stadium.lastUpgradeSeason=state.season;
@@ -1203,7 +1233,8 @@ function buyPlayer(state,playerId,outgoingPlayerId=null){
  }
  ["lineup","bench","rotation","bullpen"].forEach(key=>{buyer[key]=(buyer[key]||[]).map(id=>id===outgoingId?playerId:id);});Object.keys(buyer.fielding||{}).forEach(pos=>{if(buyer.fielding[pos]===outgoingId)buyer.fielding[pos]=playerId;});buyer.playerStats=buyerStats;
  ensureJerseyNumbers(buyer);if(seller)ensureJerseyNumbers(seller);
- e.cash-=listing.price;e.lifetimeExpenses+=listing.price;
+ e.cash-=listing.price;e.lifetimeExpenses+=listing.price;recordSeasonFinance(e,state.season,{expenses:listing.price,transferExpenses:listing.price});
+ if(seller){const sellerFinance=clubFinanceReady(seller);sellerFinance.cash+=listing.price;sellerFinance.lifetimeRevenue+=listing.price;recordSeasonFinance(sellerFinance,state.season,{revenue:listing.price,transferIncome:listing.price});}
  const from=seller?seller.name:"la academia / agencia libre";
  addNews(state,"Fichaje: "+incoming.name+" llega desde "+from+" por "+formatCordobas(listing.price)+". "+outgoing.name+" deja el roster.",{teamIds:[buyer.id,...(seller?[seller.id]:[])],playerIds:[incoming.id,outgoing.id],round:null});
  save(state);return {player:incoming.name,from,price:listing.price,replaced:outgoing.name,cash:e.cash};
@@ -1237,8 +1268,7 @@ function applyHomeGameFinance(state,home,away,result){
   e.cash+=net;e.lifetimeRevenue+=revenue;e.lifetimeExpenses+=payroll+upkeep;
   e.currentSeason=e.currentSeason||{season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
   if(e.currentSeason.season!==state.season)e.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
-  const current=e.currentSeason;current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current[isHome?"homeGames":"awayGames"]++;
-  if(state.round===75){e.financialHistory.push({...current});e.financialHistory=e.financialHistory.slice(-20);e.currentSeason=null;}
+  const current=recordSeasonFinance(e,state.season,{revenue,expenses:payroll+upkeep,gate,merchandise,sponsorship,payroll,upkeep,attendance,homeGames:isHome?1:0,awayGames:isHome?0:1});
   if(club.id===state.userTeamId)userFinance={venue:isHome?"local":"visitante",attendance,gate,merchandise,sponsorship,payroll,upkeep,net,cash:e.cash};
  });
  if(userFinance)result.finance=userFinance;return userFinance;
