@@ -1120,7 +1120,7 @@ test("sustitución defensiva: cambia posición y puesto al bate sin permitir rei
  assert.equal(session.half,"T");
  assert.equal(Object.keys(club.fielding).length,8);
  assert.equal(new Set(Object.values(club.fielding)).size,8);
- const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF");
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position!=="OF");
  const outgoing=club.fielding.LF,slot=club.lineup.indexOf(outgoing);
  assert.ok(incoming);assert.ok(slot>=0);
  assert.ok(club.players.find(p=>p.id===incoming).position!=="OF","El suplente de prueba debe tener una posición distinta");
