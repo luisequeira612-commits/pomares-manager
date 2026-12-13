@@ -105,22 +105,26 @@ function renderMidseason(){
  }
 }
 function renderClubScouting(){
+ const root=$("club-scouting");if(!root)return;
  const reports=(me().scoutingReports||[]).slice().sort((a,b)=>b.season-a.season||b.round-a.round).slice(0,10);
- $("club-scouting").innerHTML=reports.length?'<div class="stats"><div><b>'+reports.length+'</b><small>Informes recientes</small></div><div><b>'+reports.filter(report=>report.season===state.season).length+'</b><small>Esta temporada</small></div></div><ul class="award-list">'+reports.map(report=>'<li><b>'+esc(report.playerName)+'</b> · '+esc(report.sourceTeamName)+' · '+esc(report.position)+' · OVR '+report.overall+' · POT estimado '+report.potentialLow+'–'+report.potentialHigh+' ('+report.confidence+'%) · Encaje '+report.fit+'<small>Fortalezas: '+report.strengths.map(item=>esc(item.label)+' '+item.value).join(', ')+' · Debilidades: '+report.weaknesses.map(item=>esc(item.label)+' '+item.value).join(', ')+' · Temporada '+report.season+'</small></li>').join('')+'</ul>':'<p class="muted">No hay informes de scouting. Explora jugadores rivales o agentes libres para conocer su potencial estimado, fortalezas y encaje.</p>';
+ root.innerHTML=reports.length?'<div class="stats"><div><b>'+reports.length+'</b><small>Informes recientes</small></div><div><b>'+reports.filter(report=>report.season===state.season).length+'</b><small>Esta temporada</small></div></div><ul class="award-list">'+reports.map(report=>'<li><b>'+esc(report.playerName)+'</b> · '+esc(report.sourceTeamName)+' · '+esc(report.position)+' · OVR '+report.overall+' · POT estimado '+report.potentialLow+'–'+report.potentialHigh+' ('+report.confidence+'%) · Encaje '+report.fit+'<small>Fortalezas: '+report.strengths.map(item=>esc(item.label)+' '+item.value).join(', ')+' · Debilidades: '+report.weaknesses.map(item=>esc(item.label)+' '+item.value).join(', ')+' · Temporada '+report.season+'</small></li>').join('')+'</ul>':'<p class="muted">No hay informes de scouting. Explora jugadores rivales o agentes libres para conocer su potencial estimado, fortalezas y encaje.</p>';
 }
 function renderClubRivalries(){
+ const root=$("club-rivalries");if(!root)return;
  const rivals=PM_ENGINE.clubRivalries(state,state.userTeamId);
- $("club-rivalries").innerHTML=rivals.length?'<div class="stats"><div><b>'+rivals.length+'</b><small>Rivalidades registradas</small></div><div><b>'+rivals.filter(item=>item.label==="Clásico histórico").length+'</b><small>Clásicos históricos</small></div></div><ul class="award-list">'+rivals.slice(0,8).map(item=>'<li><b>'+esc(item.rivalName)+'</b> · '+item.wins+'–'+item.losses+' · '+item.games+' juegos · '+item.playoffGames+' de playoffs · '+item.intensity+'/100 · '+item.label+(item.lastMeeting?' · Último: '+item.lastMeeting.ourRuns+'–'+item.lastMeeting.rivalRuns+' ('+item.lastMeeting.season+')':'')+'</li>').join('')+'</ul>':'<p class="muted">Las rivalidades aparecerán aquí conforme juegues partidos contra los mismos equipos. Se registran temporada regular y playoffs por separado.</p>';
+ root.innerHTML=rivals.length?'<div class="stats"><div><b>'+rivals.length+'</b><small>Rivalidades registradas</small></div><div><b>'+rivals.filter(item=>item.label==="Clásico histórico").length+'</b><small>Clásicos históricos</small></div></div><ul class="award-list">'+rivals.slice(0,8).map(item=>'<li><b>'+esc(item.rivalName)+'</b> · '+item.wins+'–'+item.losses+' · '+item.games+' juegos · '+item.playoffGames+' de playoffs · '+item.intensity+'/100 · '+item.label+(item.lastMeeting?' · Último: '+item.lastMeeting.ourRuns+'–'+item.lastMeeting.rivalRuns+' ('+item.lastMeeting.season+')':'')+'</li>').join('')+'</ul>':'<p class="muted">Las rivalidades aparecerán aquí conforme juegues partidos contra los mismos equipos. Se registran temporada regular y playoffs por separado.</p>';
 }
 function renderBoardExpectations(){
+ const root=$("board-expectations");if(!root)return;
  const data=PM_ENGINE.boardExpectationData(state,state.userTeamId);
- if(!data){$("board-expectations").innerHTML='<p class="muted">No hay una directiva asignada.</p>';return;}
+ if(!data){root.innerHTML='<p class="muted">No hay una directiva asignada.</p>';return;}
  const latest=data.latest;
- $("board-expectations").innerHTML='<div class="stats"><div><b>Top '+data.targetRank+'</b><small>Objetivo del Grupo '+esc(data.group)+'</small></div><div><b>'+data.currentRank+'º</b><small>Posición actual</small></div><div><b>'+data.confidence+'/100</b><small>Confianza</small></div></div><p class="muted"><b>'+data.status+'</b> · '+data.outlook+'.</p><p class="muted">La directiva evalúa los resultados al terminar la temporada. Si la confianza cae demasiado y el equipo queda lejos del objetivo, puede cambiar al manager.</p>'+(latest?'<h3>Última evaluación · Temporada '+latest.season+'</h3><p class="muted">Objetivo: '+latest.targetRank+'º · Resultado: '+latest.finalRank+'º · '+esc(latest.result)+' · Confianza '+latest.confidenceBefore+' → '+latest.confidenceAfter+'</p>':'<p class="muted">Todavía no hay una evaluación de temporada archivada.</p>')+(data.history.length>1?'<h3>Historial de evaluaciones</h3><ul class="award-list">'+data.history.slice(1).map(item=>'<li><b>'+item.season+'</b> · Meta '+item.targetRank+'º · Puesto '+item.finalRank+'º · Confianza '+item.confidenceAfter+'/100</li>').join('')+'</ul>':'');
+ root.innerHTML='<div class="stats"><div><b>Top '+data.targetRank+'</b><small>Objetivo del Grupo '+esc(data.group)+'</small></div><div><b>'+data.currentRank+'º</b><small>Posición actual</small></div><div><b>'+data.confidence+'/100</b><small>Confianza</small></div></div><p class="muted"><b>'+data.status+'</b> · '+data.outlook+'.</p><p class="muted">La directiva evalúa los resultados al terminar la temporada. Si la confianza cae demasiado y el equipo queda lejos del objetivo, puede cambiar al manager.</p>'+(latest?'<h3>Última evaluación · Temporada '+latest.season+'</h3><p class="muted">Objetivo: '+latest.targetRank+'º · Resultado: '+latest.finalRank+'º · '+esc(latest.result)+' · Confianza '+latest.confidenceBefore+' → '+latest.confidenceAfter+'</p>':'<p class="muted">Todavía no hay una evaluación de temporada archivada.</p>')+(data.history.length>1?'<h3>Historial de evaluaciones</h3><ul class="award-list">'+data.history.slice(1).map(item=>'<li><b>'+item.season+'</b> · Meta '+item.targetRank+'º · Puesto '+item.finalRank+'º · Confianza '+item.confidenceAfter+'/100</li>').join('')+'</ul>':'');
 }
 function renderClubMuseum(){
+ const root=$("club-museum");if(!root)return;
  const museum=PM_ENGINE.clubMuseumData(state,state.userTeamId);
- if(!museum){$("club-museum").innerHTML='<p class="muted">Selecciona un club para consultar su museo.</p>';return;}
+ if(!museum){root.innerHTML='<p class="muted">Selecciona un club para consultar su museo.</p>';return;}
  const summary='<div class="stats"><div><b>'+museum.championships.length+'</b><small>Campeonatos</small></div><div><b>'+museum.retiredNumbers.length+'</b><small>Dorsales retirados</small></div><div><b>'+museum.legends.length+'</b><small>Leyendas</small></div><div><b>'+museum.records.length+'</b><small>Récords del club</small></div></div>';
  const trophies= museum.championships.length?'<ul class="award-list">'+museum.championships.map(item=>'<li><b>Temporada '+item.season+'</b> · Campeón nacional'+(item.runnerUpName?' · Final ante '+esc(item.runnerUpName):'')+'</li>').join('')+'</ul>':'<p class="muted">El club todavía no ha ganado el campeonato nacional.</p>';
  const runners= museum.runnerUps.length?'<ul class="award-list">'+museum.runnerUps.map(item=>'<li><b>Temporada '+item.season+'</b> · Subcampeón nacional ante '+esc(item.championName||"el campeón")+'</li>').join('')+'</ul>':'<p class="muted">No hay finales nacionales como subcampeón registradas.</p>';
@@ -389,6 +393,7 @@ const GC_ICON_PAUSE='<svg viewBox="0 0 24 24" focusable="false"><rect x="6" y="5
 const GC_ICON_PLAY='<svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>';
 function updateAutoplayButton(){const toggle=$("autoplay-toggle");if(!toggle)return;const icon=toggle.querySelector(".gc-action-icon"),label=toggle.querySelector(".gc-action-label");if(icon)icon.innerHTML=autoplayRunning?GC_ICON_PAUSE:GC_ICON_PLAY;if(label)label.textContent=autoplayRunning?"Pausar":"Reanudar";}
 function stopAutoplay(){if(autoplayTimer!==null){clearTimeout(autoplayTimer);autoplayTimer=null;}autoplayRunning=false;updateAutoplayButton();}
+function startAutoplay(){if(!state.roundSessions?.some(item=>!item.result))return;setGamecastMode(true);autoplayRunning=true;updateAutoplayButton();$("autoplay-status").textContent="Partido en juego · simulación automática";if(autoplayTimer===null)autoplayTimer=setTimeout(autoAdvance,0);}
 function describePlay(session){const p=session.lastPlay;if(!p)return 'La entrada continúa.';const batting=team((p.half||session.half)==='T'?session.awayId:session.homeId),defending=team((p.half||session.half)==='T'?session.homeId:session.awayId),batter=batting.players.find(x=>x.id===p.batterId);const names={BB:"BASE POR BOLAS",SO:"PONCHE",HR:"CUADRANGULAR", "3B":"TRIPLE","2B":"DOBLE","1B":"HIT",ERR:"ALCANZA POR ERROR",OUT:"OUT",SB:"ROBA UNA BASE",CS:"ATRAPADO ROBANDO"};let text=(batter?.name||'Un corredor')+' '+(names[p.outcome]||'participa en la jugada');const movements=(p.runnerEvents||[]).filter(ev=>ev.runnerId!==p.batterId).map(ev=>{const runner=batting.players.find(x=>x.id===ev.runnerId);if(!runner)return '';const action=ev.status==='scored'?'anota':ev.status==='advanced'?'avanza a '+ev.toBase+'B':ev.status==='removed'?'es puesto out':'se mantiene en base';return runner.name+' '+action;}).filter(Boolean);if(movements.length)text+='; '+movements.join(', ');const outs=(p.outEvents||[]).map(ev=>{const runner=ev.runnerId?batting.players.find(x=>x.id===ev.runnerId):batter;return (runner?.name||'Un corredor')+(ev.cause==='double_play'?' es eliminado en doble play':ev.cause==='caught_stealing'?' es atrapado robando':ev.cause==='out_at_home'?' es puesto out en home':ev.cause==='strikeout'?' es ponchado':' es retirado');});if(outs.length)text+='; '+outs.join(', ');const errors=(p.fieldingEvents||[]).filter(ev=>ev.cause==='error').map(ev=>{const f=defending.players.find(x=>x.id===ev.fielderId);return 'error de '+(f?.name||'la defensa')+(ev.position?' en '+ev.position:'');});if(errors.length)text+='; '+errors.join(', ');if(p.runsScored)text+='; '+p.runsScored+(p.runsScored===1?' carrera anotada':' carreras anotadas');return text+'.';}
 function renderFinalGamePanel(){
  const finalPanel=$("gc-final-panel");if(!finalPanel)return;
@@ -410,6 +415,9 @@ function renderLiveScoreboard(){
  const root=$('round-scoreboard');if(!root)return;const sessions=Array.isArray(state.roundSessions)?state.roundSessions:[],active=sessions.some(x=>!x.result);
  root.innerHTML=sessions.length?'<h3>'+(active?'Marcadores en directo':'Resultados de la última jornada')+'</h3><p class="muted">'+sessions.filter(x=>x.result).length+' de 10 partidos finalizados</p><div class="scroll"><table><thead><tr><th>Visitante</th><th>C</th><th>Local</th><th>C</th><th>Situación</th></tr></thead><tbody>'+sessions.map(item=>{const home=team(item.homeId),away=team(item.awayId),status=item.result?'FINAL':('Entrada '+item.inning+' · '+(item.half==='T'?'Alta':'Baja'));return '<tr'+(item===state.gameSession?' class="current-game"':'')+'><td>'+esc(away?.name||'—')+'</td><td><b>'+(item.result?item.result.awayRuns:item.awayRuns)+'</b></td><td>'+esc(home?.name||'—')+'</td><td><b>'+(item.result?item.result.homeRuns:item.homeRuns)+'</b></td><td>'+status+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="muted">Los marcadores de la jornada aparecerán al iniciar tu partido.</div>';
 }
+function yieldGamecastUi(){
+ return new Promise(resolve=>setTimeout(resolve,0));
+}
 async function completeRemainingRoundAsync(shouldContinue=()=>true){
  let completed=!!state.roundSessions?.length&&state.roundSessions.every(session=>!!session.result),guard=0;
  while(!completed&&guard++<5000&&shouldContinue()){
@@ -428,7 +436,7 @@ async function completeRemainingRoundAsync(shouldContinue=()=>true){
 async function simulateUserGameToEnd(){
  if(manualAdvanceRunning)return;
  stopAutoplay();if(!state.gameSession||state.gameSession.result)return;
- manualAdvanceRunning=true;
+ manualAdvanceRunning=true;document.body.dataset.manualAdvanceRunning="true";
  try{
   let guard=0;
   while(state.gameSession&&!state.gameSession.result&&guard++<5000){
@@ -442,12 +450,12 @@ async function simulateUserGameToEnd(){
   if(!state.gameSession?.result)throw new Error("La simulación superó el límite de seguridad");
   await completeRemainingRoundAsync();
   $("game-result").textContent="Tu partido terminó y la jornada está completa.";render();setGamecastMode(true);
- }finally{manualAdvanceRunning=false;}
+ }finally{manualAdvanceRunning=false;document.body.dataset.manualAdvanceRunning="false";}
 }
 async function advanceToNextUserAtBat(){
  if(manualAdvanceRunning)return;
  stopAutoplay();const session=state.gameSession;if(!session||session.result)throw new Error("No hay un partido activo");
- manualAdvanceRunning=true;
+ manualAdvanceRunning=true;document.body.dataset.manualAdvanceRunning="true";
  try{
   const user=state.userTeamId;let batting=session.half==="T"?session.awayId:session.homeId;
   const initialCursor=team(user)?.battingCursor||0;let guard=0,advanced=false;
@@ -465,7 +473,7 @@ async function advanceToNextUserAtBat(){
   if(session.result){await completeRemainingRoundAsync();persistState();render();setGamecastMode(true);return;}
   if(!advanced)throw new Error("No se pudo avanzar hasta el próximo turno al bate");
   persistState();render();setGamecastMode(true);
- }finally{manualAdvanceRunning=false;}
+ }finally{manualAdvanceRunning=false;document.body.dataset.manualAdvanceRunning="false";}
 }
 function playGame(){
  const g=next(),active=state.roundSessions?.some(item=>!item.result);
@@ -473,7 +481,7 @@ function playGame(){
  if(!active){state.played[state.round]=[];state.gameSession=null;state.roundSessions=[];PM_ENGINE.startGameSession(state,g);}
  setGamecastMode(true);commentary.length=0;$("game-result").textContent="¡Play ball! Comienza la jornada.";
  try{persistState();startAutoplay();render();}
- catch(err){stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error.";}
+ catch(err){console.error("Error al iniciar Gamecast:",err?.stack||err);stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error."; }
 }
 function applyLiveGameChange(change){
  stopAutoplay();
@@ -633,7 +641,7 @@ window.addEventListener("pagehide",()=>persistState());
 render();
 if(saveBlocked){const warning=$("save-warning");if(warning){warning.textContent="Se detectó una partida guardada dañada o ilegible. No se ha sobrescrito. Importa una copia válida o inicia una nueva partida solo si aceptas reemplazar el guardado anterior.";warning.hidden=false;} $("game-result").textContent="Partida guardada protegida: el progreso anterior no se modificará automáticamente.";} 
 if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecastMode(true);startAutoplay();}
-})();async function autoAdvance(){
+async function autoAdvance(){
  if(!autoplayRunning)return;
  try{
   const before=state.gameSession?{inning:state.gameSession.inning,half:state.gameSession.half}:null;
@@ -660,4 +668,4 @@ if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecast
  }catch(err){stopAutoplay();$("game-result").textContent=err.message;}
  if(autoplayRunning)autoplayTimer=setTimeout(autoAdvance,simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500);
 }
-
+})();
