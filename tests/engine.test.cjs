@@ -3229,7 +3229,7 @@ test("UI: valida estructura de importación y respalda la partida antes de reemp
  assert.match(source,/games\.length!==10/);
  assert.match(source,/pomares-manager-import-backup-v1/);
  assert.match(source,/localStorage\.setItem\(backupKey,JSON\.stringify\(\{savedAt:new Date\(\)\.toISOString\(\),state:previousState\}\)\)/);
- assert.match(source,/state=previousState;throw new Error/);
+ assert.match(source,/state=previousState;saveBlocked=true;throw new Error/);
 });
 test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
@@ -3560,7 +3560,7 @@ test("UI: la postemporada, guardado y actualizaciones en vivo no requieren rende
  assert.ok(html.includes('id="postseason-panel"'));
  assert.ok(html.includes('id="export-save"'));assert.ok(html.includes('id="import-save"'));
  assert.ok(ui.includes('data-postseason-action="start"'));assert.ok(ui.includes('data-postseason-action="series"'));
- assert.ok(ui.includes('setSelectOptions('));assert.ok(ui.includes('if(primary?.result||result.roundCompleted)PM_ENGINE.save(state);'));
+ assert.ok(ui.includes('setSelectOptions('));assert.ok(ui.includes('if(primary?.result||result.roundCompleted)persistState();'));
  assert.ok(!ui.includes('PM_ENGINE.save(state);render();}catch(err){stopAutoplay();'));
  assert.ok(engineSource.includes('function save(s){try{normalizeNews(s);localStorage.setItem(KEY,JSON.stringify(s));'));
  assert.ok(nav.includes('document.body.style.visibility="";'));
