@@ -29,7 +29,7 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
   try {
     const context = await browser.newContext();
     const page = await context.newPage();
-    page.on("pageerror",error=>errors.push(error.message));
+    page.on("pageerror",error=>errors.push(error.stack||error.message));
     page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
     await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
     await page.locator("#team-select").waitFor();
@@ -44,7 +44,7 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
 
     const pitcher=page.locator("#game-pitcher-select");
     await page.waitForTimeout(500);
-    const pitcherDiagnostics=await page.evaluate(()=>({status:document.querySelector("#game-session-status")?.textContent,gamecast:document.body.classList.contains("gamecast-mode"),result:document.querySelector("#game-result")?.textContent,autoplay:document.querySelector("#autoplay-status")?.textContent,options:document.querySelector("#game-pitcher-select")?.innerHTML,disabled:document.querySelector("#relieve-pitcher")?.disabled}));
+    const pitcherDiagnostics=await page.evaluate(()=>({status:document.querySelector("#game-session-status")?.textContent,gamecast:document.body.classList.contains("gamecast-mode"),result:document.querySelector("#game-result")?.textContent,autoplay:document.querySelector("#autoplay-status")?.textContent,options:document.querySelector("#game-pitcher-select")?.innerHTML,disabled:document.querySelector("#relieve-pitcher")?.disabled,consoleErrors:window.__gamecastTestErrors||[]}));
     assert.ok(await pitcher.locator("option").count()>0,"debe haber relevistas disponibles. Diagnóstico: "+JSON.stringify(pitcherDiagnostics));
     await pitcher.selectOption({index:0});
     await page.locator("#relieve-pitcher").click();
