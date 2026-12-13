@@ -2764,7 +2764,8 @@ test("el simulador clasifica las pelotas de los outs como elevadas o rodadas",()
     }else{
      assert.equal(Object.hasOwn(fielded,"additionalOut"),false);
     }
-    assert.ok(play.fieldingEvents.some(event=>event.fielderId===fielded.fielderId&&event.position===fielded.position&&event.cause==="putout"));
+    const expectedCredit=doublePlayOut||fielded.position!=="1B"?"assist":"putout";
+    assert.ok(play.fieldingEvents.some(event=>event.fielderId===fielded.fielderId&&event.position===fielded.position&&event.cause===expectedCredit));
    }
    found=true;break;
   }
