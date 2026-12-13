@@ -3262,7 +3262,7 @@ test("cambios en vivo: el emergente puede venir de la banca aunque tenga otra po
  session.half=battingHalf;
  const slot=0,outgoingId=club.lineup[slot],outgoing=club.players.find(player=>player.id===outgoingId),incoming=club.players.find(player=>club.bench.includes(player.id)&&player.position!==outgoing.position);
  assert.ok(incoming,"Debe existir un suplente de posición distinta");
- const opponent=s.teams.find(team=>team.id!==(club.id)),pitcherId=session.pitchingState[opponent.id].pitcherId;
+ const opponent=s.teams.find(team=>team.id===(club.id===session.homeId?session.awayId:session.homeId)),pitcherId=session.pitchingState[opponent.id].pitcherId;
  session.pendingAtBat={batterId:outgoingId,pitcherId,balls:0,strikes:0,pitchCount:0};
  const result=e.changeGameBatter(s,club.id,incoming.id);
  assert.equal(result.outgoing,outgoing.name);
@@ -3277,7 +3277,7 @@ test("cambios en vivo: reemplazar al designado no exige una posición defensiva"
  assert.ok(slot>=0,"La alineación debe contener un designado sin puesto defensivo");
  const outgoingId=club.lineup[slot],incoming=club.players.find(player=>club.bench.includes(player.id));
  assert.ok(incoming);
- const opponent=s.teams.find(team=>team.id!==club.id);
+ const opponent=s.teams.find(team=>team.id===(club.id===session.homeId?session.awayId:session.homeId));
  session.pendingAtBat={batterId:outgoingId,pitcherId:session.pitchingState[opponent.id].pitcherId,balls:0,strikes:0,pitchCount:0};
  const result=e.changeGameBatter(s,club.id,incoming.id);
  assert.equal(result.position,"DH");
@@ -3288,7 +3288,7 @@ test("cambios en vivo: reemplazar al designado no exige una posición defensiva"
 test("cambios en vivo: cambiar lanzador mientras mi equipo batea no altera el turno rival",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId),session=e.startGameSession(s,game),club=s.teams.find(team=>team.id===s.userTeamId);
  session.half=club.id===session.awayId?"T":"B";
- const opponent=s.teams.find(team=>team.id!==club.id),pending={batterId:opponent.lineup[0],pitcherId:session.pitchingState[opponent.id].pitcherId,balls:2,strikes:1,pitchCount:3,outcome:"1B",pitches:["IN_PLAY"],pitchIndex:0};
+ const opponent=s.teams.find(team=>team.id===(club.id===session.homeId?session.awayId:session.homeId)),pending={batterId:opponent.lineup[0],pitcherId:session.pitchingState[opponent.id].pitcherId,balls:2,strikes:1,pitchCount:3,outcome:"1B",pitches:["IN_PLAY"],pitchIndex:0};
  session.pendingAtBat=pending;
  const reliever=club.bullpen.find(id=>!session.pitchingState[club.id].used.includes(id)&&id!==session.pitchingState[club.id].pitcherId);
  assert.ok(reliever);
@@ -3309,7 +3309,7 @@ test("Gamecast: restaura la alineación y la defensa al finalizar el partido",()
  e.advanceGameSession(s,{pitchByPitch:false});
  assert.ok(session.result,"El partido debe finalizar mediante el motor");
  assert.deepEqual(club.lineup,lineupBefore);
- assert.deepEqual(club.fielding,fieldingBefore);
+ assert.deepEqual({...club.fielding},fieldingBefore);
  assert.deepEqual(club.removedPlayers,[]);
  assert.deepEqual(club.bench,club.players.filter(player=>player.role==="position"&&!lineupBefore.includes(player.id)).map(player=>player.id));
 });
