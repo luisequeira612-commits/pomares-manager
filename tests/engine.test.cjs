@@ -1941,6 +1941,34 @@ test("una mejora de estadio sin fondos informa el saldo y no descuenta dinero",(
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/Disponible: .+900,000.*Necesitas: .+1,800,000.*Te faltan: .+900,000/);
  assert.equal(fin.cash,900000);assert.equal(club.stadium.upgradeLevel,beforeLevel);assert.equal(club.stadium.capacity,beforeCapacity);
 });
+test("directiva: cumplir el objetivo y ganar el campeonato eleva la confianza",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ club.boardConfidence=50;club.boardExpectation={season:s.season,targetRank:3};
+ s.championsHistory=[{season:s.season,championId:club.id}];
+ const result=e.evaluateBoardExpectation(club,1,s);
+ assert.equal(result.finalRank,2);assert.equal(result.targetRank,3);
+ assert.ok(result.confidenceAfter>50);assert.equal(club.boardHistory.length,1);
+});
+test("directiva: incumplir ampliamente el objetivo reduce la confianza y puede provocar cambio de manager",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ club.boardConfidence=25;club.boardExpectation={season:s.season,targetRank:2};
+ const result=e.evaluateBoardExpectation(club,8,s);
+ assert.ok(result.confidenceAfter<25);
+ const peers=s.teams.filter(team=>team.group===club.group&&team.id!==club.id);peers.slice(0,3).forEach(team=>{team.wins=55;team.losses=21;});peers.slice(3).forEach(team=>{team.wins=30;team.losses=46;});
+ club.wins=40;club.losses=36;club.boardConfidence=10;club.currentManager.objective={targetRank:2};
+ const changes=e.evaluateManagerChanges(s,"preseason");
+ assert.ok(changes.some(change=>change.clubId===club.id&&change.reason.includes("directiva")));
+});
+test("directiva: la ficha de expectativas muestra meta, posición, confianza e historial",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ club.boardConfidence=73;club.boardExpectation={season:s.season,targetRank:2};
+ club.boardHistory=[{season:s.season-1,targetRank:3,finalRank:5,confidenceBefore:60,confidenceAfter:55,delta:-5,result:"Objetivo incumplido"}];
+ const data=e.boardExpectationData(s,club.id);
+ assert.equal(data.targetRank,2);assert.equal(data.confidence,73);
+ assert.equal(data.currentRank,e.standings(s,club.group).findIndex(team=>team.id===club.id)+1);
+ assert.equal(data.latest.season,s.season-1);
+ assert.equal(e.boardExpectationData(s,"missing"),null);
+});
 test("museo del club: reúne títulos, subcampeonatos, dorsales, leyendas, récords y managers del equipo",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],other=s.teams[1];
  s.championsHistory=[
