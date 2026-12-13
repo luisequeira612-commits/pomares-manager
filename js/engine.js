@@ -1434,7 +1434,10 @@ function changeGamePitcher(state,teamId,playerId){
  const defending=s.half==="T"?s.homeId:s.awayId;
  if(teamId!==state.userTeamId)throw new Error("Solo puedes gestionar los lanzadores de tu propio equipo");
  const club=state.teams.find(t=>t.id===teamId),ps=s.pitchingState[teamId],candidate=club?.players.find(p=>p.id===playerId);
- if(!club||!availableGameBullpen(club,ps).includes(playerId)||candidate?.role!=="pitcher")throw new Error("El lanzador debe pertenecer al bullpen");
+ if(!club)throw new Error("El lanzador debe pertenecer al bullpen");
+ normalizeRosterRoles(club);
+ club.bullpen=club.players.filter(p=>p.role==="pitcher"&&p.position!=="SP").map(p=>p.id);
+ if(!club.bullpen.includes(playerId)||candidate?.role!=="pitcher")throw new Error("El lanzador debe pertenecer al bullpen");
  if(!playerAvailable(candidate))throw new Error("No puedes utilizar un lanzador lesionado");
  if(ps.used.includes(playerId)||ps.pitcherId===playerId)throw new Error("Ese relevista ya participó o está en el montículo");
  ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.manual=true;
