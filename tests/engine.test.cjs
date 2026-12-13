@@ -4141,3 +4141,31 @@ test("Gamecast: el flujo de sustitución solo reanuda si queda un partido pendie
  assert.deepEqual(h.events,["stop","change","save","close","render","mode:true"]);
  assert.equal(h.timeouts.length,0);
 });
+
+
+test("carreras limpias: earnedOuts y UER sobreviven guardar y reanudar Gamecast",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
+ state.userTeamId=game.home;
+ e.startGameSession(state,game);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away),defense=state.teams.find(team=>team.id===game.home);
+ const runner=offense.players.find(player=>player.id===offense.lineup[0]);
+ session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
+ session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"ERR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ let step=e.advanceGameSession(state,{pitchByPitch:true});
+ assert.equal(step.runs,1);
+ assert.equal(session.halfState.earnedOuts,2);
+ assert.equal(session.halfState.unearnedAllRuns,false);
+ e.save(state);
+ const loaded=e.load(),resumed=loaded.gameSession,loadedDefense=loaded.teams.find(team=>team.id===defense.id),loadedOffense=loaded.teams.find(team=>team.id===offense.id);
+ assert.equal(resumed.halfState.earnedOuts,2);
+ assert.equal(resumed.halfState.unearnedAllRuns,false);
+ const homer=loadedOffense.players.find(player=>player.id===loadedOffense.lineup[2]);
+ resumed.pendingAtBat={batterId:homer.id,pitcherId:resumed.pitchingState[loadedDefense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ step=e.advanceGameSession(loaded,{pitchByPitch:true});
+ assert.equal(step.runs,2);
+ assert.equal(resumed.lastPlay.earnedRuns,1);
+ assert.equal(resumed.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.UER,0),1);
+ assert.equal(resumed.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.ER,0),1);
+});
