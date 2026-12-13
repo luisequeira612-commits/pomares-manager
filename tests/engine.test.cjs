@@ -1379,6 +1379,26 @@ test("salvamento: cualquier relevista puede ser candidato al entrar con ventaja 
  assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,rp);
 });
 
+test("salvamento: ventaja de cuatro carreras con la carrera del empate al bate o en espera",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.home),rp=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="RP");
+ const runners=club.lineup.slice(0,2).map(id=>club.players.find(p=>p.id===id));
+ s.gameSession.inning=8;s.gameSession.half="T";s.gameSession.homeRuns=4;s.gameSession.awayRuns=0;
+ s.gameSession.halfState={outs:0,bases:[runners[0],runners[1],null],unearnedRunners:[]};
+ e.changeGamePitcher(s,club.id,rp);
+ assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,rp);
+});
+test("salvamento: ventaja de cuatro carreras sin carrera del empate cerca no crea candidato",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
+ s.userTeamId=g.home;e.startGameSession(s,g);
+ const club=s.teams.find(t=>t.id===g.home),rp=club.bullpen.find(id=>club.players.find(p=>p.id===id).position==="RP");
+ const runner=club.players.find(p=>p.role==="position");
+ s.gameSession.inning=8;s.gameSession.half="T";s.gameSession.homeRuns=4;s.gameSession.awayRuns=0;
+ s.gameSession.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
+ e.changeGamePitcher(s,club.id,rp);
+ assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,null);
+});
 test("salvamento: tres entradas completas permiten salvar aunque no se entrara en situación tradicional",()=>{
  const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
  const starter=winner.rotation[0],finalReliever=winner.bullpen.find(id=>winner.players.find(p=>p.id===id).position==="RP");
