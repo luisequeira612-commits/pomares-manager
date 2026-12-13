@@ -1157,9 +1157,11 @@ test("la interfaz interactiva tiene sintaxis válida y sus controles existen en 
  assert.match(ui,/Atributos \(0–100\)/);assert.match(ui,/Velocidad de lanzamiento/);assert.match(ui,/Contacto/);assert.match(ui,/Control/);
  const html=fs.readFileSync("index.html","utf8");
  for(const id of ["play-game","autoplay-status","game-commentary","game-session-status","game-pitcher-select","relieve-pitcher","game-batter-select","substitute-batter","game-defense-position","game-defense-player","substitute-defender"])assert.match(html,new RegExp('id="'+id+'"'));
- assert.match(ui,/function relieve\(\)\{try\{stopAutoplay\(\)/,"el relevo debe pausar la simulación");
- assert.match(ui,/function substituteBatter\(\)\{try\{stopAutoplay\(\)/,"el cambio de bateador debe pausar la simulación");
- assert.match(ui,/function substituteDefender\(\)\{try\{const s=state\.gameSession/,"la sustitución defensiva no debe pausar la simulación");
+ assert.match(ui,/function applyLiveGameChange\(change\)\{[\s\S]*?stopAutoplay\(\)/,"los cambios en vivo deben pausar la simulación antes de modificar el partido");
+ assert.match(ui,/function relieve\(\)\{applyLiveGameChange\(/,"el relevo debe usar el flujo común de cambios");
+ assert.match(ui,/function substituteBatter\(\)\{applyLiveGameChange\(/,"el bateador emergente debe usar el flujo común de cambios");
+ assert.match(ui,/function substituteDefender\(\)\{applyLiveGameChange\(/,"el cambio defensivo debe usar el flujo común de cambios");
+ assert.match(ui,/changesWasRunning=false;[\s\S]*?\$\("changes-sheet"\)\?\.close\(\);[\s\S]*?if\(wasRunning&&state\.roundSessions\?\.some\(item=>!item\.result\)\)startAutoplay\(\)/,"el flujo debe cerrar y reanudar una sola vez si el partido estaba activo");
  assert.match(ui,/carreras anotadas/,"la narración debe describir el resultado y las carreras");
 });
 
