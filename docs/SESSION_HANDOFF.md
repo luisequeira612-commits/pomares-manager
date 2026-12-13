@@ -131,3 +131,11 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - Se corrigió una llamada de la interfaz que enviaba el estado y el ID a `availableGameBench` en lugar del equipo, dejando vacía la lista de bateadores emergentes.
 - El helper ahora admite tanto el objeto equipo como la firma compatible `(state, teamId)` para evitar que una llamada equivalente vuelva a vaciar la banca.
 - Se amplió la prueba de regresión para comprobar ambas formas de invocación. La versión anterior sí se había desplegado; el workflow de GitHub Pages terminó correctamente, así que este seguimiento corrige un defecto real de la implementación y no solo un problema de caché.
+
+
+## Continuidad — actualización tras PR #74 — 2026-12-13
+- PR #74 integrado en `main` (merge commit `5c6ba711411e82a0be442fc0d1d263a30d02db8e`); los cuatro checks del último HEAD terminaron en success.
+- La fase de traspasos conserva estadísticas en el club de origen, suma la línea individual entre clubes y archiva splits/partidos por plantilla. Se añadió cobertura para Gamecast y partidas antiguas.
+- PR #37 se cerró sin fusionar: rama antigua divergente, con funciones ya implementadas en cambios posteriores. No usar su head como base.
+- Rama documental actual: `docs/phase-3-integration-handoff`; mantener el trabajo de producto en PRs pequeños y separados.
+- Próximo bloque de auditoría: finanzas/taquilla, estadísticas de temporada y playoffs, guardados/migraciones y Gamecast E2E. El usuario trabaja desde Android y no dispone de PC.
