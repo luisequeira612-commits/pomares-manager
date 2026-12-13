@@ -43,8 +43,9 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
     await page.locator("#changes-sheet").waitFor({state:"visible"});
 
     const pitcher=page.locator("#game-pitcher-select");
-    await page.waitForFunction(()=>document.querySelector("#game-pitcher-select")?.options.length>0);
-    assert.ok(await pitcher.locator("option").count()>0,"debe haber relevistas disponibles");
+    await page.waitForTimeout(500);
+    const pitcherDiagnostics=await page.evaluate(()=>({status:document.querySelector("#game-session-status")?.textContent,gamecast:document.body.classList.contains("gamecast-mode"),result:document.querySelector("#game-result")?.textContent,autoplay:document.querySelector("#autoplay-status")?.textContent,options:document.querySelector("#game-pitcher-select")?.innerHTML,disabled:document.querySelector("#relieve-pitcher")?.disabled}));
+    assert.ok(await pitcher.locator("option").count()>0,"debe haber relevistas disponibles. Diagnóstico: "+JSON.stringify(pitcherDiagnostics));
     await pitcher.selectOption({index:0});
     await page.locator("#relieve-pitcher").click();
     await page.locator("#changes-sheet").waitFor({state:"hidden"});
