@@ -1305,3 +1305,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - PR #52, **Add board expectations and confidence tracking**, fusionada en `main`: `620ff13eb9f2f144f30a07a848cb93004be877db`. CI 3/3 success; 273 pruebas aprobadas en el job principal.
 - Nueva fase: `feature/historical-rivalries`. Registra enfrentamientos directos entre pares de clubes a través de temporadas, separando temporada regular y playoffs, con balance W-L, carreras, últimos resultados e intensidad calculada.
 - Los historiales guardan totales y un número limitado de resultados recientes para contener el tamaño del guardado. No cambia versión de `localStorage`.
+
+
+## Scouting avanzado — 2026-12-13
+- PR #53, **Track historical rivalries between clubs**, fusionada en `main`: `5d65de2fcecf164b85a4f89055353e6c7f1595b0`. CI 3/3 success; 276 pruebas aprobadas.
+- Nueva fase: `feature/advanced-player-scouting`. Informes de jugadores rivales y agentes libres con rango estimado de potencial, nivel de confianza, fortalezas/debilidades y encaje en la plantilla.
+- El potencial y los atributos de jugadores externos se ocultan hasta solicitar scouting; la plantilla propia y jugadores retirados conservan sus datos completos. Un informe cuesta C$ 25,000 + C$ 250 por punto de OVR; no se cobra dos veces por jugador en la misma temporada.
+- Los informes expiran después de dos temporadas y se limita el historial a 30 por club. No cambia versión de `localStorage`.
