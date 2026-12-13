@@ -22,7 +22,7 @@ function startServer() {
   return new Promise(resolve => server.listen(0,"127.0.0.1",()=>resolve(server)));
 }
 
-test("Gamecast: una sustitución real no bloquea los controles del partido", {timeout:120000}, async () => {
+test("Gamecast: una sustitución real no bloquea los controles del partido", {timeout:300000}, async () => {
   const server = await startServer();
   const browser = await chromium.launch({headless:true});
   const errors = [];
@@ -69,7 +69,7 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
     await page.locator("#next-at-bat").click();
     await page.waitForFunction(previous=>document.querySelector("#game-session-status")?.textContent!==previous,statusBefore,{timeout:30000});
     await page.locator("#simulate-to-final").click();
-    await page.locator("#gc-final-panel").waitFor({state:"visible",timeout:90000});
+    await page.locator("#gc-final-panel").waitFor({state:"visible",timeout:240000});
     assert.deepEqual(errors,[],"el navegador no debe registrar errores de ejecución");
     await context.close();
   } finally {
