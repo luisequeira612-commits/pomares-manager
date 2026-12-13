@@ -1358,3 +1358,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La interfaz de relevistas consulta la misma lista reconstruida que valida el motor. La carga y el inicio de partido reparan los arreglos antiguos sin cambiar versión ni formato de `localStorage`.
 - Se añade una prueba de regresión que elimina deliberadamente roles, banca y bullpen y verifica que vuelven a funcionar los tres tipos de sustitución.
 - Rama: `fix/live-substitution-roster-recovery`; pendiente CI y revisión antes de integrar.
+
+
+## Segunda corrección del bloqueo de Gamecast tras sustituciones — 2026-12-13
+- Incidencia reportada tras PR #59: las tres listas muestran jugadores, pero después de confirmar una sustitución el partido se pausa y los controles Reanudar, Mi turno y Al final parecen no responder.
+- Se elimina la dependencia de la reanudación del estado previo del autoplay después de confirmar una sustitución: el diálogo se cierra, se guarda y renderiza el estado y la simulación activa se reanuda en el siguiente ciclo del navegador.
+- Los avances manuales Mi turno y Al final pasan a ejecutarse en bloques pequeños con cesión del hilo al navegador entre bloques. Esto evita que una simulación extensa monopolice el hilo principal y bloquee la interacción táctil.
+- La finalización del resto de la jornada también se procesa por bloques y conserva guardado periódico y límite de seguridad.
+- No se cambia el motor de resultados ni el esquema de guardado localStorage. Validación de CI pendiente.
