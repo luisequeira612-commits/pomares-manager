@@ -1,3 +1,10 @@
+## Cobertura E2E del bateador emergente en Gamecast — 2026-12-13
+
+- La regresión de navegador ahora comprueba también el flujo real de bateador emergente, además del relevo y la sustitución defensiva.
+- La prueba espera a que el equipo del usuario esté bateando, pausa el Gamecast, abre el panel, realiza el cambio y verifica que el partido reanuda automáticamente.
+- La espera usa el estado persistido de la partida y no modifica ni migra el formato de guardado.
+- No se modifican js/engine.js, js/ui.js ni la estructura de localStorage; es una ampliación exclusiva de cobertura automatizada.
+
 ## Implementación de modos de eventos de mitad de temporada — 2026-12-12
 
 Rama de trabajo: `feat/play-or-simulate-midseason-events`.
