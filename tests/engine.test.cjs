@@ -954,6 +954,17 @@ test("estadísticas: suma producción colectiva y ordena líderes",()=>{
  assert.equal(s.teamLeaderboard(teams,"HR")[0].teamName,"Club A");
  assert.equal(s.teamTotals(teams[0]).E,0);
 });
+test("estadísticas colectivas: excluye clubes sin denominador válido al ordenar AVG y ERA",()=>{
+ const s=statsModule(),teams=[
+  {id:"empty",name:"Club sin estadísticas",wins:0,losses:0,players:[],playerStats:{}},
+  {id:"valid",name:"Club con estadísticas",wins:5,losses:1,players:[],playerStats:{p:{AB:100,H:30,IPouts:90,ER:12}}}
+ ];
+ assert.equal(s.teamLeaderboard(teams,"AVG").length,1);
+ assert.equal(s.teamLeaderboard(teams,"AVG")[0].teamId,"valid");
+ assert.equal(s.teamLeaderboard(teams,"ERA").length,1);
+ assert.equal(s.teamLeaderboard(teams,"ERA")[0].teamId,"valid");
+ assert.equal(s.teamLeaderboard(teams,"ERA")[0].value,3.6);
+});
 test("récords: conserva marcas individuales y colectivas de temporada",()=>{
  const s=statsModule(),teams=[{id:"x",name:"X",wins:5,losses:1,players:[{id:"x1",name:"Jugador X",role:"position"},{id:"x2",name:"Lanzador X",role:"pitcher"}],playerStats:{x1:{AB:20,H:10,HR:4},x2:{IPouts:18,ER:2,SO_pitch:15,W:5}}}];
  teams[0].playerStats.x1.E=3;
