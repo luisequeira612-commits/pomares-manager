@@ -12,4 +12,6 @@ jobs:
           node-version: 20
       - name: Check manager navigation syntax
         run: node --check js/manager-navigation.js
+      - name: Check UI syntax
+        run: node --check js/ui.js
       - run: node --test
