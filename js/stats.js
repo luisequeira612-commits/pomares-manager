@@ -46,6 +46,7 @@
  }
  function teamLeaderboard(teams,metric){
   return teams.map(team=>({teamId:team.id,teamName:team.name,value:teamTotals(team)[metric]||0,stats:teamTotals(team)}))
+   .filter(row=>metric==="ERA"?row.stats.IPouts>0:metric==="AVG"?row.stats.AB>0:true)
    .sort((a,b)=>metric==="ERA"?a.value-b.value:b.value-a.value||a.teamName.localeCompare(b.teamName));
  }
  const recordMetrics=[
