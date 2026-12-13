@@ -1150,7 +1150,7 @@ function scoutPlayer(state,playerId){
  const labels={velocity:"Velocidad de lanzamiento",control:"Control",movement:"Movimiento",stamina:"Resistencia",contact:"Contacto",power:"Poder",speed:"Velocidad",defense:"Defensa"};
  const attributes=Object.entries(player.attributes||{}).map(([key,value])=>({key,label:labels[key]||key,value:clamp(Number(value)||0,0,100)})).sort((a,b)=>b.value-a.value);
  const strengths=attributes.slice(0,2),weaknesses=attributes.slice(-2).reverse();
- const sameRole=club.players.filter(item=>item.role===player.role).length,samePosition=club.players.filter(item=>item.position===player.position).length;
+ const samePosition=club.players.filter(item=>item.position===player.position).length;
  const depth=samePosition,fit=depth<=2?"Alta":depth<=4?"Media":"Baja";
  const sourceTeamName=freeAgent?"Agente libre":found?.team?.name||"Rival";
  const report={playerId:player.id,playerName:player.name,sourceTeamName,role:player.role,position:player.position,age:player.age,overall,potentialLow,potentialHigh,confidence,quality,strengths,weaknesses,fit,cost,season:state.season,round:state.round};

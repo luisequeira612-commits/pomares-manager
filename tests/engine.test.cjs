@@ -758,6 +758,18 @@ test("el palmarés empieza vacío y archiva campeón, subcampeón y marcador fin
  assert.equal(s.championsHistory.length,1);
  assert.equal(s.championsHistory[0].season,s.season-1);
 });
+test("la temporada registra enfrentamientos directos y los reinicia al cambiar de campaña",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0][0],home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
+ const result=e.play(s,game),homeRecord=home.headToHead[away.id],awayRecord=away.headToHead[home.id];
+ assert.ok(homeRecord&&awayRecord);
+ assert.equal(homeRecord.wins+homeRecord.losses,1);assert.equal(awayRecord.wins+awayRecord.losses,1);
+ assert.equal(homeRecord.wins,awayRecord.losses);assert.equal(homeRecord.losses,awayRecord.wins);
+ e.newSeason(s);
+ assert.deepEqual(home.headToHead,{});
+ assert.deepEqual(away.headToHead,{});
+ assert.ok(result.winner);
+});
+
 test("clasificación: usa enfrentamientos directos y criterios deterministas para desempatar",()=>{
  const e=engine(),s=e.newState(),[a,b,c]=s.teams;
  [a,b,c].forEach(team=>{team.wins=10;team.losses=5;team.runsFor=50;team.runsAgainst=50;team.headToHead={};});
