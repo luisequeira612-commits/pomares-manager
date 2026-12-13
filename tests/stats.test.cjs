@@ -54,6 +54,21 @@ test("líderes de bateo y pitcheo filtran roles y aplican mínimo de elegibilida
  assert.equal(s.leaderboard(clubs,"SO_pitch")[0].id,"bp");
  assert.equal(s.leaderboard(clubs,"HR")[0].id,"a2");
 });
+test("líderes y récords identifican al jugador que acumuló estadísticas en varios clubes",()=>{
+ const s=stats();
+ const player={id:"traded",name:"Jugador Traspasado",role:"position",seasonTeamGames:{a:20,b:20}};
+ const clubs=[
+  {id:"a",name:"Boaco",players:[],wins:10,losses:10,playerStats:{traded:{G:20,PA:70,AB:60,H:20,HR:4}}},
+  {id:"b",name:"León",players:[player],wins:10,losses:10,playerStats:{traded:{G:20,PA:70,AB:60,H:25,HR:6}}}
+ ];
+ const leader=s.leaderboard(clubs,"HR")[0];
+ assert.equal(leader.id,"traded");
+ assert.equal(leader.teamName,"Varios equipos");
+ assert.deepEqual(leader.teamSplits.map(x=>x.teamName),["Boaco","León"]);
+ const records=s.updateRecords({players:{},teams:{}},clubs,2027);
+ assert.equal(records.players.HR.teamName,"Varios equipos");
+ assert.equal(records.players.HR.teamSplits.length,2);
+});
 test("el libro conserva récords individuales y colectivos sin degradarlos",()=>{
  const s=stats(),clubs=[team("a","Boaco",[
   {id:"b1",name:"Jugador",role:"position",stats:{PA:40,AB:35,H:14,HR:5,SO:3,PO:4}}
