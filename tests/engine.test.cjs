@@ -2677,12 +2677,12 @@ test("matriz económica: precios, instalaciones al máximo y nómina exigente",(
   e.setTicketPrice(s,config.price);
   Object.assign(s.economy,{stadiumLevel:config.stadium,academyLevel:config.academy,trainingLevel:config.training,capacity:3000+config.stadium*1200});
   club.players.forEach(p=>{p.salary=Math.round(p.salary*config.salaryFactor);});
-  simulateFullSeasonWithSeed(e,s,123456789);
+  simulateFullSeasonWithSeed(e,s,123456789);e.newSeason(s);
   const report=s.economy.financialHistory.at(-1);
   assert.equal(report.homeGames,38,config.name+" debe contabilizar 38 juegos locales");
   assert.equal(report.awayGames,38,config.name+" debe contabilizar 38 juegos visitantes");
-  assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship,config.name+" debe cuadrar ingresos");
-  assert.equal(report.profit,report.revenue-report.payroll-report.upkeep,config.name+" debe cuadrar gastos");
+  assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship+report.prizeRevenue,config.name+" debe cuadrar ingresos");
+  assert.equal(report.profit,report.revenue-report.expenses,config.name+" debe cuadrar gastos");
   assert.ok(Number.isFinite(s.economy.cash),config.name+" debe mantener saldo numérico");
   reports[config.name]={...report,capacity:s.economy.capacity};
  });
