@@ -1496,3 +1496,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se amplían pruebas para groundout simple y doble play, evitando que los Guantes de Oro dependan de PO/A incompletos.
 
 - La prueba general de clasificación de rodados ahora valida el crédito correcto: asistencia para el fildeador que lanza a primera y putout para primera base, con la excepción de doble play que añade el giro completo.
+
+
+## Profundidad de temporada y academia — Fase 2 iniciada
+- Rama `feat/phase-2-season-depth`, basada en `main` tras PR #72.
+- La clasificación ahora desempata por porcentaje de enfrentamientos directos entre equipos igualados, luego diferencial, carreras anotadas/permitidas y un orden final estable. Se registran enfrentamientos directos en temporada regular y se reinician al iniciar campaña.
+- Los prospectos de academia solo reemplazan a retirados de la misma posición; si no existe candidato exacto, se genera un reemplazo compatible. El scouting de pitchers calcula encaje por posición (SP/RP/CP), no por el total de lanzadores.
+- Se limita la academia a 12 prospectos activos por club y edad máxima 25; los liberados quedan archivados para historial, sin acumular agentes libres indefinidamente.
+- Pendiente CI.

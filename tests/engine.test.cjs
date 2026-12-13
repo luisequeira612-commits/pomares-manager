@@ -758,6 +758,30 @@ test("el palmarés empieza vacío y archiva campeón, subcampeón y marcador fin
  assert.equal(s.championsHistory.length,1);
  assert.equal(s.championsHistory[0].season,s.season-1);
 });
+test("la temporada registra enfrentamientos directos y los reinicia al cambiar de campaña",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0][0],home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
+ const result=e.play(s,game),homeRecord=home.headToHead[away.id],awayRecord=away.headToHead[home.id];
+ assert.ok(homeRecord&&awayRecord);
+ assert.equal(homeRecord.wins+homeRecord.losses,1);assert.equal(awayRecord.wins+awayRecord.losses,1);
+ assert.equal(homeRecord.wins,awayRecord.losses);assert.equal(homeRecord.losses,awayRecord.wins);
+ e.newSeason(s);
+ assert.equal(Object.keys(home.headToHead).length,0);
+ assert.equal(Object.keys(away.headToHead).length,0);
+ assert.ok(result.winner);
+});
+
+test("clasificación: usa enfrentamientos directos y criterios deterministas para desempatar",()=>{
+ const e=engine(),s=e.newState(),[a,b,c]=s.teams;
+ [a,b,c].forEach(team=>{team.wins=10;team.losses=5;team.runsFor=50;team.runsAgainst=50;team.headToHead={};});
+ a.headToHead[b.id]={wins:2,losses:0};a.headToHead[c.id]={wins:1,losses:1};
+ b.headToHead[a.id]={wins:0,losses:2};b.headToHead[c.id]={wins:2,losses:0};
+ c.headToHead[a.id]={wins:1,losses:1};c.headToHead[b.id]={wins:0,losses:2};
+ assert.equal(JSON.stringify(e.standings(s).slice(0,3).map(team=>team.id)),JSON.stringify([a.id,b.id,c.id]));
+ [a,b,c].forEach(team=>team.headToHead={});
+ a.runsFor=55;a.runsAgainst=55;b.runsFor=52;b.runsAgainst=52;c.runsFor=50;c.runsAgainst=50;
+ assert.equal(JSON.stringify(e.standings(s).slice(0,3).map(team=>team.id)),JSON.stringify([a.id,b.id,c.id]));
+});
+
 test("playoffs: seis clasificados, series 3/5/7 y campeón",()=>{
   const e=engine(),s=e.newState();s.round=76;
   for(const group of ["A","B"]){
@@ -2070,6 +2094,16 @@ test("scouting: genera un informe con rango de potencial, fortalezas y encaje y 
  assert.equal(again.alreadyScouted,true);assert.equal(finance.cash,afterFirst);
  assert.ok(club.scoutingReports.some(item=>item.playerId===target.playerId));
 });
+test("scouting: evalúa profundidad de pitchers por rol de posición y no por todo el cuerpo de lanzadores",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),rival=s.teams.find(team=>team.id!==club.id),target=rival.players.find(player=>player.role==="pitcher"&&player.position==="CP");
+ assert.ok(target);
+ e.economyReady(s).cash=1000000;
+ const report=e.scoutPlayer(s,target.id);
+ const depth=club.players.filter(player=>player.position==="CP").length;
+ assert.equal(report.fit,depth<=2?"Alta":depth<=4?"Media":"Baja");
+ assert.ok(depth<=2,"el club debe tener una necesidad clara de cerrador para esta prueba");
+});
+
 test("scouting: no permite explorar la propia plantilla ni gastar sin fondos",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),finance=e.economyReady(s);
  assert.throws(()=>e.scoutPlayer(s,club.players[0].id),/propia plantilla/);
@@ -2369,6 +2403,32 @@ test("la academia prioriza la misma posición al reemplazar un retiro",()=>{
   assert.ok(s.freeAgents.some(p=>p.id===other.id),"el prospecto de otra posición debe permanecer disponible");
   assert.equal(club.players.length,25);
  }finally{Math.random=original;}
+});
+
+test("academia: no asciende prospectos de otra posición y genera reemplazo compatible",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);s.economy.academyLevel=2;
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  club.players.forEach(player=>{player.age=25;player.retirementAge=99;});e.newSeason(s);
+  const prospects=s.freeAgents.filter(player=>player.bornAs==="academy"&&player.academyTeamId===club.id);
+  const retiring=club.players.find(player=>player.role==="position"&&player.position!=="C");
+  assert.ok(retiring);prospects.forEach((player,index)=>{player.role=retiring.role;player.position=retiring.position==="1B"?"3B":"1B";player.overall=35+index;player.potential=90+index;});
+  retiring.age=35;retiring.retirementAge=36;e.newSeason(s);
+  const replacement=club.players.find(player=>player.bornAs==="regen"&&player.position===retiring.position);
+  assert.ok(replacement,"debe generar un reemplazo de la misma posición");
+  assert.ok(prospects.every(player=>s.freeAgents.some(item=>item.id===player.id)),"los prospectos de otra posición permanecen en academia");
+ }finally{Math.random=original;}
+});
+
+test("academia: limita a 12 prospectos por club y archiva los liberados sin afectar otros agentes libres",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),template=club.players.find(player=>player.role==="position");
+ club.players.forEach(player=>{player.retirementAge=99;});
+ const prospects=Array.from({length:15},(_,index)=>({...template,id:"academy-cap-"+index,name:"Prospecto "+index,bornAs:"academy",status:"academy",academyTeamId:club.id,academySeason:s.season,age:20,overall:45+index,potential:65+index,seasonHistory:[],careerStats:{}}));
+ s.freeAgents=prospects.concat([{...template,id:"free-agent-veteran",name:"Agente veterano",bornAs:"veteran",status:"free-agent"}]);
+ e.newSeason(s);
+ assert.ok(s.freeAgents.filter(player=>player.bornAs==="academy"&&player.academyTeamId===club.id).length<=12);
+ assert.ok(s.academyArchive.some(item=>item.reason==="academy-pool-cap"));
+ assert.ok(s.freeAgents.some(player=>player.id==="free-agent-veteran"));
 });
 
 test("los prospectos que no ascienden envejecen y se desarrollan en la academia",()=>{
