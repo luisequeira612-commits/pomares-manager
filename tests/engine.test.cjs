@@ -1040,6 +1040,24 @@ test("jornada simultánea: no permite simular otra fecha mientras hay partidos a
  assert.throws(()=>e.simulateRound(s),/Termina la jornada en curso/);
 });
 
+test("cambios en vivo: reconstruye la banca si un guardado activo la tiene vacía o desactualizada",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId);
+ const session=e.startGameSession(s,game),club=s.teams.find(team=>team.id===s.userTeamId);
+ const lineup=new Set(club.lineup),expected=club.players.filter(player=>player.role==="position"&&!lineup.has(player.id)).map(player=>player.id);
+ club.bench=[];
+ const available=e.availableGameBench(club);
+ assert.ok(available.length>0,"la banca debe reconstruirse desde los jugadores fuera de la alineación");
+ assert.deepEqual(available,expected.filter(id=>e.playerAvailable(club.players.find(player=>player.id===id))));
+ assert.deepEqual(club.bench,expected);
+ const outgoing=club.lineup[0],incoming=available[0];
+ session.half=club.id===session.awayId?"T":"B";
+ session.pendingAtBat={batterId:outgoing,pitcherId:session.pitchingState[club.id===session.homeId?session.awayId:session.homeId].pitcherId,balls:0,strikes:0,pitchCount:0};
+ const change=e.changeGameBatter(s,club.id,incoming);
+ assert.equal(club.lineup[0],incoming);
+ assert.ok(!club.bench.includes(incoming));
+ assert.ok(club.removedPlayers.includes(outgoing));
+ assert.throws(()=>e.changeGameBatter(s,club.id,outgoing),/banca/);
+});
 test("sustitución de bateador: reemplaza al próximo bateador y conserva su posición defensiva",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
  s.userTeamId=g.away;e.startGameSession(s,g);
