@@ -132,7 +132,12 @@ function freshSeasonFinance(season){
 }
 function ensureSeasonFinance(finance,season){
  if(!finance.currentSeason||Number(finance.currentSeason.season)!==Number(season))finance.currentSeason=freshSeasonFinance(season);
- else finance.currentSeason={...freshSeasonFinance(season),...finance.currentSeason};
+ else{
+  const previous=finance.currentSeason;
+  finance.currentSeason={...freshSeasonFinance(season),...previous};
+  const legacyExpenses=(Number(previous.payroll)||0)+(Number(previous.upkeep)||0)+(Number(previous.transferExpenses)||0)+(Number(previous.facilityExpenses)||0)+(Number(previous.contractExpenses)||0)+(Number(previous.scouting)||0)+(Number(previous.otherExpenses)||0);
+  if(!(Number(previous.expenses)>0)&&legacyExpenses>0)finance.currentSeason.expenses=legacyExpenses;
+ }
  return finance.currentSeason;
 }
 function recordSeasonFinance(finance,season,delta={}){

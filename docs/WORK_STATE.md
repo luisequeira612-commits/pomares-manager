@@ -1529,3 +1529,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El scouting también se contabiliza como gasto anual y queda incluido en el total de gastos y en el resultado financiero.
 
 - La pantalla financiera prefiere el último balance cerrado cuando el libro de la campaña nueva todavía está vacío; vuelve a mostrar el ejercicio actual en cuanto registra partidos o movimientos.
+
+- Al reabrir guardados antiguos, el libro financiero reconstruye los gastos que antes se guardaban por categoría pero no en el total, antes de registrar nuevos movimientos.
