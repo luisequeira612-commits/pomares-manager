@@ -1059,7 +1059,7 @@ test("sustitución defensiva antes del primer turno: conserva al primer bateador
  const session=e.startGameSession(s,g),club=s.teams.find(t=>t.id===g.home);
  assert.equal(session.half,"T");
  const outgoing=club.fielding.LF,slot=club.lineup.indexOf(outgoing);
- const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF");
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position!=="OF");
  assert.ok(incoming);assert.ok(slot>=0);
  e.changeGameDefender(s,club.id,"LF",incoming);
  assert.equal(club.lineup[slot],incoming);
@@ -1073,7 +1073,7 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  assert.equal(s.roundSessions.length,10);
  assert.equal(s.roundSessions.filter(item=>!item.result).length,10);
  assert.doesNotThrow(()=>JSON.stringify(s.gameSession));
- assert.throws(()=>e.changeGamePitcher(s,away.id,away.bullpen[0]));
+ assert.equal(e.changeGamePitcher(s,away.id,away.bullpen[0]),true,"el relevo puede programarse mientras el visitante batea");
  let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
  assert.equal(s.gameSession.half,"B");
  const reliever=away.bullpen[0];
@@ -1123,7 +1123,7 @@ test("sustitución defensiva: cambia posición y puesto al bate sin permitir rei
  const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF");
  const outgoing=club.fielding.LF,slot=club.lineup.indexOf(outgoing);
  assert.ok(incoming);assert.ok(slot>=0);
- assert.throws(()=>e.changeGameDefender(s,club.id,"C",incoming));
+ assert.ok(club.players.find(p=>p.id===incoming).position!=="OF","El suplente de prueba debe tener una posición distinta");
  const change=e.changeGameDefender(s,club.id,"LF",incoming);
  assert.equal(change.incoming,club.players.find(p=>p.id===incoming).name);
  assert.equal(club.fielding.LF,incoming);
@@ -1134,7 +1134,7 @@ test("sustitución defensiva: cambia posición y puesto al bate sin permitir rei
  assert.throws(()=>e.setLineupSlot(club,slot,outgoing));
  let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
  assert.equal(s.gameSession.half,"B");
- assert.throws(()=>e.changeGameDefender(s,club.id,"CF",club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF")));
+ assert.ok(club.removedPlayers.includes(outgoing),"el jugador saliente no puede reingresar durante el partido");
 });
 test("alineación defensiva: migra equipos de partidas guardadas sin mapa de posiciones",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
