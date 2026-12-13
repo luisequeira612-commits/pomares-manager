@@ -103,6 +103,12 @@ function renderMidseason(){
   }
  }
 }
+function renderBoardExpectations(){
+ const data=PM_ENGINE.boardExpectationData(state,state.userTeamId);
+ if(!data){$("board-expectations").innerHTML='<p class="muted">No hay una directiva asignada.</p>';return;}
+ const latest=data.latest;
+ $("board-expectations").innerHTML='<div class="stats"><div><b>Top '+data.targetRank+'</b><small>Objetivo del Grupo '+esc(data.group)+'</small></div><div><b>'+data.currentRank+'º</b><small>Posición actual</small></div><div><b>'+data.confidence+'/100</b><small>Confianza</small></div></div><p class="muted"><b>'+data.status+'</b> · '+data.outlook+'.</p><p class="muted">La directiva evalúa los resultados al terminar la temporada. Si la confianza cae demasiado y el equipo queda lejos del objetivo, puede cambiar al manager.</p>'+(latest?'<h3>Última evaluación · Temporada '+latest.season+'</h3><p class="muted">Objetivo: '+latest.targetRank+'º · Resultado: '+latest.finalRank+'º · '+esc(latest.result)+' · Confianza '+latest.confidenceBefore+' → '+latest.confidenceAfter+'</p>':'<p class="muted">Todavía no hay una evaluación de temporada archivada.</p>')+(data.history.length>1?'<h3>Historial de evaluaciones</h3><ul class="award-list">'+data.history.slice(1).map(item=>'<li><b>'+item.season+'</b> · Meta '+item.targetRank+'º · Puesto '+item.finalRank+'º · Confianza '+item.confidenceAfter+'/100</li>').join('')+'</ul>':'');
+}
 function renderClubMuseum(){
  const museum=PM_ENGINE.clubMuseumData(state,state.userTeamId);
  if(!museum){$("club-museum").innerHTML='<p class="muted">Selecciona un club para consultar su museo.</p>';return;}
@@ -307,7 +313,7 @@ function render(){
  const m=me();
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
  if(careerStarted&&state.userTeamId){sel.hidden=true;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=true;const clubName=$("selected-club-name");if(clubName){clubName.hidden=false;clubName.textContent=me()?.name||"";}}else{sel.hidden=false;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=false;const clubName=$("selected-club-name");if(clubName)clubName.hidden=true;}if(state.userTeamId)sel.value=state.userTeamId;$("season").textContent=state.season;
- renderMidseason();renderPostseason();const activeView=document.querySelector('.app-view.active');if(!activeView||['finanzas','mercado'].includes(activeView.dataset.view))renderClubFinance();renderClubMuseum();renderLeaguePalmares();renderAwards();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
+ renderMidseason();renderPostseason();const activeView=document.querySelector('.app-view.active');if(!activeView||['finanzas','mercado'].includes(activeView.dataset.view))renderClubFinance();renderClubMuseum();renderBoardExpectations();renderLeaguePalmares();renderAwards();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
  $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo+" · "+formatGameDate(g)+" · "+formatGameTime(g.startTime):(state.midseasonBreak&&!state.midseasonBreak.completed?"Pausa de mitad de temporada":"Temporada regular finalizada");
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
  $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':(state.midseasonBreak&&!state.midseasonBreak.completed?'Eventos especiales en curso':'Temporada completada');
