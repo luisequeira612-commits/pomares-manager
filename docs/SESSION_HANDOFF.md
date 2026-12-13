@@ -112,3 +112,16 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - PR #37 continúa abierto y no mergeable (base `71975ebd03aff5cfc9c53e5cd2924ab182a7a263`, head `8a15ee8136c13d90d20818847b2078a910da4f59`, 10 commits/6 archivos). Sus funciones de exportar/importar guardado, advertencia de guardado, navegación y actualización de récords tienen equivalentes en `main`; no fusionar entero. Auditar únicamente diferencias únicas si aparece una necesidad concreta.
 - Esta rama añade `node --check js/ui.js` al workflow para detectar sintaxis rota en interfaz antes de tests.
 - Los sistemas propuestos principales están implementados o ya existían. Prioridad siguiente: playtest real del usuario y corrección de bugs encontrados, sin duplicar funcionalidades.
+
+
+## Corrección de sustituciones en vivo — 2026-12-13
+- Rama `fix/live-substitution-bench-availability`: corrige selectores vacíos de bateadores emergentes y defensores cuando `team.bench` está vacío/desactualizado durante una sesión activa.
+- La banca se deriva de jugadores de posición fuera de la alineación, excluyendo `removedPlayers` y lesionados; UI y motor comparten esa fuente. Se preserva la regla de no reingreso y no se cambia `localStorage`.
+- Añadida prueba de regresión que vacía `bench` en una sesión activa, verifica reconstrucción, cambio correcto y rechazo del jugador saliente.
+- Pendiente: CI verde y prueba manual del usuario en Android.
+
+
+### Seguimiento CI — 2026-12-13
+- La primera ejecución detectó un único fallo de regresión: al excluir jugadores lesionados de la lista de banca, la validación devolvía el error genérico de banca antes que el error específico de lesión.
+- Se corrigió el orden de validación en `changeGameBatter` y `changeGameDefender`: primero se informa si el jugador está lesionado y después se comprueba su pertenencia a la banca disponible.
+- Commit correctivo: `ccc1d00d444c7d036d8f23448e5bc6ee3abdd6d8`. CI debe repetirse antes de fusionar PR #56.
