@@ -36,6 +36,8 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
     page.once("dialog",dialog=>dialog.accept());
     await page.locator("#simulation-speed").selectOption("slow", {force:true});
     await page.locator("#new-game").click();
+    await page.locator('[data-finance-block="postseason"]').waitFor({state:"visible"});
+    assert.match(await page.locator('[data-finance-block="postseason"]').innerText(),/Balance de postemporada/);
     await page.locator("#play-game").click();
     await page.locator("#autoplay-toggle").click();
     await page.waitForFunction(()=>document.body.classList.contains("gamecast-mode"));
