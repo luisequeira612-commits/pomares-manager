@@ -1472,3 +1472,8 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - CI inicial de PR #70 detectó siete regresiones en pruebas deterministas del Gamecast. El motivo fue consumir un número aleatorio adicional también en el modo paso a paso, donde el resultado ya está preseleccionado y `x` no está condicionado por el resultado.
 - Ajuste: el Gamecast paso a paso conserva `x` para la selección del defensor; la simulación batch utiliza una muestra independiente. Así se elimina el sesgo real sin alterar la secuencia aleatoria ni los controles del Gamecast.
 - Se repiten Engine tests, simulación de instalaciones y E2E antes de integrar.
+
+
+### Compatibilidad de simulación sin módulo de estadísticas global
+- La simulación de instalaciones carga el motor sin `PM_STATS`; CI encontró que el cálculo de premios no debía depender de una variable global externa.
+- El premio de bateo ahora aplica directamente la misma regla compartida por contrato (3.1 PA por partido de equipo y al menos un AB), sin acoplar el motor al módulo UI/estadísticas.

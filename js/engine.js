@@ -442,8 +442,7 @@ function calculateSeasonAwards(state){
  const rookies=players.filter(x=>(x.player.seasonHistory||[]).length===0);
  const rookieCandidates=rookies.filter(x=>x.player.role==="position"?(x.stats.PA||0)>=100:(x.stats.IPouts||0)>=90);
  add("rookie","Novato del Año",ranked(rookieCandidates,x=>x.player.role==="position"?battingScore(x):pitchingScore(x))[0]);
- const qualifiedBatters=new Set(PM_STATS.leaderboard(state.teams,"AVG").map(row=>row.id));
- const battingQualified=players.filter(x=>x.player.role==="position"&&qualifiedBatters.has(x.player.id));
+ const battingQualified=players.filter(x=>x.player.role==="position"&&(x.stats.PA||0)>=Math.ceil(((x.club.wins||0)+(x.club.losses||0))*3.1)&&(x.stats.AB||0)>0);
  add("batting-champion","Campeón de Bateo",ranked(battingQualified,x=>(x.stats.H||0)/x.stats.AB)[0]);
  const homerCandidates=players.filter(x=>x.player.role==="position"&&(x.stats.HR||0)>0);
  add("home-run-leader","Líder de Jonrones",ranked(homerCandidates,x=>x.stats.HR||0)[0]);
