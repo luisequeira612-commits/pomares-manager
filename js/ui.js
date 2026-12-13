@@ -105,8 +105,9 @@ function renderMidseason(){
  }
 }
 function renderClubScouting(){
+ const root=$("club-scouting");if(!root)return;
  const reports=(me().scoutingReports||[]).slice().sort((a,b)=>b.season-a.season||b.round-a.round).slice(0,10);
- $("club-scouting").innerHTML=reports.length?'<div class="stats"><div><b>'+reports.length+'</b><small>Informes recientes</small></div><div><b>'+reports.filter(report=>report.season===state.season).length+'</b><small>Esta temporada</small></div></div><ul class="award-list">'+reports.map(report=>'<li><b>'+esc(report.playerName)+'</b> · '+esc(report.sourceTeamName)+' · '+esc(report.position)+' · OVR '+report.overall+' · POT estimado '+report.potentialLow+'–'+report.potentialHigh+' ('+report.confidence+'%) · Encaje '+report.fit+'<small>Fortalezas: '+report.strengths.map(item=>esc(item.label)+' '+item.value).join(', ')+' · Debilidades: '+report.weaknesses.map(item=>esc(item.label)+' '+item.value).join(', ')+' · Temporada '+report.season+'</small></li>').join('')+'</ul>':'<p class="muted">No hay informes de scouting. Explora jugadores rivales o agentes libres para conocer su potencial estimado, fortalezas y encaje.</p>';
+ root.innerHTML=reports.length?'<div class="stats"><div><b>'+reports.length+'</b><small>Informes recientes</small></div><div><b>'+reports.filter(report=>report.season===state.season).length+'</b><small>Esta temporada</small></div></div><ul class="award-list">'+reports.map(report=>'<li><b>'+esc(report.playerName)+'</b> · '+esc(report.sourceTeamName)+' · '+esc(report.position)+' · OVR '+report.overall+' · POT estimado '+report.potentialLow+'–'+report.potentialHigh+' ('+report.confidence+'%) · Encaje '+report.fit+'<small>Fortalezas: '+report.strengths.map(item=>esc(item.label)+' '+item.value).join(', ')+' · Debilidades: '+report.weaknesses.map(item=>esc(item.label)+' '+item.value).join(', ')+' · Temporada '+report.season+'</small></li>').join('')+'</ul>':'<p class="muted">No hay informes de scouting. Explora jugadores rivales o agentes libres para conocer su potencial estimado, fortalezas y encaje.</p>';
 }
 function renderClubRivalries(){
  const root=$("club-rivalries");if(!root)return;
