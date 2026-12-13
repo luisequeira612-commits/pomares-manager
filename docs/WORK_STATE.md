@@ -1285,3 +1285,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Nueva fase: `feature/retired-player-numbers`. Se asignan dorsales únicos 1–99 por club, se muestran en la plantilla y ficha individual, y los dorsales de jugadores retirados quedan reservados para evitar reutilización accidental.
 - El usuario puede retirar oficialmente el dorsal desde la ficha de un jugador retirado. El historial se guarda en el club y se muestra en el panel de organización.
 - Compatibilidad: migración aditiva para partidas antiguas, sin cambiar versión de `localStorage`.
+
+
+## Museo del club — 2026-12-13
+- PR #50, **Add player jersey numbers and retire club numbers**, fusionada en `main`: `2a5c4d2ca1d46b120750973da30e5ec1d26d40d4`. CI 3/3 success; 269 pruebas aprobadas en el job principal.
+- Nueva fase: `feature/club-museum`. Museo histórico derivado de los datos ya guardados: campeonatos y subcampeonatos, dorsales retirados, leyendas (jugadores retirados), récords del club, managers históricos y MVP del Juego de Estrellas.
+- El museo no duplica ni reescribe el historial; consulta `championsHistory`, `retiredNumbers`, `retiredPlayers`, `records`, `managerArchive` y `allStarHistory`.
+- No requiere migración ni cambios de versión de `localStorage`.
