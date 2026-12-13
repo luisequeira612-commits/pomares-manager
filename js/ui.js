@@ -578,13 +578,44 @@ $("export-save")?.addEventListener("click",()=>{
  link.href=url;link.download="pomares-manager-temporada-"+state.season+".json";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
 });
 $("import-save")?.addEventListener("click",()=>$("import-save-file")?.click());
+function validateImportedSave(save){
+ if(!save||typeof save!=="object"||save.version!==2)throw new Error("Versión de partida no compatible.");
+ if(!Number.isInteger(Number(save.season))||Number(save.season)<2027)throw new Error("La temporada del archivo no es válida.");
+ if(!Array.isArray(save.teams)||save.teams.length!==20)throw new Error("La partida debe contener exactamente 20 equipos.");
+ const teamIds=new Set();
+ save.teams.forEach((club,index)=>{
+  if(!club||typeof club!=="object"||typeof club.id!=="string"||!club.id.trim()||typeof club.name!=="string"||!club.name.trim())throw new Error("El equipo "+(index+1)+" está incompleto.");
+  if(teamIds.has(club.id))throw new Error("Hay equipos duplicados en el archivo.");
+  teamIds.add(club.id);
+  if(!Array.isArray(club.players)||club.players.length<1)throw new Error("La plantilla de "+club.name+" está vacía o dañada.");
+  const playerIds=new Set();
+  club.players.forEach(player=>{
+   if(!player||typeof player!=="object"||typeof player.id!=="string"||!player.id.trim()||typeof player.name!=="string"||!player.name.trim())throw new Error("Hay un jugador incompleto en "+club.name+".");
+   if(playerIds.has(player.id))throw new Error("Hay jugadores duplicados en "+club.name+".");
+   playerIds.add(player.id);
+  });
+ });
+ if(!teamIds.has(save.userTeamId))throw new Error("El equipo seleccionado no existe en el archivo.");
+ if(!Array.isArray(save.schedule)||save.schedule.length!==76)throw new Error("El calendario debe contener 76 jornadas.");
+ save.schedule.forEach((games,index)=>{
+  if(!Array.isArray(games)||games.length!==10)throw new Error("La jornada "+(index+1)+" no contiene sus 10 partidos.");
+  games.forEach(game=>{
+   if(!game||!teamIds.has(game.home)||!teamIds.has(game.away)||game.home===game.away)throw new Error("Hay un partido con equipos inválidos en la jornada "+(index+1)+".");
+  });
+ });
+ return true;
+}
 $("import-save-file")?.addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;
  try{
   const imported=JSON.parse(await file.text());
-  if(imported?.version!==2||!Array.isArray(imported.teams)||imported.teams.length!==20||!Array.isArray(imported.schedule)||imported.schedule.length!==76)throw new Error("El archivo no contiene una partida válida de Pomares Manager.");
-  if(!confirm("¿Importar esta partida? Reemplazará el progreso actual de este navegador."))return;
-  state=imported;careerStarted=true;stopAutoplay();commentary.length=0;PM_ENGINE.save(state);render();$("game-result").textContent="Partida importada correctamente.";
+  validateImportedSave(imported);
+  if(!confirm("¿Importar esta partida? Reemplazará el progreso actual de este navegador. Se guardará una copia de seguridad del progreso actual antes de continuar."))return;
+  const previousState=state,backupKey="pomares-manager-import-backup-v1";
+  localStorage.setItem(backupKey,JSON.stringify({savedAt:new Date().toISOString(),state:previousState}));
+  try{stopAutoplay();state=imported;PM_ENGINE.save(state);}
+  catch(saveError){state=previousState;throw new Error("No se pudo guardar la importación. El progreso anterior se conservó: "+saveError.message);}
+  careerStarted=true;commentary.length=0;render();$("game-result").textContent="Partida importada correctamente. Se conservó una copia de seguridad del progreso anterior.";
  }catch(err){$("game-result").textContent="No se pudo importar: "+err.message;}finally{e.target.value="";}
 });
 $("team-select").addEventListener("change",()=>{});
