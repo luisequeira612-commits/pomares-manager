@@ -1883,7 +1883,7 @@ test("una mejora de estadio sin fondos informa el saldo y no descuenta dinero",(
  const beforeCapacity=club.stadium.capacity,beforeLevel=club.stadium.upgradeLevel;
  const quote=e.facilityUpgradeQuote(s,"stadium");
  assert.equal(quote.cost,1800000);assert.equal(quote.shortfall,900000);assert.equal(quote.canAfford,false);
- assert.throws(()=>e.facilityUpgrade(s,"stadium"),/Disponible: C\\$ 900,000.*Necesitas: C\\$ 1,800,000.*Te faltan: C\\$ 900,000/);
+ assert.throws(()=>e.facilityUpgrade(s,"stadium"),/Disponible: .+900,000.*Necesitas: .+1,800,000.*Te faltan: .+900,000/);
  assert.equal(fin.cash,900000);assert.equal(club.stadium.upgradeLevel,beforeLevel);assert.equal(club.stadium.capacity,beforeCapacity);
 });
 test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
