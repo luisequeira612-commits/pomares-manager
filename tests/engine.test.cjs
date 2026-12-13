@@ -3645,7 +3645,7 @@ test("cambios en vivo: el motor rechaza relevistas, bateadores y defensores lesi
  assert.throws(()=>e.changeGameDefender(s,club.id,"LF",bench),/lesionado/i);
 });
 test("traspasos: las estadísticas quedan en el club que las produjo y el jugador conserva el total agregado",()=>{
- const e=engine(),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),seller=s.teams.find(team=>team.id!==buyer.id),incoming=seller.players.find(player=>seller.bench.includes(player.id)&&buyer.players.some(other=>other.role===player.role&&other.position===player.position)),outgoing=buyer.players.find(player=>player.role===incoming.role&&player.position===incoming.position);
+ const e=engine(),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),seller=s.teams.find(team=>team.id!==buyer.id),incoming=seller.players.find(player=>seller.bench.includes(player.id)&&buyer.players.some(other=>other.role===player.role&&other.position===player.position)),outgoing=buyer.players.find(player=>buyer.bench.includes(player.id)&&player.role===incoming.role&&player.position===incoming.position);
  assert.ok(incoming&&outgoing);
  seller.playerStats[incoming.id]={G:10,PA:40,AB:35,H:12,HR:2,RBI:8};
  buyer.playerStats[outgoing.id]={G:20,PA:70,AB:60,H:15,HR:1,RBI:7};

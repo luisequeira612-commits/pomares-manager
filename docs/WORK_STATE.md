@@ -1511,3 +1511,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las estadísticas de temporada ya no viajan con el jugador al nuevo club: cada club conserva las estadísticas que produjo, mientras que los líderes, premios, perfiles y el historial individual agregan las líneas de todos los equipos.
 - Se guardan splits por club en el historial de temporada y se cuenta el número real de partidos que cada jugador estuvo en cada plantilla, para no falsear la elegibilidad de AVG/ERA tras traspasos.
 - Incluye cobertura de traspaso manual, totales por club, total individual y archivo de splits. Pendiente CI.
+
+- La elegibilidad de AVG/ERA usa `seasonTeamGames`, que aumenta por partido mientras el jugador pertenece a cada plantilla. Así, un traspaso a mitad de campaña no cuenta partidos de un club en el que el jugador aún no estaba.
