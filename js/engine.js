@@ -926,26 +926,33 @@ function economyReady(state){
  if(userClub.stadium){syncStadiumFinance(userClub);}else e.capacity=Math.max(5000,Number(e.capacity)||5000);
  return e;
 }
-function facilityUpgrade(state,facility){
+function facilityUpgradeQuote(state,facility){
  const e=economyReady(state),club=state.teams.find(t=>t.id===state.userTeamId);
  if(!club)throw new Error("Selecciona un club antes de invertir");
- const config={stadium:{level:"stadiumLevel",base:1200000,label:"Estadio"},academy:{level:"academyLevel",label:"Academia"},training:{level:"trainingLevel",label:"Campo de entrenamiento"}}[facility];
+ const config={stadium:{level:"stadiumLevel",label:"Estadio"},academy:{level:"academyLevel",label:"Academia"},training:{level:"trainingLevel",label:"Campo de entrenamiento"}}[facility];
  if(!config)throw new Error("Mejora no válida");
- const level=Number(e[config.level])||0;
- if(facility==="stadium"&&(Number(club.stadium?.capacity)||5000)>=50000)throw new Error("El estadio ya alcanzó su capacidad máxima de 50,000 espectadores");
- if(facility!=="stadium"&&level>=PM_FACILITY_CONFIG.maxLevel)throw new Error(config.label+" ya alcanzó el nivel máximo de 10");
+ if(facility==="stadium"&&!club.stadium)throw new Error("El club no tiene un estadio asignado");
+ const level=facility==="stadium"?Math.max(0,Number(club.stadium.upgradeLevel)||0):Math.max(0,Number(e[config.level])||0);
+ const capacity=facility==="stadium"?Math.min(50000,Number(club.stadium.capacity)||Number(club.stadium.baseCapacity)||5000):e.capacity;
+ const maxed=facility==="stadium"?capacity>=50000:level>=PM_FACILITY_CONFIG.maxLevel;
  const nextLevel=level+1;
- const cost=facility==="stadium"?stadiumUpgradeCost(club.stadium?.upgradeLevel||level):PM_FACILITY_CONFIG[facility==="academy"?"academyCosts":"trainingCosts"][nextLevel];
- if(e.cash<cost)throw new Error("Fondos insuficientes. Necesitas "+formatCordobas(cost)+".");
- e.cash-=cost;e.lifetimeExpenses+=cost;
+ const cost=maxed?0:facility==="stadium"?stadiumUpgradeCost(level):PM_FACILITY_CONFIG[facility==="academy"?"academyCosts":"trainingCosts"][nextLevel];
+ const cash=Number(e.cash)||0;
+ return {facility,label:config.label,level,nextLevel,cost,cash,available:cash,shortfall:Math.max(0,cost-cash),canAfford:!maxed&&cash>=cost,maxed,capacity};
+}
+function facilityUpgrade(state,facility){
+ const quote=facilityUpgradeQuote(state,facility),e=economyReady(state),club=state.teams.find(t=>t.id===state.userTeamId);
+ if(quote.maxed)throw new Error(quote.label+(facility==="stadium"?" ya alcanzó su capacidad máxima de 50,000 espectadores":" ya alcanzó el nivel máximo de 10"));
+ if(!quote.canAfford)throw new Error("Fondos insuficientes. Disponible: "+formatCordobas(quote.cash)+". Necesitas: "+formatCordobas(quote.cost)+". Te faltan: "+formatCordobas(quote.shortfall)+".");
+ const cost=quote.cost;e.cash-=cost;e.lifetimeExpenses+=cost;
  if(facility==="stadium"){
-  const stadium=club.stadium;if(!stadium)throw new Error("El club no tiene un estadio asignado");
-  stadium.upgradeLevel=(Number(stadium.upgradeLevel)||0)+1;stadium.capacity=Math.min(50000,(Number(stadium.baseCapacity)||5000)+stadium.upgradeLevel*1000);stadium.lastUpgradeSeason=state.season;
-  state.teams.filter(t=>t.stadiumId===club.stadiumId).forEach(t=>{const f=clubFinanceReady(t);f.stadiumLevel=stadium.upgradeLevel;f.capacity=stadium.capacity;});
+  const stadium=club.stadium;
+  stadium.upgradeLevel=quote.nextLevel;stadium.capacity=Math.min(50000,(Number(stadium.baseCapacity)||5000)+stadium.upgradeLevel*1000);stadium.lastUpgradeSeason=state.season;
+  state.teams.filter(t=>t.stadiumId===club.stadiumId||t.stadium?.id===stadium.id).forEach(t=>{const f=clubFinanceReady(t);f.stadiumLevel=stadium.upgradeLevel;f.capacity=stadium.capacity;});
   e.stadiumLevel=stadium.upgradeLevel;e.capacity=stadium.capacity;
- }else e[config.level]++;
- addNews(state,config.label+" mejorado al nivel "+e[config.level]+". Inversión: "+formatCordobas(cost),{teamIds:[club.id],round:null});
- save(state);return {facility,level:e[config.level],cost,cash:e.cash,capacity:e.capacity};
+ }else e[facility==="academy"?"academyLevel":"trainingLevel"]=quote.nextLevel;
+ addNews(state,quote.label+" mejorado al nivel "+quote.nextLevel+". Inversión: "+formatCordobas(cost),{teamIds:[club.id],round:null});
+ save(state);return {facility,level:quote.nextLevel,cost,cash:e.cash,capacity:e.capacity};
 }
 function marketListings(state,limit=12){
  const user=state.teams.find(t=>t.id===state.userTeamId);if(!user)return [];
@@ -1719,5 +1726,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={ticketDemandFactor,teamCurrentStreak,addNews,normalizeNews,evaluateManagerChanges,managerTargetRank,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,managerCareerHistory,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,developPlayer,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,simulateDerby,selectAllStarRoster,startAllStarGame,advanceAllStarGame,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={ticketDemandFactor,teamCurrentStreak,addNews,normalizeNews,evaluateManagerChanges,managerTargetRank,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,managerCareerHistory,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,facilityUpgradeQuote,facilityUpgrade,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,developPlayer,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,simulateDerby,selectAllStarRoster,startAllStarGame,advanceAllStarGame,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
