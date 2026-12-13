@@ -1466,3 +1466,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Correcciones incluidas en PR: defensor elegido con una muestra aleatoria independiente del resultado ofensivo; fly de sacrificio y toque de sacrificio ya no cuentan como turnos oficiales al bate y se registran como SF/SH tanto en estadísticas de temporada como en Gamecast; el campeón de bateo usa exactamente el criterio común de elegibilidad de la tabla de líderes.
 - Se amplían pruebas de regresión para PA/AB/SF/SH en fly y toque de sacrificio. Pendiente CI y revisión.
 - Las correcciones de asistencias/outs defensivos, novato del año, MVP del Juego de Estrellas, traspasos y contabilidad anual permanecen en la cola de esta fase y no se consideran resueltas.
+
+
+### Ajuste de pruebas — selección defensiva independiente
+- CI inicial de PR #70 detectó siete regresiones en pruebas deterministas del Gamecast. El motivo fue consumir un número aleatorio adicional también en el modo paso a paso, donde el resultado ya está preseleccionado y `x` no está condicionado por el resultado.
+- Ajuste: el Gamecast paso a paso conserva `x` para la selección del defensor; la simulación batch utiliza una muestra independiente. Así se elimina el sesgo real sin alterar la secuencia aleatoria ni los controles del Gamecast.
+- Se repiten Engine tests, simulación de instalaciones y E2E antes de integrar.

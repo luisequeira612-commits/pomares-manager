@@ -945,12 +945,12 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(outcome==="OUT"&&battedBall==="fly"){
     const outfielders=Object.entries(defense.fielding||{}).filter(([pos,id])=>["LF","CF","RF"].includes(pos)&&fielders.some(f=>f.id===id));
     const candidates=outfielders.length?outfielders:fielders.map(f=>[Object.entries(defense.fielding||{}).find(([,id])=>id===f.id)?.[0]||null,f.id]);
-    if(candidates.length){const fielderRoll=Math.random();[flyPosition,flyFielder]=candidates[Math.floor(fielderRoll*candidates.length)%candidates.length];}
+    if(candidates.length){const fielderRoll=target.stepMode?x:Math.random();[flyPosition,flyFielder]=candidates[Math.floor(fielderRoll*candidates.length)%candidates.length];}
     if(flyFielder)defensiveActionEvents.push({type:"fly_ball_caught",fielderId:flyFielder,position:flyPosition,sequence:++defensiveActionSequence});
    }else if(outcome==="OUT"&&battedBall==="ground"){
     const infielders=Object.entries(defense.fielding||{}).filter(([pos,id])=>["C","1B","2B","3B","SS","P"].includes(pos)&&fielders.some(f=>f.id===id));
     const candidates=infielders.length?infielders:fielders.map(f=>[Object.entries(defense.fielding||{}).find(([,id])=>id===f.id)?.[0]||null,f.id]);
-    if(candidates.length){const fielderRoll=Math.random();[groundPosition,groundFielder]=candidates[Math.floor(fielderRoll*candidates.length)%candidates.length];}
+    if(candidates.length){const fielderRoll=target.stepMode?x:Math.random();[groundPosition,groundFielder]=candidates[Math.floor(fielderRoll*candidates.length)%candidates.length];}
     if(groundFielder){groundFieldingEvent={type:"ground_ball_fielded",fielderId:groundFielder,position:groundPosition,batterId:batter.id,outNumber:outs+1,sequence:++defensiveActionSequence};defensiveActionEvents.push(groundFieldingEvent);}
    }
    recordOut(outcome==="SO",{cause:outcome==="SO"?"strikeout":battedBall==="fly"?"flyout":"batter_out",fielderId:battedBall==="fly"?flyFielder:groundFielder,position:battedBall==="fly"?flyPosition:groundPosition});
