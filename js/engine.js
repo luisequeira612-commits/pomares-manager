@@ -1527,6 +1527,12 @@ function startGameSession(state,g){
  const session=state.roundSessions.find(item=>item.homeId===g.home&&item.awayId===g.away);
  state.gameSession=session;return session;
 }
+function isSaveSituationAtEntry(lead,runnersOnBase=0){
+ const deficit=Math.max(0,Math.floor(Number(lead)||0)),runners=Math.max(0,Math.floor(Number(runnersOnBase)||0));
+ // A lead of three or fewer is always a traditional save situation.
+ // With a larger lead, the tying run must be on base, at bat, or on deck.
+ return deficit>0&&(deficit<=3||runners>=deficit||runners+1>=deficit||runners+2>=deficit);
+}
 function changeGamePitcher(state,teamId,playerId){
  const s=state.gameSession;if(!s||s.result)throw new Error("No hay un partido activo");
  const defending=s.half==="T"?s.homeId:s.awayId;
@@ -1542,7 +1548,8 @@ function changeGamePitcher(state,teamId,playerId){
  if(teamId===defending&&s.pendingAtBat){const batting=state.teams.find(t=>t.id===(s.half==="T"?s.awayId:s.homeId));s.pendingAtBat.pitcherId=playerId;s.pendingAtBat.outcome=chooseSessionOutcome(batting,club,candidate,s.pendingAtBat.batterId);s.pendingAtBat.pitches=createPitchSequence(s.pendingAtBat.outcome,s.pendingAtBat.balls,s.pendingAtBat.strikes);s.pendingAtBat.pitchIndex=0;}
  ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;
  const lead=teamId===s.homeId?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
- ps.saveCandidate=candidate.role==="pitcher"&&candidate.position!=="SP"&&lead>0&&lead<=3?playerId:null;
+ const runnersOnBase=(s.halfState?.bases||[]).filter(Boolean).length;
+ ps.saveCandidate=candidate.role==="pitcher"&&candidate.position!=="SP"&&isSaveSituationAtEntry(lead,runnersOnBase)?playerId:null;
  return true;
 }
 function changeGameBatter(state,teamId,playerId){
