@@ -315,6 +315,27 @@ const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO",
 function emptyCareerStats(){return Object.fromEntries(STAT_KEYS.map(k=>[k,0]));}
 function stableRoll(text){let h=2166136261;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
 function careerReady(player){player.careerStats=player.careerStats||emptyCareerStats();player.seasonHistory=Array.isArray(player.seasonHistory)?player.seasonHistory:[];player.retirementAge=player.retirementAge||36+(String(player.id).split("").reduce((n,c)=>n+c.charCodeAt(0),0)%4);const currentOverall=Number.isFinite(Number(player.overall))?clamp(Number(player.overall),0,99):60;player.overall=currentOverall;player.potential=clamp(Number.isFinite(Number(player.potential))?Number(player.potential):currentOverall,currentOverall,99);player.developmentRate=Number.isFinite(player.developmentRate)?clamp(player.developmentRate,.7,1.3):.8+stableRoll(player.id+":development")*.5;player.salary=Number(player.salary)||Math.round(18000+(Number(player.overall)||50)*1250+(player.role==="pitcher"?4000:0));player.contractYears=Number.isInteger(player.contractYears)?clamp(player.contractYears,0,5):2;return player;}
+function playerDevelopmentFocusOptions(player){
+ const pitcher=player?.role==="pitcher";
+ const attributes=pitcher?["velocity","control","movement","stamina"]:["contact","power","speed","defense"];
+ const labels={contact:"Contacto",power:"Poder",speed:"Velocidad",defense:"Defensa",velocity:"Velocidad de lanzamiento",control:"Control",movement:"Movimiento",stamina:"Resistencia"};
+ return [{value:"",label:"Sin enfoque"},...attributes.filter(key=>Object.prototype.hasOwnProperty.call(player?.attributes||{},key)).map(key=>({value:key,label:labels[key]}))];
+}
+function setPlayerDevelopmentFocus(state,playerId,focus){
+ if(state.gameSession&&!state.gameSession.result||state.roundSessions?.some(session=>!session.result))throw new Error("No puedes cambiar el entrenamiento durante una jornada en curso");
+ const club=state.teams.find(team=>team.id===state.userTeamId);
+ if(!club)throw new Error("No hay un club seleccionado");
+ const player=club.players.find(item=>item.id===playerId);
+ if(!player)throw new Error("Solo puedes asignar entrenamiento a jugadores de tu plantilla");
+ const selected=String(focus||"");
+ if(!playerDevelopmentFocusOptions(player).some(option=>option.value===selected))throw new Error("El enfoque no es válido para la posición del jugador");
+ if((player.developmentFocus||"")===selected)return {player:player.name,focus:selected,changed:false};
+ player.developmentFocus=selected||null;
+ const label=playerDevelopmentFocusOptions(player).find(option=>option.value===selected)?.label||"Sin enfoque";
+ addNews(state,selected?player.name+" priorizará "+label.toLocaleLowerCase("es")+" en su desarrollo individual.":player.name+" ya no tiene un enfoque de desarrollo individual.",{category:"club",teamIds:[club.id],playerIds:[player.id]});
+ save(state);
+ return {player:player.name,focus:selected,changed:true};
+}
 function developPlayer(player,season,trainingLevel=1,managerBonus=0){
  const age=Number(player.age)||18,attrs=player.attributes||{},keys=Object.keys(attrs);if(!keys.length)return;
  const before=clamp(Number(player.overall)||Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length),0,99),potential=clamp(Number(player.potential)||before,before,99),level=clamp(Math.round(Number(trainingLevel)||1),1,10),bonus=PM_FACILITY_CONFIG.fieldBonus(level);
@@ -324,8 +345,12 @@ function developPlayer(player,season,trainingLevel=1,managerBonus=0){
  const random=.7+stableRoll(player.id+":"+season+":growth")*.6,managerFactor=1+clamp(Number(managerBonus)||0,0,.15);
  let progress=gap*PM_FACILITY_CONFIG.baseDevelopmentRate*(1+bonus)*ageFactor*random*workEthic*managerFactor;
  if(age>=35){const key=keys[Math.floor(stableRoll(player.id+":"+season+":aging-key")*keys.length)];attrs[key]=Math.max(0,(Number(attrs[key])||0)-(age>=37?2:1));}
- else if(gap>0){const increment=Math.min(gap,progress),stagnantKey=keys[Math.floor(stableRoll(player.id+":"+season+":stagnant")*keys.length)];keys.forEach(key=>{if(key!==stagnantKey){const variation=1.2+stableRoll(player.id+":"+season+":"+key+":skill")*.25;attrs[key]=clamp((Number(attrs[key])||20)+increment*variation,0,99);}});}
- player.overall=Math.min(potential,Math.round(keys.reduce((n,k)=>n+attrs[k],0)/keys.length));
+ else if(gap>0){
+  const increment=Math.min(gap,progress),stagnantKey=keys[Math.floor(stableRoll(player.id+":"+season+":stagnant")*keys.length)],focus=keys.includes(player.developmentFocus)?player.developmentFocus:null;
+  keys.forEach(key=>{if(key!==stagnantKey){const variation=1.2+stableRoll(player.id+":"+season+":"+key+":skill")*.25;attrs[key]=clamp((Number(attrs[key])||20)+increment*variation,0,99);}});
+  if(focus)attrs[focus]=clamp((Number(attrs[focus])||20)+increment*.4,0,99);
+ }
+ player.overall=Math.min(potential,Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length));
 }
 function calculateSeasonAwards(state){
  const players=state.teams.flatMap(club=>club.players.map(player=>({player,club,stats:club.playerStats?.[player.id]||{}})));
@@ -1726,5 +1751,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={ticketDemandFactor,teamCurrentStreak,addNews,normalizeNews,evaluateManagerChanges,managerTargetRank,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,managerCareerHistory,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,facilityUpgradeQuote,facilityUpgrade,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,developPlayer,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,simulateDerby,selectAllStarRoster,startAllStarGame,advanceAllStarGame,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={ticketDemandFactor,teamCurrentStreak,addNews,normalizeNews,evaluateManagerChanges,managerTargetRank,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,managerCareerHistory,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,facilityUpgradeQuote,facilityUpgrade,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,playerDevelopmentFocusOptions,setPlayerDevelopmentFocus,developPlayer,marketListings,buyPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,simulateDerby,selectAllStarRoster,startAllStarGame,advanceAllStarGame,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();

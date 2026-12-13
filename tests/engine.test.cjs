@@ -1656,6 +1656,30 @@ test("desarrollo: un joven con potencial alto mejora gradualmente y respeta su t
  assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
 });
 
+test("desarrollo individual: cada rol ofrece solo atributos compatibles",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),batter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher");
+ assert.deepEqual(JSON.parse(JSON.stringify(e.playerDevelopmentFocusOptions(batter).map(x=>x.value))),["","contact","power","speed","defense"]);
+ assert.deepEqual(JSON.parse(JSON.stringify(e.playerDevelopmentFocusOptions(pitcher).map(x=>x.value))),["","velocity","control","movement","stamina"]);
+});
+test("desarrollo individual: asigna y elimina el enfoque sin alterar el formato de guardado",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}},e=engine(storage),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),player=club.players.find(p=>p.role==="position");
+ const assigned=e.setPlayerDevelopmentFocus(s,player.id,"power");
+ assert.equal(assigned.changed,true);assert.equal(player.developmentFocus,"power");
+ assert.equal(JSON.parse(storage.value).teams.find(t=>t.id===club.id).players.find(p=>p.id===player.id).developmentFocus,"power");
+ assert.throws(()=>e.setPlayerDevelopmentFocus(s,player.id,"velocity"),/no es válido/);
+ e.setPlayerDevelopmentFocus(s,player.id,"");
+ assert.equal(player.developmentFocus,null);
+});
+test("desarrollo individual: el atributo elegido recibe progreso adicional sin superar el potencial",()=>{
+ const e=engine(),s=e.newState(),source=s.teams.find(t=>t.id===s.userTeamId).players.find(p=>p.role==="position");
+ const baseline=JSON.parse(JSON.stringify(source)),focused=JSON.parse(JSON.stringify(source));
+ [baseline,focused].forEach(player=>{player.id="individual-focus-probe";player.age=20;player.overall=50;player.potential=90;player.developmentCeiling=80;player.developmentCeilingLevel=1;player.attributes={contact:50,power:50,speed:50,defense:50};});
+ focused.developmentFocus="power";
+ e.developPlayer(baseline,2028,1,0);e.developPlayer(focused,2028,1,0);
+ assert.ok(focused.attributes.power>baseline.attributes.power);
+ assert.equal(focused.attributes.contact,baseline.attributes.contact);
+ assert.ok(focused.overall<=focused.potential);
+});
 test("desarrollo: los jóvenes progresan más que los jugadores en etapa de declive",()=>{
  const e=engine();
  const runCareer=startAge=>{

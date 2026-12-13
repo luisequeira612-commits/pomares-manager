@@ -1250,3 +1250,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 
 - Gamecast: se amplían los intervalos entre avances automáticos para facilitar seguir cada jugada y consultar las estadísticas en pantalla. Velocidad lenta: 7 s; normal: 5,5 s; rápida: 3,5 s. El selector muestra los intervalos y el cambio se aplica también durante una simulación en curso.
+
+
+## Entrenamiento individual de jugadores — 2026-12-13
+- Nueva mejora en desarrollo: cada jugador de la plantilla del usuario puede tener un atributo prioritario (bateadores: contacto, poder, velocidad o defensa; lanzadores: velocidad de lanzamiento, control, movimiento o resistencia).
+- El enfoque se aplica en el desarrollo automático al cerrar la temporada, añade progreso al atributo elegido y sigue respetando el potencial del jugador. No tiene costo adicional ni cambia el nivel de academia/campo.
+- El enfoque se guarda como propiedad aditiva del jugador; las partidas anteriores que no tengan este campo siguen siendo válidas. No se cambia la versión del guardado.
+- La interfaz lo presenta como selector en la tabla de plantilla; no se permite modificarlo durante una jornada en curso.
+- Rama de trabajo: `feature/individual-player-training`; PR #47 abierta. Los tres procesos de CI del commit `3f51a3d` terminaron en `success` (260 pruebas en el job principal); fusión pendiente.
+- PR antiguos #36 (estadísticas individuales de playoffs) y #37 (paquete de mejoras de motor/Gamecast/guardado) siguen abiertos y desactualizados respecto de `main`; ambos reportan conflictos/no mergeables. No fusionarlos directamente: revisar y rescatar solo los cambios aún ausentes, sin duplicar lo que ya está integrado.
+- Prioridad posterior: revisar la lista aprobada de mejoras y auditar funciones existentes antes de añadirlas. Aprobadas: estrategias, rotación, alineaciones/orden al bate, lesiones, premios, asistencia/popularidad, ingresos adicionales, mejoras del estadio, expectativas de directiva, rivalidades, récords dinámicos, prensa/noticias, Juego de Estrellas, retiro de números, museo del equipo y scouting avanzado. No duplicar lo que ya exista.
+- Mantener cambios pequeños, pruebas de regresión, CI verde antes de fusionar y compatibilidad con `localStorage`. El usuario trabaja desde Android y no tiene PC; no afirmar pruebas visuales manuales.
