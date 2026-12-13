@@ -647,6 +647,11 @@ function newSeason(state){
  awardSeasonEconomy(state);
  aiStadiumInvestment(state);
  normalizeNews(state);
+ const seasonStatsByPlayer=new Map(),seasonSplitsByPlayer=new Map();
+ state.teams.forEach(club=>club.players.forEach(player=>{
+  seasonStatsByPlayer.set(player.id,playerSeasonStats(state,player.id));
+  seasonSplitsByPlayer.set(player.id,state.teams.filter(team=>team.playerStats?.[player.id]&&Object.values(team.playerStats[player.id]).some(value=>Number(value)>0)).map(team=>({teamId:team.id,teamName:team.name,stats:{...team.playerStats[player.id]}})));
+ }));
  const nextSeason=Number(state.season)+1,retired=[],managerRetirements=[];
  state.freeAgents=Array.isArray(state.freeAgents)?state.freeAgents:[];
  state.teams.forEach((club,clubIndex)=>{
@@ -655,7 +660,7 @@ function newSeason(state){
    if(!Number.isInteger(player.proDebutSeason))player.proDebutSeason=player.promotedFromAcademy?state.season:((player.seasonHistory||[])[0]?.season??state.season-1);
    player.promotedFromAcademy=false;
    careerReady(player);
-   const seasonStats=playerSeasonStats(state,player.id),teamSplits=state.teams.filter(team=>team.playerStats?.[player.id]&&Object.values(team.playerStats[player.id]).some(value=>Number(value)>0)).map(team=>({teamId:team.id,teamName:team.name,stats:{...team.playerStats[player.id]}}));
+   const seasonStats=seasonStatsByPlayer.get(player.id)||{},teamSplits=seasonSplitsByPlayer.get(player.id)||[];
    player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats,teamSplits,teamGames:{...(player.seasonTeamGames||{})}});
    player.seasonTeamGames={};
    player.postseasonHistory=Array.isArray(player.postseasonHistory)?player.postseasonHistory:[];
