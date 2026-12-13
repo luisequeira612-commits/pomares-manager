@@ -1236,8 +1236,8 @@ function archivePostseasonFinance(state){
   if(regular){
    regular.postseason={...report};
    regular.totalRevenue=(Number(regular.revenue)||0)+report.revenue;
-   regular.totalExpenses=(Number(regular.payroll)||0)+(Number(regular.upkeep)||0)+report.payroll+report.upkeep;
    regular.totalProfit=(Number(regular.profit)||0)+report.profit;
+   regular.totalExpenses=regular.totalRevenue-regular.totalProfit;
   }
   finance.currentPostseason=null;
  });
