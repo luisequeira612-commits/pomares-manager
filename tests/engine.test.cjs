@@ -1369,6 +1369,19 @@ test("salvamento: el cerrador manual entra como candidato solo con ventaja de tr
  assert.equal(s.gameSession.pitchingState[club.id].saveCandidate,null);
 });
 
+test("relevistas: la selección automática omite al primer relevista si ya fue utilizado",()=>{
+ const e=engine(),club=e.newState().teams[0];
+ const starter=club.rotation[0];
+ const relievers=club.bullpen.filter(id=>club.players.find(p=>p.id===id)?.position==="RP");
+ const [usedRP,availableRP]=relievers;
+ assert.ok(starter&&usedRP&&availableRP);
+ const pitchingState={[club.id]:{pitcherId:starter,pitches:0,used:[usedRP],saveCandidate:null,manual:false}};
+ const selected=e.selectPitcher(club,7,0,pitchingState);
+ assert.equal(selected.id,availableRP);
+ assert.equal(pitchingState[club.id].pitcherId,availableRP);
+ assert.deepEqual(pitchingState[club.id].used,[usedRP,availableRP]);
+});
+
 test("relevistas: el cerrador no puede reingresar después de haber sido sustituido",()=>{
  const e=engine(),club=e.newState().teams[0];
  const closer=club.bullpen.find(id=>club.players.find(p=>p.id===id)?.position==="CP");
