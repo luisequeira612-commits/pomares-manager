@@ -1088,6 +1088,22 @@ test("cambios en vivo: recupera roles y listas de banca y bullpen dañadas en un
  assert.ok(defender);
  assert.ok(e.changeGameDefender(s,club.id,"LF",defender).incoming);
 });
+test("cambios en vivo: corrige roles válidos pero incompatibles con la posición del jugador",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ const game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId);
+ const session=e.startGameSession(s,game);
+ const positionPlayers=club.players.filter(player=>!["SP","RP","CP"].includes(String(player.position).toUpperCase()));
+ const pitchers=club.players.filter(player=>["SP","RP","CP"].includes(String(player.position).toUpperCase()));
+ positionPlayers.forEach(player=>{player.role="pitcher";});
+ pitchers.forEach(player=>{player.role="position";});
+ club.bench=[];club.bullpen=[];
+ const bench=e.availableGameBench(club);
+ const bullpen=e.availableGameBullpen(club,session.pitchingState[club.id]);
+ assert.equal(bench.length,5,"debe recuperar suplentes aunque su role guardado diga pitcher");
+ assert.equal(bullpen.length,6,"debe recuperar relevistas aunque su role guardado diga position");
+ assert.ok(positionPlayers.every(player=>player.role==="position"));
+ assert.ok(pitchers.every(player=>player.role==="pitcher"));
+});
 test("sustitución de bateador: reemplaza al próximo bateador y conserva su posición defensiva",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
  s.userTeamId=g.away;e.startGameSession(s,g);

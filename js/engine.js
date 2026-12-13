@@ -1196,8 +1196,13 @@ function playerAvailable(player){return !player?.injury||Number(player.injury.ga
 function normalizeRosterRoles(team){
  if(!team||!Array.isArray(team.players))return team;
  team.players.forEach(player=>{
-  if(!player||player.role==="position"||player.role==="pitcher")return;
-  player.role=["SP","RP","CP"].includes(String(player.position||"").toUpperCase())?"pitcher":"position";
+  if(!player)return;
+  // La posición real es la fuente de verdad. Los guardados antiguos pueden
+  // conservar un role válido pero incorrecto y dejar vacías las listas.
+  const position=String(player.position||"").trim().toUpperCase();
+  if(["SP","RP","CP"].includes(position))player.role="pitcher";
+  else if(position)player.role="position";
+  else if(!["position","pitcher"].includes(player.role))player.role="position";
  });
  return team;
 }
