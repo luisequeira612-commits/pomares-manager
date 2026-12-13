@@ -1459,3 +1459,21 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - CI del HEAD de la PR: Gamecast browser regression, Engine tests y Tests and facilities simulation pasaron. Tras integrar, los cuatro workflows de `main` también pasaron: Engine tests, Tests and facilities simulation, Gamecast browser regression y Deploy playable preview.
 - Despliegue de GitHub Pages completado correctamente. No se modificó `engine.js`, la versión ni el formato de `localStorage`.
 - Próxima prioridad: prueba manual del usuario y auditoría de estabilidad del flujo completo de cambios (relevo, defensor y bateador emergente), pausa/reanudación, Mi turno y Al final. No iniciar funciones nuevas hasta confirmar que los controles siguen respondiendo tras varias sustituciones.
+
+
+## Integridad estadística del motor — Fase 1 iniciada — 2026-12-13
+- Rama `fix/phase-1-statistical-integrity`, basada en el HEAD de `main` `e884cada`.
+- Correcciones incluidas en PR: defensor elegido con una muestra aleatoria independiente del resultado ofensivo; fly de sacrificio y toque de sacrificio ya no cuentan como turnos oficiales al bate y se registran como SF/SH tanto en estadísticas de temporada como en Gamecast; el campeón de bateo usa exactamente el criterio común de elegibilidad de la tabla de líderes.
+- Se amplían pruebas de regresión para PA/AB/SF/SH en fly y toque de sacrificio. Pendiente CI y revisión.
+- Las correcciones de asistencias/outs defensivos, novato del año, MVP del Juego de Estrellas, traspasos y contabilidad anual permanecen en la cola de esta fase y no se consideran resueltas.
+
+
+### Ajuste de pruebas — selección defensiva independiente
+- CI inicial de PR #70 detectó siete regresiones en pruebas deterministas del Gamecast. El motivo fue consumir un número aleatorio adicional también en el modo paso a paso, donde el resultado ya está preseleccionado y `x` no está condicionado por el resultado.
+- Ajuste: el Gamecast paso a paso conserva `x` para la selección del defensor; la simulación batch utiliza una muestra independiente. Así se elimina el sesgo real sin alterar la secuencia aleatoria ni los controles del Gamecast.
+- Se repiten Engine tests, simulación de instalaciones y E2E antes de integrar.
+
+
+### Compatibilidad de simulación sin módulo de estadísticas global
+- La simulación de instalaciones carga el motor sin `PM_STATS`; CI encontró que el cálculo de premios no debía depender de una variable global externa.
+- El premio de bateo ahora aplica directamente la misma regla compartida por contrato (3.1 PA por partido de equipo y al menos un AB), sin acoplar el motor al módulo UI/estadísticas.

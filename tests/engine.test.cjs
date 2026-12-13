@@ -1566,6 +1566,11 @@ test("partido administrado: fly de sacrificio anota desde tercera y suma un solo
  const flyOut=session.lastPlay.outEvents.find(event=>event.cause==="sacrifice_fly"&&event.isBatter);
  assert.ok(flyOut);
  assert.equal(flyOut.outNumber,1);
+ assert.equal(offense.playerStats[session.lastPlay.batterId].PA,1);
+ assert.equal(offense.playerStats[session.lastPlay.batterId].AB,0);
+ assert.equal(offense.playerStats[session.lastPlay.batterId].SF,1);
+ assert.equal(session.gameBatting[session.lastPlay.batterId].AB,0);
+ assert.equal(session.gameBatting[session.lastPlay.batterId].SF,1);
  assert.ok(flyOut.pitcherId);
 });
 test("partido administrado: toque de sacrificio mueve de primera a segunda y registra un out",()=>{
@@ -1583,6 +1588,11 @@ test("partido administrado: toque de sacrificio mueve de primera a segunda y reg
  const buntOut=session.lastPlay.outEvents.find(event=>event.cause==="sacrifice_bunt"&&event.isBatter);
  assert.ok(buntOut);
  assert.equal(buntOut.outNumber,1);
+ assert.equal(offense.playerStats[session.lastPlay.batterId].PA,1);
+ assert.equal(offense.playerStats[session.lastPlay.batterId].AB,0);
+ assert.equal(offense.playerStats[session.lastPlay.batterId].SH,1);
+ assert.equal(session.gameBatting[session.lastPlay.batterId].AB,0);
+ assert.equal(session.gameBatting[session.lastPlay.batterId].SH,1);
  assert.ok(buntOut.pitcherId);
 });
 test("partido administrado: toque de sacrificio con bases llenas anota desde tercera y mueve los otros corredores",()=>{

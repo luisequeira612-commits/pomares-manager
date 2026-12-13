@@ -1,7 +1,7 @@
 /* Cálculos y consultas estadísticas de la liga.
    IP se almacena como outs (IPouts) para evitar errores con tercios de entrada. */
 (() => {
- const battingMetrics=["AVG","H","HR","2B","3B","SB","CS","RBI","R","BB","SO","TB","E","PO","A"];
+ const battingMetrics=["AVG","H","HR","2B","3B","SB","CS","RBI","R","BB","SO","TB","SF","SH","E","PO","A"];
  const pitchingMetrics=["ERA","W","L","SV","SO_pitch","IPouts","ER","HA","HR_allowed","BB_allowed"];
  const battingAverage=s=>s&&s.AB>0?s.H/s.AB:0;
  const innings=s=>Math.floor((s?.IPouts||0)/3)+"."+(Math.max(0,s?.IPouts||0)%3);
@@ -13,7 +13,7 @@
  function teamTotals(team){
   const rows=team.players.map(p=>team.playerStats?.[p.id]||{});
   const totals={};
-  for(const key of ["G","PA","AB","H","HR","2B","3B","SB","CS","RBI","R","BB","SO","TB","E","PO","A","IPouts","ER","UER","W","L","SV","SO_pitch","HA","HR_allowed","BB_allowed"])totals[key]=sum(rows,key);
+  for(const key of ["G","PA","AB","H","HR","2B","3B","SB","CS","RBI","R","BB","SO","TB","SF","SH","E","PO","A","IPouts","ER","UER","W","L","SV","SO_pitch","HA","HR_allowed","BB_allowed"])totals[key]=sum(rows,key);
   totals.AVG=battingAverage(totals);
   totals.ERA=earnedRunAverage(totals);
   totals.IP=innings(totals);
