@@ -1997,10 +1997,10 @@ test("premios: los jugadores traspasados muestran todos sus clubes en el palmarÃ
  former.playerStats[player.id]={G:36,PA:150,AB:140,H:55,HR:10,RBI:30,R:25,SB:1,BB:10,SO:12,PO:18,A:4,E:1};
  const awards=e.calculateSeasonAwards(s),won=awards.find(award=>award.playerId===player.id);
  assert.ok(won);assert.equal(won.teamName,"Varios equipos");
- assert.deepEqual(won.teamIds,[current.id,former.id]);
+ assert.equal(JSON.stringify(won.teamIds),JSON.stringify([current.id,former.id]));
  assert.equal(won.teamSplits.length,2);
  const news=s.news.find(item=>item.playerIds?.includes(player.id)&&item.message.includes(won.label));
- assert.deepEqual(news.teamIds,[current.id,former.id]);
+ assert.equal(JSON.stringify(news.teamIds),JSON.stringify([current.id,former.id]));
 });
 
 test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Guantes de Oro",()=>{
