@@ -3522,7 +3522,7 @@ test("Juego de Estrellas: un empate tras 12 entradas se archiva sin ganador arti
  const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);finishDerby(e,s);
  const session=e.startAllStarGame(s);session.inning=13;session.half="T";session.homeRuns=1;session.awayRuns=1;session.halfState={outs:0,bases:[null,null,null],unearnedRunners:[]};session.pendingAtBat=null;
  const result=e.advanceAllStarGame(s,{pitchByPitch:false});
- assert.equal(result.session.result.winner,"T");assert.equal(result.eventResult.winner,"T");
+ assert.equal(result.session.result.winner,"T");assert.equal(result.eventResult.winner,"T");assert.equal(result.eventResult.innings,12);
 });
 
 test("Juego de Estrellas: la simulación automática y la interactiva comparten resultado y no duplican premios",()=>{

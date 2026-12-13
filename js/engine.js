@@ -1774,7 +1774,7 @@ function advanceAllStarGame(state,options={}){
  const session=event.allStar?.session||startAllStarGame(state),allStar=event.allStar;session.extraRunnerRule=true;
  const wrapper={teams:allStar.teams,season:state.season,round:state.round,trackStats:false};
  let step={session};
- if(!session.result&&session.inning>=13&&session.half==="T"&&session.homeRuns===session.awayRuns&&!session.pendingAtBat&&(session.halfState?.outs||0)===0&&!(session.halfState?.bases||[]).some(Boolean)){session.result=finishSession(wrapper,session);session.result.winner="T";session.result.tied=true;}
+ if(!session.result&&session.inning>=13&&session.half==="T"&&session.homeRuns===session.awayRuns&&!session.pendingAtBat&&(session.halfState?.outs||0)===0&&!(session.halfState?.bases||[]).some(Boolean)){session.inning=Math.max(9,session.inning-1);session.result=finishSession(wrapper,session);session.result.winner="T";session.result.tied=true;}
  else step=advanceSingleGameSession(wrapper,session,options.pitchByPitch!==false);
  let result=null;if(session.result)result=finishAllStarEvent(state,event);
  save(state);return {...step,eventResult:result,session};
