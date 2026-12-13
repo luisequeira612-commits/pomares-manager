@@ -2612,12 +2612,12 @@ test("finanzas: archiva una sola temporada completa y combina playoffs con el re
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),oldSeason=s.season,f=e.clubFinanceReady(club);
  f.lastAwardedSeason=oldSeason;s.round=76;
  f.financialHistory=[{season:oldSeason,homeGames:76,awayGames:76,revenue:2000000,gate:1000000,merchandise:100000,sponsorship:900000,payroll:600000,upkeep:200000,profit:1200000}];
- f.currentSeason={season:oldSeason,homeGames:2,awayGames:2,attendance:3000,revenue:300000,gate:150000,merchandise:12000,sponsorship:138000,payroll:10000,upkeep:5000,expenses:135000,transferExpenses:100000,facilityExpenses:20000,prizeRevenue:50000,profit:165000};
+ f.currentSeason={season:oldSeason,homeGames:2,awayGames:2,attendance:3000,revenue:350000,gate:150000,merchandise:12000,sponsorship:138000,payroll:10000,upkeep:5000,expenses:135000,transferExpenses:100000,facilityExpenses:20000,prizeRevenue:50000,profit:165000};
  e.newSeason(s);
  const archived=f.financialHistory.find(item=>item.season===oldSeason);
  assert.ok(archived);assert.equal(f.financialHistory.filter(item=>item.season===oldSeason).length,1);
  assert.equal(archived.homeGames,78);assert.equal(archived.awayGames,78);
- assert.equal(archived.revenue,2300000);assert.equal(archived.expenses,935000);assert.equal(archived.profit,1365000);
+ assert.equal(archived.revenue,2350000);assert.equal(archived.expenses,935000);assert.equal(archived.profit,1415000);
  assert.equal(archived.transferExpenses,100000);assert.equal(archived.facilityExpenses,20000);assert.equal(archived.prizeRevenue,50000);
  assert.equal(f.currentSeason.season,oldSeason+1);assert.equal(f.currentSeason.revenue,0);
 });
