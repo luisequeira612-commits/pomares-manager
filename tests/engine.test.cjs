@@ -2166,6 +2166,33 @@ test("finanzas: los playoffs registran caja y balance separado hasta archivar el
  assert.equal(report.totalProfit,50+report.postseason.profit);
  assert.equal(report.totalExpenses,report.totalRevenue-report.totalProfit);
 });
+test("finanzas: el ledger activo y el historial de postemporada sobreviven al guardado y carga",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ const finance=e.economyReady(s);
+ finance.currentPostseason={season:s.season,revenue:180000,gate:120000,merchandise:20000,sponsorship:40000,payroll:30000,upkeep:10000,profit:150000,games:2,homeGames:1,awayGames:1};
+ finance.postseasonHistory=[{season:s.season-1,revenue:90000,gate:70000,merchandise:10000,sponsorship:10000,payroll:20000,upkeep:5000,profit:65000,games:1,homeGames:1,awayGames:0,totalRevenue:90000,totalProfit:65000,totalExpenses:25000}];
+ assert.equal(e.save(s),true);
+ const loaded=e.load(),restored=loaded.teams.find(team=>team.id===loaded.userTeamId).finance;
+ assert.deepEqual(JSON.parse(JSON.stringify(restored.currentPostseason)),finance.currentPostseason);
+ assert.deepEqual(JSON.parse(JSON.stringify(restored.postseasonHistory)),finance.postseasonHistory);
+ assert.equal(loaded.economy,restored);
+});
+test("finanzas: una partida antigua migra campos de postemporada sin perder el balance",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ club.finance={cash:765432,lifetimeRevenue:1234567,lifetimeExpenses:456789,financialHistory:[{season:s.season-1,revenue:1000,profit:200}]};
+ s.economy=club.finance;
+ storage.value=JSON.stringify(s);
+ const loaded=e.load(),restored=loaded.teams.find(team=>team.id===loaded.userTeamId).finance;
+ assert.equal(restored.cash,765432);
+ assert.equal(restored.lifetimeRevenue,1234567);
+ assert.equal(restored.lifetimeExpenses,456789);
+ assert.deepEqual(JSON.parse(JSON.stringify(restored.financialHistory)),[{season:s.season-1,revenue:1000,profit:200}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(restored.postseasonHistory)),[]);
+ assert.equal(restored.currentPostseason,null);
+ assert.equal(loaded.economy,restored);
+});
 test("directiva: cumplir el objetivo y ganar el campeonato eleva la confianza",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
  club.boardConfidence=50;club.boardExpectation={season:s.season,targetRank:3};
