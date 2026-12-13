@@ -119,8 +119,9 @@ function renderBoardExpectations(){
  $("board-expectations").innerHTML='<div class="stats"><div><b>Top '+data.targetRank+'</b><small>Objetivo del Grupo '+esc(data.group)+'</small></div><div><b>'+data.currentRank+'º</b><small>Posición actual</small></div><div><b>'+data.confidence+'/100</b><small>Confianza</small></div></div><p class="muted"><b>'+data.status+'</b> · '+data.outlook+'.</p><p class="muted">La directiva evalúa los resultados al terminar la temporada. Si la confianza cae demasiado y el equipo queda lejos del objetivo, puede cambiar al manager.</p>'+(latest?'<h3>Última evaluación · Temporada '+latest.season+'</h3><p class="muted">Objetivo: '+latest.targetRank+'º · Resultado: '+latest.finalRank+'º · '+esc(latest.result)+' · Confianza '+latest.confidenceBefore+' → '+latest.confidenceAfter+'</p>':'<p class="muted">Todavía no hay una evaluación de temporada archivada.</p>')+(data.history.length>1?'<h3>Historial de evaluaciones</h3><ul class="award-list">'+data.history.slice(1).map(item=>'<li><b>'+item.season+'</b> · Meta '+item.targetRank+'º · Puesto '+item.finalRank+'º · Confianza '+item.confidenceAfter+'/100</li>').join('')+'</ul>':'');
 }
 function renderClubMuseum(){
+ const root=$("club-museum");if(!root)return;
  const museum=PM_ENGINE.clubMuseumData(state,state.userTeamId);
- if(!museum){$("club-museum").innerHTML='<p class="muted">Selecciona un club para consultar su museo.</p>';return;}
+ if(!museum){root.innerHTML='<p class="muted">Selecciona un club para consultar su museo.</p>';return;}
  const summary='<div class="stats"><div><b>'+museum.championships.length+'</b><small>Campeonatos</small></div><div><b>'+museum.retiredNumbers.length+'</b><small>Dorsales retirados</small></div><div><b>'+museum.legends.length+'</b><small>Leyendas</small></div><div><b>'+museum.records.length+'</b><small>Récords del club</small></div></div>';
  const trophies= museum.championships.length?'<ul class="award-list">'+museum.championships.map(item=>'<li><b>Temporada '+item.season+'</b> · Campeón nacional'+(item.runnerUpName?' · Final ante '+esc(item.runnerUpName):'')+'</li>').join('')+'</ul>':'<p class="muted">El club todavía no ha ganado el campeonato nacional.</p>';
  const runners= museum.runnerUps.length?'<ul class="award-list">'+museum.runnerUps.map(item=>'<li><b>Temporada '+item.season+'</b> · Subcampeón nacional ante '+esc(item.championName||"el campeón")+'</li>').join('')+'</ul>':'<p class="muted">No hay finales nacionales como subcampeón registradas.</p>';
@@ -474,7 +475,7 @@ function playGame(){
  if(!active){state.played[state.round]=[];state.gameSession=null;state.roundSessions=[];PM_ENGINE.startGameSession(state,g);}
  setGamecastMode(true);commentary.length=0;$("game-result").textContent="¡Play ball! Comienza la jornada.";
  try{persistState();startAutoplay();render();}
- catch(err){console.error("Error al iniciar Gamecast:",err?.stack||err);stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.stack||err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error."; }
+ catch(err){console.error("Error al iniciar Gamecast:",err?.stack||err);stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error."; }
 }
 function applyLiveGameChange(change){
  stopAutoplay();
@@ -634,7 +635,7 @@ window.addEventListener("pagehide",()=>persistState());
 render();
 if(saveBlocked){const warning=$("save-warning");if(warning){warning.textContent="Se detectó una partida guardada dañada o ilegible. No se ha sobrescrito. Importa una copia válida o inicia una nueva partida solo si aceptas reemplazar el guardado anterior.";warning.hidden=false;} $("game-result").textContent="Partida guardada protegida: el progreso anterior no se modificará automáticamente.";} 
 if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecastMode(true);startAutoplay();}
-})();async function autoAdvance(){
+async function autoAdvance(){
  if(!autoplayRunning)return;
  try{
   const before=state.gameSession?{inning:state.gameSession.inning,half:state.gameSession.half}:null;
@@ -661,4 +662,4 @@ if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecast
  }catch(err){stopAutoplay();$("game-result").textContent=err.message;}
  if(autoplayRunning)autoplayTimer=setTimeout(autoAdvance,simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500);
 }
-
+})();
