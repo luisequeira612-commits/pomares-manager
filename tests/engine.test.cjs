@@ -1936,6 +1936,12 @@ test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Gu
  assert.ok(hitter.awards.length>0||pitcher.awards.length>0);
  assert.equal(s.awardsHistory.length,1);
 });
+test("premios: los jugadores iniciales no se consideran novatos por carecer de historial guardado",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher");
+ Object.assign(club.playerStats[hitter.id],{G:40,PA:120,AB:100,H:30});Object.assign(club.playerStats[pitcher.id],{G:20,IPouts:120,ER:10,SO_pitch:40});
+ assert.equal(e.calculateSeasonAwards(s).filter(award=>award.category==="rookie").length,0);
+});
+
 test("prensa: los premios de temporada generan noticias vinculadas a la ficha del jugador",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position");
  Object.assign(club.playerStats[hitter.id],{G:70,PA:300,AB:260,H:100,HR:25,RBI:80});
@@ -3481,7 +3487,7 @@ test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y re
  assert.equal(session.track,false);
  const step=e.advanceAllStarGame(s,{pitchByPitch:true});
  assert.ok(step.session.lastPitchEvent);
- const session=step.session,pitcherId=session.pendingAtBat.pitcherId,batterId=session.pendingAtBat.batterId;
+ const pitcherId=session.pendingAtBat.pitcherId,batterId=session.pendingAtBat.batterId;
  session.pendingAtBat.outcome="SO";session.pendingAtBat.pitches=["STRIKE","STRIKE","IN_PLAY"];session.pendingAtBat.pitchIndex=0;session.pendingAtBat.balls=0;session.pendingAtBat.strikes=0;
  for(let i=0;i<3;i++)e.advanceAllStarGame(s,{pitchByPitch:true});
  assert.equal(session.gamePitching[pitcherId].K,1);
