@@ -1527,3 +1527,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La pantalla de finanzas muestra ahora los gastos completos y desglosa premios, mantenimiento, traspasos, instalaciones, partidos y asistencia, además de taquilla, mercancía, patrocinio y nómina.
 
 - El scouting también se contabiliza como gasto anual y queda incluido en el total de gastos y en el resultado financiero.
+
+- La pantalla financiera prefiere el último balance cerrado cuando el libro de la campaña nueva todavía está vacío; vuelve a mostrar el ejercicio actual en cuanto registra partidos o movimientos.
