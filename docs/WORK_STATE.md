@@ -1328,3 +1328,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La validación del motor usa la misma reconstrucción, evitando que la UI muestre un jugador que luego el motor rechace. Se conserva `removedPlayers` para impedir reingresos.
 - Se añade regresión con una sesión activa y `bench=[]`, comprobando que los jugadores vuelven a aparecer y que el sustituido no puede reingresar. Sin cambios al formato/versionado de `localStorage`.
 - Rama: `fix/live-substitution-bench-availability`; pendiente CI y revisión antes de integrar.
+
+
+### Seguimiento CI — 2026-12-13
+- La primera ejecución detectó un único fallo de regresión: al excluir jugadores lesionados de la lista de banca, la validación devolvía el error genérico de banca antes que el error específico de lesión.
+- Se corrigió el orden de validación en `changeGameBatter` y `changeGameDefender`: primero se informa si el jugador está lesionado y después se comprueba su pertenencia a la banca disponible.
+- Commit correctivo: `ccc1d00d444c7d036d8f23448e5bc6ee3abdd6d8`. CI debe repetirse antes de fusionar PR #56.
