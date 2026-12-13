@@ -46,10 +46,19 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 
 ## Continuidad actualizada — 2026-12-13
 - Última integración confirmada: PR #46 fusionada en `main`, commit `94c6123adcbecb67fc599642e0fa35d0826ca06c`. Corrige cotización y sincronización de mejoras de estadio/finanzas; CI 3/3 success. No cambia el formato ni la versión de `localStorage`.
-- Mejora implementada en PR #47 (rama `feature/individual-player-training`), con los tres procesos de CI en `success` y 260 pruebas aprobadas en el job principal; fusión pendiente. Permite asignar a cada jugador un atributo de desarrollo prioritario. Bateadores: contacto, poder, velocidad, defensa. Lanzadores: velocidad de lanzamiento, control, movimiento, resistencia. El atributo recibe progreso adicional al cierre de temporada, sin costo extra y sin superar el potencial. Se añade selector a la tabla de plantilla y pruebas de motor. No se modifica la versión del guardado; las partidas antiguas simplemente carecen de `developmentFocus`.
+- La mejora de entrenamiento individual está integrada en `main` mediante PR #47, commit `9cd5e6dbd76abd2abf1da5a397db1520ae9ff3d7`. Permite asignar a cada jugador un atributo de desarrollo prioritario. Bateadores: contacto, poder, velocidad, defensa. Lanzadores: velocidad de lanzamiento, control, movimiento, resistencia. El atributo recibe progreso adicional al cierre de temporada, sin costo extra y sin superar el potencial. Se añade selector a la tabla de plantilla y pruebas de motor. No se modifica la versión del guardado; las partidas antiguas simplemente carecen de `developmentFocus`.
 - El enfoque no se puede cambiar durante una jornada en curso. Se persiste en la partida y se mantiene hasta que el usuario lo cambie.
 - PR #36 (`feat/postseason-player-statistics`) y PR #37 (`feat/postseason-gamecast-engine-improvements`) continúan abiertos, pero sus bases están obsoletas y actualmente no son mergeables. No fusionar ninguno a ciegas; revisar diffs y rescatar solo lo que falte en `main`. PR #37 agrupa muchos cambios en un solo paquete; parte de su alcance ya está cubierto por cambios posteriores en main.
 - Mejoras aprobadas por el usuario para desarrollar/auditar: estrategias, rotación, alineaciones/orden al bate, lesiones, premios, asistencia y popularidad, ingresos adicionales, mejoras del estadio, expectativas de directiva, rivalidades históricas, récords históricos dinámicos, prensa/noticias, Juego de Estrellas, retiro de números, museo del equipo y scouting avanzado. Antes de programar cada una, verificar si ya existe y evitar duplicados.
 - Decisiones descartadas: no añadir roles/especialidades extra ni sistemas ajenos a las propuestas aceptadas.
 - Criterios obligatorios: ramas pequeñas y PRs separados; pruebas automatizadas y CI verde antes de fusionar; preservar partidas guardadas; no declarar prueba visual Android si el usuario no la ha hecho; el usuario trabaja desde Android sin PC.
 - URL del juego: https://luisequeira612-commits.github.io/pomares-manager/
+
+
+## Próxima fase — estadísticas individuales de playoffs — 2026-12-13
+- Rama actual: `feature/postseason-player-statistics-port`.
+- Port limpio del alcance útil del PR #36: guardar deltas de cada partido de playoffs en `player.postseasonStats`, sin alterar `team.playerStats` de temporada regular; archivar `postseasonHistory` al comenzar una nueva temporada; mostrar totales y líneas por temporada en la ficha individual.
+- Al simular un juego de playoffs, `play(temp, ...)` con `trackStats:true` ya actualiza el récord del manager a través de referencias compartidas. No llamar otra vez a `recordManagerGame(s,...)`, para evitar contar dos veces el mismo juego.
+- Mantener fatiga/recuperación, rotación y lesiones que ya existen en `main`; no sustituir esa lógica por el código antiguo del PR #36.
+- Pruebas: aislamiento de estadísticas regulares, deltas de playoffs, archivo entre temporadas y un solo juego acreditado al récord de cada manager.
+- PR #36 y #37 originales siguen abiertos y divergentes (base antigua); no fusionarlos directamente.

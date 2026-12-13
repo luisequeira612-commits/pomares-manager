@@ -580,6 +580,10 @@ function newSeason(state){
    careerReady(player);
    const seasonStats={...(club.playerStats?.[player.id]||{})};
    player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats});
+   player.postseasonHistory=Array.isArray(player.postseasonHistory)?player.postseasonHistory:[];
+   const postseasonLine=player.postseasonStats&&typeof player.postseasonStats==="object"?{...player.postseasonStats}:{};
+   if(Object.values(postseasonLine).some(value=>Number(value)>0))player.postseasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,stats:postseasonLine});
+   player.postseasonStats={};
    STAT_KEYS.forEach(key=>{player.careerStats[key]=(Number(player.careerStats[key])||0)+(Number(seasonStats[key])||0);});
    player.age=(Number(player.age)||18)+1;
    player.contractYears=Math.max(0,(Number(player.contractYears)||0)-1);
@@ -1653,10 +1657,29 @@ function simulatePostseasonGame(s,id){
  const h=s.teams.find(t=>t.id===homeId),a=s.teams.find(t=>t.id===awayId);
  [h,a].forEach(team=>team.players.filter(player=>player.role==="pitcher").forEach(player=>{player.pitchingFatigue=clamp((Number(player.pitchingFatigue)||0)-8,0,100);}));
  recoverPlayerInjuries([h,a]);
- const temp={trackStats:false,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats)),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats)),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
+ // Asegura que el objeto del manager exista antes de compartir referencias con las copias del juego.
+ managerReady(h,s.season);managerReady(a,s.season);
+ const temp={trackStats:true,season:s.season,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats||{})),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats||{})),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
+ // play() trabaja sobre copias de las estadísticas regulares; solo copiamos sus deltas a playoffs.
+ p.playerStats=p.playerStats&&typeof p.playerStats==="object"?p.playerStats:{};
+ temp.teams.forEach(tempClub=>{
+  const original=s.teams.find(team=>team.id===tempClub.id);
+  if(!original)return;
+  tempClub.players.forEach(player=>{
+   const before=original.playerStats?.[player.id]||{},after=tempClub.playerStats?.[player.id]||{},delta={};
+   Object.keys(after).forEach(key=>{const amount=(Number(after[key])||0)-(Number(before[key])||0);if(amount>0)delta[key]=amount;});
+   if(!Object.keys(delta).length)return;
+   const live=original.players.find(item=>item.id===player.id);
+   if(!live)return;
+   live.postseasonStats=live.postseasonStats&&typeof live.postseasonStats==="object"?live.postseasonStats:{};
+   Object.entries(delta).forEach(([key,amount])=>{live.postseasonStats[key]=(Number(live.postseasonStats[key])||0)+amount;});
+   p.playerStats[player.id]=p.playerStats[player.id]||{teamId:original.id,season:s.season,stats:{}};
+   const line=p.playerStats[player.id].stats;
+   Object.entries(delta).forEach(([key,amount])=>{line[key]=(Number(line[key])||0)+amount;});
+  });
+ });
  h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);
- recordManagerGame(s,h,a,result.winner===h.name?h:a);
  const highName=s.teams.find(t=>t.id===q.highSeed).name;
  if(result.winner===highName)q.highWins++;else q.lowWins++;
  q.games.push(result);
