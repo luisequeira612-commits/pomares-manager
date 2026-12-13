@@ -1947,7 +1947,7 @@ test("scouting: genera un informe con rango de potencial, fortalezas y encaje y 
  const target=e.marketListings(s,1000)[0],cashBefore=finance.cash,report=e.scoutPlayer(s,target.playerId);
  assert.equal(report.playerId,target.playerId);assert.ok(report.potentialLow>=report.overall);assert.ok(report.potentialHigh>=report.potentialLow&&report.potentialHigh<=100);
  assert.ok(report.confidence>=35&&report.confidence<=85);assert.equal(report.strengths.length,2);assert.equal(report.weaknesses.length,2);
- assert.ok(["Alta","Media","Baja"].includes(report.fit));assert.equal(finance.cash,cashBefore-report.cost);
+ assert.ok(["Alta","Media","Baja"].includes(report.fit));assert.equal(finance.cash,cashBefore-report.cost);assert.equal(finance.currentSeason.scouting,report.cost);assert.equal(finance.currentSeason.profit,-report.cost);assert.equal(report.potential,undefined);
  const afterFirst=finance.cash,again=e.scoutPlayer(s,target.playerId);
  assert.equal(again.alreadyScouted,true);assert.equal(finance.cash,afterFirst);
  assert.ok(club.scoutingReports.some(item=>item.playerId===target.playerId));
