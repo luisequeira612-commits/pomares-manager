@@ -1278,3 +1278,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Compatibilidad: valor aditivo por club; partidas anteriores reciben una puntuación inicial estable derivada de la fuerza del equipo. No cambia la versión del guardado.
 - UI: indicador de popularidad en la tarjeta de organización.
 - PR #37 sigue abierto y divergente; no fusionar directamente.
+
+
+## Retiro de dorsales — 2026-12-13
+- PR #49, **Add club popularity and attendance impact**, fusionada en `main`: `663b29bc5a9e38e3bf80535cf1cc9a35306afa10`. CI 3/3 success; el job principal pasó 265 pruebas.
+- Nueva fase: `feature/retired-player-numbers`. Se asignan dorsales únicos 1–99 por club, se muestran en la plantilla y ficha individual, y los dorsales de jugadores retirados quedan reservados para evitar reutilización accidental.
+- El usuario puede retirar oficialmente el dorsal desde la ficha de un jugador retirado. El historial se guarda en el club y se muestra en el panel de organización.
+- Compatibilidad: migración aditiva para partidas antiguas, sin cambiar versión de `localStorage`.
