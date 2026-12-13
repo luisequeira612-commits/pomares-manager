@@ -2104,6 +2104,14 @@ test("scouting: evalúa profundidad de pitchers por rol de posición y no por to
  assert.ok(depth<=2,"el club debe tener una necesidad clara de cerrador para esta prueba");
 });
 
+test("scouting: registra su coste en gastos y balance de la temporada",()=>{
+ const e=engine(),s=e.newState(),target=e.marketListings(s,10)[0],finance=e.economyReady(s);finance.cash=1000000;
+ const report=e.scoutPlayer(s,target.playerId);
+ assert.equal(finance.currentSeason.scouting,report.cost);
+ assert.equal(finance.currentSeason.expenses,report.cost);
+ assert.equal(finance.currentSeason.profit,-report.cost);
+});
+
 test("scouting: no permite explorar la propia plantilla ni gastar sin fondos",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),finance=e.economyReady(s);
  assert.throws(()=>e.scoutPlayer(s,club.players[0].id),/propia plantilla/);

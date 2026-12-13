@@ -1525,3 +1525,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Pruebas cubren fusión de balances antiguos, gastos de instalaciones y entradas/salidas de traspasos. Pendiente CI.
 
 - La pantalla de finanzas muestra ahora los gastos completos y desglosa premios, mantenimiento, traspasos, instalaciones, partidos y asistencia, además de taquilla, mercancía, patrocinio y nómina.
+
+- El scouting también se contabiliza como gasto anual y queda incluido en el total de gastos y en el resultado financiero.
