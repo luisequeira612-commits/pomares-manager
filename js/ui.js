@@ -1,6 +1,6 @@
 (() => {
 const $=id=>document.getElementById(id);const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();let careerStarted=!!loadedState;
-const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal",changesWasRunning=false;const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
+const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal",changesWasRunning=false,manualAdvanceRunning=false;const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
 const team=id=>state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const scoutingReportFor=playerId=>(me().scoutingReports||[]).filter(report=>report.playerId===playerId&&state.season-Number(report.season)<=2).sort((a,b)=>b.season-a.season||b.round-a.round)[0]||null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -447,31 +447,63 @@ function autoAdvance(){
  }catch(err){stopAutoplay();$("game-result").textContent=err.message;}
  if(autoplayRunning)autoplayTimer=setTimeout(autoAdvance,simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500);
 }
-function startAutoplay(){if(autoplayRunning||!state.roundSessions?.some(item=>!item.result))return;autoplayRunning=true;updateAutoplayButton();$('autoplay-status').textContent='Partido en juego · simulación automática';autoAdvance();}
-function simulateUserGameToEnd(){
- stopAutoplay();if(!state.gameSession||state.gameSession.result)return;
- let guard=0;
- while(state.gameSession&&!state.gameSession.result&&guard++<5000){
-  const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:false});
-  if(step.halfCompleted)PM_ENGINE.save(state);
+function startAutoplay(){if(manualAdvanceRunning||autoplayRunning||!state.roundSessions?.some(item=>!item.result))return;autoplayRunning=true;updateAutoplayButton();$('autoplay-status').textContent='Partido en juego · simulación automática';autoAdvance();}
+async function yieldGamecastUi(){await new Promise(resolve=>setTimeout(resolve,0));}
+async function completeRemainingRoundAsync(){
+ let completed=!!state.roundSessions?.length&&state.roundSessions.every(session=>!!session.result),guard=0;
+ while(!completed&&guard++<5000){
+  for(let batch=0;batch<12&&!completed;batch++){
+   const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:false});
+   completed=!!step.roundCompleted;
+  }
+  PM_ENGINE.save(state);
+  renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
+  await yieldGamecastUi();
  }
- if(!state.gameSession?.result)throw new Error("La simulación superó el límite de seguridad");
- completeRemainingRound();
- $("game-result").textContent="Tu partido terminó y la jornada está completa.";render();setGamecastMode(true);
+ if(!completed)throw new Error("La jornada superó el límite de seguridad al completar los otros encuentros");
+ PM_ENGINE.save(state);
 }
-function advanceToNextUserAtBat(){
+async function simulateUserGameToEnd(){
+ if(manualAdvanceRunning)return;
+ stopAutoplay();if(!state.gameSession||state.gameSession.result)return;
+ manualAdvanceRunning=true;
+ try{
+  let guard=0;
+  while(state.gameSession&&!state.gameSession.result&&guard++<5000){
+   for(let batch=0;batch<12&&state.gameSession&&!state.gameSession.result;batch++){
+    const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:false});
+    if(step.halfCompleted)PM_ENGINE.save(state);
+   }
+   renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
+   await yieldGamecastUi();
+  }
+  if(!state.gameSession?.result)throw new Error("La simulación superó el límite de seguridad");
+  await completeRemainingRoundAsync();
+  $("game-result").textContent="Tu partido terminó y la jornada está completa.";render();setGamecastMode(true);
+ }finally{manualAdvanceRunning=false;}
+}
+async function advanceToNextUserAtBat(){
+ if(manualAdvanceRunning)return;
  stopAutoplay();const session=state.gameSession;if(!session||session.result)throw new Error("No hay un partido activo");
- const user=state.userTeamId;let batting= session.half==="T"?session.awayId:session.homeId;
- const initialCursor=team(user)?.battingCursor||0;let guard=0,advanced=false;
- while(session&&!session.result&&guard++<5000){
-  batting=session.half==="T"?session.awayId:session.homeId;
-  if(batting===user&&(team(user)?.battingCursor||0)!==initialCursor){advanced=true;break;}
-  const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
-  if(step.halfCompleted)PM_ENGINE.save(state);
- }
- if(session.result){completeRemainingRound();PM_ENGINE.save(state);render();setGamecastMode(true);return;}
- if(!advanced)throw new Error("No se pudo avanzar hasta el próximo turno al bate");
- PM_ENGINE.save(state);render();setGamecastMode(true);
+ manualAdvanceRunning=true;
+ try{
+  const user=state.userTeamId;let batting=session.half==="T"?session.awayId:session.homeId;
+  const initialCursor=team(user)?.battingCursor||0;let guard=0,advanced=false;
+  while(session&&!session.result&&guard++<5000){
+   for(let batch=0;batch<18&&!session.result;batch++){
+    batting=session.half==="T"?session.awayId:session.homeId;
+    if(batting===user&&(team(user)?.battingCursor||0)!==initialCursor){advanced=true;break;}
+    const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
+    if(step.halfCompleted)PM_ENGINE.save(state);
+   }
+   renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
+   if(advanced)break;
+   await yieldGamecastUi();
+  }
+  if(session.result){await completeRemainingRoundAsync();PM_ENGINE.save(state);render();setGamecastMode(true);return;}
+  if(!advanced)throw new Error("No se pudo avanzar hasta el próximo turno al bate");
+  PM_ENGINE.save(state);render();setGamecastMode(true);
+ }finally{manualAdvanceRunning=false;}
 }
 function playGame(){
  const g=next(),active=state.roundSessions?.some(item=>!item.result);
@@ -482,7 +514,6 @@ function playGame(){
  catch(err){stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error.";}
 }
 function applyLiveGameChange(change){
- const wasRunning=autoplayRunning||changesWasRunning;
  stopAutoplay();
  try{
   const message=change();
@@ -492,9 +523,11 @@ function applyLiveGameChange(change){
   $("changes-sheet")?.close();
   render();
   setGamecastMode(true);
-  if(wasRunning&&state.roundSessions?.some(item=>!item.result))startAutoplay();
+  // Tras una sustitución, el partido debe continuar automáticamente.
+  // Se difiere para dejar que el navegador cierre primero el diálogo nativo.
+  if(state.roundSessions?.some(item=>!item.result))setTimeout(startAutoplay,0);
  }catch(err){
-  changesWasRunning=wasRunning;
+  changesWasRunning=false;
   $("game-result").textContent=err?.message||String(err);
   updateAutoplayButton();
  }
@@ -575,9 +608,9 @@ $("postseason-panel")?.addEventListener("click",e=>{
   PM_ENGINE.save(state);render();
  }catch(err){$("game-result").textContent=err.message;render();}
 });
-$("autoplay-toggle")?.addEventListener("click",()=>{if(autoplayRunning){stopAutoplay();$("autoplay-status").textContent="Partido detenido para cambios.";}else{startAutoplay();}});
-$("simulate-to-final")?.addEventListener("click",()=>{try{simulateUserGameToEnd();}catch(err){$("game-result").textContent=err.message;render();}});
-$("next-at-bat")?.addEventListener("click",()=>{try{advanceToNextUserAtBat();}catch(err){$("game-result").textContent=err.message;}});
+$("autoplay-toggle")?.addEventListener("click",()=>{if(manualAdvanceRunning){$("autoplay-status").textContent="Espera a que termine el avance manual.";return;}if(autoplayRunning){stopAutoplay();$("autoplay-status").textContent="Partido detenido para cambios.";}else{startAutoplay();}});
+$("simulate-to-final")?.addEventListener("click",async()=>{try{await simulateUserGameToEnd();}catch(err){$("game-result").textContent=err.message;render();}});
+$("next-at-bat")?.addEventListener("click",async()=>{try{await advanceToNextUserAtBat();}catch(err){$("game-result").textContent=err.message;render();}});
 $("export-save")?.addEventListener("click",()=>{
  const payload=JSON.stringify(state,null,2),blob=new Blob([payload],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="pomares-manager-temporada-"+state.season+".json";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
