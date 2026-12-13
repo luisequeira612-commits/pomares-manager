@@ -1861,6 +1861,31 @@ test("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respeta
  assert.equal(club.stadium.upgradeLevel,45);
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/50,000/);
 });
+test("la mejora del estadio calcula el siguiente nivel desde el estadio real y sincroniza las finanzas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),fin=e.economyReady(s);
+ club.stadium.upgradeLevel=1;club.stadium.capacity=club.stadium.baseCapacity+1000;fin.stadiumLevel=0;fin.cash=2000000;
+ const quote=e.facilityUpgradeQuote(s,"stadium");
+ assert.equal(quote.level,1);assert.equal(quote.nextLevel,2);assert.equal(quote.cost,1800000);assert.equal(quote.canAfford,true);
+ const result=e.facilityUpgrade(s,"stadium");
+ assert.equal(result.level,2);assert.equal(club.stadium.upgradeLevel,2);assert.equal(club.stadium.capacity,club.stadium.baseCapacity+2000);
+ assert.equal(fin.stadiumLevel,2);assert.equal(fin.capacity,club.stadium.capacity);assert.equal(fin.cash,200000);
+});
+test("con C$ 900,000 la interfaz calcula por separado las mejoras de academia y entrenamiento",()=>{
+ const e=engine(),s=e.newState(),fin=e.economyReady(s);
+ fin.academyLevel=2;fin.trainingLevel=2;fin.cash=900000;
+ const academy=e.facilityUpgradeQuote(s,"academy"),training=e.facilityUpgradeQuote(s,"training");
+ assert.equal(academy.cost,450000);assert.equal(academy.cash,900000);assert.equal(academy.canAfford,true);
+ assert.equal(training.cost,500000);assert.equal(training.cash,900000);assert.equal(training.canAfford,true);
+});
+test("una mejora de estadio sin fondos informa el saldo y no descuenta dinero",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),fin=e.economyReady(s);
+ club.stadium.upgradeLevel=1;club.stadium.capacity=club.stadium.baseCapacity+1000;fin.cash=900000;
+ const beforeCapacity=club.stadium.capacity,beforeLevel=club.stadium.upgradeLevel;
+ const quote=e.facilityUpgradeQuote(s,"stadium");
+ assert.equal(quote.cost,1800000);assert.equal(quote.shortfall,900000);assert.equal(quote.canAfford,false);
+ assert.throws(()=>e.facilityUpgrade(s,"stadium"),/Disponible: C\\$ 900,000.*Necesitas: C\\$ 1,800,000.*Te faltan: C\\$ 900,000/);
+ assert.equal(fin.cash,900000);assert.equal(club.stadium.upgradeLevel,beforeLevel);assert.equal(club.stadium.capacity,beforeCapacity);
+});
 test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),game=s.schedule[0].find(g=>g.home===club.id);
  const before=e.economyReady(s).cash,result=e.play(s,game);
