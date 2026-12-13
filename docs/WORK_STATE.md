@@ -1449,3 +1449,13 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El flujo crea una carrera, inicia un partido, ejecuta un relevo y un cambio defensivo desde el diálogo real, comprueba que se repueblan las listas y que el autoplay responde; luego pulsa Reanudar/Pausar, Mi turno y Al final hasta mostrar el panel final.
 - Captura errores JavaScript del navegador y falla si aparecen.
 - La automatización de navegador se mantiene separada de las pruebas de motor; no requiere cambios en engine.js ni en partidas guardadas de usuarios.
+
+
+## Estabilización del panel de sustituciones y cobertura E2E del bateador emergente — 2026-12-13
+- PR #69, **test: cover pinch hitter flow in Gamecast browser regression**, fusionada en `main` mediante squash: `8f018222c25ae747972d60bb6ff8c11200cc8530`.
+- Diagnóstico: al abrir el panel durante autoplay, la elegibilidad de sustituciones podía quedar desactualizada porque el avance automático no ejecuta el render general en cada tick.
+- Corrección en `js/ui.js`: al abrir el panel se detiene temporalmente el autoplay, se ejecuta `render()` para refrescar elegibilidad y luego se abre el diálogo.
+- La prueba Playwright/Chromium ahora cubre también el flujo real de bateador emergente, además de relevo y cambio defensivo, y verifica controles de Gamecast y ausencia de errores JavaScript.
+- CI del HEAD de la PR: Gamecast browser regression, Engine tests y Tests and facilities simulation pasaron. Tras integrar, los cuatro workflows de `main` también pasaron: Engine tests, Tests and facilities simulation, Gamecast browser regression y Deploy playable preview.
+- Despliegue de GitHub Pages completado correctamente. No se modificó `engine.js`, la versión ni el formato de `localStorage`.
+- Próxima prioridad: prueba manual del usuario y auditoría de estabilidad del flujo completo de cambios (relevo, defensor y bateador emergente), pausa/reanudación, Mi turno y Al final. No iniciar funciones nuevas hasta confirmar que los controles siguen respondiendo tras varias sustituciones.
