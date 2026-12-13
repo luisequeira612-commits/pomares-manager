@@ -1657,6 +1657,8 @@ function simulatePostseasonGame(s,id){
  const h=s.teams.find(t=>t.id===homeId),a=s.teams.find(t=>t.id===awayId);
  [h,a].forEach(team=>team.players.filter(player=>player.role==="pitcher").forEach(player=>{player.pitchingFatigue=clamp((Number(player.pitchingFatigue)||0)-8,0,100);}));
  recoverPlayerInjuries([h,a]);
+ // Asegura que el objeto del manager exista antes de compartir referencias con las copias del juego.
+ managerReady(h,s.season);managerReady(a,s.season);
  const temp={trackStats:true,season:s.season,teams:[{...h,playerStats:JSON.parse(JSON.stringify(h.playerStats||{})),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:JSON.parse(JSON.stringify(a.playerStats||{})),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
  // play() trabaja sobre copias de las estadísticas regulares; solo copiamos sus deltas a playoffs.
