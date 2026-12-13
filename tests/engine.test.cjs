@@ -2335,7 +2335,10 @@ test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estad�
  const replaced=seller.players.find(p=>p.name===result.replaced);
  assert.ok(replaced);assert.equal(replaced.position,listing.position);
  assert.equal(buyer.players.find(p=>p.id===listing.playerId).position,replaced.position);
- assert.equal(buyer.playerStats[listing.playerId].H,17);
+ assert.equal(seller.playerStats[listing.playerId].H,17,"las estadísticas producidas antes del traspaso permanecen en el club vendedor");
+ const transferred=statsModule().playerRows(s.teams).find(row=>row.player.id===listing.playerId);
+ assert.equal(transferred.stats.H,17,"la ficha individual agrega las estadísticas de todos los clubes");
+ assert.equal(transferred.team.id,buyer.id,"el jugador aparece vinculado a su club actual");
  assert.equal(s.economy.cash,100000000-listing.price);
  assert.equal(e.marketListings(s,100).some(p=>p.playerId===listing.playerId),false);
 });
@@ -3644,6 +3647,63 @@ test("cambios en vivo: el motor rechaza relevistas, bateadores y defensores lesi
  s.gameSession.half=game.home===club.id?"T":"B";
  assert.throws(()=>e.changeGameDefender(s,club.id,"LF",bench),/lesionado/i);
 });
+test("Gamecast: cuenta los partidos de cada plantilla para la elegibilidad tras un traspaso",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0][0],session=e.startGameSession(s,game);
+ const home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
+ const homeGames=home.players.map(player=>player.seasonTeamGames[home.id]||0),awayGames=away.players.map(player=>player.seasonTeamGames[away.id]||0);
+ session.inning=9;session.half="B";session.homeRuns=1;session.awayRuns=0;
+ session.halfState={outs:2,bases:[null,null,null],unearnedRunners:[]};
+ session.pendingAtBat={batterId:home.lineup[0],pitcherId:session.pitchingState[away.id].pitcherId,balls:0,strikes:0,pitchCount:0};
+ s.roundSessions.forEach(item=>{if(item!==session)item.result={homeRuns:0,awayRuns:0,winner:"test"};});
+ e.advanceGameSession(s,{pitchByPitch:false});
+ assert.ok(session.result,"El Gamecast debe cerrar el partido");
+ assert.ok(home.players.every((player,index)=>(player.seasonTeamGames[home.id]||0)===homeGames[index]+1));
+ assert.ok(away.players.every((player,index)=>(player.seasonTeamGames[away.id]||0)===awayGames[index]+1));
+});
+
+test("traspasos: partidas antiguas conservan el cómputo aproximado de juegos de cada club",()=>{
+ const e=engine(),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),seller=s.teams.find(team=>team.id!==buyer.id),incoming=seller.players.find(player=>seller.bench.includes(player.id)&&buyer.players.some(other=>other.role===player.role&&other.position===player.position)),outgoing=buyer.players.find(player=>buyer.bench.includes(player.id)&&player.role===incoming.role&&player.position===incoming.position);
+ assert.ok(incoming&&outgoing);
+ seller.wins=8;seller.losses=4;buyer.wins=2;buyer.losses=3;
+ seller.playerStats[incoming.id]={G:10,PA:40,AB:35,H:12,HR:2,RBI:8};
+ delete incoming.seasonTeamGames;
+ e.economyReady(s).cash=100000000;
+ e.buyPlayer(s,incoming.id,outgoing.id);
+ const game=s.schedule[0].find(item=>item.home===buyer.id||item.away===buyer.id);
+ e.play(s,game);
+ const row=statsModule().playerRows(s.teams).find(item=>item.player.id===incoming.id);
+ assert.equal(row.teamGames,13,"suma los 12 juegos históricos estimados del vendedor y el nuevo juego del comprador");
+ e.newSeason(s);
+ assert.equal(incoming.seasonHistory.at(-1).teamGames[seller.id],12);
+ assert.equal(incoming.seasonHistory.at(-1).teamGames[buyer.id],1);
+});
+
+test("traspasos: las estadísticas quedan en el club que las produjo y el jugador conserva el total agregado",()=>{
+ const e=engine(),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),seller=s.teams.find(team=>team.id!==buyer.id),incoming=seller.players.find(player=>seller.bench.includes(player.id)&&buyer.players.some(other=>other.role===player.role&&other.position===player.position)),outgoing=buyer.players.find(player=>buyer.bench.includes(player.id)&&player.role===incoming.role&&player.position===incoming.position);
+ assert.ok(incoming&&outgoing);
+ seller.playerStats[incoming.id]={G:10,PA:40,AB:35,H:12,HR:2,RBI:8};
+ buyer.playerStats[outgoing.id]={G:20,PA:70,AB:60,H:15,HR:1,RBI:7};
+ incoming.seasonTeamGames={[seller.id]:20};
+ e.economyReady(s).cash=100000000;
+ e.buyPlayer(s,incoming.id,outgoing.id);
+ assert.equal(seller.playerStats[incoming.id].H,12);
+ assert.equal(buyer.playerStats[outgoing.id].H,15);
+ assert.equal(Number(buyer.playerStats[incoming.id].H)||0,0);
+ const PM_STATS=statsModule(),rows=PM_STATS.playerRows(s.teams);
+ assert.equal(PM_STATS.teamTotals(seller).H,12);assert.equal(PM_STATS.teamTotals(buyer).H,15);
+ assert.equal(rows.find(row=>row.player.id===incoming.id).stats.H,12);
+ assert.equal(rows.find(row=>row.player.id===outgoing.id).stats.H,15);
+ assert.equal(rows.find(row=>row.player.id===incoming.id).team.id,buyer.id);
+ const buyerGame=s.schedule[0].find(game=>game.home===buyer.id||game.away===buyer.id);
+ e.play(s,buyerGame);
+ assert.equal(incoming.seasonTeamGames[buyer.id],1);
+ buyer.playerStats[incoming.id]={G:5,PA:20,AB:18,H:7,HR:1,RBI:4};
+ e.newSeason(s);
+ assert.equal(incoming.seasonHistory.at(-1).stats.H,19);
+ assert.equal(incoming.seasonHistory.at(-1).teamSplits.length,2);
+ assert.equal(incoming.seasonHistory.at(-1).teamGames[seller.id],20);assert.equal(incoming.seasonHistory.at(-1).teamGames[buyer.id],1);
+});
+
 test("mercado: permite elegir quién sale y conserva alineación y rotación",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  const outgoing=club.players.find(p=>p.role==="position"&&club.bench.includes(p.id));

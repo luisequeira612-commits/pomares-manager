@@ -1504,3 +1504,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los prospectos de academia solo reemplazan a retirados de la misma posición; si no existe candidato exacto, se genera un reemplazo compatible. El scouting de pitchers calcula encaje por posición (SP/RP/CP), no por el total de lanzadores.
 - Se limita la academia a 12 prospectos activos por club y edad máxima 25; los liberados quedan archivados para historial, sin acumular agentes libres indefinidamente.
 - Pendiente CI.
+
+
+## Integridad estadística en traspasos — Fase 3
+- Rama `fix/phase-3-transfer-stats-finance`, basada en `main` tras PR #73.
+- Las estadísticas de temporada ya no viajan con el jugador al nuevo club: cada club conserva las estadísticas que produjo, mientras que los líderes, premios, perfiles y el historial individual agregan las líneas de todos los equipos.
+- Se guardan splits por club en el historial de temporada y se cuenta el número real de partidos que cada jugador estuvo en cada plantilla, para no falsear la elegibilidad de AVG/ERA tras traspasos.
+- Incluye cobertura de traspaso manual, totales por club, total individual y archivo de splits. Pendiente CI.
+
+- La elegibilidad de AVG/ERA usa `seasonTeamGames`, que aumenta por partido mientras el jugador pertenece a cada plantilla. Así, un traspaso a mitad de campaña no cuenta partidos de un club en el que el jugador aún no estaba.
+- El contador de partidos de plantilla se actualiza tanto en jornadas simuladas como al cerrar cada partido del Gamecast; las exhibiciones y la postemporada quedan excluidas.
+- En partidas antiguas sin el contador por equipo, la elegibilidad y el archivo usan como aproximación los juegos disputados por el club en el que el jugador dejó estadísticas; al avanzar, los nuevos juegos se registran con precisión.
