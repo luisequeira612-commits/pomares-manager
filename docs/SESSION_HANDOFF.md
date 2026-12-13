@@ -77,3 +77,9 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - Nueva rama: `feature/retired-player-numbers`. Dorsales únicos 1–99 por equipo; los números de jugadores retirados se reservan y pueden retirarse oficialmente desde la ficha del jugador. La lista de dorsales retirados se muestra en el panel de organización.
 - Las partidas antiguas deben migrar números para jugadores activos y reservar números para los retirados históricos sin cambiar la versión de `localStorage`.
 - PR #37 sigue abierto y divergente; no fusionar directamente.
+
+
+## Dorsales integrados y museo — 2026-12-13
+- PR #50 se fusionó en `main` con commit `2a5c4d2ca1d46b120750973da30e5ec1d26d40d4`. CI 3/3 success; el job principal aprobó 269 pruebas. Dorsales únicos 1–99, reservas para jugadores retirados y acción de retiro oficial desde su ficha.
+- Nueva rama: `feature/club-museum`. Panel histórico del club que muestra campeonatos, subcampeonatos, dorsales retirados, leyendas, récords del equipo, managers históricos y MVPs del Juego de Estrellas. Se deriva de los historiales ya persistidos, sin cambiar versión del guardado.
+- PR #37 sigue abierto y divergente; no fusionar directamente.
