@@ -1941,6 +1941,23 @@ test("una mejora de estadio sin fondos informa el saldo y no descuenta dinero",(
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/Disponible: .+900,000.*Necesitas: .+1,800,000.*Te faltan: .+900,000/);
  assert.equal(fin.cash,900000);assert.equal(club.stadium.upgradeLevel,beforeLevel);assert.equal(club.stadium.capacity,beforeCapacity);
 });
+test("museo del club: reúne títulos, subcampeonatos, dorsales, leyendas, récords y managers del equipo",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],other=s.teams[1];
+ s.championsHistory=[
+  {season:2025,championId:club.id,championName:club.name,runnerUpId:other.id,runnerUpName:other.name},
+  {season:2024,championId:other.id,championName:other.name,runnerUpId:club.id,runnerUpName:club.name}
+ ];
+ club.retiredNumbers=[{number:7,playerId:"museum-legend",playerName:"Leyenda del club",retiredSeason:2026}];
+ s.retiredPlayers=[{id:"museum-legend",name:"Leyenda del club",lastTeamId:club.id,awards:[{label:"MVP"}],careerStats:{G:400,H:500,HR:80}}];
+ s.records.teams={H:{metric:"H",label:"Más hits de un equipo",value:900,teamId:club.id,teamName:club.name,season:2025},HR:{metric:"HR",label:"Más cuadrangulares",value:other.id===club.id?0:200,teamId:other.id,teamName:other.name,season:2025}};
+ s.managerArchive=[{id:"museum-manager",name:"Manager histórico",clubId:club.id,clubName:club.name,status:"retired",career:{games:100,wins:60,losses:40,championships:1,seasonsManaged:[2025],championshipSeasons:[2025]}}];
+ s.allStarHistory=[{result:{season:2025,mvp:{playerId:"museum-legend",playerName:"Leyenda del club",teamId:club.id}}}];
+ const museum=e.clubMuseumData(s,club.id);
+ assert.equal(museum.championships.length,1);assert.equal(museum.runnerUps.length,1);
+ assert.equal(museum.retiredNumbers.length,1);assert.equal(museum.legends[0].id,"museum-legend");
+ assert.equal(museum.records.length,1);assert.equal(museum.managers.length,1);assert.equal(museum.allStarMVPs.length,1);
+ assert.equal(e.clubMuseumData(s,"missing"),null);
+});
 test("dorsales: cada plantilla recibe números únicos y respeta los reservados y retirados",()=>{
  const e=engine(),s=e.newState();
  s.teams.forEach(team=>{
