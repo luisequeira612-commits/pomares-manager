@@ -119,3 +119,9 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - La banca se deriva de jugadores de posición fuera de la alineación, excluyendo `removedPlayers` y lesionados; UI y motor comparten esa fuente. Se preserva la regla de no reingreso y no se cambia `localStorage`.
 - Añadida prueba de regresión que vacía `bench` en una sesión activa, verifica reconstrucción, cambio correcto y rechazo del jugador saliente.
 - Pendiente: CI verde y prueba manual del usuario en Android.
+
+
+### Seguimiento CI — 2026-12-13
+- La primera ejecución detectó un único fallo de regresión: al excluir jugadores lesionados de la lista de banca, la validación devolvía el error genérico de banca antes que el error específico de lesión.
+- Se corrigió el orden de validación en `changeGameBatter` y `changeGameDefender`: primero se informa si el jugador está lesionado y después se comprueba su pertenencia a la banca disponible.
+- Commit correctivo: `ccc1d00d444c7d036d8f23448e5bc6ee3abdd6d8`. CI debe repetirse antes de fusionar PR #56.
