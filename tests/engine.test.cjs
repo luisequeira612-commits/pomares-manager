@@ -3667,8 +3667,10 @@ test("Gamecast: restaura la alineación y la defensa al finalizar el partido",()
 
 function liveSubstitutionHarness(){
  const ui=fs.readFileSync("js/ui.js","utf8");
- const match=ui.match(/function applyLiveGameChange\\(change\\)\\{[\\s\\S]*?\\n\\}/);
- assert.ok(match,"applyLiveGameChange debe existir en la interfaz");
+ const start=ui.indexOf("function applyLiveGameChange(change){");
+ const end=ui.indexOf("\nfunction relieve()",start);
+ assert.ok(start>=0&&end>start,"applyLiveGameChange debe existir en la interfaz");
+ const source=ui.slice(start,end).trim();
  const events=[],timeouts=[],elements={"game-result":{textContent:""},"changes-sheet":{close(){events.push("close");}}};
  const context={
   state:{roundSessions:[{result:null}]},changesWasRunning:true,
@@ -3681,7 +3683,7 @@ function liveSubstitutionHarness(){
   setTimeout(fn,delay){timeouts.push({fn,delay});events.push("defer");},
   updateAutoplayButton(){events.push("update-controls");}
  };
- const apply=vm.runInNewContext("("+match[0]+")",context);
+ const apply=vm.runInNewContext("("+source+")",context);
  return {apply,context,events,timeouts,elements};
 }
 
