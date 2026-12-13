@@ -1513,3 +1513,4 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Incluye cobertura de traspaso manual, totales por club, total individual y archivo de splits. Pendiente CI.
 
 - La elegibilidad de AVG/ERA usa `seasonTeamGames`, que aumenta por partido mientras el jugador pertenece a cada plantilla. Así, un traspaso a mitad de campaña no cuenta partidos de un club en el que el jugador aún no estaba.
+- El contador de partidos de plantilla se actualiza tanto en jornadas simuladas como al cerrar cada partido del Gamecast; las exhibiciones y la postemporada quedan excluidas.
