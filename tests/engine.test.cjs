@@ -3199,6 +3199,16 @@ test("récords históricos: no vuelve a anunciar una marca sin cambios y sí det
  assert.equal(changed(team,{...team,value:189},"team"),true);
 });
 
+test("UI: valida estructura de importación y respalda la partida antes de reemplazarla",()=>{
+ const source=fs.readFileSync("js/ui.js","utf8");
+ assert.match(source,/function validateImportedSave\(save\)/);
+ assert.match(source,/club\.players\.length<1/);
+ assert.match(source,/playerIds\.has\(player\.id\)/);
+ assert.match(source,/games\.length!==10/);
+ assert.match(source,/pomares-manager-import-backup-v1/);
+ assert.match(source,/localStorage\.setItem\(backupKey,JSON\.stringify\(\{savedAt:new Date\(\)\.toISOString\(\),state:previousState\}\)\)/);
+ assert.match(source,/state=previousState;throw new Error/);
+});
 test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
  assert.match(html,/<button id="new-game"[^>]*>Nueva partida<\/button>/);
