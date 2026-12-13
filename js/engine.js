@@ -349,7 +349,7 @@ function newState(userTeamId=null){
   const state={version:2,season:PM_DATA.season,teams,schedule:schedule(teams),round:0,played:{},roundSessions:[],records:{players:{},teams:{}},managerArchive:[],userTeamId:userClub.id,economy:userClub.finance,midseasonBreak:null,derbyHistory:[],allStarHistory:[],championsHistory:[],retiredPlayers:[],rivalries:[],freeAgents:[],news:[],newsSequence:0};addNews(state,"¡Comienza la temporada!",{round:null});return state;
 }
 
-const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
+const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","SF","SH","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
 function emptyCareerStats(){return Object.fromEntries(STAT_KEYS.map(k=>[k,0]));}
 function stableRoll(text){let h=2166136261;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
 function nextAvailableJerseyNumber(team){
@@ -442,7 +442,8 @@ function calculateSeasonAwards(state){
  const rookies=players.filter(x=>(x.player.seasonHistory||[]).length===0);
  const rookieCandidates=rookies.filter(x=>x.player.role==="position"?(x.stats.PA||0)>=100:(x.stats.IPouts||0)>=90);
  add("rookie","Novato del Año",ranked(rookieCandidates,x=>x.player.role==="position"?battingScore(x):pitchingScore(x))[0]);
- const battingQualified=players.filter(x=>x.player.role==="position"&&(x.stats.PA||0)>=200&&(x.stats.AB||0)>0);
+ const qualifiedBatters=new Set(PM_STATS.leaderboard(state.teams,"AVG").map(row=>row.id));
+ const battingQualified=players.filter(x=>x.player.role==="position"&&qualifiedBatters.has(x.player.id));
  add("batting-champion","Campeón de Bateo",ranked(battingQualified,x=>(x.stats.H||0)/x.stats.AB)[0]);
  const homerCandidates=players.filter(x=>x.player.role==="position"&&(x.stats.HR||0)>0);
  add("home-run-leader","Líder de Jonrones",ranked(homerCandidates,x=>x.stats.HR||0)[0]);
@@ -944,17 +945,18 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(outcome==="OUT"&&battedBall==="fly"){
     const outfielders=Object.entries(defense.fielding||{}).filter(([pos,id])=>["LF","CF","RF"].includes(pos)&&fielders.some(f=>f.id===id));
     const candidates=outfielders.length?outfielders:fielders.map(f=>[Object.entries(defense.fielding||{}).find(([,id])=>id===f.id)?.[0]||null,f.id]);
-    if(candidates.length){[flyPosition,flyFielder]=candidates[Math.floor(x*candidates.length)%candidates.length];}
+    if(candidates.length){const fielderRoll=Math.random();[flyPosition,flyFielder]=candidates[Math.floor(fielderRoll*candidates.length)%candidates.length];}
     if(flyFielder)defensiveActionEvents.push({type:"fly_ball_caught",fielderId:flyFielder,position:flyPosition,sequence:++defensiveActionSequence});
    }else if(outcome==="OUT"&&battedBall==="ground"){
     const infielders=Object.entries(defense.fielding||{}).filter(([pos,id])=>["C","1B","2B","3B","SS","P"].includes(pos)&&fielders.some(f=>f.id===id));
     const candidates=infielders.length?infielders:fielders.map(f=>[Object.entries(defense.fielding||{}).find(([,id])=>id===f.id)?.[0]||null,f.id]);
-    if(candidates.length){[groundPosition,groundFielder]=candidates[Math.floor(x*candidates.length)%candidates.length];}
+    if(candidates.length){const fielderRoll=Math.random();[groundPosition,groundFielder]=candidates[Math.floor(fielderRoll*candidates.length)%candidates.length];}
     if(groundFielder){groundFieldingEvent={type:"ground_ball_fielded",fielderId:groundFielder,position:groundPosition,batterId:batter.id,outNumber:outs+1,sequence:++defensiveActionSequence};defensiveActionEvents.push(groundFieldingEvent);}
    }
    recordOut(outcome==="SO",{cause:outcome==="SO"?"strikeout":battedBall==="fly"?"flyout":"batter_out",fielderId:battedBall==="fly"?flyFielder:groundFielder,position:battedBall==="fly"?flyPosition:groundPosition});
    if(outcome==="OUT"&&battedBall==="fly"&&outs<3&&bases[2]&&Math.random()<.22){
     if(outEvents.length)outEvents[outEvents.length-1].cause="sacrifice_fly";
+    if(target.track){stat(offense,batter.id,"AB",-1);stat(offense,batter.id,"SF");}
     // Fly de sacrificio: tercera anota; segunda puede avanzar tras el tag-up.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
     bases[0]=runnerFirst;bases[1]=null;bases[2]=null;
@@ -965,6 +967,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
     if(runnerSecond&&Math.random()<.35){bases[2]=runnerSecond;tracePath(runnerSecond,2,[3],false);tagUpEvents.push({runnerId:runnerSecond.id,base:2,retouched:true,advancedTo:3});}
    }else if(outcome==="OUT"&&battedBall==="ground"&&outs<3&&bases.some(Boolean)&&Math.random()<tactics.buntChance){
     if(outEvents.length)outEvents[outEvents.length-1].cause="sacrifice_bunt";
+    if(target.track){stat(offense,batter.id,"AB",-1);stat(offense,batter.id,"SH");}
     // Toque de sacrificio: el bateador es out; los corredores avanzan una base.
     const [runnerFirst,runnerSecond,runnerThird]=bases;
     bases[0]=null;bases[1]=null;bases[2]=null;
@@ -1611,7 +1614,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
  if(event.playEvent&&!s.exhibition)maybeInjureDuringPlay(state,s,offense,defense,event);
  if(gamePitcherId){const after=defense.playerStats?.[gamePitcherId]||{},line=s.gamePitching||(s.gamePitching={});line[gamePitcherId]=line[gamePitcherId]||{HA:0,ER:0,BB:0,K:0,IPouts:0};const day=line[gamePitcherId];day.HA+=(Number(after.HA)||0)-(Number(pitchingBefore.HA)||0);day.ER+=(Number(after.ER)||0)-(Number(pitchingBefore.ER)||0);day.BB+=(Number(after.BB_allowed)||0)-(Number(pitchingBefore.BB_allowed)||0);day.K+=(Number(after.SO_pitch)||0)-(Number(pitchingBefore.SO_pitch)||0);day.IPouts+=(Number(after.IPouts)||0)-(Number(pitchingBefore.IPouts)||0);}
  s.appeared=Array.from(appeared);
- if(event.playEvent){s.lastPlay={...event.playEvent,inning:s.inning,half:s.half};s.gameFielding=s.gameFielding||{[h.id]:{E:0},[a.id]:{E:0}};s.gameFielding[defense.id]=s.gameFielding[defense.id]||{E:0};s.gameFielding[defense.id].E+=(event.playEvent.fieldingEvents||[]).filter(item=>item.cause==="error").length;if(event.playEvent.batterId){const line=s.gameBatting[event.playEvent.batterId]||(s.gameBatting[event.playEvent.batterId]={AB:0,H:0,HR:0,BB:0,SO:0});if(event.playEvent.outcome!=="BB")line.AB++;if(["1B","2B","3B","HR"].includes(event.playEvent.outcome))line.H++;if(event.playEvent.outcome==="HR")line.HR++;if(event.playEvent.outcome==="BB")line.BB++;if(event.playEvent.outcome==="SO")line.SO++;}}
+ if(event.playEvent){s.lastPlay={...event.playEvent,inning:s.inning,half:s.half};s.gameFielding=s.gameFielding||{[h.id]:{E:0},[a.id]:{E:0}};s.gameFielding[defense.id]=s.gameFielding[defense.id]||{E:0};s.gameFielding[defense.id].E+=(event.playEvent.fieldingEvents||[]).filter(item=>item.cause==="error").length;if(event.playEvent.batterId){const line=s.gameBatting[event.playEvent.batterId]||(s.gameBatting[event.playEvent.batterId]={AB:0,H:0,HR:0,BB:0,SO:0});const sacrifice=(event.playEvent.outEvents||[]).find(item=>item.isBatter&&["sacrifice_fly","sacrifice_bunt"].includes(item.cause));if(event.playEvent.outcome!=="BB"&&!sacrifice)line.AB++;if(sacrifice?.cause==="sacrifice_fly")line.SF=(line.SF||0)+1;if(sacrifice?.cause==="sacrifice_bunt")line.SH=(line.SH||0)+1;if(["1B","2B","3B","HR"].includes(event.playEvent.outcome))line.H++;if(event.playEvent.outcome==="HR")line.HR++;if(event.playEvent.outcome==="BB")line.BB++;if(event.playEvent.outcome==="SO")line.SO++;}}
  if(event.appealEvent)s.lastPlay={...event.playEvent,...event.appealEvent,inning:s.inning,half:s.half};
  if(s.half==="T")s.awayRuns+=event.runs;else s.homeRuns+=event.runs;
  s.halfState={outs:event.outs,bases:event.bases,unearnedRunners:event.unearnedRunners};

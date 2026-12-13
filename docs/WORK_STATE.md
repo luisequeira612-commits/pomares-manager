@@ -1459,3 +1459,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - CI del HEAD de la PR: Gamecast browser regression, Engine tests y Tests and facilities simulation pasaron. Tras integrar, los cuatro workflows de `main` también pasaron: Engine tests, Tests and facilities simulation, Gamecast browser regression y Deploy playable preview.
 - Despliegue de GitHub Pages completado correctamente. No se modificó `engine.js`, la versión ni el formato de `localStorage`.
 - Próxima prioridad: prueba manual del usuario y auditoría de estabilidad del flujo completo de cambios (relevo, defensor y bateador emergente), pausa/reanudación, Mi turno y Al final. No iniciar funciones nuevas hasta confirmar que los controles siguen respondiendo tras varias sustituciones.
+
+
+## Integridad estadística del motor — Fase 1 iniciada — 2026-12-13
+- Rama `fix/phase-1-statistical-integrity`, basada en el HEAD de `main` `e884cada`.
+- Correcciones incluidas en PR: defensor elegido con una muestra aleatoria independiente del resultado ofensivo; fly de sacrificio y toque de sacrificio ya no cuentan como turnos oficiales al bate y se registran como SF/SH tanto en estadísticas de temporada como en Gamecast; el campeón de bateo usa exactamente el criterio común de elegibilidad de la tabla de líderes.
+- Se amplían pruebas de regresión para PA/AB/SF/SH en fly y toque de sacrificio. Pendiente CI y revisión.
+- Las correcciones de asistencias/outs defensivos, novato del año, MVP del Juego de Estrellas, traspasos y contabilidad anual permanecen en la cola de esta fase y no se consideran resueltas.
