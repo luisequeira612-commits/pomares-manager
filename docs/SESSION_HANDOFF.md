@@ -97,3 +97,10 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - Nueva rama: `feature/historical-rivalries`. Registro de enfrentamientos directos por pareja de equipos, con balance, carreras, juegos de playoffs, resultados recientes e intensidad. Se actualiza en simulación de jornada, Gamecast y playoffs, evitando duplicados por clave de juego.
 - Historial persistente con últimos 12 marcadores y últimas 50 claves por rivalidad para evitar crecimiento excesivo.
 - PR #37 sigue abierto y divergente; no fusionar directamente.
+
+
+## Rivalidades integradas y scouting avanzado — 2026-12-13
+- PR #53 se fusionó en `main` con commit `5d65de2fcecf164b85a4f89055353e6c7f1595b0`. CI 3/3 success; 276 pruebas pasaron. Rivalidades head-to-head registran temporada regular, Gamecast y playoffs con idempotencia y marcadores recientes.
+- Nueva rama: `feature/advanced-player-scouting`. Informes de scouting para jugadores de otras plantillas y agentes libres. Muestran rango de potencial, confianza, fortalezas/debilidades y encaje; se cobra C$ 25,000 + C$ 250 por punto de OVR, una vez por jugador y temporada.
+- Para que scouting tenga valor, potencial y atributos de jugadores externos quedan ocultos hasta explorarlos; jugadores propios y retirados mantienen sus datos. Los informes expiran tras dos temporadas y se limitan a 30 por club.
+- PR #37 sigue abierto y divergente; no fusionar directamente.
