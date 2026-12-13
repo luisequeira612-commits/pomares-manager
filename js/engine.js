@@ -1193,6 +1193,13 @@ function applyHomeGameFinance(state,home,away,result){
 }
 const INJURY_LEVELS={minor:{games:2,label:"Leve"},moderate:{games:6,label:"Moderada"},severe:{games:14,label:"Grave"}};
 function playerAvailable(player){return !player?.injury||Number(player.injury.gamesRemaining)<=0;}
+function availableGameBench(team){
+ if(!team||!Array.isArray(team.players))return [];
+ const lineup=new Set(Array.isArray(team.lineup)?team.lineup:[]),removed=new Set(Array.isArray(team.removedPlayers)?team.removedPlayers:[]);
+ const ids=team.players.filter(player=>player?.role==="position"&&!lineup.has(player.id)&&!removed.has(player.id)).map(player=>player.id);
+ team.bench=ids;
+ return ids.filter(id=>playerAvailable(team.players.find(player=>player.id===id)));
+}
 function injurePlayer(team,playerId,severity="minor",reason="game"){
  const player=team?.players?.find(item=>item.id===playerId),profile=INJURY_LEVELS[severity];
  if(!player||!profile)throw new Error("Jugador o gravedad de lesión no válida");
@@ -1425,7 +1432,7 @@ function changeGameBatter(state,teamId,playerId){
  if(teamId!==state.userTeamId)throw new Error("Solo puedes gestionar tu propio equipo");
  if(teamId!==batting)throw new Error("Tu equipo debe estar bateando para hacer un cambio de bateador");
  const club=state.teams.find(t=>t.id===teamId),incoming=club?.players.find(p=>p.id===playerId);
- if(!club||!incoming||incoming.role!=="position"||!club.bench.includes(playerId))throw new Error("El bateador debe estar disponible en la banca");
+ if(!club||!incoming||incoming.role!=="position"||!availableGameBench(club).includes(playerId))throw new Error("El bateador debe estar disponible en la banca");
  if(!playerAvailable(incoming))throw new Error("No puedes utilizar un bateador lesionado");
  const lineup=club.lineup||[],pendingBatterId=s.pendingAtBat?.batterId,slot=pendingBatterId?lineup.indexOf(pendingBatterId):(club.battingCursor||0)%lineup.length,outgoingId=lineup[slot],outgoing=club.players.find(p=>p.id===outgoingId);
  if(!outgoing||outgoingId===playerId)throw new Error("No se encontró un bateador sustituible");
@@ -1442,7 +1449,7 @@ function changeGameDefender(state,teamId,position,playerId){
  const allowed=["C","1B","2B","3B","SS","LF","CF","RF"];
  if(!allowed.includes(position))throw new Error("Posición defensiva inválida");
  const club=state.teams.find(t=>t.id===teamId),incoming=club?.players.find(p=>p.id===playerId);
- if(!club||!incoming||incoming.role!=="position"||!club.bench.includes(playerId))throw new Error("El jugador debe estar disponible en la banca");
+ if(!club||!incoming||incoming.role!=="position"||!availableGameBench(club).includes(playerId))throw new Error("El jugador debe estar disponible en la banca");
  if(!playerAvailable(incoming))throw new Error("No puedes utilizar un defensor lesionado");
  if(Object.entries(club.fielding||{}).some(([pos,id])=>pos!==position&&id===playerId))throw new Error("El jugador ya ocupa otra posición defensiva");
  const outgoingId=club.fielding?.[position],outgoing=club.players.find(p=>p.id===outgoingId);
@@ -1973,5 +1980,5 @@ function summarizePlayerAwards(player){
  awards.forEach(award=>{const category=String(award.category||"");const key=category.startsWith("gold-glove-")?"gold-glove":category;counts[key]=(counts[key]||0)+1;});
  return {total:awards.length,goldGlove:counts["gold-glove"]||0,mvp:counts.mvp||0,bestPitcher:counts["best-pitcher"]||0,rookie:counts.rookie||0,battingChampion:counts["batting-champion"]||0,homeRunLeader:counts["home-run-leader"]||0,allStarSelections:player?.allStarSelections||0,allStarMvp:player?.allStarMvp||0,derbyTitles:player?.derbyTitles||0};
 }
-window.PM_ENGINE={ticketDemandFactor,recordRivalryGame,rivalryIntensity,clubRivalries,clubPopularityScore,clubPopularityFactor,projectedAttendance,updateClubPopularity,teamCurrentStreak,addNews,normalizeNews,evaluateManagerChanges,managerTargetRank,ensureBoardExpectation,evaluateBoardExpectation,boardExpectationData,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,managerCareerHistory,clubMuseumData,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,facilityUpgradeQuote,facilityUpgrade,ensureJerseyNumbers,ensureRetiredNumberReservations,retirePlayerNumber,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,playerDevelopmentFocusOptions,setPlayerDevelopmentFocus,developPlayer,marketListings,buyPlayer,scoutPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,simulateDerby,selectAllStarRoster,startAllStarGame,advanceAllStarGame,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
+window.PM_ENGINE={availableGameBench,ticketDemandFactor,recordRivalryGame,rivalryIntensity,clubRivalries,clubPopularityScore,clubPopularityFactor,projectedAttendance,updateClubPopularity,teamCurrentStreak,addNews,normalizeNews,evaluateManagerChanges,managerTargetRank,ensureBoardExpectation,evaluateBoardExpectation,boardExpectationData,managerNeeds,managerCandidateFit,selectManagerCandidate,managerProfile,managerCareerHistory,clubMuseumData,managerHallOfFame,managerCareerLeaders,recordManagerGame,managerBullpenFatigueThreshold,managerDevelopmentBonus,strategyProfile,playerAvailable,injurePlayer,recoverPlayerInjuries,maybeInjureDuringPlay,validateBaseAppeal,validateBaseAppealAction,getBaseAppealCandidates,formatCordobas,newState,newSeason,economyReady,clubFinanceReady,facilityUpgradeQuote,facilityUpgrade,ensureJerseyNumbers,ensureRetiredNumberReservations,retirePlayerNumber,aiPlayerMarket,aiPlayerMarketValue,aiPlayerSeasonPerformance,aiPlayerSaleTerms,aiPlayerOfferDecision,aiMarketBudgetTerms,aiClubPositionNeed,aiRenewContract,facilityUpgrade,stadiumUpgradeCost,playerDevelopmentFocusOptions,setPlayerDevelopmentFocus,developPlayer,marketListings,buyPlayer,scoutPlayer,setTicketPrice,offerContract,calculateSeasonAwards,summarizePlayerAwards,findPlayer,homeRunLeaders,startMidseasonBreak,currentDerbyTurn,derbyAction,simulateDerby,selectAllStarRoster,startAllStarGame,advanceAllStarGame,simulateAllStarGame,checkMidseasonBreak,play,startGameSession,advanceGameSession,changeGamePitcher,changeGameBatter,changeGameDefender,awardPitchingDecisions,updatePitchingDecisionOnRun,standings,setLineupSlot,setStartingPitcher,simulateRound,startPlayoffs,simulatePostseasonGame,simulatePostseasonSeries,advancePostseason,save,load,selectPitcher,strategyProfile,setTeamStrategy,prepareRound,applyPitchingWorkload};
 })();
