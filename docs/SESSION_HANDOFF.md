@@ -104,3 +104,11 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - Nueva rama: `feature/advanced-player-scouting`. Informes de scouting para jugadores de otras plantillas y agentes libres. Muestran rango de potencial, confianza, fortalezas/debilidades y encaje; se cobra C$ 25,000 + C$ 250 por punto de OVR, una vez por jugador y temporada.
 - Para que scouting tenga valor, potencial y atributos de jugadores externos quedan ocultos hasta explorarlos; jugadores propios y retirados mantienen sus datos. Los informes expiran tras dos temporadas y se limitan a 30 por club.
 - PR #37 sigue abierto y divergente; no fusionar directamente.
+
+
+## Estado consolidado — 2026-12-13
+- PR #54 se fusionó en `main` con commit `201dcf49bf2afec7d4046d46cefc8cc04389e7e6`. CI 3/3 success; 278 pruebas pasaron. Scouting avanzado: informes de potencial estimado, confianza, fortalezas/debilidades y encaje, con coste visible, persistencia por club y expiración tras dos temporadas.
+- El entrenamiento individual no requiere otra implementación: PR #47 ya añade el selector por atributo en la plantilla y el motor aplica una bonificación en el desarrollo de fin de temporada.
+- PR #37 continúa abierto y no mergeable (base `71975ebd03aff5cfc9c53e5cd2924ab182a7a263`, head `8a15ee8136c13d90d20818847b2078a910da4f59`, 10 commits/6 archivos). Sus funciones de exportar/importar guardado, advertencia de guardado, navegación y actualización de récords tienen equivalentes en `main`; no fusionar entero. Auditar únicamente diferencias únicas si aparece una necesidad concreta.
+- Esta rama añade `node --check js/ui.js` al workflow para detectar sintaxis rota en interfaz antes de tests.
+- Los sistemas propuestos principales están implementados o ya existían. Prioridad siguiente: playtest real del usuario y corrección de bugs encontrados, sin duplicar funcionalidades.
