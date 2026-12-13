@@ -1941,6 +1941,24 @@ test("una mejora de estadio sin fondos informa el saldo y no descuenta dinero",(
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/Disponible: .+900,000.*Necesitas: .+1,800,000.*Te faltan: .+900,000/);
  assert.equal(fin.cash,900000);assert.equal(club.stadium.upgradeLevel,beforeLevel);assert.equal(club.stadium.capacity,beforeCapacity);
 });
+test("scouting: genera un informe con rango de potencial, fortalezas y encaje y cobra una sola vez",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),finance=e.economyReady(s);
+ finance.cash=1000000;
+ const target=e.marketListings(s,1000)[0],cashBefore=finance.cash,report=e.scoutPlayer(s,target.playerId);
+ assert.equal(report.playerId,target.playerId);assert.ok(report.potentialLow>=report.overall);assert.ok(report.potentialHigh>=report.potentialLow&&report.potentialHigh<=100);
+ assert.ok(report.confidence>=35&&report.confidence<=85);assert.equal(report.strengths.length,2);assert.equal(report.weaknesses.length,2);
+ assert.ok(["Alta","Media","Baja"].includes(report.fit));assert.equal(finance.cash,cashBefore-report.cost);
+ const afterFirst=finance.cash,again=e.scoutPlayer(s,target.playerId);
+ assert.equal(again.alreadyScouted,true);assert.equal(finance.cash,afterFirst);
+ assert.ok(club.scoutingReports.some(item=>item.playerId===target.playerId));
+});
+test("scouting: no permite explorar la propia plantilla ni gastar sin fondos",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),finance=e.economyReady(s);
+ assert.throws(()=>e.scoutPlayer(s,club.players[0].id),/propia plantilla/);
+ const target=e.marketListings(s,1000)[0];finance.cash=0;
+ assert.throws(()=>e.scoutPlayer(s,target.playerId),/Fondos insuficientes/);
+ assert.equal(club.scoutingReports.length,0);
+});
 test("rivalidades: acumula enfrentamientos, balance, carreras y playoffs sin duplicar un juego",()=>{
  const e=engine(),s=e.newState(),a=s.teams[0],b=s.teams[1];
  e.recordRivalryGame(s,a.id,b.id,5,3,"regular","game-1");
