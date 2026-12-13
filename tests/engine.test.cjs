@@ -765,8 +765,8 @@ test("la temporada registra enfrentamientos directos y los reinicia al cambiar d
  assert.equal(homeRecord.wins+homeRecord.losses,1);assert.equal(awayRecord.wins+awayRecord.losses,1);
  assert.equal(homeRecord.wins,awayRecord.losses);assert.equal(homeRecord.losses,awayRecord.wins);
  e.newSeason(s);
- assert.deepEqual(home.headToHead,{});
- assert.deepEqual(away.headToHead,{});
+ assert.equal(Object.keys(home.headToHead).length,0);
+ assert.equal(Object.keys(away.headToHead).length,0);
  assert.ok(result.winner);
 });
 
@@ -776,10 +776,10 @@ test("clasificación: usa enfrentamientos directos y criterios deterministas par
  a.headToHead[b.id]={wins:2,losses:0};a.headToHead[c.id]={wins:1,losses:1};
  b.headToHead[a.id]={wins:0,losses:2};b.headToHead[c.id]={wins:2,losses:0};
  c.headToHead[a.id]={wins:1,losses:1};c.headToHead[b.id]={wins:0,losses:2};
- assert.deepEqual(e.standings(s).slice(0,3).map(team=>team.id),[a.id,b.id,c.id]);
+ assert.equal(JSON.stringify(e.standings(s).slice(0,3).map(team=>team.id)),JSON.stringify([a.id,b.id,c.id]));
  [a,b,c].forEach(team=>team.headToHead={});
  a.runsFor=55;a.runsAgainst=55;b.runsFor=52;b.runsAgainst=52;c.runsFor=50;c.runsAgainst=50;
- assert.deepEqual(e.standings(s).slice(0,3).map(team=>team.id),[a.id,b.id,c.id]);
+ assert.equal(JSON.stringify(e.standings(s).slice(0,3).map(team=>team.id)),JSON.stringify([a.id,b.id,c.id]));
 });
 
 test("playoffs: seis clasificados, series 3/5/7 y campeón",()=>{
