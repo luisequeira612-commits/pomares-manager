@@ -2675,7 +2675,7 @@ test("matriz económica: precios, instalaciones al máximo y nómina exigente",(
  scenarios.forEach(config=>{
   const s=JSON.parse(JSON.stringify(base)),club=s.teams.find(t=>t.id===s.userTeamId);
   e.setTicketPrice(s,config.price);
-  Object.assign(s.economy,{stadiumLevel:config.stadium,academyLevel:config.academy,trainingLevel:config.training,capacity:3000+config.stadium*1200});
+  Object.assign(s.economy,{stadiumLevel:config.stadium,academyLevel:config.academy,trainingLevel:config.training,capacity:3000+config.stadium*1200});club.stadium.upgradeLevel=config.stadium;club.stadium.baseCapacity=3000;club.stadium.capacity=3000+config.stadium*1200;
   club.players.forEach(p=>{p.salary=Math.round(p.salary*config.salaryFactor);});
   simulateFullSeasonWithSeed(e,s,123456789);e.newSeason(s);
   const report=s.economy.financialHistory.at(-1);
@@ -2684,7 +2684,7 @@ test("matriz económica: precios, instalaciones al máximo y nómina exigente",(
   assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship+report.prizeRevenue,config.name+" debe cuadrar ingresos");
   assert.equal(report.profit,report.revenue-report.expenses,config.name+" debe cuadrar gastos");
   assert.ok(Number.isFinite(s.economy.cash),config.name+" debe mantener saldo numérico");
-  reports[config.name]={...report,capacity:s.economy.capacity};
+  reports[config.name]={...report,capacity:club.stadium.capacity};
  });
  assert.ok(reports["precio bajo"].gate>0);
  assert.ok(reports["precio estándar"].gate>0);
