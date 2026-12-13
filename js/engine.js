@@ -883,12 +883,29 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(target.track){
     const position=detail.position||(detail.cause==="strikeout"||detail.cause==="caught_stealing"||detail.cause==="out_at_home"?"C":detail.cause==="double_play"?"1B":null);
     const fielderId=detail.fielderId||(position?defense.fielding?.[position]:null);
-    const fallback=Object.entries(defense.fielding||{}).find(([pos])=>pos==="1B")?.[1]||Object.values(defense.fielding||{})[0];
-    const credited=fielderId||fallback;
-    if(credited){stat(defense,credited,"PO");fieldingEvents.push({fielderId:credited,position:Object.entries(defense.fielding||{}).find(([,id])=>id===credited)?.[0]||null,cause:"putout",outNumber:outs});}
+    const firstBaseId=defense.fielding?.["1B"];
+    const fallback=firstBaseId||Object.values(defense.fielding||{})[0];
+    const groundOut=detail.cause==="batter_out"&&["C","1B","2B","3B","SS","P"].includes(detail.position);
+    const credited=groundOut?(firstBaseId||fielderId||fallback):(fielderId||fallback);
+    const positionOf=id=>Object.entries(defense.fielding||{}).find(([,value])=>value===id)?.[0]||null;
+    if(credited){stat(defense,credited,"PO");fieldingEvents.push({fielderId:credited,position:positionOf(credited),cause:"putout",outNumber:outs});}
+    if(groundOut&&fielderId&&fielderId!==credited){stat(defense,fielderId,"A");fieldingEvents.push({fielderId,position:positionOf(fielderId),cause:"assist",outNumber:outs});}
     if(detail.cause==="double_play"){
-     const middle=defense.fielding?.SS||defense.fielding?.["2B"];
-     if(middle&&middle!==credited){stat(defense,middle,"A");fieldingEvents.push({fielderId:middle,position:Object.entries(defense.fielding||{}).find(([,id])=>id===middle)?.[0]||null,cause:"assist",outNumber:outs});}
+     const previousPutout=fieldingEvents.find(item=>item.cause==="putout"&&item.outNumber===outs-1);
+     const previousAssist=fieldingEvents.find(item=>item.cause==="assist"&&item.outNumber===outs-1);
+     const originId=previousAssist?.fielderId||previousPutout?.fielderId;
+     const originPosition=previousAssist?.position||previousPutout?.position;
+     const pivotPosition=originPosition==="SS"?"2B":originPosition==="2B"?"SS":(defense.fielding?.SS?"SS":"2B");
+     const pivotId=defense.fielding?.[pivotPosition];
+     if(previousPutout&&pivotId){
+      stat(defense,previousPutout.fielderId,"PO",-1);stat(defense,pivotId,"PO");
+      previousPutout.fielderId=pivotId;previousPutout.position=pivotPosition;
+      if(!previousAssist&&originId&&originId!==pivotId){stat(defense,originId,"A");fieldingEvents.push({fielderId:originId,position:originPosition,cause:"assist",outNumber:outs-1});}
+      if(pivotId!==originId){stat(defense,pivotId,"A");fieldingEvents.push({fielderId:pivotId,position:pivotPosition,cause:"assist",outNumber:outs});}
+     }else{
+      const middle=defense.fielding?.SS||defense.fielding?.["2B"];
+      if(middle&&middle!==credited){stat(defense,middle,"A");fieldingEvents.push({fielderId:middle,position:positionOf(middle),cause:"assist",outNumber:outs});}
+     }
     }
    }
   }
