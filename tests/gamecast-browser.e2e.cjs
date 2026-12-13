@@ -70,7 +70,31 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
     await page.waitForFunction(previous=>document.querySelector("#game-session-status")?.textContent!==previous,statusBefore,{timeout:30000});
     await page.waitForFunction(()=>document.body.dataset.manualAdvanceRunning==="false",{timeout:10000});
     await page.locator("#simulate-to-final").click();
-    await page.locator("#gc-final-panel").waitFor({state:"visible",timeout:240000});
+    try {
+      await page.locator("#gc-final-panel").waitFor({state:"visible",timeout:240000});
+    } catch (error) {
+      const diagnostics = await page.evaluate(() => {
+        let save = null;
+        try { save = JSON.parse(localStorage.getItem("pomares-manager-v1")); } catch {}
+        const sessions = save?.roundSessions || [];
+        const summarize = session => ({
+          homeId:session.homeId,awayId:session.awayId,inning:session.inning,half:session.half,
+          homeRuns:session.homeRuns,awayRuns:session.awayRuns,hasResult:!!session.result,
+          pendingAtBat:!!session.pendingAtBat,outs:session.halfState?.outs
+        });
+        return {
+          gameResult:document.querySelector("#game-result")?.textContent,
+          autoplay:document.querySelector("#autoplay-status")?.textContent,
+          manualAdvanceRunning:document.body.dataset.manualAdvanceRunning,
+          round:save?.round,sessionCount:sessions.length,
+          completed:sessions.filter(session=>session.result).length,
+          userGame:save?.gameSession?summarize(save.gameSession):null,
+          sessions:sessions.map(summarize),
+          finalPanelHidden:document.querySelector("#gc-final-panel")?.hidden
+        };
+      });
+      throw new Error(error.message+"; estado al fallar: "+JSON.stringify(diagnostics));
+    }
     assert.deepEqual(errors,[],"el navegador no debe registrar errores de ejecución");
     await context.close();
   } finally {
