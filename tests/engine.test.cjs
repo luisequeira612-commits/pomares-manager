@@ -3311,5 +3311,5 @@ test("Gamecast: restaura la alineación y la defensa al finalizar el partido",()
  assert.deepEqual(club.lineup,lineupBefore);
  assert.deepEqual({...club.fielding},fieldingBefore);
  assert.deepEqual([...club.removedPlayers],[]);
- assert.deepEqual([...club.bench],club.players.filter(player=>player.role==="position"&&!lineupBefore.includes(player.id)).map(player=>player.id));
+ assert.deepEqual([...club.bench],[...club.players.filter(player=>player.role==="position"&&!lineupBefore.includes(player.id)).map(player=>player.id)]);
 });
