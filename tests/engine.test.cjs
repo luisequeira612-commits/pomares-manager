@@ -1047,6 +1047,22 @@ test("fatiga: el abridor se mantiene hasta el umbral de carga y luego entra un r
  state[club.id].pitches=85;
  assert.equal(e.selectPitcher(club,6,0,state).position,"RP");
 });
+test("premios: el campeón de bateo usa los partidos acumulados de todos los clubes tras un traspaso",()=>{
+ const e=engine();
+ const build=(pa)=>{
+  const s=e.newState(),current=s.teams[0],former=s.teams[1],player=current.players.find(p=>p.role==="position");
+  player.proDebutSeason=s.season-1;
+  player.seasonTeamGames={[current.id]:40,[former.id]:36};
+  current.wins=20;current.losses=20;former.wins=18;former.losses=18;
+  current.playerStats[player.id]={PA:Math.ceil(pa/2),AB:Math.ceil(pa/2),H:Math.floor(pa*.4),HR:0,RBI:0,R:0,SB:0,BB:0,SO:0,PO:0,A:0,E:0};
+  former.playerStats[player.id]={PA:Math.floor(pa/2),AB:Math.floor(pa/2),H:Math.floor(pa*.4),HR:0,RBI:0,R:0,SB:0,BB:0,SO:0,PO:0,A:0,E:0};
+  return {s,player};
+ };
+ const below=build(230),belowAwards=e.calculateSeasonAwards(below.s);
+ assert.equal(belowAwards.some(a=>a.category==="batting-champion"),false,"230 PA no alcanzan 3.1 PA por 76 partidos acumulados");
+ const qualified=build(240),qualifiedAwards=e.calculateSeasonAwards(qualified.s);
+ assert.equal(qualifiedAwards.find(a=>a.category==="batting-champion")?.playerId,qualified.player.id,"240 PA sí superan el mínimo de 236");
+});
 test("AVG: excluye jugadores sin turnos oficiales aunque alcancen PA por boletos",()=>{
  const s=statsModule(),teams=[{id:"x",name:"Club X",wins:10,losses:0,players:[{id:"x1",name:"Solo Boletos",role:"position"}],playerStats:{x1:{PA:40,AB:0,H:0,BB:40}}}];
  assert.equal(s.leaderboard(teams,"AVG").length,0);
