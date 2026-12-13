@@ -125,3 +125,9 @@ Solicitar al usuario que abra la URL publicada en Android y revise el Gamecast c
 - La primera ejecución detectó un único fallo de regresión: al excluir jugadores lesionados de la lista de banca, la validación devolvía el error genérico de banca antes que el error específico de lesión.
 - Se corrigió el orden de validación en `changeGameBatter` y `changeGameDefender`: primero se informa si el jugador está lesionado y después se comprueba su pertenencia a la banca disponible.
 - Commit correctivo: `ccc1d00d444c7d036d8f23448e5bc6ee3abdd6d8`. CI debe repetirse antes de fusionar PR #56.
+
+
+### Seguimiento 2026-12-13 — listas de cambios en vivo
+- Se corrigió una llamada de la interfaz que enviaba el estado y el ID a `availableGameBench` en lugar del equipo, dejando vacía la lista de bateadores emergentes.
+- El helper ahora admite tanto el objeto equipo como la firma compatible `(state, teamId)` para evitar que una llamada equivalente vuelva a vaciar la banca.
+- Se amplió la prueba de regresión para comprobar ambas formas de invocación. La versión anterior sí se había desplegado; el workflow de GitHub Pages terminó correctamente, así que este seguimiento corrige un defecto real de la implementación y no solo un problema de caché.

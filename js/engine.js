@@ -1193,7 +1193,8 @@ function applyHomeGameFinance(state,home,away,result){
 }
 const INJURY_LEVELS={minor:{games:2,label:"Leve"},moderate:{games:6,label:"Moderada"},severe:{games:14,label:"Grave"}};
 function playerAvailable(player){return !player?.injury||Number(player.injury.gamesRemaining)<=0;}
-function availableGameBench(team){
+function availableGameBench(teamOrState,teamId){
+ const team=teamId?teamOrState?.teams?.find(item=>item.id===teamId):teamOrState;
  if(!team||!Array.isArray(team.players))return [];
  const lineup=new Set(Array.isArray(team.lineup)?team.lineup:[]),removed=new Set(Array.isArray(team.removedPlayers)?team.removedPlayers:[]);
  const ids=team.players.filter(player=>player?.role==="position"&&!lineup.has(player.id)&&!removed.has(player.id)).map(player=>player.id);

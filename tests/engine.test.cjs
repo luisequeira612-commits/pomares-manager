@@ -1046,6 +1046,7 @@ test("cambios en vivo: reconstruye la banca si un guardado activo la tiene vací
  const lineup=new Set(club.lineup),expected=club.players.filter(player=>player.role==="position"&&!lineup.has(player.id)).map(player=>player.id);
  club.bench=[];
  const available=e.availableGameBench(club);
+ assert.deepEqual(e.availableGameBench(s,club.id),available,"la firma state + teamId también debe resolver el equipo correcto");
  assert.ok(available.length>0,"la banca debe reconstruirse desde los jugadores fuera de la alineación");
  assert.deepEqual(available,expected.filter(id=>e.playerAvailable(club.players.find(player=>player.id===id))));
  assert.deepEqual(club.bench,expected);
