@@ -2164,6 +2164,7 @@ test("finanzas: los playoffs registran caja y balance separado hasta archivar el
  assert.ok(report.postseason);assert.equal(report.postseason.games,1);
  assert.equal(report.totalRevenue,100+report.postseason.revenue);
  assert.equal(report.totalProfit,50+report.postseason.profit);
+ assert.equal(report.totalExpenses,report.totalRevenue-report.totalProfit);
 });
 test("directiva: cumplir el objetivo y ganar el campeonato eleva la confianza",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
