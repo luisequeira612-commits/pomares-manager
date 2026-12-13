@@ -2335,7 +2335,10 @@ test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estad�
  const replaced=seller.players.find(p=>p.name===result.replaced);
  assert.ok(replaced);assert.equal(replaced.position,listing.position);
  assert.equal(buyer.players.find(p=>p.id===listing.playerId).position,replaced.position);
- assert.equal(buyer.playerStats[listing.playerId].H,17);
+ assert.equal(seller.playerStats[listing.playerId].H,17,"las estadísticas producidas antes del traspaso permanecen en el club vendedor");
+ const transferred=statsModule().playerRows(s.teams).find(row=>row.player.id===listing.playerId);
+ assert.equal(transferred.stats.H,17,"la ficha individual agrega las estadísticas de todos los clubes");
+ assert.equal(transferred.team.id,buyer.id,"el jugador aparece vinculado a su club actual");
  assert.equal(s.economy.cash,100000000-listing.price);
  assert.equal(e.marketListings(s,100).some(p=>p.playerId===listing.playerId),false);
 });
