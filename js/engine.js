@@ -849,7 +849,7 @@ function batterAt(team){
  team.battingCursor=(start+1)%lineup.length;
  return bench;
 }
-function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingState,decisionState){
+function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingState,decisionState,responsiblePitcherId=null){
  const previousLead=decisionState.homeRuns-decisionState.awayRuns;
  if(offenseId===homeTeamId)decisionState.homeRuns++;else decisionState.awayRuns++;
  const currentLead=decisionState.homeRuns-decisionState.awayRuns;
@@ -860,7 +860,7 @@ function updatePitchingDecisionOnRun(offenseId,defenseId,homeTeamId,pitchingStat
  }else if(leaderId===offenseId&&(previousLead===0||Math.sign(previousLead)!==Math.sign(currentLead))){
   decisionState.leadTeamId=leaderId;
   decisionState.winningPitcherId=pitchingState?.[leaderId]?.pitcherId||null;
-  decisionState.losingPitcherId=pitchingState?.[defenseId]?.pitcherId||null;
+  decisionState.losingPitcherId=responsiblePitcherId||pitchingState?.[defenseId]?.pitcherId||null;
   if(pitchingState?.[defenseId])pitchingState[defenseId].saveCandidate=null;
  }
  return decisionState;
@@ -900,12 +900,12 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const score=(runner,batter,rbi=true,earned=true)=>{
   runs++;
   if(runner?.id)scoredRunnerIds.push(runner.id);
-  if(target.decisionState)updatePitchingDecisionOnRun(offense.id,defense.id,target.homeTeamId,target.pitchingState,target.decisionState);
+  const responsiblePitcherId=runner?.id?(runnerPitcherIds[runner.id]||pitcherId):pitcherId;
+  if(target.decisionState)updatePitchingDecisionOnRun(offense.id,defense.id,target.homeTeamId,target.pitchingState,target.decisionState,responsiblePitcherId);
   if(target.track&&runner)stat(offense,runner.id,"R");
   if(target.track&&batter&&rbi)stat(offense,batter.id,"RBI");
   const isEarned=earned&&!unearnedRunners.has(runner?.id);
   if(isEarned)earnedRuns++;
-  const responsiblePitcherId=runner?.id?(runnerPitcherIds[runner.id]||pitcherId):pitcherId;
   if(target.track&&responsiblePitcherId)stat(defense,responsiblePitcherId,isEarned?"ER":"UER");
   if(responsiblePitcherId){let credit=pitcherRunCredits.find(item=>item.pitcherId===responsiblePitcherId);if(!credit){credit={pitcherId:responsiblePitcherId,ER:0,UER:0};pitcherRunCredits.push(credit);}credit[isEarned?"ER":"UER"]++;}
   if(runner?.id){delete runnerPitcherIds[runner.id];unearnedRunners.delete(runner.id);}

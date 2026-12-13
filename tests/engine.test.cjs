@@ -1310,6 +1310,19 @@ test("alineación defensiva: migra equipos de partidas guardadas sin mapa de pos
  assert.ok(Array.isArray(club.removedPlayers));
 });
 
+test("decisiones de pitcheo: la derrota se carga al pitcher responsable del corredor heredado que da la ventaja",()=>{
+ const e=engine(),s=e.newState(),home=s.teams[0],away=s.teams[1];
+ const currentPitcher=home.bullpen[0],responsiblePitcher=home.rotation[0],batterPitcher=away.rotation[0];
+ const pitchingState={
+  [home.id]:{pitcherId:currentPitcher,runnerPitcherIds:{"runner-1":responsiblePitcher},saveCandidate:null},
+  [away.id]:{pitcherId:batterPitcher,saveCandidate:null}
+ };
+ const decision={homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null};
+ e.updatePitchingDecisionOnRun(away.id,home.id,home.id,pitchingState,decision,responsiblePitcher);
+ assert.equal(decision.leadTeamId,away.id);
+ assert.equal(decision.winningPitcherId,batterPitcher);
+ assert.equal(decision.losingPitcherId,responsiblePitcher);
+});
 test("decisiones de pitcheo: asigna W al pitcher del último cambio de ventaja y L al que lo permitió",()=>{
  const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
  const starter=winner.rotation[0],reliever=winner.bullpen[0],losingPitcher=loser.rotation[1];
