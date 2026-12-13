@@ -3743,18 +3743,28 @@ test("cambios en vivo: el motor rechaza relevistas, bateadores y defensores lesi
  s.gameSession.half=game.home===club.id?"T":"B";
  assert.throws(()=>e.changeGameDefender(s,club.id,"LF",bench),/lesionado/i);
 });
-test("Gamecast: cuenta los partidos de cada plantilla para la elegibilidad tras un traspaso",()=>{
+test("Gamecast: solo cuenta juegos para jugadores que realmente participaron",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[0][0],session=e.startGameSession(s,game);
  const home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
- const homeGames=home.players.map(player=>player.seasonTeamGames[home.id]||0),awayGames=away.players.map(player=>player.seasonTeamGames[away.id]||0);
+ const before=new Map([...home.players,...away.players].map(player=>[player.id,{home:Number(player.seasonTeamGames?.[home.id])||0,away:Number(player.seasonTeamGames?.[away.id])||0}]));
  session.inning=9;session.half="B";session.homeRuns=1;session.awayRuns=0;
  session.halfState={outs:2,bases:[null,null,null],unearnedRunners:[]};
  session.pendingAtBat={batterId:home.lineup[0],pitcherId:session.pitchingState[away.id].pitcherId,balls:0,strikes:0,pitchCount:0};
  s.roundSessions.forEach(item=>{if(item!==session)item.result={homeRuns:0,awayRuns:0,winner:"test"};});
  e.advanceGameSession(s,{pitchByPitch:false});
  assert.ok(session.result,"El Gamecast debe cerrar el partido");
- assert.ok(home.players.every((player,index)=>(player.seasonTeamGames[home.id]||0)===homeGames[index]+1));
- assert.ok(away.players.every((player,index)=>(player.seasonTeamGames[away.id]||0)===awayGames[index]+1));
+ const appeared=new Set(session.appeared);
+ assert.ok(appeared.has(home.lineupSnapshots[home.id].lineup[0]),"El bateador debe quedar registrado como participante");
+ assert.ok(appeared.has(session.pitchingState[away.id].pitcherId),"El lanzador debe quedar registrado como participante");
+ for(const player of home.players){
+  const expected=before.get(player.id).home+(appeared.has(player.id)?1:0);
+  assert.equal(Number(player.seasonTeamGames?.[home.id])||0,expected,player.name+" · juegos con "+home.name);
+ }
+ for(const player of away.players){
+  const expected=before.get(player.id).away+(appeared.has(player.id)?1:0);
+  assert.equal(Number(player.seasonTeamGames?.[away.id])||0,expected,player.name+" · juegos con "+away.name);
+ }
+ assert.ok(home.players.some(player=>!appeared.has(player.id)&&!(player.seasonTeamGames?.[home.id])),"Los jugadores que no participaron no deben recibir un juego");
 });
 
 test("traspasos: partidas antiguas conservan el cómputo aproximado de juegos de cada club",()=>{
