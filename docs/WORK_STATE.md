@@ -1320,3 +1320,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Auditoría del PR #37 (`Implement postseason, live Gamecast, engine and save improvements`): permanece abierto, con base antigua `71975ebd03aff5cfc9c53e5cd2924ab182a7a263`, head `8a15ee8136c13d90d20818847b2078a910da4f59`, 10 commits y 6 archivos; GitHub lo marca no mergeable. Los bloques de exportación/importación de partidas, advertencia de guardado, navegación y actualización de récords ya tienen equivalentes en `main`. No fusionar el PR completo; revisar solo hunks únicos si se necesita recuperar algo.
 - Mejora de CI en esta rama: añade `node --check js/ui.js` para detectar errores de sintaxis de interfaz antes de ejecutar la suite.
 - Próximo paso recomendado: prueba del usuario sobre las funciones recién integradas y corrección de incidencias reales; las propuestas principales aprobadas ya tienen implementación o equivalente existente.
+
+
+## Corrección de disponibilidad de sustitutos durante partidos — 2026-12-13
+- Se detectó que la interfaz consultaba directamente `team.bench` para poblar los selectores de defensores y bateadores emergentes. Si el arreglo estaba vacío o desactualizado en un guardado con partido activo, los controles aparecían sin jugadores aunque hubiera suplentes reales.
+- Se centraliza la reconstrucción de la banca desde los jugadores de posición que no están en la alineación ni figuran como sustituidos durante el partido. Se excluyen lesionados y se mantiene la lista sincronizada antes de aceptar el cambio.
+- La validación del motor usa la misma reconstrucción, evitando que la UI muestre un jugador que luego el motor rechace. Se conserva `removedPlayers` para impedir reingresos.
+- Se añade regresión con una sesión activa y `bench=[]`, comprobando que los jugadores vuelven a aparecer y que el sustituido no puede reingresar. Sin cambios al formato/versionado de `localStorage`.
+- Rama: `fix/live-substitution-bench-availability`; pendiente CI y revisión antes de integrar.
