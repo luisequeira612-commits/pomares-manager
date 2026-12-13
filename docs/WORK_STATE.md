@@ -1530,3 +1530,35 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - `js/engine.js` separa el ledger de playoffs (`currentPostseason`) del libro de temporada regular (`currentSeason`), conserva ingresos/gastos por partido y archiva el resumen al coronar al campeón en `postseasonHistory` y en el informe financiero regular correspondiente.
 - La caja real se actualiza una sola vez; la prueba verifica asistencia, taquilla, archivo y consistencia `totalExpenses = totalRevenue - totalProfit`.
 - Siguiente prioridad de auditoría: comprobar presentación UI del ledger activo/archivado, persistencia y migración de partidas antiguas, y conciliación financiera a través de una temporada completa. No ampliar sistemas nuevos antes de cerrar estas pruebas.
+
+
+## Reconciliación de fases y auditoría final — 2026-12-13
+
+### Estado de las fases técnicas
+- **Fase 1 — integridad estadística básica:** PR #70, #71 y #72 integradas. Incluye PA/AB y sacrificios, créditos defensivos PO/A, premio de Novato del Año y estadísticas de exhibición del Juego de Estrellas.
+- **Fase 2 — profundidad de temporada y academia:** PR #73 integrada. Incluye desempates, límites y reemplazos de academia y scouting posicional.
+- **Fase 3 — traspasos e historial estadístico:** PR #74 integrada; PR #81–#85 completan elegibilidad, estadísticas por club, líderes, perfiles, récords y atribución de premios para jugadores traspasados. PR #85 integrada en main mediante squash, commit 820c41ce6c05f308dd4c7a2b8c71d27b72f818c0; sus checks finales de test, browser, build y deploy terminaron en success.
+- **Fase 4 — auditoría integral y consolidación:** en curso. No declarar terminado el juego hasta cerrar los bloques de auditoría, pruebas E2E y validación móvil descritos abajo.
+
+### Revisión de partidos disputados y elegibilidad
+- PR #86 se cerró sin merge. Su propuesta de incrementar seasonTeamGames solo para jugadores presentes en session.appeared era incorrecta: ese contador representa los partidos del club durante los cuales el jugador perteneció a su plantilla y se usa como denominador de elegibilidad AVG/ERA. No equivale a apariciones personales.
+- Se conserva la lógica de main. Las estadísticas personales de participación deben permanecer separadas del contador de partidos de plantilla.
+
+### Inventario de trabajo pendiente de Fase 4
+1. Completar reglas de apelación: fuerza frente a jugada de tiempo, retocado de bases, base omitida y escenarios de tercer out; validar tag-up.
+2. Ampliar decisiones oficiales W/L/SV, especialmente salvamentos con múltiples cambios de ventaja.
+3. Refinar carreras limpias/no limpias para reconstruir si la entrada habría terminado sin el error; la aproximación actual no es una reconstrucción completa.
+4. Ejecutar pruebas reproducibles a gran escala para probabilidades de errores, hits, outs y dobles plays.
+5. Auditar persistencia, importación, guardado/carga y migraciones de partidas antiguas, incluyendo estadísticas y ledger financiero.
+6. Completar validación visual real en Android del Gamecast y de los flujos de sustituciones, pausa/reanudación y navegación; automatización de navegador no sustituye esta prueba manual.
+7. Probar escenarios límite de desempates, clasificación y series de playoffs.
+8. Completar la especificación pendiente de fechas del calendario 2027 y comprobar que cada juego usa su fecha/estadio persistidos.
+9. Resolver la decisión de diseño de estadísticas combinadas de temporada regular + playoffs: actualmente los playoffs se archivan por separado; la propuesta de una sola línea combinada sigue sin implementarse y requiere pruebas de no duplicación y compatibilidad.
+10. Validar el flujo interactivo/simulado del Juego de Estrellas y Festival de Cuadrangulares, persistencia/reanudación y aislamiento de estadísticas oficiales; el último registro de implementación aún requería CI.
+11. Conciliar la presentación de finanzas de postemporada activa/archivada y la caja a lo largo de una temporada completa.
+
+### Criterio de cierre
+- Agrupar estos puntos en PRs pequeñas por dominio; no convertirlos en una única rama grande.
+- Verificar CI del HEAD exacto y despliegue después de cada integración.
+- No fusionar propuestas que cambien el significado de seasonTeamGames ni reconstruir estadísticas antiguas que nunca se registraron.
+- La auditoría se considera cerrada solo cuando los puntos aplicables tengan pruebas automatizadas y la experiencia móvil crítica haya sido comprobada en Android.
