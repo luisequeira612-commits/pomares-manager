@@ -8,10 +8,15 @@
  const earnedRunAverage=s=>s&&s.IPouts>0?(s.ER*27)/s.IPouts:0;
  const sum=(stats,key)=>stats.reduce((n,s)=>n+(Number(s?.[key])||0),0);
  function playerRows(teams){
-  return teams.flatMap(team=>team.players.map(player=>({player,team,stats:team.playerStats?.[player.id]||{}})));
+  return teams.flatMap(team=>team.players.map(player=>{
+   const lines=teams.map(club=>club.playerStats?.[player.id]||{}),keys=new Set(lines.flatMap(line=>Object.keys(line))),stats={};
+   keys.forEach(key=>stats[key]=sum(lines,key));
+   const teamGames=teams.reduce((total,club)=>{const line=club.playerStats?.[player.id];return total+(line&&Object.values(line).some(value=>Number(value)>0)?(Number(club.wins)||0)+(Number(club.losses)||0):0);},0);
+   return {player,team,stats,teamGames};
+  }));
  }
  function teamTotals(team){
-  const rows=team.players.map(p=>team.playerStats?.[p.id]||{});
+  const rows=Object.values(team.playerStats||{});
   const totals={};
   for(const key of ["G","PA","AB","H","HR","2B","3B","SB","CS","RBI","R","BB","SO","TB","SF","SH","E","PO","A","IPouts","ER","UER","W","L","SV","SO_pitch","HA","HR_allowed","BB_allowed"])totals[key]=sum(rows,key);
   totals.AVG=battingAverage(totals);
@@ -26,8 +31,8 @@
  function leaderboard(teams,metric){
   const pitching=pitchingMetrics.includes(metric);
   const rows=playerRows(teams).filter(x=>pitching?x.player.role==="pitcher":x.player.role==="position");
-  const eligible=rows.filter(({team,stats})=>{
-   const games=team.wins+team.losses;
+  const eligible=rows.filter(({teamGames,stats})=>{
+   const games=teamGames;
    if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1)&&(Number(stats.AB)||0)>0;
    if(metric==="ERA")return stats.IPouts>0&&stats.IPouts>=games*3;
    return (Number(stats[metric])||0)>0;

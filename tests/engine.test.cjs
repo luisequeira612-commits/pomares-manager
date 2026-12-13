@@ -3644,6 +3644,27 @@ test("cambios en vivo: el motor rechaza relevistas, bateadores y defensores lesi
  s.gameSession.half=game.home===club.id?"T":"B";
  assert.throws(()=>e.changeGameDefender(s,club.id,"LF",bench),/lesionado/i);
 });
+test("traspasos: las estadísticas quedan en el club que las produjo y el jugador conserva el total agregado",()=>{
+ const e=engine(),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),seller=s.teams.find(team=>team.id!==buyer.id),incoming=seller.players.find(player=>seller.bench.includes(player.id)&&buyer.players.some(other=>other.role===player.role&&other.position===player.position)),outgoing=buyer.players.find(player=>player.role===incoming.role&&player.position===incoming.position);
+ assert.ok(incoming&&outgoing);
+ seller.playerStats[incoming.id]={G:10,PA:40,AB:35,H:12,HR:2,RBI:8};
+ buyer.playerStats[outgoing.id]={G:20,PA:70,AB:60,H:15,HR:1,RBI:7};
+ e.economyReady(s).cash=100000000;
+ e.buyPlayer(s,incoming.id,outgoing.id);
+ assert.equal(seller.playerStats[incoming.id].H,12);
+ assert.equal(buyer.playerStats[outgoing.id].H,15);
+ assert.equal(Number(buyer.playerStats[incoming.id].H)||0,0);
+ const PM_STATS=statsModule(),rows=PM_STATS.playerRows(s.teams);
+ assert.equal(PM_STATS.teamTotals(seller).H,12);assert.equal(PM_STATS.teamTotals(buyer).H,15);
+ assert.equal(rows.find(row=>row.player.id===incoming.id).stats.H,12);
+ assert.equal(rows.find(row=>row.player.id===outgoing.id).stats.H,15);
+ assert.equal(rows.find(row=>row.player.id===incoming.id).team.id,buyer.id);
+ buyer.playerStats[incoming.id]={G:5,PA:20,AB:18,H:7,HR:1,RBI:4};
+ e.newSeason(s);
+ assert.equal(incoming.seasonHistory.at(-1).stats.H,19);
+ assert.equal(incoming.seasonHistory.at(-1).teamSplits.length,2);
+});
+
 test("mercado: permite elegir quién sale y conserva alineación y rotación",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  const outgoing=club.players.find(p=>p.role==="position"&&club.bench.includes(p.id));
