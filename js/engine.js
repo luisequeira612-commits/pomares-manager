@@ -825,7 +825,9 @@ function selectPitcher(team,inning,lead,pitchingState){
  if(next&&next.id!==ps.pitcherId){
   if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;
   ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);
-  if(next.position==="CP"&&inning>=9&&lead>0&&lead<=3)ps.saveCandidate=next.id;
+  // Any reliever entering with a save-eligible lead can earn a save;
+  // final eligibility also checks that this pitcher finishes the game.
+  if(next.role==="pitcher"&&next.position!=="SP"&&lead>0&&lead<=3)ps.saveCandidate=next.id;
  }
  return team.players.find(p=>p.id===ps.pitcherId&&playerAvailable(p))||current||activePitcher(team);
 }
@@ -1099,8 +1101,16 @@ function awardPitchingDecisions(winner,loser,pitchingState,decisionState,track=t
  }
  if(winId)stat(winner,winId,"W");
  if(lossId)stat(loser,lossId,"L");
- if(wp.saveCandidate)stat(winner,wp.saveCandidate,"SV");
- return {win:winId,loss:lossId,save:wp.saveCandidate||null};
+ // A reliever who finishes with at least three innings also qualifies,
+ // even when he did not enter in a traditional save situation.
+ let saveId=wp.saveCandidate;
+ const finalPitcherId=wp.pitcherId;
+ if(!saveId&&(wp.outsByPitcher?.[finalPitcherId]||0)>=9)saveId=finalPitcherId;
+ // A save belongs only to the pitcher who finished the game, and never to
+ // the winning pitcher. This prevents crediting a reliever who was replaced.
+ if(saveId!==finalPitcherId||saveId===winId)saveId=null;
+ if(saveId)stat(winner,saveId,"SV");
+ return {win:winId,loss:lossId,save:saveId||null};
 }
 function economyReady(state){
  const userClub=state.teams?.find(t=>t.id===state.userTeamId);
@@ -1529,7 +1539,7 @@ function changeGamePitcher(state,teamId,playerId){
  if(teamId===defending&&s.pendingAtBat){const batting=state.teams.find(t=>t.id===(s.half==="T"?s.awayId:s.homeId));s.pendingAtBat.pitcherId=playerId;s.pendingAtBat.outcome=chooseSessionOutcome(batting,club,candidate,s.pendingAtBat.batterId);s.pendingAtBat.pitches=createPitchSequence(s.pendingAtBat.outcome,s.pendingAtBat.balls,s.pendingAtBat.strikes);s.pendingAtBat.pitchIndex=0;}
  ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;
  const lead=teamId===s.homeId?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
- ps.saveCandidate=candidate.position==="CP"&&s.inning>=9&&lead>0&&lead<=3?playerId:null;
+ ps.saveCandidate=candidate.role==="pitcher"&&candidate.position!=="SP"&&lead>0&&lead<=3?playerId:null;
  return true;
 }
 function changeGameBatter(state,teamId,playerId){
