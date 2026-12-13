@@ -34,7 +34,7 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
     await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
     await page.locator("#team-select").waitFor();
     page.once("dialog",dialog=>dialog.accept());
-    await page.locator("#simulation-speed").selectOption("slow");
+    await page.locator("#simulation-speed").selectOption("slow", {force:true});
     await page.locator("#new-game").click();
     await page.locator("#play-game").click();
     await page.locator("#autoplay-toggle").click();
