@@ -640,9 +640,9 @@ function newSeason(state){
  }
  state.teams.forEach(ensureJerseyNumbers);
  const awards=calculateSeasonAwards(state);
- evaluateManagerChanges(state,"preseason");
  const rankByClub=Object.fromEntries(standings(state).map((club,index)=>[club.id,index]));
  state.teams.forEach(club=>evaluateBoardExpectation(club,standings(state,club.group).findIndex(item=>item.id===club.id),state));
+ evaluateManagerChanges(state,"preseason");
  state.teams.forEach(club=>updateClubPopularity(club,rankByClub[club.id],state));
  state.teams.forEach(club=>{const f=clubFinanceReady(club);if(club.id!==state.userTeamId){f.academyLevel=5+Math.floor(stableRoll(club.id+":ai-academy")*3);f.trainingLevel=5+Math.floor(stableRoll(club.id+":ai-training")*3);}});
  const economy=economyReady(state);
