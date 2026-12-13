@@ -474,7 +474,7 @@ function playGame(){
  if(!active){state.played[state.round]=[];state.gameSession=null;state.roundSessions=[];PM_ENGINE.startGameSession(state,g);}
  setGamecastMode(true);commentary.length=0;$("game-result").textContent="¡Play ball! Comienza la jornada.";
  try{persistState();startAutoplay();render();}
- catch(err){stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error.";}
+ catch(err){console.error("Error al iniciar Gamecast:",err);stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error."; }
 }
 function applyLiveGameChange(change){
  stopAutoplay();
