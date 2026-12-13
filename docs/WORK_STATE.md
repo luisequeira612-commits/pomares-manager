@@ -1292,3 +1292,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Nueva fase: `feature/club-museum`. Museo histórico derivado de los datos ya guardados: campeonatos y subcampeonatos, dorsales retirados, leyendas (jugadores retirados), récords del club, managers históricos y MVP del Juego de Estrellas.
 - El museo no duplica ni reescribe el historial; consulta `championsHistory`, `retiredNumbers`, `retiredPlayers`, `records`, `managerArchive` y `allStarHistory`.
 - No requiere migración ni cambios de versión de `localStorage`.
+
+
+## Expectativas de la directiva — 2026-12-13
+- PR #51, **Add a historical museum for each club**, fusionada en `main`: `15a3016d706f4fad33c187c1171c0a6b3bcb7ba3`. CI 3/3 success; 270 pruebas aprobadas.
+- Nueva fase: `feature/board-expectations`. Hace visible la meta de la directiva, la posición actual, la confianza (0–100) y el historial de evaluaciones.
+- La confianza cambia al cerrar la temporada según posición frente al objetivo y campeonato/subcampeonato. Si cae a un nivel crítico y el equipo queda lejos de la meta, la directiva puede despedir al manager. Reutiliza el objetivo de manager existente, no crea un sistema duplicado.
+- Compatibilidad: campos aditivos en cada club; no cambia versión de `localStorage`.
