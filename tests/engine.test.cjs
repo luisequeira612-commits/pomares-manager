@@ -1858,6 +1858,25 @@ test("partido administrado: el fly registra el retocado sin inventar apelaciones
  assert.ok(!session.lastPlay.outEvents.some(event=>event.cause==="appeal_early_departure"));
 });
 
+test("carreras limpias: un error con dos outs hace no ganadas las carreras posteriores de la entrada",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),defense=state.teams.find(t=>t.id===g.home);
+ const runner=offense.players.find(p=>p.id===offense.lineup[0]);
+ session.halfState={outs:2,bases:[null,null,runner],unearnedRunners:[]};
+ session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"ERR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ let step=e.advanceGameSession(state,{pitchByPitch:true});
+ assert.equal(step.runs,1);
+ assert.equal(session.lastPlay.earnedRuns,0);
+ assert.equal(session.halfState.unearnedAllRuns,true);
+ const homerBatter=offense.players.find(p=>p.id===offense.lineup[2]);
+ session.pendingAtBat={batterId:homerBatter.id,pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ step=e.advanceGameSession(state,{pitchByPitch:true});
+ assert.equal(step.runs,1);
+ assert.equal(session.lastPlay.earnedRuns,0);
+ assert.equal(session.lastPlay.pitcherRunCredits.reduce((n,x)=>n+x.UER,0),1);
+ assert.equal(session.lastPlay.pitcherRunCredits.reduce((n,x)=>n+x.ER,0),0);
+});
 test("partido administrado: error defensivo identifica al fildeador y su posición",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
