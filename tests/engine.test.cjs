@@ -1941,6 +1941,35 @@ test("una mejora de estadio sin fondos informa el saldo y no descuenta dinero",(
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/Disponible: .+900,000.*Necesitas: .+1,800,000.*Te faltan: .+900,000/);
  assert.equal(fin.cash,900000);assert.equal(club.stadium.upgradeLevel,beforeLevel);assert.equal(club.stadium.capacity,beforeCapacity);
 });
+test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 100",()=>{
+ const e=engine();
+ assert.equal(e.clubPopularityFactor(0),.65);
+ assert.equal(e.clubPopularityFactor(50),1);
+ assert.equal(e.clubPopularityFactor(100),1.35);
+ const home={id:"popularity-home",wins:30,losses:10,strength:70,stadium:{capacity:50000},popularity:10},away={strength:60};
+ const low=e.projectedAttendance(home,away,100,2027,0);
+ home.popularity=90;
+ const high=e.projectedAttendance(home,away,100,2027,0);
+ assert.ok(high>low);
+ home.popularity=150;assert.equal(e.clubPopularityScore(home),100);
+ home.popularity=-20;assert.equal(e.clubPopularityScore(home),0);
+});
+test("popularidad: los resultados y títulos mejoran la afición y las malas temporadas la reducen",()=>{
+ const e=engine(),s=e.newState(),base=s.teams[0];
+ const winner={...base,id:"pop-winner",wins:60,losses:16,popularity:50},loser={...base,id:"pop-loser",wins:16,losses:60,popularity:50};
+ s.championsHistory=[{season:s.season,championId:winner.id,runnerUpId:loser.id}];
+ const winning=e.updateClubPopularity(winner,0,s),losing=e.updateClubPopularity(loser,19,s);
+ assert.ok(winning.after>50);
+ assert.ok(losing.after<50);
+ assert.ok(winning.after<=100&&losing.after>=0);
+});
+test("popularidad: partidas antiguas reciben un valor inicial estable desde la fuerza del club",()=>{
+ const e=engine(),legacyClub={id:"legacy-popularity",strength:75};
+ const first=e.clubPopularityScore(legacyClub),second=e.clubPopularityScore(legacyClub);
+ assert.equal(first,second);
+ assert.equal(legacyClub.popularity,first);
+ assert.ok(first>=25&&first<=75);
+});
 test("el club recibe ingresos de taquilla en sus partidos como local",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),game=s.schedule[0].find(g=>g.home===club.id);
  const before=e.economyReady(s).cash,result=e.play(s,game);
