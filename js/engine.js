@@ -430,7 +430,7 @@ function developPlayer(player,season,trainingLevel=1,managerBonus=0){
 function calculateSeasonAwards(state){
  const players=state.teams.flatMap(club=>club.players.map(player=>({player,club,stats:playerSeasonStats(state,player.id)})));
  const awards=[];
- const add=(category,label,candidate)=>{if(!candidate)return;awards.push({category,label,playerId:candidate.player.id,playerName:candidate.player.name,teamId:candidate.club.id,teamName:candidate.club.name,season:state.season});};
+ const add=(category,label,candidate)=>{if(!candidate)return;const teamSplits=Object.entries(playerSeasonTeamGames(state,candidate.player.id,candidate.player)).map(([teamId,games])=>({teamId,teamName:state.teams.find(club=>club.id===teamId)?.name||teamId,games}));const teamIds=teamSplits.length?teamSplits.map(split=>split.teamId):[candidate.club.id];awards.push({category,label,playerId:candidate.player.id,playerName:candidate.player.name,teamId:candidate.club.id,teamName:teamIds.length>1?"Varios equipos":candidate.club.name,teamIds,teamSplits,season:state.season});};
  const batters=players.filter(x=>x.player.role==="position"&&(x.stats.PA||0)>=200);
  const pitchers=players.filter(x=>x.player.role==="pitcher"&&(x.stats.IPouts||0)>=180);
  const battingScore=x=>(x.stats.H||0)*1.1+(x.stats.HR||0)*2.5+(x.stats.RBI||0)*.65+(x.stats.R||0)*.35+(x.stats.SB||0)*.5+(x.stats.BB||0)*.25-(x.stats.SO||0)*.08;
@@ -456,7 +456,7 @@ function calculateSeasonAwards(state){
  byPlayer.forEach((won,id)=>{const p=players.find(x=>x.player.id===id)?.player;if(p){p.awards=Array.isArray(p.awards)?p.awards:[];p.awards.push(...won);}});
  state.awardsHistory=Array.isArray(state.awardsHistory)?state.awardsHistory:[];
  state.awardsHistory.push({season:state.season,awards});
- awards.forEach(award=>addNews(state,award.playerName+" gana el premio "+award.label+" de la temporada "+award.season+".",{category:"league",season:award.season,round:null,stage:"premios de temporada",teamIds:[award.teamId],playerIds:[award.playerId]}));
+ awards.forEach(award=>addNews(state,award.playerName+" gana el premio "+award.label+" de la temporada "+award.season+".",{category:"league",season:award.season,round:null,stage:"premios de temporada",teamIds:Array.isArray(award.teamIds)&&award.teamIds.length?award.teamIds:[award.teamId],playerIds:[award.playerId]}));
  return awards;
 }
 function awardSeasonEconomy(state){
