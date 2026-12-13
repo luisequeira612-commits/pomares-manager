@@ -1761,19 +1761,21 @@ function finishAllStarEvent(state,event){
  const mvp=candidates.sort((a,b)=>b.score-a.score)[0],club=state.teams.find(team=>team.id===mvp.teamId),player=club?.players.find(item=>item.id===mvp.playerId);
  ["A","B"].forEach(key=>allStar.groups[key].forEach(entry=>{const owner=state.teams.find(team=>team.id===entry.teamId),selected=owner?.players.find(item=>item.id===entry.playerId);if(selected)selected.allStarSelections=(selected.allStarSelections||0)+1;}));
  if(player)player.allStarMvp=(player.allStarMvp||0)+1;
- const score={A:session.homeRuns,B:session.awayRuns},linescore=session.linescore.map(row=>({inning:row.inning,A:row.home,B:row.away}));
- const result={season:state.season,score,winner:score.A>score.B?"A":"B",innings:session.inning,linescore,mvp:{playerId:mvp.playerId,playerName:mvp.playerName,teamId:mvp.teamId,teamName:mvp.teamName,group:mvp.group}};
+ const score={A:session.homeRuns,B:session.awayRuns},linescore=session.linescore.map(row=>({inning:row.inning,A:row.home,B:row.away})),winner=score.A===score.B?"T":score.A>score.B?"A":"B";
+ const result={season:state.season,score,winner,innings:session.inning,linescore,mvp:{playerId:mvp.playerId,playerName:mvp.playerName,teamId:mvp.teamId,teamName:mvp.teamName,group:mvp.group}};
  allStar.result=result;allStar.awardsApplied=true;allStar.teams=undefined;allStar.session=undefined;
  event.phase="completed";event.completed=true;
  state.allStarHistory=state.allStarHistory||[];state.allStarHistory.push({groups:allStar.groups,result});
- addNews(state,"Juego de Estrellas: Grupo "+result.winner+" · "+score.A+"–"+score.B+". MVP: "+(player?.name||mvp.playerName)+". La temporada regular se reanuda.",{playerIds:[mvp.playerId],round:state.round});
+ addNews(state,"Juego de Estrellas: "+(result.winner==="T"?"Empate":"Grupo "+result.winner)+" · "+score.A+"–"+score.B+". MVP: "+(player?.name||mvp.playerName)+". La temporada regular se reanuda.",{playerIds:[mvp.playerId],round:state.round});
  return result;
 }
 function advanceAllStarGame(state,options={}){
  const event=state.midseasonBreak;if(!event||event.phase!=="all-star")throw new Error("El Juego de Estrellas todavía no está disponible");
  const session=event.allStar?.session||startAllStarGame(state),allStar=event.allStar;session.extraRunnerRule=true;
  const wrapper={teams:allStar.teams,season:state.season,round:state.round,trackStats:false};
- const step=advanceSingleGameSession(wrapper,session,options.pitchByPitch!==false);
+ let step={session};
+ if(!session.result&&session.inning>=13&&session.half==="T"&&session.homeRuns===session.awayRuns&&!session.pendingAtBat&&(session.halfState?.outs||0)===0&&!(session.halfState?.bases||[]).some(Boolean)){session.result=finishSession(wrapper,session);session.result.winner="T";session.result.tied=true;}
+ else step=advanceSingleGameSession(wrapper,session,options.pitchByPitch!==false);
  let result=null;if(session.result)result=finishAllStarEvent(state,event);
  save(state);return {...step,eventResult:result,session};
 }
