@@ -601,4 +601,31 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 window.addEventListener("pagehide",()=>PM_ENGINE.save(state));
 render();
 if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecastMode(true);startAutoplay();}
-})();
+})();async function autoAdvance(){
+ if(!autoplayRunning)return;
+ try{
+  const before=state.gameSession?{inning:state.gameSession.inning,half:state.gameSession.half}:null;
+  let result=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
+  const primary=state.gameSession;
+  if(primary?.lastPitchEvent){
+   const pitch=primary.lastPitchEvent,batterTeam=team((pitch.half||before?.half||primary.half)==="T"?primary.awayId:primary.homeId),batter=batterTeam.players.find(p=>p.id===pitch.batterId),pitchLabels={BALL:"Bola",STRIKE:"Strike",FOUL:"Foul",IN_PLAY:"Contacto"};
+   commentary.push((batter?.name||"Bateador")+": "+(pitchLabels[pitch.type]||pitch.type)+" · Cuenta "+pitch.balls+"-"+pitch.strikes+".");
+  }
+  if(primary?.lastPlay){
+   const stamp=primary.playSequence+"-"+primary.lastPlay.inning+"-"+primary.lastPlay.half;
+   if(primary._lastNarrated!==stamp){primary._lastNarrated=stamp;commentary.push("Entrada "+primary.lastPlay.inning+" · "+(primary.lastPlay.half==="T"?"Alta":"Baja"));commentary.push(describePlay(primary));}
+  }
+  if(before&&primary&&(primary.inning!==before.inning||primary.half!==before.half))commentary.push(primary.result?"Final: "+primary.result.away+" "+primary.result.awayRuns+" – "+primary.result.homeRuns+" "+primary.result.home+".":"Cambio de entrada: "+primary.inning+" · "+(primary.half==="T"?"Alta":"Baja")+".");
+  if(result.halfCompleted)PM_ENGINE.save(state);
+  if(primary?.result&&!result.roundCompleted){const completed=await completeRemainingRoundAsync(()=>autoplayRunning);if(completed)result={...result,roundCompleted:true};}
+  if(result.roundCompleted){stopAutoplay();commentary.push("La jornada terminó: los diez partidos son finales.");$("game-result").textContent="¡Jornada completa!";}
+  else if(primary?.result){$("game-result").textContent="Tu partido terminó. Los otros encuentros continúan automáticamente.";}
+  else $("game-result").textContent="Partido en desarrollo. "+(primary?primary.awayRuns+" – "+primary.homeRuns:"");
+  if(primary?.result||result.roundCompleted)PM_ENGINE.save(state);
+  if(result.roundCompleted)render();
+  else{renderGamecast();renderLiveScoreboard();renderFinalGamePanel();}
+  $("game-commentary").innerHTML=commentary.length?"<h3>Relato del partido</h3><ol>"+commentary.slice(-18).reverse().map(line=>"<li>"+esc(line)+"</li>").join("")+"</ol>":"<p class=\"muted\">La narración aparecerá cuando comience el encuentro.</p>";
+ }catch(err){stopAutoplay();$("game-result").textContent=err.message;}
+ if(autoplayRunning)autoplayTimer=setTimeout(autoAdvance,simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500);
+}
+
