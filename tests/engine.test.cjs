@@ -1866,15 +1866,15 @@ test("carreras limpias: un error con dos outs hace no ganadas las carreras poste
  session.halfState={outs:2,bases:[null,null,runner],unearnedRunners:[]};
  session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"ERR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  let step=e.advanceGameSession(state,{pitchByPitch:true});
- assert.equal(step.runs,1);
+ assert.equal(step.runs,2); // corredor en tercera + bateador que llega por error
  assert.equal(session.lastPlay.earnedRuns,0);
  assert.equal(session.halfState.unearnedAllRuns,true);
  const homerBatter=offense.players.find(p=>p.id===offense.lineup[2]);
  session.pendingAtBat={batterId:homerBatter.id,pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  step=e.advanceGameSession(state,{pitchByPitch:true});
- assert.equal(step.runs,1);
+ assert.equal(step.runs,2); // jonrón con el corredor que alcanzó base por error
  assert.equal(session.lastPlay.earnedRuns,0);
- assert.equal(session.lastPlay.pitcherRunCredits.reduce((n,x)=>n+x.UER,0),1);
+ assert.equal(session.lastPlay.pitcherRunCredits.reduce((n,x)=>n+x.UER,0),2);
  assert.equal(session.lastPlay.pitcherRunCredits.reduce((n,x)=>n+x.ER,0),0);
 });
 test("partido administrado: error defensivo identifica al fildeador y su posición",()=>{
