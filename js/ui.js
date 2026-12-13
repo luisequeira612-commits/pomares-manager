@@ -1,5 +1,5 @@
 (() => {
-const $=id=>document.getElementById(id);const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();let careerStarted=!!loadedState;
+const $=id=>document.getElementById(id);const initialSaveStatus=PM_ENGINE.saveStatus();const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();let careerStarted=!!loadedState;let saveBlocked=!loadedState&&initialSaveStatus.status!=="empty";const persistState=()=>saveBlocked?false:PM_ENGINE.save(state);
 const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal",changesWasRunning=false,manualAdvanceRunning=false;const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
 const team=id=>state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const scoutingReportFor=playerId=>(me().scoutingReports||[]).filter(report=>report.playerId===playerId&&state.season-Number(report.season)<=2).sort((a,b)=>b.season-a.season||b.round-a.round)[0]||null;
@@ -417,12 +417,12 @@ async function completeRemainingRoundAsync(shouldContinue=()=>true){
    const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:false});
    completed=!!step.roundCompleted;
   }
-  PM_ENGINE.save(state);
+  persistState();
   renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
   if(!completed&&shouldContinue())await yieldGamecastUi();
  }
  if(!completed&&shouldContinue())throw new Error("La jornada superó el límite de seguridad al completar los otros encuentros");
- PM_ENGINE.save(state);
+ persistState();
  return completed;
 }
 async function simulateUserGameToEnd(){
@@ -434,7 +434,7 @@ async function simulateUserGameToEnd(){
   while(state.gameSession&&!state.gameSession.result&&guard++<5000){
    for(let batch=0;batch<12&&state.gameSession&&!state.gameSession.result;batch++){
     const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:false});
-    if(step.halfCompleted)PM_ENGINE.save(state);
+    if(step.halfCompleted)persistState();
    }
    renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
    await yieldGamecastUi();
@@ -456,15 +456,15 @@ async function advanceToNextUserAtBat(){
     batting=session.half==="T"?session.awayId:session.homeId;
     if(batting===user&&(team(user)?.battingCursor||0)!==initialCursor){advanced=true;break;}
     const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
-    if(step.halfCompleted)PM_ENGINE.save(state);
+    if(step.halfCompleted)persistState();
    }
    renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
    if(advanced)break;
    await yieldGamecastUi();
   }
-  if(session.result){await completeRemainingRoundAsync();PM_ENGINE.save(state);render();setGamecastMode(true);return;}
+  if(session.result){await completeRemainingRoundAsync();persistState();render();setGamecastMode(true);return;}
   if(!advanced)throw new Error("No se pudo avanzar hasta el próximo turno al bate");
-  PM_ENGINE.save(state);render();setGamecastMode(true);
+  persistState();render();setGamecastMode(true);
  }finally{manualAdvanceRunning=false;}
 }
 function playGame(){
@@ -472,14 +472,14 @@ function playGame(){
  if(!g||active&&roundHasStarted())return;
  if(!active){state.played[state.round]=[];state.gameSession=null;state.roundSessions=[];PM_ENGINE.startGameSession(state,g);}
  setGamecastMode(true);commentary.length=0;$("game-result").textContent="¡Play ball! Comienza la jornada.";
- try{PM_ENGINE.save(state);startAutoplay();render();}
+ try{persistState();startAutoplay();render();}
  catch(err){stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error.";}
 }
 function applyLiveGameChange(change){
  stopAutoplay();
  try{
   const message=change();
-  PM_ENGINE.save(state);
+  persistState();
   changesWasRunning=false;
   $("game-result").textContent=message;
   $("changes-sheet")?.close();
@@ -567,7 +567,7 @@ $("postseason-panel")?.addEventListener("click",e=>{
    if(!confirm("¿Iniciar la temporada siguiente? Se archivarán las estadísticas y comenzará una nueva temporada."))return;
    PM_ENGINE.newSeason(state);
   }
-  PM_ENGINE.save(state);render();
+  persistState();render();
  }catch(err){$("game-result").textContent=err.message;render();}
 });
 $("autoplay-toggle")?.addEventListener("click",()=>{if(manualAdvanceRunning){$("autoplay-status").textContent="Espera a que termine el avance manual.";return;}if(autoplayRunning){stopAutoplay();$("autoplay-status").textContent="Partido detenido para cambios.";}else{startAutoplay();}});
@@ -613,13 +613,13 @@ $("import-save-file")?.addEventListener("change",async e=>{
   if(!confirm("¿Importar esta partida? Reemplazará el progreso actual de este navegador. Se guardará una copia de seguridad del progreso actual antes de continuar."))return;
   const previousState=state,backupKey="pomares-manager-import-backup-v1";
   localStorage.setItem(backupKey,JSON.stringify({savedAt:new Date().toISOString(),state:previousState}));
-  try{stopAutoplay();state=imported;PM_ENGINE.save(state);}
-  catch(saveError){state=previousState;throw new Error("No se pudo guardar la importación. El progreso anterior se conservó: "+saveError.message);}
+  try{stopAutoplay();state=imported;saveBlocked=false;if(!persistState())throw new Error("El navegador rechazó el guardado.");}
+  catch(saveError){state=previousState;saveBlocked=true;throw new Error("No se pudo guardar la importación. El progreso anterior se conservó: "+saveError.message);}
   careerStarted=true;commentary.length=0;render();$("game-result").textContent="Partida importada correctamente. Se conservó una copia de seguridad del progreso anterior.";
  }catch(err){$("game-result").textContent="No se pudo importar: "+err.message;}finally{e.target.value="";}
 });
 $("team-select").addEventListener("change",()=>{});
-$("new-game").addEventListener("click",()=>{const selectedTeamId=$("team-select").value,selectedTeam=state.teams.find(t=>t.id===selectedTeamId);if(!selectedTeam)return;if(confirm("¿Empezar una nueva carrera con "+selectedTeam.name+"? Se borrará la partida actual de este navegador y comenzará una liga nueva en 2027. Se reiniciarán resultados, plantillas, estadísticas, premios, noticias y todo el progreso. Esta acción no se puede deshacer.")){try{stopAutoplay();state=PM_ENGINE.newState(selectedTeamId);careerStarted=true;PM_ENGINE.save(state);commentary.length=0;setGamecastMode(false);$("game-result").textContent="Nueva carrera iniciada con "+selectedTeam.name+". La liga comienza en 2027.";render();}catch(err){$("game-result").textContent=err.message;}}});
+$("new-game").addEventListener("click",()=>{const selectedTeamId=$("team-select").value,selectedTeam=state.teams.find(t=>t.id===selectedTeamId);if(!selectedTeam)return;if(confirm("¿Empezar una nueva carrera con "+selectedTeam.name+"? Se borrará la partida actual de este navegador y comenzará una liga nueva en 2027. Se reiniciarán resultados, plantillas, estadísticas, premios, noticias y todo el progreso. Esta acción no se puede deshacer.")){try{stopAutoplay();const previousState=state,wasBlocked=saveBlocked;state=PM_ENGINE.newState(selectedTeamId);saveBlocked=false;if(!persistState()){state=previousState;saveBlocked=wasBlocked;throw new Error("No se pudo guardar la nueva partida. El progreso anterior se conservó.");}careerStarted=true;commentary.length=0;setGamecastMode(false);$("game-result").textContent="Nueva carrera iniciada con "+selectedTeam.name+". La liga comienza en 2027.";render();}catch(err){$("game-result").textContent=err.message;}}});
 const leagueHub=$("league-hub");if(leagueHub){leagueHub.addEventListener("click",e=>{const player=e.target.closest("[data-player-profile]");if(player){showPlayerProfile(player.dataset.playerProfile);return;}const tab=e.target.closest("[data-league-tab]");if(tab){setLeagueTab(tab.dataset.leagueTab);return;}const group=e.target.closest("[data-leader-group]");if(group){activeLeaderGroup=group.dataset.leaderGroup;activeLeaderMetric=({batting:"AVG",pitching:"ERA",defense:"E"})[activeLeaderGroup];renderLeagueStats();return;}const metric=e.target.closest("[data-leader-metric]");if(metric){activeLeaderMetric=metric.dataset.leaderMetric;renderLeagueStats();}});}
 setLeagueTab(activeLeagueTab);
 mountGamecastScreen();
@@ -628,9 +628,10 @@ $("gc-next-round")?.addEventListener("click",()=>{
  if(state.round===76&&!state.postseason){setGamecastMode(false);$("postseason-panel")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
  playGame();
 });
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")PM_ENGINE.save(state);});
-window.addEventListener("pagehide",()=>PM_ENGINE.save(state));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistState();});
+window.addEventListener("pagehide",()=>persistState());
 render();
+if(saveBlocked){const warning=$("save-warning");if(warning){warning.textContent="Se detectó una partida guardada dañada o ilegible. No se ha sobrescrito. Importa una copia válida o inicia una nueva partida solo si aceptas reemplazar el guardado anterior.";warning.hidden=false;} $("game-result").textContent="Partida guardada protegida: el progreso anterior no se modificará automáticamente.";} 
 if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecastMode(true);startAutoplay();}
 })();async function autoAdvance(){
  if(!autoplayRunning)return;
@@ -647,12 +648,12 @@ if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecast
    if(primary._lastNarrated!==stamp){primary._lastNarrated=stamp;commentary.push("Entrada "+primary.lastPlay.inning+" · "+(primary.lastPlay.half==="T"?"Alta":"Baja"));commentary.push(describePlay(primary));}
   }
   if(before&&primary&&(primary.inning!==before.inning||primary.half!==before.half))commentary.push(primary.result?"Final: "+primary.result.away+" "+primary.result.awayRuns+" – "+primary.result.homeRuns+" "+primary.result.home+".":"Cambio de entrada: "+primary.inning+" · "+(primary.half==="T"?"Alta":"Baja")+".");
-  if(result.halfCompleted)PM_ENGINE.save(state);
+  if(result.halfCompleted)persistState();
   if(primary?.result&&!result.roundCompleted){const completed=await completeRemainingRoundAsync(()=>autoplayRunning);if(completed)result={...result,roundCompleted:true};}
   if(result.roundCompleted){stopAutoplay();commentary.push("La jornada terminó: los diez partidos son finales.");$("game-result").textContent="¡Jornada completa!";}
   else if(primary?.result){$("game-result").textContent="Tu partido terminó. Los otros encuentros continúan automáticamente.";}
   else $("game-result").textContent="Partido en desarrollo. "+(primary?primary.awayRuns+" – "+primary.homeRuns:"");
-  if(primary?.result||result.roundCompleted)PM_ENGINE.save(state);
+  if(primary?.result||result.roundCompleted)persistState();
   if(result.roundCompleted)render();
   else{renderGamecast();renderLiveScoreboard();renderFinalGamePanel();}
   $("game-commentary").innerHTML=commentary.length?"<h3>Relato del partido</h3><ol>"+commentary.slice(-18).reverse().map(line=>"<li>"+esc(line)+"</li>").join("")+"</ol>":"<p class=\"muted\">La narración aparecerá cuando comience el encuentro.</p>";

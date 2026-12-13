@@ -1403,3 +1403,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Si falla el guardado de la importación, se restaura el estado anterior en memoria y se informa del error.
 - No cambia la versión ni el formato de las partidas existentes; no se modifica el proceso de carga automática.
 - Estado: pendiente de CI y revisión.
+
+
+## Protección de partidas locales dañadas — 2026-12-13
+
+- Rama: `fix/protect-corrupted-local-saves`.
+- El motor expone `saveStatus()` para distinguir almacenamiento vacío, partida válida, JSON corrupto, estructura inválida y error de lectura.
+- La interfaz bloquea los guardados automáticos cuando existe un guardado local ilegible o inválido; no lo sustituye por el estado de una carrera nueva creada en memoria.
+- Se muestra una advertencia con dos salidas explícitas: importar una copia válida o iniciar una nueva partida aceptando el reemplazo.
+- Una importación solo desbloquea el guardado después de validar y escribir correctamente; si falla, se conserva el estado previo en memoria.
+- Se mantiene `version: 2`, la clave local existente y la compatibilidad de carga.
+- Estado: pendiente de CI y revisión.
