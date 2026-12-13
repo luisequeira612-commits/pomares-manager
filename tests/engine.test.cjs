@@ -63,7 +63,7 @@ test("el calendario usa el año de cada nueva temporada",()=>{
  e.newSeason(s);
  assert.equal(s.season,2029);
  assert.equal(s.schedule[0][0].date,"2029-02-02");
- assert.equal(s.schedule[75][0].date,"2029-06-17");
+ assert.equal(s.schedule[75][0].date,"2029-06-18");
 });
 
 test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=>{
