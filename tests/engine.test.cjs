@@ -1924,8 +1924,10 @@ test("desarrollo: la tasa de progresión es individual, estable y compatible con
 
 test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Guantes de Oro",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
- const hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher");
+ const hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher"),rookie=club.players.find(p=>p.role==="position"&&p.id!==hitter.id);
  const hs=club.playerStats[hitter.id],ps=club.playerStats[pitcher.id];
+ rookie.proDebutSeason=s.season;
+ const rs=club.playerStats[rookie.id];Object.assign(rs,{G:40,PA:120,AB:105,H:32,HR:4,RBI:18,R:20,BB:10,SO:25});
  Object.assign(hs,{G:70,PA:300,AB:260,H:100,HR:25,RBI:80,R:75,SB:10,BB:30,SO:35,PO:90,A:25,E:1});
  Object.assign(ps,{G:30,IPouts:300,ER:25,W:15,SO_pitch:100,BB_allowed:20,SV:5});
  const awards=e.calculateSeasonAwards(s),labels=awards.map(a=>a.label);
@@ -1934,6 +1936,12 @@ test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Gu
  assert.ok(hitter.awards.length>0||pitcher.awards.length>0);
  assert.equal(s.awardsHistory.length,1);
 });
+test("premios: los jugadores iniciales no se consideran novatos por carecer de historial guardado",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher");
+ Object.assign(club.playerStats[hitter.id],{G:40,PA:120,AB:100,H:30});Object.assign(club.playerStats[pitcher.id],{G:20,IPouts:120,ER:10,SO_pitch:40});
+ assert.equal(e.calculateSeasonAwards(s).filter(award=>award.category==="rookie").length,0);
+});
+
 test("prensa: los premios de temporada generan noticias vinculadas a la ficha del jugador",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position");
  Object.assign(club.playerStats[hitter.id],{G:70,PA:300,AB:260,H:100,HR:25,RBI:80});
@@ -1992,7 +2000,7 @@ test("el Juego de Estrellas convoca 25 por grupo y archiva participaciones y MVP
  const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);
  const before=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);
  const original=Math.random;let roll=0;Math.random=()=> (++roll%2?.1:.9);
- try{const a=e.selectAllStarRoster(s,"A"),b=e.selectAllStarRoster(s,"B");assert.equal(a.length,25);assert.equal(b.length,25);finishDerby(e,s);const result=e.simulateAllStarGame(s);assert.ok(["A","B"].includes(result.winner));assert.ok(result.innings>=9);assert.equal(s.midseasonBreak.completed,true);assert.equal(s.allStarHistory.length,1);const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);assert.equal(after,before);const selected=s.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0);assert.equal(selected.length,50);assert.equal(s.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);}finally{Math.random=original;}
+ try{const a=e.selectAllStarRoster(s,"A"),b=e.selectAllStarRoster(s,"B");assert.equal(a.length,25);assert.equal(b.length,25);finishDerby(e,s);const result=e.simulateAllStarGame(s);assert.ok(["A","B","T"].includes(result.winner));assert.ok(result.innings>=9);assert.equal(s.midseasonBreak.completed,true);assert.equal(s.allStarHistory.length,1);const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(t.playerStats[p.id].HR||0),0),0);assert.equal(after,before);const selected=s.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0);assert.equal(selected.length,50);assert.equal(s.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);}finally{Math.random=original;}
 });
 
 
@@ -3479,13 +3487,19 @@ test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y re
  assert.equal(session.track,false);
  const step=e.advanceAllStarGame(s,{pitchByPitch:true});
  assert.ok(step.session.lastPitchEvent);
+ const pitcherId=session.pendingAtBat.pitcherId,batterId=session.pendingAtBat.batterId;
+ session.pendingAtBat.outcome="SO";session.pendingAtBat.pitches=["STRIKE","STRIKE","IN_PLAY"];session.pendingAtBat.pitchIndex=0;session.pendingAtBat.balls=0;session.pendingAtBat.strikes=0;
+ for(let i=0;i<3;i++)e.advanceAllStarGame(s,{pitchByPitch:true});
+ assert.equal(session.gamePitching[pitcherId].K,1);
+ assert.equal(session.gamePitching[pitcherId].IPouts,1);
+ assert.ok(batterId);
  assert.equal(s.round,40);
  assert.equal(JSON.stringify(s.teams.map(t=>({id:t.id,wins:t.wins,losses:t.losses,stats:t.playerStats}))),recordsBefore);
  e.save(s);
  const resumed=e.load();
  assert.ok(resumed.midseasonBreak.allStar.session);
  const result=e.simulateAllStarGame(resumed);
- assert.ok(["A","B"].includes(result.winner));
+ assert.ok(["A","B","T"].includes(result.winner));
  assert.ok(result.innings>=9);
  assert.equal(resumed.midseasonBreak.completed,true);
  assert.equal(resumed.allStarHistory.length,1);
@@ -3493,6 +3507,22 @@ test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y re
  assert.equal(JSON.stringify(resumed.teams.map(t=>({id:t.id,wins:t.wins,losses:t.losses,stats:t.playerStats}))),recordsBefore);
  assert.equal(resumed.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0).length,50);
  assert.equal(resumed.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);
+});
+
+test("Juego de Estrellas: coloca corredor fantasma en segunda desde la décima entrada",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);finishDerby(e,s);
+ const session=e.startAllStarGame(s);session.inning=10;session.half="T";session.halfState={outs:0,bases:[null,null,null],unearnedRunners:[]};
+ const step=e.advanceAllStarGame(s,{pitchByPitch:true});
+ const runnerId=step.session.halfState.bases[1]?.id;
+ assert.ok(runnerId);
+ assert.ok(step.session.halfState.unearnedRunners.includes(runnerId));
+});
+
+test("Juego de Estrellas: un empate tras 12 entradas se archiva sin ganador artificial",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);finishDerby(e,s);
+ const session=e.startAllStarGame(s);session.inning=13;session.half="T";session.homeRuns=1;session.awayRuns=1;session.halfState={outs:0,bases:[null,null,null],unearnedRunners:[]};session.pendingAtBat=null;
+ const result=e.advanceAllStarGame(s,{pitchByPitch:false});
+ assert.equal(result.session.result.winner,"T");assert.equal(result.eventResult.winner,"T");assert.equal(result.eventResult.innings,12);
 });
 
 test("Juego de Estrellas: la simulación automática y la interactiva comparten resultado y no duplican premios",()=>{

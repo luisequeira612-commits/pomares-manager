@@ -1477,3 +1477,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 ### Compatibilidad de simulación sin módulo de estadísticas global
 - La simulación de instalaciones carga el motor sin `PM_STATS`; CI encontró que el cálculo de premios no debía depender de una variable global externa.
 - El premio de bateo ahora aplica directamente la misma regla compartida por contrato (3.1 PA por partido de equipo y al menos un AB), sin acoplar el motor al módulo UI/estadísticas.
+
+
+## Novato del Año y MVP del Juego de Estrellas — Fase 1
+- Rama `fix/phase-1-rookie-and-allstar-stats`, basada en `main` tras integrar PR #70.
+- Se registra debut profesional: plantillas originales ya tienen trayectoria previa, prospectos ascendidos y regenerados reciben temporada de debut, y los prospectos de academia fichados reciben su temporada de debut al firmar. El premio de Novato del Año deja de confundir plantillas iniciales con novatos.
+- El Juego de Estrellas acumula estadísticas de pitcheo de exhibición separadas de las estadísticas oficiales (K, outs, hits, boletos y carreras limpias). Se elimina el desempate aleatorio artificial tras 16 entradas; los partidos empatados continúan en entradas extras.
+- Se amplían pruebas de premios y de estadísticas de pitcheo de exhibición. Pendiente CI.
+
+- Ajuste adicional: las entradas extras del Juego de Estrellas usan corredor automático en segunda desde la décima entrada, que además se marca como no ganado. Esto evita prolongaciones artificiales sin anotaciones y sustituye el desempate aleatorio por una regla de béisbol reconocible.
+
+- Para que las simulaciones con rachas de outs deterministas no queden atrapadas en entradas extras indefinidas, el Juego de Estrellas permite empate tras completar 12 entradas. Se conserva el corredor automático desde la décima y se registra `T` como empate, nunca un ganador aleatorio.
