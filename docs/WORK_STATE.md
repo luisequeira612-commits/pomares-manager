@@ -1366,3 +1366,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los avances manuales Mi turno y Al final pasan a ejecutarse en bloques pequeños con cesión del hilo al navegador entre bloques. Esto evita que una simulación extensa monopolice el hilo principal y bloquee la interacción táctil.
 - La finalización del resto de la jornada también se procesa por bloques y conserva guardado periódico y límite de seguridad.
 - No se cambia el motor de resultados ni el esquema de guardado localStorage. Validación de CI pendiente.
+
+
+## Tercera corrección de las listas de sustitución — 2026-12-13
+- El usuario reportó que los jugadores disponibles volvieron a desaparecer de los selectores de cambios, impidiendo realizar sustituciones.
+- Diagnóstico en el motor: `normalizeRosterRoles` conservaba roles existentes si eran valores válidos (`position` o `pitcher`), aunque fueran incompatibles con la posición real del jugador. En guardados con esos roles desactualizados, `availableGameBench` y `availableGameBullpen` podían devolver listas vacías o incompletas.
+- Corrección: la posición del jugador (`SP/RP/CP` frente a posiciones de campo) pasa a ser la fuente de verdad al normalizar roles. No se cambia el esquema ni se reinician partidas de `localStorage`.
+- Se añade una prueba de regresión con roles válidos pero invertidos, verificando que se recuperen cinco suplentes y seis relevistas.
+- Rama: `fix/recover-live-substitution-roster`; pendiente CI y revisión antes de integrar.
