@@ -1190,7 +1190,7 @@ test("la interfaz interactiva tiene sintaxis válida y sus controles existen en 
  assert.match(ui,/function relieve\(\)\{applyLiveGameChange\(/,"el relevo debe usar el flujo común de cambios");
  assert.match(ui,/function substituteBatter\(\)\{applyLiveGameChange\(/,"el bateador emergente debe usar el flujo común de cambios");
  assert.match(ui,/function substituteDefender\(\)\{applyLiveGameChange\(/,"el cambio defensivo debe usar el flujo común de cambios");
- assert.match(ui,/changesWasRunning=false;[\s\S]*?\$\("changes-sheet"\)\?\.close\(\);[\s\S]*?if\(wasRunning&&state\.roundSessions\?\.some\(item=>!item\.result\)\)startAutoplay\(\)/,"el flujo debe cerrar y reanudar una sola vez si el partido estaba activo");
+ assert.match(ui,/\$\("changes-sheet"\)\?\.close\(\);[\s\S]*?setTimeout\(startAutoplay,0\)/,"el flujo debe cerrar el diálogo y diferir la reanudación para liberar el hilo del navegador");
  assert.match(ui,/carreras anotadas/,"la narración debe describir el resultado y las carreras");
 });
 
