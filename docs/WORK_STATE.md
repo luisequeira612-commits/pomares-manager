@@ -1514,3 +1514,4 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 - La elegibilidad de AVG/ERA usa `seasonTeamGames`, que aumenta por partido mientras el jugador pertenece a cada plantilla. Así, un traspaso a mitad de campaña no cuenta partidos de un club en el que el jugador aún no estaba.
 - El contador de partidos de plantilla se actualiza tanto en jornadas simuladas como al cerrar cada partido del Gamecast; las exhibiciones y la postemporada quedan excluidas.
+- En partidas antiguas sin el contador por equipo, la elegibilidad y el archivo usan como aproximación los juegos disputados por el club en el que el jugador dejó estadísticas; al avanzar, los nuevos juegos se registran con precisión.
