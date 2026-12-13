@@ -1076,7 +1076,7 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  assert.equal(e.changeGamePitcher(s,away.id,away.bullpen[0]),true,"el relevo puede programarse mientras el visitante batea");
  let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
  assert.equal(s.gameSession.half,"B");
- const reliever=away.bullpen[0];
+ const reliever=away.bullpen.find(id=>!session.pitchingState[away.id].used.includes(id));
  assert.equal(e.changeGamePitcher(s,away.id,reliever),true);
  assert.equal(s.gameSession.pitchingState[away.id].pitcherId,reliever);
  assert.throws(()=>e.changeGamePitcher(s,away.id,reliever));
