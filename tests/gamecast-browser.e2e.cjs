@@ -61,21 +61,22 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
     await page.locator("#changes-sheet").waitFor({state:"hidden"});
     await page.waitForFunction(()=>document.querySelector("#autoplay-toggle .gc-action-label")?.textContent==="Pausar",{timeout:5000});
 
-    // Espera hasta que el equipo del usuario esté bateando; el estado persistido
-    // se actualiza al cerrar cada mitad de entrada, sin depender del texto visual.
-    await page.waitForFunction(()=>{
-      try {
-        const save=JSON.parse(localStorage.getItem("pomares-manager-v1"));
-        const session=save?.gameSession;
-        return !!session&&!session.result&&(session.half==="T"?session.awayId:session.homeId)===save?.userTeamId;
-      } catch { return false; }
-    },null,{timeout:180000});
-    await page.locator("#autoplay-toggle").click();
-    await page.waitForFunction(()=>document.querySelector("#autoplay-toggle .gc-action-label")?.textContent==="Reanudar");
-    await page.locator("#changes-open").click();
-    await page.locator("#changes-sheet").waitFor({state:"visible"});
+    // Abrir el panel refresca la elegibilidad usando el estado vivo del partido.
+    // Si aún batea el rival, cerramos el panel para que el juego avance y reintentamos.
     const batter=page.locator("#game-batter-select");
-    await page.waitForFunction(()=>document.querySelector("#substitute-batter")&&!document.querySelector("#substitute-batter").disabled);
+    let batterReady=false;
+    const batterDeadline=Date.now()+180000;
+    while(!batterReady&&Date.now()<batterDeadline){
+      await page.locator("#changes-open").click();
+      await page.locator("#changes-sheet").waitFor({state:"visible"});
+      batterReady=await page.locator("#substitute-batter").isEnabled();
+      if(!batterReady){
+        await page.locator("#changes-close").click();
+        await page.locator("#changes-sheet").waitFor({state:"hidden"});
+        await page.waitForTimeout(750);
+      }
+    }
+    assert.ok(batterReady,"el cambio debe habilitarse cuando el equipo del usuario esté bateando");
     assert.ok(await batter.locator("option").count()>0,"debe haber bateadores emergentes disponibles");
     await batter.selectOption({index:0});
     await page.locator("#substitute-batter").click();
