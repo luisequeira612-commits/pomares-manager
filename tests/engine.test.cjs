@@ -1954,7 +1954,8 @@ test("directiva: incumplir ampliamente el objetivo reduce la confianza y puede p
  club.boardConfidence=25;club.boardExpectation={season:s.season,targetRank:2};
  const result=e.evaluateBoardExpectation(club,8,s);
  assert.ok(result.confidenceAfter<25);
- club.wins=20;club.losses=56;club.boardConfidence=10;club.currentManager.objective={targetRank:2};
+ const peers=s.teams.filter(team=>team.group===club.group&&team.id!==club.id);peers.slice(0,3).forEach(team=>{team.wins=55;team.losses=21;});peers.slice(3).forEach(team=>{team.wins=30;team.losses=46;});
+ club.wins=40;club.losses=36;club.boardConfidence=10;club.currentManager.objective={targetRank:2};
  const changes=e.evaluateManagerChanges(s,"preseason");
  assert.ok(changes.some(change=>change.clubId===club.id&&change.reason.includes("directiva")));
 });
