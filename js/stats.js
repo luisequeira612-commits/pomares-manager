@@ -16,7 +16,8 @@
     const line=club.playerStats?.[player.id];
     return total+(line&&Object.values(line).some(value=>Number(value)>0)?(Number(club.wins)||0)+(Number(club.losses)||0):0);
    },0);
-   return {player,team,stats,teamGames};
+   const teamSplits=teams.filter(club=>club.playerStats?.[player.id]&&Object.values(club.playerStats[player.id]).some(value=>Number(value)>0)).map(club=>({teamId:club.id,teamName:club.name,stats:{...club.playerStats[player.id]}}));
+   return {player,team,stats,teamGames,teamSplits};
   }));
  }
  function teamTotals(team){
@@ -40,7 +41,7 @@
    if(metric==="AVG")return stats.PA>=Math.ceil(games*3.1)&&(Number(stats.AB)||0)>0;
    if(metric==="ERA")return stats.IPouts>0&&stats.IPouts>=games*3;
    return (Number(stats[metric])||0)>0;
-  }).map(({player,team,stats})=>({...player,teamId:team.id,teamName:team.name,value:metric==="AVG"?battingAverage(stats):metric==="ERA"?earnedRunAverage(stats):Number(stats[metric])||0,rawStats:stats}));
+  }).map(({player,team,stats,teamSplits})=>({...player,teamId:team.id,teamName:teamSplits.length>1?"Varios equipos":team.name,teamSplits,value:metric==="AVG"?battingAverage(stats):metric==="ERA"?earnedRunAverage(stats):Number(stats[metric])||0,rawStats:stats}));
   const lower=metric==="ERA";
   return eligible.sort((a,b)=>lower?a.value-b.value:b.value-a.value||a.name.localeCompare(b.name));
  }
@@ -63,7 +64,7 @@
    const rows=leaderboard(teams,metric);if(!rows.length)continue;
    const row=rows[0];if(metric==="AVG"&&row.rawStats.AB===0)continue;if(metric==="ERA"&&row.rawStats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&row.value<=0)continue;
    const old=next.players[metric],better=!old||(metric==="ERA"?row.value<old.value:row.value>old.value);
-   if(better)next.players[metric]={metric,label,value:row.value,playerId:row.id,playerName:row.name,teamId:row.teamId||null,teamName:row.teamName,season};
+   if(better)next.players[metric]={metric,label,value:row.value,playerId:row.id,playerName:row.name,teamId:row.teamId||null,teamName:row.teamName,teamSplits:Array.isArray(row.teamSplits)?row.teamSplits:[],season};
   }
   for(const [metric,label] of teamRecordMetrics){
    const rows=teamLeaderboard(teams,metric);if(!rows.length)continue;
