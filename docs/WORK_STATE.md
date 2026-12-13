@@ -1540,3 +1540,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Pendiente de pruebas y CI.
 
 - La vista financiera ahora desglosa traspasos, premios, scouting, instalaciones y gastos completos; también muestra el balance de playoffs mientras la serie sigue activa y el total combinado tras el campeonato.
+
+- Los informes financieros incluyen tanto el playoff activo como el detalle archivado de postseason, junto al total consolidado del ejercicio.
