@@ -1432,8 +1432,9 @@ function changeGameBatter(state,teamId,playerId){
  if(teamId!==state.userTeamId)throw new Error("Solo puedes gestionar tu propio equipo");
  if(teamId!==batting)throw new Error("Tu equipo debe estar bateando para hacer un cambio de bateador");
  const club=state.teams.find(t=>t.id===teamId),incoming=club?.players.find(p=>p.id===playerId);
- if(!club||!incoming||incoming.role!=="position"||!availableGameBench(club).includes(playerId))throw new Error("El bateador debe estar disponible en la banca");
+ if(!club||!incoming||incoming.role!=="position")throw new Error("El bateador debe estar disponible en la banca");
  if(!playerAvailable(incoming))throw new Error("No puedes utilizar un bateador lesionado");
+ if(!availableGameBench(club).includes(playerId))throw new Error("El bateador debe estar disponible en la banca");
  const lineup=club.lineup||[],pendingBatterId=s.pendingAtBat?.batterId,slot=pendingBatterId?lineup.indexOf(pendingBatterId):(club.battingCursor||0)%lineup.length,outgoingId=lineup[slot],outgoing=club.players.find(p=>p.id===outgoingId);
  if(!outgoing||outgoingId===playerId)throw new Error("No se encontró un bateador sustituible");
  const position=Object.entries(club.fielding||{}).find(([,id])=>id===outgoingId)?.[0]||"DH";
@@ -1449,8 +1450,9 @@ function changeGameDefender(state,teamId,position,playerId){
  const allowed=["C","1B","2B","3B","SS","LF","CF","RF"];
  if(!allowed.includes(position))throw new Error("Posición defensiva inválida");
  const club=state.teams.find(t=>t.id===teamId),incoming=club?.players.find(p=>p.id===playerId);
- if(!club||!incoming||incoming.role!=="position"||!availableGameBench(club).includes(playerId))throw new Error("El jugador debe estar disponible en la banca");
+ if(!club||!incoming||incoming.role!=="position")throw new Error("El jugador debe estar disponible en la banca");
  if(!playerAvailable(incoming))throw new Error("No puedes utilizar un defensor lesionado");
+ if(!availableGameBench(club).includes(playerId))throw new Error("El jugador debe estar disponible en la banca");
  if(Object.entries(club.fielding||{}).some(([pos,id])=>pos!==position&&id===playerId))throw new Error("El jugador ya ocupa otra posición defensiva");
  const outgoingId=club.fielding?.[position],outgoing=club.players.find(p=>p.id===outgoingId);
  if(!outgoing||outgoingId===playerId)throw new Error("No hay un titular sustituible en esa posición");
