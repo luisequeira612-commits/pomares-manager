@@ -1941,6 +1941,43 @@ test("una mejora de estadio sin fondos informa el saldo y no descuenta dinero",(
  assert.throws(()=>e.facilityUpgrade(s,"stadium"),/Disponible: .+900,000.*Necesitas: .+1,800,000.*Te faltan: .+900,000/);
  assert.equal(fin.cash,900000);assert.equal(club.stadium.upgradeLevel,beforeLevel);assert.equal(club.stadium.capacity,beforeCapacity);
 });
+test("dorsales: cada plantilla recibe números únicos y respeta los reservados y retirados",()=>{
+ const e=engine(),s=e.newState();
+ s.teams.forEach(team=>{
+  const numbers=team.players.map(player=>player.number);
+  assert.equal(numbers.length,new Set(numbers).size);
+  assert.ok(numbers.every(number=>Number.isInteger(number)&&number>=1&&number<=99));
+ });
+ const team=s.teams[0];team.retiredNumbers=[{number:1,playerId:"legend"}];team.reservedNumbers=[{number:2,playerId:"reserved"}];
+ team.players[0].number=1;team.players[1].number=2;
+ e.ensureJerseyNumbers(team);
+ const numbers=team.players.map(player=>player.number);
+ assert.equal(numbers.length,new Set(numbers).size);
+ assert.ok(!numbers.includes(1)&&!numbers.includes(2));
+});
+test("dorsales: reserva el número de un jugador retirado y permite retirarlo oficialmente",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),player=club.players[0],number=player.number;
+ player.status="retired";player.retiredAfterSeason=s.season;player.lastTeamId=club.id;player.lastTeamName=club.name;
+ club.players=club.players.filter(item=>item.id!==player.id);s.retiredPlayers.push(player);
+ club.reservedNumbers.push({number,playerId:player.id,playerName:player.name,retiredAfterSeason:s.season});
+ const result=e.retirePlayerNumber(s,player.id);
+ assert.equal(result.number,number);assert.equal(club.retiredNumbers[0].playerId,player.id);
+ assert.equal(club.reservedNumbers.some(item=>item.playerId===player.id),false);
+ assert.throws(()=>e.retirePlayerNumber(s,player.id),/ya está retirado/);
+});
+test("dorsales: no permite retirar el número de un jugador activo",()=>{
+ const e=engine(),s=e.newState(),player=s.teams.find(team=>team.id===s.userTeamId).players[0];
+ assert.throws(()=>e.retirePlayerNumber(s,player.id),/ya terminó su carrera/);
+});
+test("dorsales: migra retirados de partidas antiguas con una reserva única",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ const retired={id:"legacy-retired-player",name:"Jugador histórico",lastTeamId:club.id,lastTeamName:club.name,status:"retired"};
+ s.retiredPlayers.push(retired);
+ e.ensureRetiredNumberReservations(s);
+ assert.ok(Number.isInteger(retired.number));
+ assert.ok(club.reservedNumbers.some(item=>item.playerId===retired.id&&item.number===retired.number));
+ assert.ok(!club.players.some(player=>player.number===retired.number));
+});
 test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 100",()=>{
  const e=engine();
  assert.equal(e.clubPopularityFactor(0),.65);
