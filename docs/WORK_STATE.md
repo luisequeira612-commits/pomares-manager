@@ -1374,3 +1374,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Corrección: la posición del jugador (`SP/RP/CP` frente a posiciones de campo) pasa a ser la fuente de verdad al normalizar roles. No se cambia el esquema ni se reinician partidas de `localStorage`.
 - Se añade una prueba de regresión con roles válidos pero invertidos, verificando que se recuperen cinco suplentes y seis relevistas.
 - Rama: `fix/recover-live-substitution-roster`; pendiente CI y revisión antes de integrar.
+
+
+## Estabilización: finalización automática sin bloqueo — 2026-12-13
+
+- Rama: `fix/non-blocking-auto-round-completion`.
+- Diagnóstico: al finalizar el partido principal, `autoAdvance()` llamaba a `completeRemainingRound()`, que ejecutaba hasta 5.000 avances de forma síncrona y bloqueaba el hilo de interfaz.
+- Corrección: el flujo automático ahora utiliza lotes de 12 avances, guarda el estado y cede el hilo al navegador entre lotes. Respeta la pausa de autoplay y conserva el progreso parcial.
+- Compatibilidad: no modifica el motor ni el esquema de partidas guardadas.
+- Estado: PR separada, pendiente de CI.
