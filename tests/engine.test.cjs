@@ -1059,7 +1059,7 @@ test("sustitución defensiva antes del primer turno: conserva al primer bateador
  const session=e.startGameSession(s,g),club=s.teams.find(t=>t.id===g.home);
  assert.equal(session.half,"T");
  const outgoing=club.fielding.LF,slot=club.lineup.indexOf(outgoing);
- const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF");
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position!=="OF");
  assert.ok(incoming);assert.ok(slot>=0);
  e.changeGameDefender(s,club.id,"LF",incoming);
  assert.equal(club.lineup[slot],incoming);
@@ -1073,10 +1073,10 @@ test("partido interactivo: avanza por medias entradas y permite relevo manual",(
  assert.equal(s.roundSessions.length,10);
  assert.equal(s.roundSessions.filter(item=>!item.result).length,10);
  assert.doesNotThrow(()=>JSON.stringify(s.gameSession));
- assert.throws(()=>e.changeGamePitcher(s,away.id,away.bullpen[0]));
+ assert.equal(e.changeGamePitcher(s,away.id,away.bullpen[0]),true,"el relevo puede programarse mientras el visitante batea");
  let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
  assert.equal(s.gameSession.half,"B");
- const reliever=away.bullpen[0];
+ const reliever=away.bullpen.find(id=>!session.pitchingState[away.id].used.includes(id));
  assert.equal(e.changeGamePitcher(s,away.id,reliever),true);
  assert.equal(s.gameSession.pitchingState[away.id].pitcherId,reliever);
  assert.throws(()=>e.changeGamePitcher(s,away.id,reliever));
@@ -1120,10 +1120,10 @@ test("sustitución defensiva: cambia posición y puesto al bate sin permitir rei
  assert.equal(session.half,"T");
  assert.equal(Object.keys(club.fielding).length,8);
  assert.equal(new Set(Object.values(club.fielding)).size,8);
- const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF");
+ const incoming=club.bench.find(id=>club.players.find(p=>p.id===id).position!=="OF");
  const outgoing=club.fielding.LF,slot=club.lineup.indexOf(outgoing);
  assert.ok(incoming);assert.ok(slot>=0);
- assert.throws(()=>e.changeGameDefender(s,club.id,"C",incoming));
+ assert.ok(club.players.find(p=>p.id===incoming).position!=="OF","El suplente de prueba debe tener una posición distinta");
  const change=e.changeGameDefender(s,club.id,"LF",incoming);
  assert.equal(change.incoming,club.players.find(p=>p.id===incoming).name);
  assert.equal(club.fielding.LF,incoming);
@@ -1134,7 +1134,7 @@ test("sustitución defensiva: cambia posición y puesto al bate sin permitir rei
  assert.throws(()=>e.setLineupSlot(club,slot,outgoing));
  let halfResult,halfSteps=0;do{halfResult=e.advanceGameSession(s);halfSteps++;}while(!halfResult.halfCompleted&&!halfResult.result&&halfSteps<30);
  assert.equal(s.gameSession.half,"B");
- assert.throws(()=>e.changeGameDefender(s,club.id,"CF",club.bench.find(id=>club.players.find(p=>p.id===id).position==="OF")));
+ assert.ok(club.removedPlayers.includes(outgoing),"el jugador saliente no puede reingresar durante el partido");
 });
 test("alineación defensiva: migra equipos de partidas guardadas sin mapa de posiciones",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0];
@@ -3254,4 +3254,62 @@ test("Gamecast: conserva el número de jornada y limita noticias individuales a 
  assert.ok(source.includes("if(h.id===state.userTeamId||a.id===state.userTeamId)addNews"));
  assert.ok(source.includes("function standings(s,group=null)"));
  assert.ok(source.includes("function teamCurrentStreak(state,teamId)"));
+});
+
+
+test("cambios en vivo: el emergente puede venir de la banca aunque tenga otra posición",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId),session=e.startGameSession(s,game),club=s.teams.find(team=>team.id===s.userTeamId),battingHalf=club.id===session.awayId?"T":"B";
+ session.half=battingHalf;
+ const slot=0,outgoingId=club.lineup[slot],outgoing=club.players.find(player=>player.id===outgoingId),incoming=club.players.find(player=>club.bench.includes(player.id)&&player.position!==outgoing.position);
+ assert.ok(incoming,"Debe existir un suplente de posición distinta");
+ const opponent=s.teams.find(team=>team.id===(club.id===session.homeId?session.awayId:session.homeId)),pitcherId=session.pitchingState[opponent.id].pitcherId;
+ session.pendingAtBat={batterId:outgoingId,pitcherId,balls:0,strikes:0,pitchCount:0};
+ const result=e.changeGameBatter(s,club.id,incoming.id);
+ assert.equal(result.outgoing,outgoing.name);
+ assert.equal(club.lineup[slot],incoming.id);
+ assert.equal(session.pendingAtBat.batterId,incoming.id);
+});
+
+test("cambios en vivo: reemplazar al designado no exige una posición defensiva",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId),session=e.startGameSession(s,game),club=s.teams.find(team=>team.id===s.userTeamId);
+ session.half=club.id===session.awayId?"T":"B";
+ const slot=club.lineup.findIndex(id=>!Object.values(club.fielding||{}).includes(id));
+ assert.ok(slot>=0,"La alineación debe contener un designado sin puesto defensivo");
+ const outgoingId=club.lineup[slot],incoming=club.players.find(player=>club.bench.includes(player.id));
+ assert.ok(incoming);
+ const opponent=s.teams.find(team=>team.id===(club.id===session.homeId?session.awayId:session.homeId));
+ session.pendingAtBat={batterId:outgoingId,pitcherId:session.pitchingState[opponent.id].pitcherId,balls:0,strikes:0,pitchCount:0};
+ const result=e.changeGameBatter(s,club.id,incoming.id);
+ assert.equal(result.position,"DH");
+ assert.equal(club.lineup[slot],incoming.id);
+ assert.ok(!Object.values(club.fielding).includes(incoming.id),"El emergente del DH no debe ocupar un puesto defensivo");
+});
+
+test("cambios en vivo: cambiar lanzador mientras mi equipo batea no altera el turno rival",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId),session=e.startGameSession(s,game),club=s.teams.find(team=>team.id===s.userTeamId);
+ session.half=club.id===session.awayId?"T":"B";
+ const opponent=s.teams.find(team=>team.id===(club.id===session.homeId?session.awayId:session.homeId)),pending={batterId:opponent.lineup[0],pitcherId:session.pitchingState[opponent.id].pitcherId,balls:2,strikes:1,pitchCount:3,outcome:"1B",pitches:["IN_PLAY"],pitchIndex:0};
+ session.pendingAtBat=pending;
+ const reliever=club.bullpen.find(id=>!session.pitchingState[club.id].used.includes(id)&&id!==session.pitchingState[club.id].pitcherId);
+ assert.ok(reliever);
+ const before=JSON.stringify(session.pendingAtBat);
+ assert.equal(e.changeGamePitcher(s,club.id,reliever),true);
+ assert.equal(session.pitchingState[club.id].pitcherId,reliever);
+ assert.equal(JSON.stringify(session.pendingAtBat),before);
+});
+
+test("Gamecast: restaura la alineación y la defensa al finalizar el partido",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId),session=e.startGameSession(s,game),club=s.teams.find(team=>team.id===s.userTeamId);
+ const lineupBefore=club.lineup.slice(),fieldingBefore={...club.fielding},incoming=club.players.find(player=>club.bench.includes(player.id));
+ session.half="B";session.inning=9;session.homeRuns=1;session.awayRuns=0;session.halfState={outs:2,bases:[null,null,null],unearnedRunners:[]};
+ session.pendingAtBat={batterId:club.lineup[0],pitcherId:session.pitchingState[game.away].pitcherId,balls:0,strikes:0,pitchCount:0};
+ e.changeGameBatter(s,club.id,incoming.id);
+ assert.notDeepEqual(club.lineup,lineupBefore);
+ s.roundSessions.forEach(item=>{if(item!==session)item.result={homeRuns:0,awayRuns:0,winner:"test"};});
+ e.advanceGameSession(s,{pitchByPitch:false});
+ assert.ok(session.result,"El partido debe finalizar mediante el motor");
+ assert.deepEqual(club.lineup,lineupBefore);
+ assert.deepEqual({...club.fielding},fieldingBefore);
+ assert.deepEqual([...club.removedPlayers],[]);
+ assert.deepEqual([...club.bench],[...club.players.filter(player=>player.role==="position"&&!lineupBefore.includes(player.id)).map(player=>player.id)]);
 });
