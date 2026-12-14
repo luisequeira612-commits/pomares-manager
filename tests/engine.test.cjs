@@ -4284,7 +4284,8 @@ test("Gamecast: las carreras y recorridos tienen secuencias únicas y ordenables
  const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away);
  const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(player=>player.id===id));
  session.halfState={outs:0,bases:runners,unearnedRunners:[]};
- session.forcedOutcome="HR";
+ const defense=state.teams.find(team=>team.id===game.home);
+ session.pendingAtBat={batterId:offense.lineup[0],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  const original=Math.random;Math.random=()=>.99;
  try{e.advanceGameSession(state);}finally{Math.random=original;}
  const play=session.lastPlay,events=[...play.scoringEvents,...play.runnerPathEvents,...play.defensiveActionEvents];
