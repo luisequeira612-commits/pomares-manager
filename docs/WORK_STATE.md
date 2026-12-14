@@ -1682,3 +1682,15 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se añaden pruebas deterministas para validar orden de carreras y recorridos en jonrón con bases llenas y triple con bases llenas.
 - Hallazgo pendiente: las apelaciones están implementadas solo para una omisión simulada y muy rara del bateador-corredor en primera con bases vacías; la evaluación de apelaciones de tiempo está probada como función pura, pero no está integrada en una acción real de Gamecast. Requiere diseño y pruebas de flujo antes de implementarse.
 - Pendiente de revisar: secuencia de carreras en walk-off, atribución de decisiones W/L/SV, líneas de pitcheo y calibración de probabilidades con muestras reproducibles.
+
+
+## Fase 2 — Motor de béisbol — completada — 2026-12-14
+- PR #124 integrada en `main`: `c3cccccf514d09fdd0ccae8470f4a7fc5a1eaacc`.
+- Correcciones: orden cronológico de anotación en jonrones/triples y finalización del walk-off al cruzar la carrera decisiva, con excepción de jonrón para acreditar todas las carreras.
+- CI final: 350/350 pruebas de motor, 3/3 pruebas de Gamecast y simulación de instalaciones/economía aprobada.
+
+## Fase 3 — Campeonato, calendario y estadísticas — en curso — 2026-12-14
+- Revisión inicial: el calendario usa rotación round-robin de 20 equipos, 76 fechas y 4 juegos por pareja. Se añade una prueba de invariantes que verifica 190 parejas, cuatro partidos por pareja y 38 localías/38 visitas por club.
+- La clasificación ya aplica récord, enfrentamientos directos, diferencial de carreras y criterios deterministas; existen pruebas para empate triple y desempate por diferencial.
+- El cuadro actual usa Wild Card al mejor de 3, semifinales al mejor de 5 y Gran Final al mejor de 7. La localía de la Gran Final asigna por defecto al campeón del grupo A como high seed; no hay una regla de diseño documentada que aclare si esto es intencional o si debe decidirse por mejor récord regular. No cambiar sin confirmar la regla deportiva.
+- Pendiente: comprobar consistencia entre resultados de temporada, clasificación, calendario y estadísticas acumuladas; revisar integridad del cuadro de playoffs en importaciones y archivado de estadísticas/records al iniciar temporada.

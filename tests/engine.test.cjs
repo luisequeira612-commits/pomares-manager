@@ -49,6 +49,35 @@ test("el calendario asigna fechas y horarios reales a las 76 jornadas de 2027",(
  assert.equal(session.date,"2027-02-02");
  assert.equal(session.startTime,"18:00");
 });
+test("calendario: cada pareja juega cuatro veces y cada club termina con 38 localías",()=>{
+ const state=engine().newState(),gamesByPair=new Map(),gamesByClub=new Map();
+ state.teams.forEach(team=>gamesByClub.set(team.id,{games:0,home:0,away:0}));
+ for(const round of state.schedule){
+  assert.equal(round.length,10);
+  const participants=new Set();
+  for(const game of round){
+   participants.add(game.home);participants.add(game.away);
+   const home=gamesByClub.get(game.home),away=gamesByClub.get(game.away);
+   assert.ok(home&&away,"cada partido debe usar equipos registrados");
+   home.games++;home.home++;away.games++;away.away++;
+   const key=[game.home,game.away].sort().join("|");
+   const pair=gamesByPair.get(key)||{games:0,home:{}};
+   pair.games++;pair.home[game.home]=(pair.home[game.home]||0)+1;
+   gamesByPair.set(key,pair);
+  }
+  assert.equal(participants.size,20,"cada club debe jugar exactamente una vez por jornada");
+ }
+ assert.equal(gamesByPair.size,190,"cada pareja de clubes debe enfrentarse");
+ for(const [key,pair] of gamesByPair){
+  assert.equal(pair.games,4,"la pareja "+key+" debe jugar cuatro partidos");
+  assert.deepEqual(Object.values(pair.home).sort((a,b)=>a-b),[2,2],"la pareja "+key+" debe repartir la localía");
+ }
+ for(const [id,record] of gamesByClub){
+  assert.equal(record.games,76,id+" debe disputar 76 juegos");
+  assert.equal(record.home,38,id+" debe tener 38 juegos de local");
+  assert.equal(record.away,38,id+" debe tener 38 juegos de visitante");
+ }
+});
 test("el calendario usa el año de cada nueva temporada",()=>{
  const e=engine(),s=e.newState();
  assert.equal(s.season,2027);
