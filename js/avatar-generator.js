@@ -37,7 +37,7 @@
     const hairStyle=pick(id,"hair-style",3),eyes=pick(id,"eyes",3),mouth=pick(id,"mouth",3),beard=pick(id,"beard",2);
     const retired=p.retired===true||p.status==="retired";
     let team=currentTeam||null,cap="#7f8c8d",letter="FA";
-    if(retired){team=(window.PM_DATA?.teams||[]).find(t=>t.id===p.lastTeamId)||team;cap="#7f8c8d";letter=team?(TEAM_PALETTE[team.id]?.letter||team.name?.charAt(0)||"R"):"R";}
+    if(retired){team=(window.PM_DATA?.teams||[]).find(t=>t.id===p.lastTeamId)||team;if(team){const palette=TEAM_PALETTE[team.id];cap=palette?.color||"#7f8c8d";letter=palette?.letter||team.name?.charAt(0)||"R";}else{cap="#7f8c8d";letter="R";}}
     else if(team?.id?.startsWith("allstar-")){const a=team.id==="allstar-A";cap=a?"#2980b9":"#c0392b";letter=a?"A":"B";}
     else if(team){const palette=TEAM_PALETTE[team.id];if(palette){cap=palette.color;letter=palette.letter;}else{cap="#7f8c8d";letter=String(team.name||"T").trim().charAt(0).toUpperCase()||"T";}}
     const bg=cap+"26";
