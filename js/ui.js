@@ -6,7 +6,7 @@ const crestMarkup=(club,size=32)=>{
  const index=PM_DATA.teams.find(item=>item.id===club?.id)?.crestIndex;
  if(!Number.isInteger(index))return '<span class="team-crest team-crest-fallback" aria-hidden="true"></span>';
  const col=index%4,row=Math.floor(index/4);
- // Dantos has a horizontal wordmark: widen its viewport without increasing row height.
+ // Dantos keeps its full atlas-cell width while trimming vertical margins.
  const wideDantos=club?.id==="club-dantos"&&size===30;
  const compactMasaya=club?.id==="club-masaya"&&size===30;
  // Dantos uses its full native 48px atlas cell; crop only the vertical margins.
