@@ -88,3 +88,35 @@
 .standings-team-name .team-roster-link b{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .team-profile-heading{display:flex;align-items:center;gap:13px;margin:3px 0 12px}
 .team-profile-heading h2{margin:0}
+
+
+/* Avatares vectoriales locales y ficha de jugador */
+.player-avatar{display:block;flex:0 0 auto;border-radius:50%;border:2px solid #fff;object-fit:cover}
+.player-avatar-sm{width:40px;height:40px}
+.player-avatar-md{width:60px;height:60px}
+.player-avatar-lg{width:200px;height:200px;border-width:4px}
+.profile-dialog{width:min(760px,calc(100% - 20px));max-height:90dvh;padding:0;overflow:auto;background:#1a2a3a;color:#fff;border:1px solid #34495e;border-radius:12px;box-shadow:0 22px 70px #000b}
+.profile-dialog::backdrop{background:#000b}
+.profile-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#c0392b;color:#fff;font-size:18px}
+.profile-header button{width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:50%;background:#fff2;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.profile-body{padding:20px}
+.profile-content{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:center;gap:22px}
+.profile-avatar-wrap{display:flex;justify-content:center}
+.profile-identity h2{margin:0 0 6px;color:#fff;font-size:32px;line-height:1.12}
+.profile-identity p{margin:5px 0;color:#d5dce3}
+.profile-number{display:inline-block;margin:6px 0;padding:5px 12px;border-radius:7px;background:#2980b9;color:#fff;font-weight:800}
+.profile-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:20px 0 14px;padding:15px 0;border-top:1px solid #ffffff30;border-bottom:1px solid #ffffff30}
+.profile-stats>div{text-align:center;padding:3px 5px;border-right:1px solid #ffffff24}
+.profile-stats>div:last-child{border-right:0}
+.profile-stats small,.profile-stats b{display:block}
+.profile-stats small{color:#aebdca;font-size:11px}
+.profile-stats b{margin-top:5px;color:#fff;font-size:24px;font-weight:800}
+.profile-description{padding:12px 14px;border-radius:9px;background:#ffffff0d;color:#dbe4ec;line-height:1.5}
+.profile-description .baseball-icon{margin-right:7px}
+.profile-body h3{color:#fff}
+.profile-body .profile-grid>div{background:#23384a;border-color:#ffffff18}
+.profile-body .profile-grid b{color:#fff}
+.gc-avatar .player-avatar{width:60px;height:60px;border-width:2px}
+.player-roster-cell{display:flex;align-items:center;gap:9px;min-width:0}
+.player-roster-cell .player-link{min-width:0}
+@media(max-width:560px){.profile-content{grid-template-columns:1fr;gap:12px;text-align:center}.player-avatar-lg{width:160px;height:160px}.profile-identity h2{font-size:26px}.profile-body{padding:14px}.profile-stats{gap:0}.profile-stats b{font-size:19px}.profile-stats small{font-size:9px}}
