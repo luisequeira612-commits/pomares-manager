@@ -898,7 +898,7 @@ function calculateOutcomeProbabilities(offense,defense,pitcher,batter){
 }
 function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const tactics=strategyProfile(target.strategy||offense.strategy,offense.currentManager);
- let outs=target.halfState?.outs||0,runs=0,earnedRuns=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let earnedOuts=Number.isInteger(target.halfState?.earnedOuts)?target.halfState.earnedOuts:outs,unearnedAllRuns=!!target.halfState?.unearnedAllRuns;const pitchingForDefense=target.pitchingState?.[defense.id],runnerPitcherIds=pitchingForDefense?(pitchingForDefense.runnerPitcherIds||(pitchingForDefense.runnerPitcherIds={})):{},pitcherRunCredits=[];let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[],tagUpEvents=[],defensiveActionEvents=[],scoringEvents=[],playSequence=0;
+ let outs=target.halfState?.outs||0,runs=0,earnedRuns=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let earnedOuts=Number.isInteger(target.halfState?.earnedOuts)?target.halfState.earnedOuts:outs,unearnedAllRuns=!!target.halfState?.unearnedAllRuns;const pitchingForDefense=target.pitchingState?.[defense.id],runnerPitcherIds=pitchingForDefense?(pitchingForDefense.runnerPitcherIds||(pitchingForDefense.runnerPitcherIds={})):{},pitcherRunCredits=[];let battersProcessed=0,walkOff=false,currentOutcome=null,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[],tagUpEvents=[],defensiveActionEvents=[],scoringEvents=[],playSequence=0;
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
  const forced=target.forcedPitcherId?defense.players.find(p=>p.id===target.forcedPitcherId&&playerAvailable(p)):null;
  const pitcher=forced||selectPitcher(defense,inning,lead,target.pitchingState,(target.halfState?.bases||[]).filter(Boolean).length);
@@ -908,6 +908,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
  const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id){const event=buildRunnerPathEvent(runner.id,fromBase,basesTouched,scored);if(event){event.sequence=++playSequence;runnerPathEvents.push(event);}}};
  const score=(runner,batter,rbi=true,earned=true)=>{
+  if(walkOff)return false;
   runs++;
   if(runner?.id){scoredRunnerIds.push(runner.id);scoringEvents.push({runnerId:runner.id,sequence:++playSequence});}
   const responsiblePitcherId=runner?.id?(runnerPitcherIds[runner.id]||pitcherId):pitcherId;
@@ -920,6 +921,8 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   if(responsiblePitcherId){let credit=pitcherRunCredits.find(item=>item.pitcherId===responsiblePitcherId);if(!credit){credit={pitcherId:responsiblePitcherId,ER:0,UER:0};pitcherRunCredits.push(credit);}credit[isEarned?"ER":"UER"]++;const line=pitcherLine(responsiblePitcherId);if(line)line[isEarned?"ER":"UER"]++;}
   if(pitcherId&&responsiblePitcherId&&responsiblePitcherId!==pitcherId){let activeCredit=pitcherRunCredits.find(item=>item.pitcherId===pitcherId);if(!activeCredit){activeCredit={pitcherId,ER:0,UER:0,inheritedRunsAllowed:0};pitcherRunCredits.push(activeCredit);}activeCredit.inheritedRunsAllowed++;const line=pitcherLine(pitcherId);if(line)line.inheritedRunsAllowed++;}
   if(runner?.id){delete runnerPitcherIds[runner.id];unearnedRunners.delete(runner.id);}
+  if(walkOffAllowed&&half==="B"&&target.homeRuns+runs>target.awayRuns&&(currentOutcome!=="HR"||runner?.id===batter?.id))walkOff=true;
+  return true;
  };
  const recordOut=(isStrikeout=false,detail=null)=>{
   outs++;earnedOuts++;if(earnedOuts>=3)unearnedAllRuns=true;if(detail?.runner?.id){delete runnerPitcherIds[detail.runner.id];unearnedRunners.delete(detail.runner.id);}if(target.pitchingState?.[defense.id]&&pitcherId){const ps=target.pitchingState[defense.id];ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[pitcherId]=(ps.outsByPitcher[pitcherId]||0)+1;}if(target.track&&pitcherId)stat(defense,pitcherId,"IPouts");const line=pitcherLine(pitcherId);if(line)line.IPouts++;
@@ -989,6 +992,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   else if(x<singleEnd+errorChance)outcome="ERR";
   else outcome="OUT";
   if(target.forcedOutcome)outcome=target.forcedOutcome;
+  currentOutcome=outcome;
   const battedBall=outcome==="OUT"?(target.forcedBattedBall||(Math.random()<.45?"fly":"ground")):null;
   if(target.track){
    if(outcome!=="BB")stat(offense,batter.id,"AB");
@@ -1064,28 +1068,28 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(outcome==="2B"&&target.track)stat(offense,batter.id,"2B");
    if(outcome==="3B"&&target.track)stat(offense,batter.id,"3B");
    if(outcome==="HR"){
-    for(let i=2;i>=0;i--){const runner=bases[i];if(runner){score(runner,batter);tracePath(runner,i+1,Array.from({length:3-i},(_,j)=>i+2+j),true);}}
-    score(batter,batter,true);tracePath(batter,0,[1,2,3,4],true);bases[0]=bases[1]=bases[2]=null;
+    for(let i=2;i>=0;i--){const runner=bases[i];if(runner&&score(runner,batter))tracePath(runner,i+1,Array.from({length:3-i},(_,j)=>i+2+j),true);}
+    if(score(batter,batter,true))tracePath(batter,0,[1,2,3,4],true);bases[0]=bases[1]=bases[2]=null;
    }else if(outcome==="3B"){
-    for(let i=2;i>=0;i--){const runner=bases[i];if(runner){score(runner,batter);tracePath(runner,i+1,Array.from({length:3-i},(_,j)=>i+2+j),true);}}
+    for(let i=2;i>=0;i--){const runner=bases[i];if(runner&&score(runner,batter))tracePath(runner,i+1,Array.from({length:3-i},(_,j)=>i+2+j),true);}
     tracePath(batter,0,[1,2,3],false);bases[0]=null;bases[1]=null;bases[2]=batter;
    }else if(outcome==="2B"){
     const runnerFirst=bases[0],runnerSecond=bases[1],runnerThird=bases[2];
     bases[0]=null;bases[1]=null;bases[2]=null;
-    if(runnerThird){score(runnerThird,batter);tracePath(runnerThird,3,[4],true);}
-    if(runnerSecond){score(runnerSecond,batter);tracePath(runnerSecond,2,[3,4],true);}
+    if(runnerThird&&score(runnerThird,batter))tracePath(runnerThird,3,[4],true);
+    if(runnerSecond&&score(runnerSecond,batter))tracePath(runnerSecond,2,[3,4],true);
     if(runnerFirst){
      if(Math.random()<tactics.doubleAdvance){
       if(Math.random()<.08)recordOut(false,{runner:runnerFirst,cause:"out_at_home"});
-      else{score(runnerFirst,batter);tracePath(runnerFirst,1,[2,3,4],true);}
+      else if(score(runnerFirst,batter))tracePath(runnerFirst,1,[2,3,4],true);
      }else{bases[2]=runnerFirst;tracePath(runnerFirst,1,[2,3],false);}
     }
     tracePath(batter,0,[1,2],false);bases[1]=batter;
    }else{
     const runnerFirst=bases[0],runnerSecond=bases[1],runnerThird=bases[2];
     bases[0]=null;bases[1]=null;bases[2]=null;
-    if(runnerThird){score(runnerThird,batter);tracePath(runnerThird,3,[4],true);}
-    if(runnerSecond){if(Math.random()<.55){score(runnerSecond,batter);tracePath(runnerSecond,2,[3,4],true);}else{bases[2]=runnerSecond;tracePath(runnerSecond,2,[3],false);}}
+    if(runnerThird&&score(runnerThird,batter))tracePath(runnerThird,3,[4],true);
+    if(runnerSecond){if(Math.random()<.55){if(score(runnerSecond,batter))tracePath(runnerSecond,2,[3,4],true);}else{bases[2]=runnerSecond;tracePath(runnerSecond,2,[3],false);}}
     if(runnerFirst){bases[1]=runnerFirst;tracePath(runnerFirst,1,[2],false);}
     tracePath(batter,0,[1],false);bases[0]=batter;
    }
