@@ -1555,7 +1555,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 8. Completar la especificación pendiente de fechas del calendario 2027 y comprobar que cada juego usa su fecha/estadio persistidos.
 9. Resolver la decisión de diseño de estadísticas combinadas de temporada regular + playoffs: actualmente los playoffs se archivan por separado; la propuesta de una sola línea combinada sigue sin implementarse y requiere pruebas de no duplicación y compatibilidad.
 10. Validar el flujo interactivo/simulado del Juego de Estrellas y Festival de Cuadrangulares, persistencia/reanudación y aislamiento de estadísticas oficiales; el último registro de implementación aún requería CI.
-11. Conciliar la presentación de finanzas de postemporada activa/archivada y la caja a lo largo de una temporada completa.
+11. [Resuelto en PR #106] Conciliar la presentación de finanzas de postemporada activa/archivada y mostrar el desglose del ledger; la conciliación de caja a lo largo de una temporada completa sigue pendiente.
 
 ### Criterio de cierre
 - Agrupar estos puntos en PRs pequeñas por dominio; no convertirlos en una única rama grande.
@@ -1625,3 +1625,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El motor transmite el número real de corredores en base al seleccionar el lanzador, tanto en la simulación por entradas como en el Gamecast por lanzamiento.
 - Se añaden regresiones para ventaja de cuatro carreras con dos corredores (candidato elegible) y con un corredor (sin candidato).
 - El ajuste solo determina la elegibilidad inicial del candidato; la adjudicación final sigue comprobando que el relevista cierre el partido y cumpla las reglas restantes.
+
+
+### Decisiones W/L con cambios repetidos de ventaja — 2026-12-14
+- Se amplía la regresión de decisiones de pitcheo para recorrer varios cambios de ventaja y empates en una misma partida.
+- La prueba verifica que el lanzador ganador se actualiza con el último cambio definitivo de ventaja, que el perdedor corresponde al lanzador responsable de la carrera que produjo ese cambio y que los candidatos a salvamento se invalidan al empatar.
+- La prueba no sustituye la auditoría pendiente del criterio de relevista más efectivo cuando el abridor no alcanza cinco entradas.
