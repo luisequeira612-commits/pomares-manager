@@ -1,9 +1,9 @@
-const CACHE_NAME="pomares-manager-static-v2";
+const CACHE_NAME="pomares-manager-static-v3";
 const CORE_ASSETS=[
  "./","./index.html","./manifest.json","./assets/pwa-icon.svg","./assets/team-crests.webp",
  "./css/styles.css","./css/manager-ui.css","./css/gamecast-field.css",
  "./js/config.js","./js/data.js","./js/facilities-config.js","./js/rosters.js",
- "./js/stats.js","./js/engine.js","./js/ui.js","./js/manager-navigation.js"
+ "./js/stats.js","./js/engine.js","./js/avatar-generator.js","./js/ui.js","./js/manager-navigation.js"
 ];
 const scopeUrl=new URL(self.registration.scope);
 
