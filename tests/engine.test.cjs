@@ -1024,7 +1024,7 @@ test("los playoffs archivan las líneas individuales al iniciar la siguiente tem
  const tracked=clubs.flatMap(team=>team.players).find(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
  assert.ok(tracked,"debe existir una línea de postemporada");
  const oldStats={...tracked.postseasonStats},regularStats={...e.playerSeasonStats(s,tracked.id)},combined=e.playerCombinedSeasonStats(s,tracked.id),oldSeason=s.season;
- Object.keys(oldStats).forEach(key=>assert.equal(combined[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0)),"la línea combinada debe sumar regular y playoffs"));
+ Object.keys(oldStats).forEach(key=>assert.equal(combined[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0),"la línea combinada debe sumar regular y playoffs"));
  e.newSeason(s);
  const archived=s.retiredPlayers.find(player=>player.id===tracked.id)||s.teams.flatMap(team=>team.players).find(player=>player.id===tracked.id);
  assert.ok(archived,"el jugador debe seguir en el registro tras el cambio de temporada");
@@ -1032,8 +1032,8 @@ test("los playoffs archivan las líneas individuales al iniciar la siguiente tem
  assert.deepEqual(JSON.parse(JSON.stringify(archived.postseasonHistory.at(-1).stats)),oldStats);
  assert.deepEqual(JSON.parse(JSON.stringify(archived.seasonHistory.at(-1).regularStats)),regularStats);
  assert.deepEqual(JSON.parse(JSON.stringify(archived.seasonHistory.at(-1).postseasonStats)),oldStats);
- Object.keys(oldStats).forEach(key=>assert.equal(archived.seasonHistory.at(-1).stats[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0)),"el historial de temporada debe contener el total combinado"));
- Object.keys(oldStats).forEach(key=>assert.equal(archived.careerStats[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0)),"la carrera debe acumular playoffs una sola vez");
+ Object.keys(oldStats).forEach(key=>assert.equal(archived.seasonHistory.at(-1).stats[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0),"el historial de temporada debe contener el total combinado"));
+ Object.keys(oldStats).forEach(key=>assert.equal(archived.careerStats[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0),"la carrera debe acumular playoffs una sola vez");
  assert.deepEqual(JSON.parse(JSON.stringify(archived.postseasonStats)),{});
 });
 test("los partidos de playoffs no contaminan las estadísticas de temporada regular",()=>{
