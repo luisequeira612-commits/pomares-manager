@@ -31,15 +31,17 @@ test("Finanzas: la vista del club muestra el desglose del ledger activo e histó
     await page.locator("#team-select").waitFor();
     await page.evaluate(() => {
       const state = PM_ENGINE.newState();
-      const finance = PM_ENGINE.economyReady(state);
-      finance.currentPostseason = {
+      const club = state.teams.find(team=>team.id===state.userTeamId);
+      PM_ENGINE.economyReady(state);
+      club.finance.currentPostseason = {
         season:state.season,revenue:100000,gate:60000,merchandise:15000,sponsorship:25000,
         payroll:30000,upkeep:10000,totalExpenses:40000,profit:60000,games:3,homeGames:1,awayGames:2
       };
-      finance.postseasonHistory = [{
+      club.finance.postseasonHistory = [{
         season:state.season-1,revenue:200000,gate:120000,merchandise:30000,sponsorship:50000,
         payroll:60000,upkeep:20000,totalExpenses:80000,profit:120000,games:7,homeGames:4,awayGames:3
       }];
+      state.economy = club.finance;
       if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar el estado de prueba");
       const restored = PM_ENGINE.load();
       if (restored?.teams?.find(team=>team.id===restored.userTeamId)?.finance?.currentPostseason?.games !== 3) {
