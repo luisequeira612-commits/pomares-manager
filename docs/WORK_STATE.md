@@ -1631,3 +1631,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se amplía la regresión de decisiones de pitcheo para recorrer varios cambios de ventaja y empates en una misma partida.
 - La prueba verifica que el lanzador ganador se actualiza con el último cambio definitivo de ventaja, que el perdedor corresponde al lanzador responsable de la carrera que produjo ese cambio y que los candidatos a salvamento se invalidan al empatar.
 - La prueba no sustituye la auditoría pendiente del criterio de relevista más efectivo cuando el abridor no alcanza cinco entradas.
+
+
+### Criterio de relevista más efectivo para la decisión de victoria — 2026-12-14
+- Cuando el abridor no alcanza 15 outs, el motor deja de adjudicar automáticamente la victoria al primer relevista utilizado y evalúa las actuaciones de los relevistas que registraron outs.
+- La evaluación utiliza estadísticas del partido: outs, carreras limpias y sucias, hits, bases por bolas y carreras de corredores heredados que anotan durante la actuación del relevista.
+- Se descuenta una aparición muy breve e ineficaz cuando existe otro relevista con una actuación de al menos tres outs. Los empates conservan el orden de aparición como desempate estable.
+- El índice es una aproximación de simulación, no una reproducción literal del juicio del anotador oficial. Si un guardado antiguo o una llamada de compatibilidad no aporta líneas estadísticas del partido, se conserva el fallback anterior.
+- La simulación por entradas y Gamecast mantienen líneas de pitcheo aisladas por lanzador y por partido. Se registran outs, hits, bases por bolas, ponches, carreras limpias/sucias y carreras heredadas permitidas; la decisión W utiliza el registro correspondiente al modo de partido.
+- Se agregan pruebas para distinguir un relevista ineficaz de otro más efectivo y para penalizar carreras de corredores heredados.
