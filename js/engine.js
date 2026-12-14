@@ -895,24 +895,26 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const forced=target.forcedPitcherId?defense.players.find(p=>p.id===target.forcedPitcherId&&playerAvailable(p)):null;
  const pitcher=forced||selectPitcher(defense,inning,lead,target.pitchingState,(target.halfState?.bases||[]).filter(Boolean).length);
  const pitcherId=pitcher?.id;
+ const gamePitching=target.pitchingState?(target.pitchingState[defense.id].gamePitching||(target.pitchingState[defense.id].gamePitching={})):{};
+ const pitcherLine=id=>{if(!id)return null;return gamePitching[id]||(gamePitching[id]={HA:0,ER:0,UER:0,BB:0,K:0,IPouts:0,inheritedRunsAllowed:0});};
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
  const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id){const event=buildRunnerPathEvent(runner.id,fromBase,basesTouched,scored);if(event){event.sequence=++playSequence;runnerPathEvents.push(event);}}};
  const score=(runner,batter,rbi=true,earned=true)=>{
   runs++;
   if(runner?.id){scoredRunnerIds.push(runner.id);scoringEvents.push({runnerId:runner.id,sequence:++playSequence});}
   const responsiblePitcherId=runner?.id?(runnerPitcherIds[runner.id]||pitcherId):pitcherId;
-  if(pitcherId&&responsiblePitcherId&&responsiblePitcherId!==pitcherId){let activeCredit=pitcherRunCredits.find(item=>item.pitcherId===pitcherId);if(!activeCredit){activeCredit={pitcherId,ER:0,UER:0,inheritedRunsAllowed:0};pitcherRunCredits.push(activeCredit);}activeCredit.inheritedRunsAllowed++;}
+  if(pitcherId&&responsiblePitcherId&&responsiblePitcherId!==pitcherId){let activeCredit=pitcherRunCredits.find(item=>item.pitcherId===pitcherId);if(!activeCredit){activeCredit={pitcherId,ER:0,UER:0,inheritedRunsAllowed:0};pitcherRunCredits.push(activeCredit);}activeCredit.inheritedRunsAllowed++;const line=pitcherLine(pitcherId);if(line)line.inheritedRunsAllowed++;}
   if(target.decisionState)updatePitchingDecisionOnRun(offense.id,defense.id,target.homeTeamId,target.pitchingState,target.decisionState,responsiblePitcherId);
   if(target.track&&runner)stat(offense,runner.id,"R");
   if(target.track&&batter&&rbi)stat(offense,batter.id,"RBI");
   const isEarned=earned&&!unearnedAllRuns&&!unearnedRunners.has(runner?.id);
   if(isEarned)earnedRuns++;
   if(target.track&&responsiblePitcherId)stat(defense,responsiblePitcherId,isEarned?"ER":"UER");
-  if(responsiblePitcherId){let credit=pitcherRunCredits.find(item=>item.pitcherId===responsiblePitcherId);if(!credit){credit={pitcherId:responsiblePitcherId,ER:0,UER:0};pitcherRunCredits.push(credit);}credit[isEarned?"ER":"UER"]++;}
+  if(responsiblePitcherId){let credit=pitcherRunCredits.find(item=>item.pitcherId===responsiblePitcherId);if(!credit){credit={pitcherId:responsiblePitcherId,ER:0,UER:0};pitcherRunCredits.push(credit);}credit[isEarned?"ER":"UER"]++;const line=pitcherLine(responsiblePitcherId);if(line)line[isEarned?"ER":"UER"]++;}
   if(runner?.id){delete runnerPitcherIds[runner.id];unearnedRunners.delete(runner.id);}
  };
  const recordOut=(isStrikeout=false,detail=null)=>{
-  outs++;earnedOuts++;if(earnedOuts>=3)unearnedAllRuns=true;if(detail?.runner?.id){delete runnerPitcherIds[detail.runner.id];unearnedRunners.delete(detail.runner.id);}if(target.pitchingState?.[defense.id]&&pitcherId){const ps=target.pitchingState[defense.id];ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[pitcherId]=(ps.outsByPitcher[pitcherId]||0)+1;}if(target.track&&pitcherId)stat(defense,pitcherId,"IPouts");
+  outs++;earnedOuts++;if(earnedOuts>=3)unearnedAllRuns=true;if(detail?.runner?.id){delete runnerPitcherIds[detail.runner.id];unearnedRunners.delete(detail.runner.id);}if(target.pitchingState?.[defense.id]&&pitcherId){const ps=target.pitchingState[defense.id];ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[pitcherId]=(ps.outsByPitcher[pitcherId]||0)+1;}if(target.track&&pitcherId)stat(defense,pitcherId,"IPouts");const line=pitcherLine(pitcherId);if(line)line.IPouts++;
   if(isStrikeout&&target.track&&pitcherId)stat(defense,pitcherId,"SO_pitch");
   if(detail){
    outEvents.push({runnerId:detail.runner?.id||null,cause:detail.cause||"batter_out",isBatter:!detail.runner,outNumber:outs,pitcherId:pitcherId||null});
@@ -1047,6 +1049,9 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    unearnedRunners.add(batter.id);
   }else{
    if(target.track){stat(offense,batter.id,"H");stat(defense,pitcherId,"HA");}
+   if(["1B","2B","3B","HR"].includes(outcome)){const line=pitcherLine(pitcherId);if(line)line.HA++;}
+   if(outcome==="BB"){const line=pitcherLine(pitcherId);if(line)line.BB++;}
+   if(outcome==="SO"){const line=pitcherLine(pitcherId);if(line)line.K++;}
    if(outcome==="HR"&&target.track){stat(offense,batter.id,"HR");stat(defense,pitcherId,"HR_allowed");}
    if(outcome==="2B"&&target.track)stat(offense,batter.id,"2B");
    if(outcome==="3B"&&target.track)stat(offense,batter.id,"3B");
@@ -1474,8 +1479,8 @@ function play(state,g){
  }
  applyPitchingWorkload([h,a],pitchingState);
  h.runsFor+=hr;h.runsAgainst+=ar;a.runsFor+=ar;a.runsAgainst+=hr;
- if(hr>ar){h.wins++;a.losses++;awardPitchingDecisions(h,a,pitchingState,decisionState,track);}
- else{a.wins++;h.losses++;awardPitchingDecisions(a,h,pitchingState,decisionState,track);}
+ if(hr>ar){h.wins++;a.losses++;awardPitchingDecisions(h,a,pitchingState,decisionState,track,pitchingState[h.id].gamePitching);}
+ else{a.wins++;h.losses++;awardPitchingDecisions(a,h,pitchingState,decisionState,track,pitchingState[a.id].gamePitching);}
  if(track&&!state.postseason&&Number.isInteger(state.round)&&state.round<76){h.headToHead=h.headToHead||{};a.headToHead=a.headToHead||{};h.headToHead[a.id]=h.headToHead[a.id]||{wins:0,losses:0};a.headToHead[h.id]=a.headToHead[h.id]||{wins:0,losses:0};if(hr>ar){h.headToHead[a.id].wins++;a.headToHead[h.id].losses++;}else{a.headToHead[h.id].wins++;h.headToHead[a.id].losses++;}[h,a].forEach(club=>club.players.forEach(player=>{player.seasonTeamGames=player.seasonTeamGames||{};player.seasonTeamGames[club.id]=(Number(player.seasonTeamGames[club.id])||0)+1;}));}
  if(track)recordManagerGame(state,h,a,hr>ar?h:a);
  if(track){h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);}
