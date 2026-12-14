@@ -4234,13 +4234,13 @@ test("apelaciones: el plato cuenta como cuarta base en recorridos de anotación"
  const e=engine(),play={runnerPathEvents:[{runnerId:"runner-home",fromBase:3,expectedBases:[4],basesTouched:[],missedBases:[4],toBase:null,scored:true}]};
  assert.equal(e.validateBaseAppeal(play,"runner-home",4,1).valid,true);
  assert.equal(e.validateBaseAppeal(play,"runner-home",4,1).reason,null);
- assert.deepEqual(e.getBaseAppealCandidates(play,1),[{runnerId:"runner-home",base:4,thirdOut:false}]);
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),JSON.stringify([{runnerId:"runner-home",base:4,thirdOut:false}]));
 });
 
 test("apelaciones: rechaza el plato si el corredor sí lo tocó",()=>{
  const e=engine(),play={runnerPathEvents:[{runnerId:"runner-home",fromBase:3,expectedBases:[4],basesTouched:[4],missedBases:[],scored:true}]};
  assert.equal(e.validateBaseAppeal(play,"runner-home",4,1).reason,"base_was_touched");
- assert.deepEqual(e.getBaseAppealCandidates(play,1),[]);
+ assert.equal(JSON.stringify(e.getBaseAppealCandidates(play,1)),"[]");
 });
 
 test("apelaciones: una acción defensiva puede apelar el plato con evidencia válida",()=>{
