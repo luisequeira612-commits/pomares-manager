@@ -47,11 +47,25 @@ test("Finanzas: la vista del club muestra el desglose del ledger activo e histó
       }
     });
     await page.reload({waitUntil:"networkidle"});
-    const restoredLedger = await page.evaluate(() => {
+    const persistenceDiagnostics = await page.evaluate(() => {
+      const raw = localStorage.getItem("pomares-manager-v1");
+      let saved = null;
+      try { saved = raw ? JSON.parse(raw) : null; } catch {}
       const restored = PM_ENGINE.load();
-      return restored?.teams?.find(team=>team.id===restored.userTeamId)?.finance?.currentPostseason?.games ?? null;
+      const club = restored?.teams?.find(team=>team.id===restored.userTeamId);
+      const rawClub = saved?.teams?.find(team=>team.id===saved.userTeamId);
+      return {
+        saveStatus:PM_ENGINE.saveStatus(),
+        rawExists:raw!==null,
+        rawVersion:saved?.version,
+        rawGames:rawClub?.finance?.currentPostseason?.games ?? null,
+        rawEconomyGames:saved?.economy?.currentPostseason?.games ?? null,
+        loadedGames:club?.finance?.currentPostseason?.games ?? null,
+        loadedSeason:restored?.season,
+        ledgerSeason:club?.finance?.currentPostseason?.season ?? null
+      };
     });
-    assert.equal(restoredLedger,3,"La carga inicial debe conservar el ledger del club");
+    assert.equal(persistenceDiagnostics.loadedGames,3,"La carga inicial debe conservar el ledger del club: "+JSON.stringify(persistenceDiagnostics));
 
     await page.locator('[data-view-target="finanzas"]').first().click();
     const ledger = page.locator('[data-finance-block="postseason"]');
