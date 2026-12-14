@@ -1855,6 +1855,11 @@ test("partido administrado: el fly registra el retocado sin inventar apelaciones
  assert.equal(offense.playerStats[runner.id].R,1);
  assert.equal(session.halfState.bases[2],null);
  assert.equal(JSON.stringify(session.lastPlay.tagUpEvents),JSON.stringify([{runnerId:runner.id,base:3,retouched:true,advancedTo:4}]));
+ const scoringPath=session.lastPlay.runnerPathEvents.find(path=>path.runnerId===runner.id);
+ assert.ok(scoringPath,"el recorrido del corredor debe quedar registrado");
+ assert.equal(JSON.stringify(scoringPath.expectedBases),JSON.stringify([4]));
+ assert.equal(JSON.stringify(scoringPath.basesTouched),JSON.stringify([4]));
+ assert.equal(JSON.stringify(scoringPath.missedBases),JSON.stringify([]));
  assert.ok(!session.lastPlay.outEvents.some(event=>event.cause==="appeal_early_departure"));
 });
 
