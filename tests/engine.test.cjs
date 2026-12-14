@@ -1033,7 +1033,7 @@ test("los playoffs archivan las líneas individuales al iniciar la siguiente tem
  assert.deepEqual(JSON.parse(JSON.stringify(archived.seasonHistory.at(-1).regularStats)),regularStats);
  assert.deepEqual(JSON.parse(JSON.stringify(archived.seasonHistory.at(-1).postseasonStats)),oldStats);
  Object.keys(oldStats).forEach(key=>assert.equal(archived.seasonHistory.at(-1).stats[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0),"el historial de temporada debe contener el total combinado"));
- Object.keys(oldStats).forEach(key=>assert.equal(archived.careerStats[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0),"la carrera debe acumular playoffs una sola vez");
+ Object.keys(oldStats).forEach(key=>assert.equal(archived.careerStats[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0),"la carrera debe acumular playoffs una sola vez"));
  assert.deepEqual(JSON.parse(JSON.stringify(archived.postseasonStats)),{});
 });
 test("los partidos de playoffs no contaminan las estadísticas de temporada regular",()=>{
