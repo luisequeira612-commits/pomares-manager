@@ -1575,6 +1575,31 @@ test("relevistas: la selección automática omite al primer relevista si ya fue 
  assert.deepEqual(pitchingState[club.id].used,[usedRP,availableRP]);
 });
 
+test("relevistas: si el cerrador ya fue usado, el abridor cede al primer RP disponible en situación de salvamento",()=>{
+ const e=engine(),club=e.newState().teams[0],starter=club.rotation[0];
+ const closer=club.bullpen.find(id=>club.players.find(p=>p.id===id)?.position==="CP");
+ const relievers=club.bullpen.filter(id=>club.players.find(p=>p.id===id)?.position==="RP");
+ const availableRP=relievers.find(id=>id!==starter);
+ assert.ok(closer&&availableRP);
+ const pitchingState={[club.id]:{pitcherId:starter,pitches:110,used:[closer],saveCandidate:null,manual:false}};
+ const selected=e.selectPitcher(club,9,2,pitchingState);
+ assert.equal(selected.id,availableRP);
+ assert.equal(pitchingState[club.id].pitcherId,availableRP);
+ assert.deepEqual(pitchingState[club.id].used,[closer,availableRP]);
+ assert.equal(pitchingState[club.id].saveCandidate,availableRP);
+});
+test("relevistas: si el cerrador está lesionado, el motor elige un RP disponible",()=>{
+ const e=engine(),club=e.newState().teams[0],starter=club.rotation[0];
+ const closerId=club.bullpen.find(id=>club.players.find(p=>p.id===id)?.position==="CP");
+ const closer=club.players.find(p=>p.id===closerId);
+ const availableRP=club.bullpen.find(id=>club.players.find(p=>p.id===id)?.position==="RP");
+ assert.ok(closer&&availableRP);
+ closer.injury={gamesRemaining:3,type:"shoulder"};
+ const pitchingState={[club.id]:{pitcherId:starter,pitches:110,used:[],saveCandidate:null,manual:false}};
+ const selected=e.selectPitcher(club,9,2,pitchingState);
+ assert.equal(selected.id,availableRP);
+ assert.equal(pitchingState[club.id].pitcherId,availableRP);
+});
 test("relevistas: el cerrador no puede reingresar después de haber sido sustituido",()=>{
  const e=engine(),club=e.newState().teams[0];
  const closer=club.bullpen.find(id=>club.players.find(p=>p.id===id)?.position==="CP");
