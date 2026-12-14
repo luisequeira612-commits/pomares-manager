@@ -911,7 +911,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   if(runner?.id){delete runnerPitcherIds[runner.id];unearnedRunners.delete(runner.id);}
  };
  const recordOut=(isStrikeout=false,detail=null)=>{
-  outs++;earnedOuts++;if(earnedOuts>=3)unearnedAllRuns=true;if(detail?.runner?.id)delete runnerPitcherIds[detail.runner.id];if(target.pitchingState?.[defense.id]&&pitcherId){const ps=target.pitchingState[defense.id];ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[pitcherId]=(ps.outsByPitcher[pitcherId]||0)+1;}if(target.track&&pitcherId)stat(defense,pitcherId,"IPouts");
+  outs++;earnedOuts++;if(earnedOuts>=3)unearnedAllRuns=true;if(detail?.runner?.id){delete runnerPitcherIds[detail.runner.id];unearnedRunners.delete(detail.runner.id);}if(target.pitchingState?.[defense.id]&&pitcherId){const ps=target.pitchingState[defense.id];ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[pitcherId]=(ps.outsByPitcher[pitcherId]||0)+1;}if(target.track&&pitcherId)stat(defense,pitcherId,"IPouts");
   if(isStrikeout&&target.track&&pitcherId)stat(defense,pitcherId,"SO_pitch");
   if(detail){
    outEvents.push({runnerId:detail.runner?.id||null,cause:detail.cause||"batter_out",isBatter:!detail.runner,outNumber:outs,pitcherId:pitcherId||null});
