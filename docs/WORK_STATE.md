@@ -1669,3 +1669,16 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La importación ahora rechaza jornadas con equipos repetidos/ausentes, enfrentamientos duplicados, objetos de partido mal formados, fechas/horarios con formato inválido y números de jornada fuera de rango.
 - Se preserva compatibilidad: fechas, horarios y número de jornada ausentes en archivos históricos no se rechazan solo por no existir.
 - Pendiente: ejecutar CI completa y añadir pruebas de navegador para importaciones válidas e inválidas; revisar además límites de tamaño/recuperación de almacenamiento y migraciones de versiones anteriores.
+
+
+## Fase 1 — Integridad de partidas — completada — 2026-12-14
+- PR #123 integrada en `main` mediante squash: `2b7da8b0a73910680710b5837603c3b2ea87b407`.
+- CI del commit final: motor 346/346, Gamecast navegador 3/3 y simulación de instalaciones/economía aprobadas.
+- Se corrigió la reconstrucción de fechas de guardados antiguos y se reforzó la validación de importaciones. La fase queda integrada; la cobertura de navegador de importación y límites de almacenamiento se conserva como mejora secundaria para una ronda posterior.
+
+## Fase 2 — Auditoría del motor de béisbol — en curso — 2026-12-14
+- Hallazgo confirmado: los recorridos de jonrón y triple registraban las carreras en orden de primera a tercera, contrario al orden real de anotación (tercera, segunda, primera; en HR, después el bateador). Esto alteraba la secuencia de anotación y podía afectar decisiones de pitcheo en jugadas con corredores heredados.
+- Corrección en curso: recorrer los corredores desde tercera hacia primera en HR y triple, conservando el orden de eventos y atribuciones.
+- Se añaden pruebas deterministas para validar orden de carreras y recorridos en jonrón con bases llenas y triple con bases llenas.
+- Hallazgo pendiente: las apelaciones están implementadas solo para una omisión simulada y muy rara del bateador-corredor en primera con bases vacías; la evaluación de apelaciones de tiempo está probada como función pura, pero no está integrada en una acción real de Gamecast. Requiere diseño y pruebas de flujo antes de implementarse.
+- Pendiente de revisar: secuencia de carreras en walk-off, atribución de decisiones W/L/SV, líneas de pitcheo y calibración de probabilidades con muestras reproducibles.

@@ -1772,6 +1772,30 @@ test("partido administrado: groundout acredita putout a primera y asistencia al 
  assert.equal(defense.playerStats[assist.fielderId].A,1);
 });
 
+test("partido administrado: jonrón registra carreras y recorridos desde tercera hasta primera",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(player=>player.id===id));
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ session.pendingAtBat={batterId:offense.lineup[0],pitcherId:session.pitchingState[g.home].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ e.advanceGameSession(state,{pitchByPitch:true});
+ const batterId=session.lastPlay.batterId;
+ assert.deepEqual(JSON.parse(JSON.stringify(session.lastPlay.scoringEvents.map(event=>event.runnerId))),[runners[2].id,runners[1].id,runners[0].id,batterId]);
+ assert.deepEqual(JSON.parse(JSON.stringify(session.lastPlay.runnerPathEvents.map(event=>event.runnerId))),[runners[2].id,runners[1].id,runners[0].id,batterId]);
+ assert.equal(session.lastPlay.runsScored,4);
+});
+test("partido administrado: triple registra corredores en el orden correcto de anotación",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(player=>player.id===id));
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ session.pendingAtBat={batterId:offense.lineup[0],pitcherId:session.pitchingState[g.home].pitcherId,outcome:"3B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ e.advanceGameSession(state,{pitchByPitch:true});
+ assert.deepEqual(JSON.parse(JSON.stringify(session.lastPlay.scoringEvents.map(event=>event.runnerId))),[runners[2].id,runners[1].id,runners[0].id]);
+ assert.equal(session.lastPlay.runsScored,3);
+});
 test("partido administrado: doble limpia las bases y anota a los corredores de segunda y tercera",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
@@ -1908,6 +1932,41 @@ test("partido administrado: walk-off termina inmediatamente cuando una base por 
  assert.equal(state.gameSession.result.homeRuns,state.gameSession.homeRuns);
 });
 
+test("partido administrado: walk-off por triple solo acredita la carrera decisiva",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,home=state.teams.find(team=>team.id===g.home),away=state.teams.find(team=>team.id===g.away);
+ const runners=home.lineup.slice(1,4).map(id=>home.players.find(player=>player.id===id));
+ session.inning=9;session.half="B";session.homeRuns=0;session.awayRuns=0;
+ session.decisionState.homeRuns=0;session.decisionState.awayRuns=0;
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ session.pendingAtBat={batterId:home.lineup[0],pitcherId:session.pitchingState[away.id].pitcherId,outcome:"3B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ const result=e.advanceGameSession(state,{pitchByPitch:true});
+ assert.equal(result.completed,true);
+ assert.equal(session.result.homeRuns,1);
+ assert.equal(session.result.awayRuns,0);
+ assert.equal(session.lastPlay.runsScored,1);
+ assert.deepEqual(JSON.parse(JSON.stringify(session.lastPlay.scoringEvents.map(event=>event.runnerId))),[runners[2].id]);
+ assert.equal(home.playerStats[runners[2].id].R,1);
+ assert.equal(home.playerStats[runners[1].id].R,0);
+ assert.equal(home.playerStats[runners[0].id].R,0);
+});
+test("partido administrado: walk-off por jonrón acredita todas las carreras",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,home=state.teams.find(team=>team.id===g.home),away=state.teams.find(team=>team.id===g.away);
+ const runners=home.lineup.slice(1,4).map(id=>home.players.find(player=>player.id===id));
+ session.inning=9;session.half="B";session.homeRuns=0;session.awayRuns=1;
+ session.decisionState.homeRuns=0;session.decisionState.awayRuns=1;
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ session.pendingAtBat={batterId:home.lineup[0],pitcherId:session.pitchingState[away.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ const result=e.advanceGameSession(state,{pitchByPitch:true});
+ assert.equal(result.completed,true);
+ assert.equal(session.result.homeRuns,4);
+ assert.equal(session.result.awayRuns,1);
+ assert.equal(session.lastPlay.runsScored,4);
+ assert.deepEqual(JSON.parse(JSON.stringify(session.lastPlay.scoringEvents.map(event=>event.runnerId))),[runners[2].id,runners[1].id,runners[0].id,home.lineup[0]]);
+});
 test("partido administrado: fly de sacrificio permite tag-up de segunda a tercera y conserva primera",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
