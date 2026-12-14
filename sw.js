@@ -1,0 +1,54 @@
+const CACHE_NAME="pomares-manager-static-v1";
+const CORE_ASSETS=[
+ "./","./index.html","./manifest.json","./assets/pwa-icon.svg","./assets/team-crests.webp",
+ "./css/styles.css","./css/manager-ui.css","./css/gamecast-field.css",
+ "./js/config.js","./js/data.js","./js/facilities-config.js","./js/rosters.js",
+ "./js/stats.js","./js/engine.js","./js/ui.js","./js/manager-navigation.js"
+];
+const scopeUrl=new URL(self.registration.scope);
+function isStaticRequest(url){
+ const path=url.pathname;
+ return path===scopeUrl.pathname||/\/(?:css|js|assets)\//.test(path)||path.endsWith("/manifest.json");
+}
+self.addEventListener("install",event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE_NAME);
+  await cache.addAll(CORE_ASSETS.map(path=>new URL(path,scopeUrl).toString()));
+  await self.skipWaiting();
+ })());
+});
+self.addEventListener("activate",event=>{
+ event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(key=>key.startsWith("pomares-manager-")&&key!==CACHE_NAME).map(key=>caches.delete(key)));
+  await self.clients.claim();
+ })());
+});
+self.addEventListener("fetch",event=>{
+ const request=event.request;
+ if(request.method!=="GET")return;
+ const url=new URL(request.url);
+ if(url.origin!==scopeUrl.origin||!url.pathname.startsWith(scopeUrl.pathname))return;
+ if(request.mode==="navigate"){
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE_NAME);
+   const cached=await cache.match(new URL("./index.html",scopeUrl).toString());
+   if(cached)return cached;
+   try{return await fetch(request);}catch{return Response.error();}
+  })());
+  return;
+ }
+ if(!isStaticRequest(url))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE_NAME);
+  const cached=await cache.match(request,{ignoreSearch:true});
+  if(cached)return cached;
+  try{
+   const response=await fetch(request);
+   if(response&&response.ok)await cache.put(request,response.clone());
+   return response;
+  }catch(error){
+   return new Response("Recurso no disponible sin conexión",{status:503,statusText:"Offline"});
+  }
+ })());
+});
