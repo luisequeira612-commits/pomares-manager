@@ -22,7 +22,7 @@ function startServer() {
   return new Promise(resolve => server.listen(0,"127.0.0.1",()=>resolve(server)));
 }
 
-test("Finanzas: Gamecast muestra el desglose del ledger activo e histórico de postemporada", {timeout:60000}, async () => {
+test("Finanzas: la vista del club muestra el desglose del ledger activo e histórico de postemporada", {timeout:60000}, async () => {
   const server = await startServer();
   const browser = await chromium.launch({headless:true});
   try {
