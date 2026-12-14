@@ -1372,6 +1372,7 @@ test("decisiones de pitcheo: varios cambios de ventaja asignan W y L al último 
  const decision={homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null};
  e.updatePitchingDecisionOnRun(home.id,away.id,home.id,pitchingState,decision,awayStarter);
  assert.equal(decision.winningPitcherId,homeStarter);
+ pitchingState[home.id].pitcherId=homeRelief;
  e.updatePitchingDecisionOnRun(away.id,home.id,home.id,pitchingState,decision,homeStarter);
  assert.equal(decision.leadTeamId,null);
  assert.equal(pitchingState[home.id].saveCandidate,null);
@@ -1379,17 +1380,18 @@ test("decisiones de pitcheo: varios cambios de ventaja asignan W y L al último 
  assert.equal(decision.leadTeamId,away.id);
  assert.equal(decision.winningPitcherId,awayStarter);
  assert.equal(decision.losingPitcherId,homeRelief);
+ pitchingState[away.id].pitcherId=awayRelief;
  e.updatePitchingDecisionOnRun(home.id,away.id,home.id,pitchingState,decision,awayStarter);
  assert.equal(decision.leadTeamId,null);
  assert.equal(pitchingState[away.id].saveCandidate,null);
  e.updatePitchingDecisionOnRun(home.id,away.id,home.id,pitchingState,decision,awayRelief);
  assert.equal(decision.leadTeamId,home.id);
- assert.equal(decision.winningPitcherId,homeStarter);
+ assert.equal(decision.winningPitcherId,homeRelief);
  assert.equal(decision.losingPitcherId,awayRelief);
  const result=e.awardPitchingDecisions(home,away,pitchingState,decision,true);
- assert.equal(result.win,homeStarter);
+ assert.equal(result.win,homeRelief);
  assert.equal(result.loss,awayRelief);
- assert.equal(home.playerStats[homeStarter].W,1);
+ assert.equal(home.playerStats[homeRelief].W,1);
  assert.equal(away.playerStats[awayRelief].L,1);
 });
 test("salvamento: un empate invalida el candidato y el siguiente cambio de ventaja redefine W/L",()=>{
