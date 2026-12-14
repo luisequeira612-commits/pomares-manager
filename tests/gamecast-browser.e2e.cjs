@@ -94,7 +94,9 @@ test("Finanzas: la vista del club muestra el desglose del ledger activo e histó
     const content = await ledger.innerText();
     assert.match(content,/Libro activo/);
     assert.match(content,/Locales 1 · Visitantes 2/);
-    assert.match(content,/Locales 4 · Visitantes 3/);
+    const history = ledger.locator("details");
+    await history.locator("summary").click();
+    assert.match(await ledger.innerText(),/Locales 4 · Visitantes 3/);
     assert.match(content,/Historial de postemporada \(1\)/);
     assert.match(content,/Taquilla/);
     assert.match(content,/Nómina/);
