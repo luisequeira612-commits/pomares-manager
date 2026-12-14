@@ -635,8 +635,8 @@ function validateImportedSave(save){
    const matchup=JSON.stringify([game.home,game.away].sort());
    if(matchups.has(matchup))throw new Error("Hay un enfrentamiento duplicado en la jornada "+(index+1)+".");
    matchups.add(matchup);
-   if(game.date!==undefined&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(game.date))throw new Error("Hay una fecha inválida en la jornada "+(index+1)+".");
-   if(game.startTime!==undefined&&!/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(game.startTime))throw new Error("Hay un horario inválido en la jornada "+(index+1)+".");
+   if(game.date!==undefined&&!(typeof game.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(game.date)&&!Number.isNaN(Date.parse(game.date+"T00:00:00Z"))&&new Date(game.date+"T00:00:00Z").toISOString().slice(0,10)===game.date))throw new Error("Hay una fecha inválida en la jornada "+(index+1)+".");
+   if(game.startTime!==undefined&&!(typeof game.startTime==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(game.startTime)))throw new Error("Hay un horario inválido en la jornada "+(index+1)+".");
   });
   if(participants.size!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La jornada "+(index+1)+" no incluye exactamente una vez a cada equipo.");
  });
