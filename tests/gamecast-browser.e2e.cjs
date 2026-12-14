@@ -27,6 +27,20 @@ test("Finanzas: la vista del club muestra el desglose del ledger activo e histó
   const browser = await chromium.launch({headless:true});
   try {
     const page = await browser.newPage();
+    // Evita que el estado inicial de la UI sobrescriba el fixture al recargar.
+    // El guardado/carga del motor se valida explícitamente dentro de la prueba.
+    await page.addInitScript(() => {
+      const addWindowListener = window.addEventListener.bind(window);
+      window.addEventListener = (type, ...args) => {
+        if (type === "pagehide") return;
+        return addWindowListener(type, ...args);
+      };
+      const addDocumentListener = Document.prototype.addEventListener;
+      Document.prototype.addEventListener = function(type, ...args) {
+        if (type === "visibilitychange") return;
+        return addDocumentListener.call(this, type, ...args);
+      };
+    });
     await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
     await page.locator("#team-select").waitFor();
     await page.evaluate(() => {
