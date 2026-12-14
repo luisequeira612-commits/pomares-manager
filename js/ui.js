@@ -6,11 +6,15 @@ const crestMarkup=(club,size=32)=>{
  const index=PM_DATA.teams.find(item=>item.id===club?.id)?.crestIndex;
  if(!Number.isInteger(index))return '<span class="team-crest team-crest-fallback" aria-hidden="true"></span>';
  const col=index%4,row=Math.floor(index/4);
- // Dantos has a horizontal wordmark: widen its viewport without increasing row height.
+ // Dantos keeps its full atlas-cell width while trimming vertical margins.
  const wideDantos=club?.id==="club-dantos"&&size===30;
- const displayWidth=wideDantos?40:size,displayHeight=size,atlasSize=wideDantos?40:size;
+ const compactMasaya=club?.id==="club-masaya"&&size===30;
+ // Dantos uses its full native 48px atlas cell; crop only the vertical margins.
+ const displayWidth=wideDantos?48:compactMasaya?27:size;
+ const displayHeight=wideDantos?30:compactMasaya?27:size;
+ const atlasSize=wideDantos?48:compactMasaya?27:size;
  const teamClass=club?.id==="club-dantos"?" team-crest-dantos":club?.id==="club-masaya"?" team-crest-masaya":"";
- const offsetY=row*atlasSize+(wideDantos?5:0);
+ const offsetY=row*atlasSize+(wideDantos?9:0);
  return '<span class="team-crest'+teamClass+'" role="img" aria-label="Escudo de '+esc(club.name)+'" style="width:'+displayWidth+'px;height:'+displayHeight+'px;background-size:'+(atlasSize*4)+'px '+(atlasSize*5)+'px;background-position:-'+(col*atlasSize)+'px -'+offsetY+'px"></span>';
 };
 const scoutingReportFor=playerId=>(me().scoutingReports||[]).filter(report=>report.playerId===playerId&&state.season-Number(report.season)<=2).sort((a,b)=>b.season-a.season||b.round-a.round)[0]||null;
