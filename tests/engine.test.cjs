@@ -4435,3 +4435,32 @@ test("Gamecast: las carreras y recorridos tienen secuencias únicas y ordenables
  }
  assert.equal(play.sequenceCount,Math.max(...events.map(event=>event.sequence)));
 });
+
+
+test("gamecast: las pausas naturales se calculan al cambiar de entrada, con jonrón y bases llenas",()=>{
+ const e=engine(),session={inning:4,half:"T",homeRuns:2,awayRuns:1,playSequence:8,lastPlay:{outcome:"HR"},halfState:{outs:0,bases:["r1","r2","r3"]},pitchingState:{home:{pitcherId:"p1",pitchesByPitcher:{p1:65}}},homeId:"home",awayId:"away"};
+ const previous={inning:3,half:"B",playSequence:7,outs:2,bases:[false,false,false],pitcherId:"p1",pitches:64,homeRuns:1,awayRuns:1};
+ const timing=e.gamecastTiming(session,previous);
+ assert.equal(timing.delay,8000);
+ assert.equal(timing.reasons.length,4);
+ assert.ok(timing.reasons.some(reason=>reason.includes("Cambio de entrada")));
+ assert.ok(timing.reasons.some(reason=>reason.includes("montículo")));
+ assert.ok(timing.reasons.some(reason=>reason.includes("Cuadrangular")));
+ assert.ok(timing.reasons.some(reason=>reason.includes("Bases llenas")));
+});
+test("gamecast: la novena cerrada añade 1,5 segundos",()=>{
+ const e=engine(),session={inning:9,half:"T",homeRuns:4,awayRuns:3,halfState:{outs:0,bases:[null,null,null]},pitchingState:{home:{pitcherId:"p1",pitchesByPitcher:{p1:40}}},homeId:"home",awayId:"away"};
+ const timing=e.gamecastTiming(session,{inning:8,half:"B",playSequence:12,outs:2,bases:[false,false,false],pitcherId:"p1",pitches:39,homeRuns:4,awayRuns:3});
+ assert.equal(timing.delay,4500);
+ assert.ok(timing.reasons.some(reason=>reason.includes("Novena entrada")));
+});
+test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanzamientos y bases llenas",()=>{
+ const e=engine(),session={inning:7,half:"T",homeRuns:5,awayRuns:4,playSequence:21,halfState:{outs:1,bases:["r1","r2","r3"]},pitchingState:{home:{pitcherId:"p1",pitchesByPitcher:{p1:81}}},homeId:"home",awayId:"away"};
+ const previous={inning:6,half:"B",playSequence:20,outs:2,bases:[false,false,false],pitcherId:"p1",pitches:80,homeRuns:5,awayRuns:4};
+ const pauses=e.gamecastKeyPause(session,previous);
+ assert.ok(pauses.some(item=>item.key==="inning:7:T"));
+ assert.ok(pauses.some(item=>item.key==="close:7:T"));
+ assert.ok(pauses.some(item=>item.key==="pitcher:p1:80"));
+ assert.ok(pauses.some(item=>item.key==="bases:7:T"));
+ assert.deepEqual(e.gamecastKeyPause(session,e.gamecastSnapshot(session)),[]);
+});
