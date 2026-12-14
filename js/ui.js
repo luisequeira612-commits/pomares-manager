@@ -6,7 +6,10 @@ const crestMarkup=(club,size=32)=>{
  const index=PM_DATA.teams.find(item=>item.id===club?.id)?.crestIndex;
  if(!Number.isInteger(index))return '<span class="team-crest team-crest-fallback" aria-hidden="true"></span>';
  const col=index%4,row=Math.floor(index/4);
- return '<span class="team-crest" role="img" aria-label="Escudo de '+esc(club.name)+'" style="width:'+size+'px;height:'+size+'px;background-size:'+(size*4)+'px '+(size*5)+'px;background-position:-'+(col*size)+'px -'+(row*size)+'px"></span>';
+ // Dantos uses a horizontal wordmark: give its sprite more room in compact standings.
+ const displaySize=club?.id==="club-dantos"&&size===30?40:size;
+ const teamClass=club?.id==="club-dantos"?" team-crest-dantos":club?.id==="club-masaya"?" team-crest-masaya":"";
+ return '<span class="team-crest'+teamClass+'" role="img" aria-label="Escudo de '+esc(club.name)+'" style="width:'+displaySize+'px;height:'+displaySize+'px;background-size:'+(displaySize*4)+'px '+(displaySize*5)+'px;background-position:-'+(col*displaySize)+'px -'+(row*displaySize)+'px"></span>';
 };
 const scoutingReportFor=playerId=>(me().scoutingReports||[]).filter(report=>report.playerId===playerId&&state.season-Number(report.season)<=2).sort((a,b)=>b.season-a.season||b.round-a.round)[0]||null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
