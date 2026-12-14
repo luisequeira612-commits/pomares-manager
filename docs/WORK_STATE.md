@@ -1562,3 +1562,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Verificar CI del HEAD exacto y despliegue después de cada integración.
 - No fusionar propuestas que cambien el significado de seasonTeamGames ni reconstruir estadísticas antiguas que nunca se registraron.
 - La auditoría se considera cerrada solo cuando los puntos aplicables tengan pruebas automatizadas y la experiencia móvil crítica haya sido comprobada en Android.
+
+
+### Clasificación de carreras en apelaciones de tercer out — 2026-12-14
+- Se añadió `evaluateAppealThirdOut` como regla pura: un tercer out por fuerza anula todas las carreras; un tercer out de tiempo conserva solo las carreras con secuencia anterior a la apelación.
+- La función exige evidencia explícita de `forceOut` y secuencia de apelación, y rechaza eventos de anotación malformados. No infiere el tipo de jugada a partir de créditos de fildeo.
+- Esta mejora no cambia aún el marcador de Gamecast: el simulador todavía no produce secuencias físicas completas de anotación y apelación. La integración queda pendiente hasta registrar esa evidencia real.
+- Pruebas añadidas para tercer out por fuerza, tercer out de tiempo, evidencia incompleta, eventos inválidos y apelación que no es tercer out.
