@@ -4278,6 +4278,36 @@ test("apelaciones: el constructor conserva recorridos completos y rechaza eviden
 });
 
 
+
+test("apelaciones: una omisión simulada de primera base puede ser apelada y registrada como out",()=>{
+ const e=engine(),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
+ state.userTeamId=game.home;e.startGameSession(state,game);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away),defense=state.teams.find(team=>team.id===game.home);
+ const batter=offense.players.find(player=>player.id===offense.lineup[0]),pitcherId=session.pitchingState[defense.id].pitcherId;
+ session.halfState={outs:0,bases:[null,null,null],unearnedRunners:[]};
+ session.forceMissedBaseAppeal=true;
+ session.pendingAtBat={batterId:batter.id,pitcherId,outcome:"1B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ const original=Math.random;Math.random=()=>.99;
+ try{e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=original;}
+ const play=session.lastPlay;
+ assert.equal(play.outcome,"OUT");
+ assert.equal(play.appealEvent.type,"base_appeal");
+ assert.equal(play.appealEvent.runnerId,batter.id);
+ assert.equal(play.appealEvent.base,1);
+ assert.equal(play.appealEvent.thirdOut,false);
+ assert.equal(play.outsAfter,1);
+ assert.deepEqual(JSON.parse(JSON.stringify(play.runnerPathEvents[0].missedBases)),[1]);
+ assert.equal(play.basesAfter[0],null);
+ assert.equal(play.outEvents.some(item=>item.cause==="base_appeal"&&item.isBatter),true);
+ assert.equal(offense.playerStats[batter.id].H,0);
+ assert.equal(offense.playerStats[batter.id].AB,1);
+ assert.equal(defense.playerStats[pitcherId].HA,0);
+ const actionEvents=play.defensiveActionEvents.filter(item=>item.type.startsWith("appeal_"));
+ assert.equal(actionEvents.length,2);
+ assert.ok(actionEvents[0].sequence<actionEvents[1].sequence&&actionEvents[1].sequence<play.appealEvent.sequence);
+ assert.equal(new Set([...play.runnerPathEvents,...play.defensiveActionEvents].map(item=>item.sequence)).size,play.runnerPathEvents.length+play.defensiveActionEvents.length);
+});
+
 test("Gamecast: las carreras y recorridos tienen secuencias únicas y ordenables",()=>{
  const e=engine(),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
  state.userTeamId=game.home;e.startGameSession(state,game);
