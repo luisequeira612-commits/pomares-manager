@@ -41,8 +41,18 @@ test("Finanzas: la vista del club muestra el desglose del ledger activo e histó
         payroll:60000,upkeep:20000,totalExpenses:80000,profit:120000,games:7,homeGames:4,awayGames:3
       }];
       if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar el estado de prueba");
+      const restored = PM_ENGINE.load();
+      if (restored?.teams?.find(team=>team.id===restored.userTeamId)?.finance?.currentPostseason?.games !== 3) {
+        throw new Error("El ledger de postemporada no sobrevivió a la serialización");
+      }
     });
     await page.reload({waitUntil:"networkidle"});
+    const restoredLedger = await page.evaluate(() => {
+      const restored = PM_ENGINE.load();
+      return restored?.teams?.find(team=>team.id===restored.userTeamId)?.finance?.currentPostseason?.games ?? null;
+    });
+    assert.equal(restoredLedger,3,"La carga inicial debe conservar el ledger del club");
+
     await page.locator('[data-view-target="finanzas"]').first().click();
     const ledger = page.locator('[data-finance-block="postseason"]');
     await ledger.waitFor({state:"visible"});
