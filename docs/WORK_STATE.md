@@ -1652,3 +1652,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Hallazgo: mantener el 2 de febrero como inicio fijo desplazaba el día de la semana en temporadas posteriores (por ejemplo, el 2 de febrero de 2028 cae miércoles), contradiciendo el calendario martes-viernes.
 - Corrección propuesta: cada temporada comienza el primer martes a partir del 2 de febrero; los cuatro juegos de cada serie permanecen de martes a viernes. La temporada 2027 no cambia; 2028 comienza el 8 de febrero y 2029 el 6 de febrero.
 - Se amplían pruebas de fechas y días de semana para temporadas 2028 y 2029. Pendiente CI antes de integrar.
+
+
+### Integración de escudos auténticos Pomares 2026 — 2026-12-14
+- Se aprobó la vista previa de los 20 escudos recibidos en el ZIP del usuario.
+- Se prepara un atlas local WebP de 4 × 5 celdas para conservar los 20 escudos dentro del repositorio con un único recurso liviano; cada celda corresponde al índice explícito del equipo en `js/data.js`.
+- La interfaz muestra el escudo junto al equipo en las tablas de clasificación y en la ficha emergente de plantilla.
+- No se modifica el motor de simulación, las valoraciones, los identificadores, la distribución de grupos ni el estado guardado; los equipos de partidas existentes resuelven su escudo mediante el catálogo base.
+- Pendiente: CI del PR y comprobación visual en GitHub Pages antes de fusionar.

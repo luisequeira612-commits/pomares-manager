@@ -9,6 +9,7 @@ on:
       - "index.html"
       - "css/**"
       - "js/**"
+      - "assets/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -32,6 +33,7 @@ jobs:
           mkdir -p _site
           cp index.html _site/
           cp -R css js _site/
+          if [ -d assets ]; then cp -R assets _site/; fi
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static app

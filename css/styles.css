@@ -73,3 +73,11 @@
 }
 
 @media(max-width:600px){button,select,input{min-height:44px}}
+
+/* Escudos oficiales Pomares 2026: atlas local para evitar dependencias externas. */
+.team-crest{display:inline-block;flex:0 0 auto;background-image:url('../assets/team-crests.webp');background-repeat:no-repeat;border-radius:5px;vertical-align:middle}
+.team-crest-fallback{background:var(--surface-2);border:1px solid var(--line)}
+.standings-team-name .team-roster-link{display:flex;align-items:center;gap:8px;width:100%;min-width:0;text-align:left}
+.standings-team-name .team-roster-link b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.team-profile-heading{display:flex;align-items:center;gap:13px;margin:3px 0 12px}
+.team-profile-heading h2{margin:0}
