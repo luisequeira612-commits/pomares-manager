@@ -1937,14 +1937,14 @@ test("partido administrado: walk-off por triple solo acredita la carrera decisiv
  state.userTeamId=g.home;e.startGameSession(state,g);
  const session=state.gameSession,home=state.teams.find(team=>team.id===g.home),away=state.teams.find(team=>team.id===g.away);
  const runners=home.lineup.slice(1,4).map(id=>home.players.find(player=>player.id===id));
- session.inning=9;session.half="B";session.homeRuns=0;session.awayRuns=1;
- session.decisionState.homeRuns=0;session.decisionState.awayRuns=1;
+ session.inning=9;session.half="B";session.homeRuns=0;session.awayRuns=0;
+ session.decisionState.homeRuns=0;session.decisionState.awayRuns=0;
  session.halfState={outs:0,bases:runners,unearnedRunners:[]};
  session.pendingAtBat={batterId:home.lineup[0],pitcherId:session.pitchingState[away.id].pitcherId,outcome:"3B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  const result=e.advanceGameSession(state,{pitchByPitch:true});
  assert.equal(result.completed,true);
  assert.equal(session.result.homeRuns,1);
- assert.equal(session.result.awayRuns,1);
+ assert.equal(session.result.awayRuns,0);
  assert.equal(session.lastPlay.runsScored,1);
  assert.deepEqual(session.lastPlay.scoringEvents.map(event=>event.runnerId),[runners[2].id]);
  assert.equal(home.playerStats[runners[2].id].R,1);
