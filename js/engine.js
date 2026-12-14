@@ -1820,7 +1820,7 @@ function gamecastKeyPause(session,previous=null){
  const current=gamecastSnapshot(session),before=previous||null,triggers=[],halfChanged=!!before&&(current.inning!==before.inning||current.half!==before.half);
  if(halfChanged&&current.inning>=7&&current.inning<=9)triggers.push({key:"inning:"+current.inning+":"+current.half,reason:"Inicio de la "+current.inning+".ª entrada"});
  const scoreDiff=Math.abs(current.homeRuns-current.awayRuns),previousDiff=before?Math.abs(before.homeRuns-before.awayRuns):null;
- if(scoreDiff===1&&(halfChanged||previousDiff!==1)){const key=halfChanged?"close:"+current.inning+":"+current.half:"close:"+current.inning+":"+current.half+":play:"+current.playSequence;triggers.push({key,reason:"Partido con diferencia de una carrera"});}
+ if(scoreDiff===1&&(halfChanged||previousDiff!==1)){const key="close:"+current.inning+":"+current.half+":"+current.playSequence;triggers.push({key,reason:"Partido con diferencia de una carrera"});}
  if(current.pitcherId&&current.pitches>80&&(!before||before.pitcherId!==current.pitcherId||before.pitches<=80))triggers.push({key:"pitcher:"+current.pitcherId+":80",reason:"El lanzador superó los 80 lanzamientos"});
  const basesFull=current.bases.length===3&&current.bases.every(Boolean),wasFull=before?.bases?.length===3&&before.bases.every(Boolean);
  if(basesFull&&!wasFull&&current.outs<2)triggers.push({key:"bases:"+current.inning+":"+current.half+":"+current.playSequence,reason:"Bases llenas con menos de dos outs"});
