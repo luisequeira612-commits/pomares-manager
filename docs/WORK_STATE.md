@@ -1576,3 +1576,8 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los validadores de apelación aceptan bases 1–4 y siguen rechazando valores fuera del diamante, rutas contradictorias y bases ya tocadas.
 - Se agregaron pruebas de apelación al plato, rechazo cuando el corredor sí lo tocó y acción defensiva válida sobre la cuarta base.
 - Esto completa el modelo de datos para una apelación al plato; no crea por sí solo un evento físico de omisión en una jugada simulada ni cambia carreras.
+
+
+### Verificación del recorrido al plato en Gamecast — 2026-12-14
+- Se amplió la prueba de fly de sacrificio para verificar el evento real generado por el simulador: el recorrido del corredor desde tercera espera la base 4, registra el plato como tocado y no presenta bases omitidas.
+- Esto verifica la salida real de `tracePath`, además de las pruebas unitarias que construyen escenarios de apelación manualmente.
