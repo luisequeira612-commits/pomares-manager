@@ -82,11 +82,9 @@ test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=
 test("la migración de fechas conserva el primer martes en temporadas posteriores",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
  const e=engine(storage),s=e.newState();
- s.season=2028;s.schedule=e.newState().schedule;
- s.schedule=e.newState().schedule.map((games,index)=>games.map(game=>({...game})));
- // El calendario se reconstruye para 2028 y se eliminan fechas como ocurriría en un guardado antiguo.
- s.schedule=e.newState().schedule;
- s.schedule=e.newState().schedule.map((games,index)=>games.map(game=>({...game,date:undefined,startTime:undefined})));
+ s.season=2028;
+ // Se conservan los cruces del guardado antiguo y se eliminan sus fechas/horarios.
+ s.schedule.forEach(games=>games.forEach(game=>{delete game.date;delete game.startTime;}));
  s.round=12;storage.value=JSON.stringify(s);
  const loaded=e.load();
  assert.equal(loaded.schedule[0][0].date,"2028-02-08");
