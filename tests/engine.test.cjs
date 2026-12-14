@@ -79,6 +79,20 @@ test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=
  assert.equal(loaded.schedule[40][0].date,"2027-04-20");
  assert.equal(loaded.schedule[0][0].startTime,"18:00");
 });
+test("la migración de fechas conserva el primer martes en temporadas posteriores",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState();
+ s.season=2028;
+ // Se conservan los cruces del guardado antiguo y se eliminan sus fechas/horarios.
+ s.schedule.forEach(games=>games.forEach(game=>{delete game.date;delete game.startTime;}));
+ s.round=12;storage.value=JSON.stringify(s);
+ const loaded=e.load();
+ assert.equal(loaded.schedule[0][0].date,"2028-02-08");
+ assert.equal(loaded.schedule[39][0].date,"2028-04-14");
+ assert.equal(loaded.schedule[40][0].date,"2028-04-25");
+ assert.equal(loaded.schedule[75][0].date,"2028-06-23");
+ assert.ok(loaded.schedule.flat().every(game=>[2,3,4,5].includes(new Date(game.date+"T00:00:00Z").getUTCDay())));
+});
 test("managers: cada entrenador recibe atributos propios y persistentes",()=>{
  const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
  for(const key of ["bullpenManagement","offensiveStrategy","playerDevelopment"]){
