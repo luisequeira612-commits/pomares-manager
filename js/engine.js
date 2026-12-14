@@ -215,6 +215,8 @@ function newsCategory(message){
 function newsType(category){return ({injuries:"injury",transfers:"transfer",management:"manager",results:"result",league:"league",club:"club"})[category]||"club";}
 function normalizeNews(state){
  if(!state||typeof state!=="object")return [];
+ if(Array.isArray(state.retiredPlayers))state.retiredPlayers=state.retiredPlayers.slice(-APP_CONFIG.MAX_ARCHIVE_ENTRIES);
+ if(Array.isArray(state.managerArchive))state.managerArchive=state.managerArchive.slice(-APP_CONFIG.MAX_ARCHIVE_ENTRIES);
  const normalizeEntry=(entry,index,prefix="news",fallbackOrder=index+1)=>{
   if(typeof entry==="string"){const category=newsCategory(entry);return {id:prefix+"-legacy-"+fallbackOrder,type:newsType(category),category,season:null,round:null,stage:null,teamIds:[],playerIds:[],message:entry,createdOrder:fallbackOrder,legacy:true};}
   const message=String(entry?.message??entry?.headline??""),category=entry?.category||newsCategory(message),createdOrder=Number.isInteger(entry?.createdOrder)?entry.createdOrder:fallbackOrder;
@@ -2121,7 +2123,7 @@ function simulatePostseasonSeries(s,id){
  while(!q.winner)result=simulatePostseasonGame(s,id);
  return result;
 }
-function save(s){try{normalizeNews(s);s.retiredPlayers=Array.isArray(s.retiredPlayers)?s.retiredPlayers.slice(-APP_CONFIG.MAX_ARCHIVE_ENTRIES):[];s.managerArchive=Array.isArray(s.managerArchive)?s.managerArchive.slice(-APP_CONFIG.MAX_ARCHIVE_ENTRIES):[];localStorage.setItem(KEY,JSON.stringify(s));const warning=typeof document!=="undefined"&&document.getElementById("save-warning");if(warning)warning.hidden=true;return true;}catch(e){console.warn("No se pudo guardar la partida",e);const warning=typeof document!=="undefined"&&document.getElementById("save-warning");if(warning){warning.textContent="No se pudo guardar la partida en este dispositivo. Exporta una copia JSON para no perder tu progreso.";warning.hidden=false;}return false;}}
+function save(s){try{normalizeNews(s);localStorage.setItem(KEY,JSON.stringify(s));const warning=typeof document!=="undefined"&&document.getElementById("save-warning");if(warning)warning.hidden=true;return true;}catch(e){console.warn("No se pudo guardar la partida",e);const warning=typeof document!=="undefined"&&document.getElementById("save-warning");if(warning){warning.textContent="No se pudo guardar la partida en este dispositivo. Exporta una copia JSON para no perder tu progreso.";warning.hidden=false;}return false;}}
 function saveStatus(){
  try{
   const raw=localStorage.getItem(KEY);
