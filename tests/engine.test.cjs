@@ -1772,6 +1772,30 @@ test("partido administrado: groundout acredita putout a primera y asistencia al 
  assert.equal(defense.playerStats[assist.fielderId].A,1);
 });
 
+test("partido administrado: jonrón registra carreras y recorridos desde tercera hasta primera",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(player=>player.id===id));
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ session.pendingAtBat={batterId:offense.lineup[0],pitcherId:session.pitchingState[g.home].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ e.advanceGameSession(state,{pitchByPitch:true});
+ const batterId=session.lastPlay.batterId;
+ assert.deepEqual(session.lastPlay.scoringEvents.map(event=>event.runnerId),[runners[2].id,runners[1].id,runners[0].id,batterId]);
+ assert.deepEqual(session.lastPlay.runnerPathEvents.map(event=>event.runnerId),[runners[2].id,runners[1].id,runners[0].id,batterId]);
+ assert.equal(session.lastPlay.runsScored,4);
+});
+test("partido administrado: triple registra corredores en el orden correcto de anotación",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===g.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(player=>player.id===id));
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ session.pendingAtBat={batterId:offense.lineup[0],pitcherId:session.pitchingState[g.home].pitcherId,outcome:"3B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ e.advanceGameSession(state,{pitchByPitch:true});
+ assert.deepEqual(session.lastPlay.scoringEvents.map(event=>event.runnerId),[runners[2].id,runners[1].id,runners[0].id]);
+ assert.equal(session.lastPlay.runsScored,3);
+});
 test("partido administrado: doble limpia las bases y anota a los corredores de segunda y tercera",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
