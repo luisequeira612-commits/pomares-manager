@@ -1694,3 +1694,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La clasificación ya aplica récord, enfrentamientos directos, diferencial de carreras y criterios deterministas; existen pruebas para empate triple y desempate por diferencial.
 - El cuadro actual usa Wild Card al mejor de 3, semifinales al mejor de 5 y Gran Final al mejor de 7. La localía de la Gran Final asigna por defecto al campeón del grupo A como high seed; no hay una regla de diseño documentada que aclare si esto es intencional o si debe decidirse por mejor récord regular. No cambiar sin confirmar la regla deportiva.
 - Pendiente: comprobar consistencia entre resultados de temporada, clasificación, calendario y estadísticas acumuladas; revisar integridad del cuadro de playoffs en importaciones y archivado de estadísticas/records al iniciar temporada.
+
+
+## Fase 3 — Campeonato y calendario — completada — 2026-12-14
+- PR #125 integrada en `main`: `db3a12bdeb3b5c9d1d9b1d9f283b82f72c3c063f`.
+- Calendario validado automáticamente: 20 equipos, 76 jornadas, 10 partidos por jornada, 190 parejas, cuatro juegos por pareja y reparto 2/2 de localía/visita; 38 juegos de local y 38 de visita por club.
+- CI: Engine tests, instalaciones/economía y Gamecast browser regression aprobados.
+
+## Fase 4 — Gestión deportiva y economía — en curso — 2026-12-14
+- Hallazgo: en situación de salvamento (novena entrada, ventaja de 1–3), si el cerrador está lesionado o ya fue utilizado, la rama de selección automática no recurría al relevista normal cuando el abridor seguía en el montículo.
+- Corrección en curso: seleccionar el primer RP disponible como alternativa cuando no exista CP elegible; respetar el relevo manual y la lista de pitchers ya utilizados.
+- Pruebas añadidas para cerrador ya usado y lesionado. Pendiente CI completa.

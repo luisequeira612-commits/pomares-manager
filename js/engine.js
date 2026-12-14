@@ -824,6 +824,15 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
  if(!ps.manual&&inning>=9&&lead>0&&lead<=3){
   next=team.players.find(p=>p.position==="CP"&&team.bullpen?.includes(p.id)&&!ps.used.includes(p.id)&&playerAvailable(p));
+  // Si no hay cerrador elegible, no se cancela el relevo:
+  // usa el primer relevista disponible cuando el abridor sigue en el montículo.
+  if(!next&&starter){
+   const fallbackRP=team.bullpen?.find(id=>{
+    const candidate=team.players.find(p=>p.id===id);
+    return candidate?.role==="pitcher"&&candidate.position==="RP"&&!ps.used.includes(id)&&playerAvailable(candidate);
+   });
+   next=team.players.find(p=>p.id===fallbackRP);
+  }
  }else if(!ps.manual&&(inning>=7||(inning>=6&&ps.pitches>=85))&&starter){
   const firstAvailableRP=team.bullpen?.find(id=>{const candidate=team.players.find(x=>x.id===id);return candidate?.role==="pitcher"&&candidate.position==="RP"&&!ps.used.includes(id)&&playerAvailable(candidate);});
   next=team.players.find(p=>p.id===firstAvailableRP);
