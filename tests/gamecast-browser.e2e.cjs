@@ -66,6 +66,7 @@ test("Finanzas: la vista del club muestra el desglose del ledger activo e histó
         rawEconomy:saved?.economy ?? null,
         loadedUserTeamId:restored?.userTeamId,
         loadedFinance:club?.finance ?? null,
+        loadedGames:club?.finance?.currentPostseason?.games ?? null,
         loadedSeason:restored?.season
       };
     });
