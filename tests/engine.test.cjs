@@ -4256,3 +4256,18 @@ test("apelaciones: una acción defensiva puede apelar el plato con evidencia vá
  assert.equal(result.base,4);
  assert.equal(result.thirdOut,true);
 });
+
+
+test("apelaciones: el constructor de recorridos detecta bases requeridas sin evidencia de toque",()=>{
+ const e=engine();
+ const path=e.buildRunnerPathEvent("runner-1",1,[2,4],true);
+ assert.deepEqual(JSON.parse(JSON.stringify(path)),{runnerId:"runner-1",fromBase:1,expectedBases:[2,3,4],basesTouched:[2,4],missedBases:[3],toBase:null,scored:true});
+});
+
+test("apelaciones: el constructor conserva recorridos completos y rechaza evidencia fuera de ruta",()=>{
+ const e=engine();
+ const complete=e.buildRunnerPathEvent("runner-2",2,[3,4],true);
+ assert.deepEqual(JSON.parse(JSON.stringify(complete)),{runnerId:"runner-2",fromBase:2,expectedBases:[3,4],basesTouched:[3,4],missedBases:[],toBase:null,scored:true});
+ assert.equal(e.buildRunnerPathEvent("runner-3",2,[1,3],true),null);
+ assert.equal(e.buildRunnerPathEvent("runner-4",4,[4],true),null);
+});

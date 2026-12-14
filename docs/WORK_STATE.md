@@ -1581,3 +1581,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 ### Verificación del recorrido al plato en Gamecast — 2026-12-14
 - Se amplió la prueba de fly de sacrificio para verificar el evento real generado por el simulador: el recorrido del corredor desde tercera espera la base 4, registra el plato como tocado y no presenta bases omitidas.
 - Esto verifica la salida real de `tracePath`, además de las pruebas unitarias que construyen escenarios de apelación manualmente.
+
+
+### Construcción de evidencia de bases omitidas — 2026-12-14
+- Se extrajo `buildRunnerPathEvent` para construir recorridos con bases esperadas, bases documentadas como tocadas y bases omitidas derivadas como diferencia.
+- La función rechaza rutas inválidas y evita declarar una base omitida fuera del recorrido esperado.
+- `tracePath` ahora utiliza el constructor común, por lo que el mismo formato se aplica a elevados, hits y avances.
+- Límite deliberado: el simulador sigue suministrando las bases tocadas según su resolución abstracta; esta refactorización no introduce omisiones aleatorias ni una apelación automática. Para eso falta modelar la acción física y el orden de eventos.
