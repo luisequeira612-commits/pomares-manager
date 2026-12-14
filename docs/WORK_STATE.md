@@ -1588,3 +1588,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La función rechaza rutas inválidas y evita declarar una base omitida fuera del recorrido esperado.
 - `tracePath` ahora utiliza el constructor común, por lo que el mismo formato se aplica a elevados, hits y avances.
 - Límite deliberado: el simulador sigue suministrando las bases tocadas según su resolución abstracta; esta refactorización no introduce omisiones aleatorias ni una apelación automática. Para eso falta modelar la acción física y el orden de eventos.
+
+
+### Secuencia de eventos de Gamecast — 2026-12-14
+- Las jugadas ahora exponen `scoringEvents` con secuencia, y cada recorrido de corredor y acción defensiva comparte un contador de secuencia por jugada.
+- Esto permite comparar el momento de cruce del plato con una eventual apelación posterior, y evita comparar contadores aislados de subsistemas.
+- Se añadió una regresión de jonrón que comprueba eventos únicos, orden de anotación antes del cierre del recorrido y secuencia máxima coherente.
+- Todavía no se genera la apelación en automático; el siguiente bloque podrá usar estos eventos ordenados sin inferir el orden a partir de estadísticas finales.
