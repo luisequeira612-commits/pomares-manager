@@ -1605,3 +1605,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La secuencia está restringida a un corredor y a primera base con las bases vacías para evitar anular carreras de otros corredores sin resolver todavía todas las consecuencias de apelaciones de tiempo/fuerza.
 - Se incorpora un interruptor de prueba en la sesión para forzar el escenario de forma determinista; no se activa en partidas normales.
 - Pendiente: mostrar una narración específica en la interfaz, ampliar apelaciones a segunda/tercera/home y resolver carreras cruzadas antes de introducir apelaciones de tercer out en jugadas con varios corredores.
+
+
+## Narración visual de apelación por omisión de primera base — 2026-12-13
+
+- El flash del Gamecast identifica la jugada como «OUT POR APELACIÓN · PRIMERA BASE» en lugar de mostrar un out genérico.
+- El relato del partido explica que el bateador omitió la almohadilla, el defensor controló la pelota y tocó primera para apelar, y el árbitro declaró el out.
+- La narración utiliza el nombre del defensor registrado en el evento; mantiene un texto alternativo si el jugador no está disponible.
+- No cambia el motor, las estadísticas, la secuencia de eventos ni el guardado. La regresión del navegador existente valida que los controles del Gamecast sigan funcionando.
