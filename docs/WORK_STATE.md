@@ -1595,3 +1595,13 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Esto permite comparar el momento de cruce del plato con una eventual apelación posterior, y evita comparar contadores aislados de subsistemas.
 - Se añadió una regresión de jonrón que comprueba eventos únicos, orden de anotación antes del cierre del recorrido y secuencia máxima coherente.
 - Todavía no se genera la apelación en automático; el siguiente bloque podrá usar estos eventos ordenados sin inferir el orden a partir de estadísticas finales.
+
+
+## Apelación automática por omisión de primera base — 2026-12-13
+
+- Se añade un evento infrecuente y aislado: el bateador conecta sencillo con las bases vacías, no toca primera y la defensa puede apelar tocando la almohadilla con la pelota bajo control.
+- La apelación solo se produce después de validar corredor, base omitida, defensor y orden de las acciones; el Gamecast recibe eventos de control, toque y apelación con secuencias únicas.
+- Si prospera, el bateador queda out, se elimina el hit y la base alcanzada, se conserva el turno al bate (AB), se revierte el hit del lanzador y se acredita el out defensivo.
+- La secuencia está restringida a un corredor y a primera base con las bases vacías para evitar anular carreras de otros corredores sin resolver todavía todas las consecuencias de apelaciones de tiempo/fuerza.
+- Se incorpora un interruptor de prueba en la sesión para forzar el escenario de forma determinista; no se activa en partidas normales.
+- Pendiente: mostrar una narración específica en la interfaz, ampliar apelaciones a segunda/tercera/home y resolver carreras cruzadas antes de introducir apelaciones de tercer out en jugadas con varios corredores.
