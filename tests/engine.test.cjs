@@ -2776,6 +2776,7 @@ test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadÃ
  const beforeBuyer=buyer.players.length,beforeSeller=seller.players.length;
  seller.playerStats[listing.playerId].H=17;
  s.economy.cash=100000000;
+ const buyerCashBefore=buyer.finance.cash,sellerCashBefore=seller.finance.cash,sellerRevenueBefore=seller.finance.lifetimeRevenue;
  const result=e.buyPlayer(s,listing.playerId);
  assert.equal(result.player,listing.name);assert.equal(buyer.players.length,beforeBuyer);assert.equal(seller.players.length,beforeSeller);
  assert.ok(buyer.players.some(p=>p.id===listing.playerId));
@@ -2787,6 +2788,13 @@ test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadÃ
  assert.equal(transferred.stats.H,17,"la ficha individual agrega las estadÃ­sticas de todos los clubes");
  assert.equal(transferred.team.id,buyer.id,"el jugador aparece vinculado a su club actual");
  assert.equal(s.economy.cash,100000000-listing.price);
+ assert.equal(buyer.finance.cash,buyerCashBefore-listing.price);
+ assert.equal(seller.finance.cash,sellerCashBefore+listing.price,"el club vendedor debe recibir el importe del traspaso");
+ assert.equal(seller.finance.lifetimeRevenue,sellerRevenueBefore+listing.price);
+ assert.equal(buyer.finance.transferHistory.at(-1).type,"purchase");
+ assert.equal(buyer.finance.transferHistory.at(-1).price,listing.price);
+ assert.equal(seller.finance.transferHistory.at(-1).type,"sale");
+ assert.equal(seller.finance.transferHistory.at(-1).price,listing.price);
  assert.equal(e.marketListings(s,100).some(p=>p.playerId===listing.playerId),false);
 });
 test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
