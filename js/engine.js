@@ -485,7 +485,7 @@ function aiStadiumInvestment(state){
   if(!stadium||(Number(stadium.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY)>=50000||stadium.lastUpgradeSeason===state.season)return;
   const cost=stadiumUpgradeCost(stadium.upgradeLevel||0);
   if(f.cash<cost*1.65)return;
-  const rank=standings(state).findIndex(t=>t.id===club.id),success=rank<0?0:(20-rank)/19;
+  const rank=standings(state).findIndex(t=>t.id===club.id),success=rank<0?0:(APP_CONFIG.TOTAL_TEAMS-rank)/(APP_CONFIG.TOTAL_TEAMS-1);
   const capacityNeed=1-(Number(stadium.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY)/50000;
   const priority=clamp(.035+success*.13+capacityNeed*.08,0,.22);
   if(stableRoll(state.season+":"+club.id+":stadium-priority")>=priority)return;
@@ -1176,7 +1176,7 @@ function economyReady(state){
  if(!userClub)return state.economy||(state.economy={cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:APP_CONFIG.BASE_STADIUM_CAPACITY,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0});
  if(!userClub.finance)userClub.finance=state.economy||freshClubFinance(userClub.stadium);
  const e=clubFinanceReady(userClub);state.economy=userClub.finance;
- if(userClub.stadium){syncStadiumFinance(userClub);}else e.capacity=Math.max(5000,Number(e.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY);
+ if(userClub.stadium){syncStadiumFinance(userClub);}else e.capacity=Math.max(APP_CONFIG.BASE_STADIUM_CAPACITY,Number(e.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY);
  return e;
 }
 function facilityUpgradeQuote(state,facility){
