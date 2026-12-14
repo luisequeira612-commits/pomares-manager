@@ -356,6 +356,7 @@ function newState(userTeamId=null){
 const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","SF","SH","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
 function emptyCareerStats(){return Object.fromEntries(STAT_KEYS.map(k=>[k,0]));}
 function stableRoll(text){let h=2166136261;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
+window.stableRoll=stableRoll;
 function nextAvailableJerseyNumber(team){
  const used=new Set((team?.players||[]).map(player=>Number(player.number)).filter(number=>Number.isInteger(number)&&number>=1&&number<=99));
  const blocked=new Set([...(team?.retiredNumbers||[]),...(team?.reservedNumbers||[])].map(item=>Number(item.number)).filter(number=>Number.isInteger(number)));
