@@ -608,7 +608,7 @@ $("import-save")?.addEventListener("click",()=>$("import-save-file")?.click());
 function validateImportedSave(save){
  if(!save||typeof save!=="object"||save.version!==2)throw new Error("Versión de partida no compatible.");
  if(!Number.isInteger(Number(save.season))||Number(save.season)<2027)throw new Error("La temporada del archivo no es válida.");
- if(!Array.isArray(save.teams)||save.teams.length!==20)throw new Error("La partida debe contener exactamente 20 equipos.");
+ if(!Array.isArray(save.teams)||save.teams.length!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La partida debe contener exactamente 20 equipos.");
  const teamIds=new Set();
  save.teams.forEach((club,index)=>{
   if(!club||typeof club!=="object"||typeof club.id!=="string"||!club.id.trim()||typeof club.name!=="string"||!club.name.trim())throw new Error("El equipo "+(index+1)+" está incompleto.");
@@ -623,7 +623,7 @@ function validateImportedSave(save){
   });
  });
  if(!teamIds.has(save.userTeamId))throw new Error("El equipo seleccionado no existe en el archivo.");
- if(!Array.isArray(save.schedule)||save.schedule.length!==76)throw new Error("El calendario debe contener 76 jornadas.");
+ if(!Array.isArray(save.schedule)||save.schedule.length!==window.PM_CONFIG.GAMES_PER_SEASON)throw new Error("El calendario debe contener 76 jornadas.");
  save.schedule.forEach((games,index)=>{
   if(!Array.isArray(games)||games.length!==10)throw new Error("La jornada "+(index+1)+" no contiene sus 10 partidos.");
   games.forEach(game=>{
