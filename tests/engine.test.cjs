@@ -1053,7 +1053,6 @@ test("el motor selecciona relevistas y cerrador según entrada y ventaja",()=>{
 
 test("salvamento automático: ventaja de cuatro carreras crea candidato si la carrera del empate está en base, al bate o en espera",()=>{
  const e=engine(),club=e.newState().teams[0],starter=club.rotation[0];
- const runners=club.lineup.slice(0,2);
  const state={[club.id]:{pitcherId:starter,pitches:90,used:[],saveCandidate:null}};
  const rp=e.selectPitcher(club,8,4,state,2);
  assert.equal(rp.position,"RP");
