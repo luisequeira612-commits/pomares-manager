@@ -4459,7 +4459,7 @@ test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanz
  const previous={inning:6,half:"B",playSequence:20,outs:2,bases:[false,false,false],pitcherId:"p1",pitches:80,homeRuns:5,awayRuns:4};
  const pauses=e.gamecastKeyPause(session,previous);
  assert.ok(pauses.some(item=>item.key==="inning:7:T"));
- assert.ok(pauses.some(item=>item.key==="close:7:T"));
+ assert.ok(pauses.some(item=>item.key.startsWith("close:7:T:")));
  assert.ok(pauses.some(item=>item.key==="pitcher:p1:80"));
  assert.ok(pauses.some(item=>item.key==="bases:7:T"));
  assert.deepEqual(e.gamecastKeyPause(session,e.gamecastSnapshot(session)),[]);
