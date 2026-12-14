@@ -3897,10 +3897,13 @@ test("liga: los manejadores toleran paneles retirados del HTML",()=>{
 
 test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar estadísticas",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
- assert.ok(html.includes("Lenta · 1 s"));
- assert.ok(html.includes("Normal · 0,5 s"));
- assert.ok(html.includes("Rápida · 0,15 s"));
- assert.ok(ui.includes('simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500'));
+ assert.ok(html.includes("Lenta · 1,8 s"));
+ assert.ok(html.includes("Normal · 0,9 s"));
+ assert.ok(html.includes("Rápida · 0,35 s"));
+ assert.ok(html.includes("Ultra-rápida · 0,05 s"));
+ assert.ok(html.includes('data-speed="ultra"'));
+ assert.ok(html.includes('id="key-pause-toggle"'));
+ assert.ok(ui.includes('slow:1800,normal:900,fast:350,ultra:50'));
  assert.ok(html.includes('id="gc-next-round"'));
  assert.ok(ui.includes('async function completeRemainingRoundAsync('));
  assert.ok(ui.includes('document.addEventListener("visibilitychange"'));
@@ -4434,4 +4437,33 @@ test("Gamecast: las carreras y recorridos tienen secuencias únicas y ordenables
   assert.ok(score.sequence<path.sequence);
  }
  assert.equal(play.sequenceCount,Math.max(...events.map(event=>event.sequence)));
+});
+
+
+test("gamecast: las pausas naturales se calculan al cambiar de entrada, con jonrón y bases llenas",()=>{
+ const e=engine(),session={inning:4,half:"T",homeRuns:2,awayRuns:1,playSequence:8,lastPlay:{outcome:"HR"},halfState:{outs:0,bases:["r1","r2","r3"]},pitchingState:{home:{pitcherId:"p1",pitchesByPitcher:{p1:65}}},homeId:"home",awayId:"away"};
+ const previous={inning:3,half:"B",playSequence:7,outs:2,bases:[false,false,false],pitcherId:"p1",pitches:64,homeRuns:1,awayRuns:1};
+ const timing=e.gamecastTiming(session,previous);
+ assert.equal(timing.delay,8000);
+ assert.equal(timing.reasons.length,4);
+ assert.ok(timing.reasons.some(reason=>reason.includes("Cambio de entrada")));
+ assert.ok(timing.reasons.some(reason=>reason.includes("montículo")));
+ assert.ok(timing.reasons.some(reason=>reason.includes("Cuadrangular")));
+ assert.ok(timing.reasons.some(reason=>reason.includes("Bases llenas")));
+});
+test("gamecast: la novena cerrada añade 1,5 segundos",()=>{
+ const e=engine(),session={inning:9,half:"T",homeRuns:4,awayRuns:3,halfState:{outs:0,bases:[null,null,null]},pitchingState:{home:{pitcherId:"p1",pitchesByPitcher:{p1:40}}},homeId:"home",awayId:"away"};
+ const timing=e.gamecastTiming(session,{inning:8,half:"B",playSequence:12,outs:2,bases:[false,false,false],pitcherId:"p1",pitches:39,homeRuns:4,awayRuns:3});
+ assert.equal(timing.delay,4500);
+ assert.ok(timing.reasons.some(reason=>reason.includes("Novena entrada")));
+});
+test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanzamientos y bases llenas",()=>{
+ const e=engine(),session={inning:7,half:"T",homeRuns:5,awayRuns:4,playSequence:21,halfState:{outs:1,bases:["r1","r2","r3"]},pitchingState:{home:{pitcherId:"p1",pitchesByPitcher:{p1:81}}},homeId:"home",awayId:"away"};
+ const previous={inning:6,half:"B",playSequence:20,outs:2,bases:[false,false,false],pitcherId:"p1",pitches:80,homeRuns:5,awayRuns:4};
+ const pauses=e.gamecastKeyPause(session,previous);
+ assert.ok(pauses.some(item=>item.key==="inning:7:T"));
+ assert.ok(pauses.some(item=>item.key.startsWith("close:7:T:")));
+ assert.ok(pauses.some(item=>item.key==="pitcher:p1:80"));
+ assert.ok(pauses.some(item=>item.key.startsWith("bases:7:T:")));
+ assert.equal(e.gamecastKeyPause(session,e.gamecastSnapshot(session)).length,0);
 });

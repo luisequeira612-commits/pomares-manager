@@ -47,8 +47,9 @@
      <button id="next-at-bat" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 5.5v13l10-6.5z"/><rect x="16.5" y="5" width="3" height="14" rx="1"/></svg></span><span class="gc-action-label">Mi turno</span></button>
      <button id="simulate-to-final" class="gc-transport-button" type="button"><span class="gc-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5v13l9-6.5z"/><path d="M12.5 5.5v13l9-6.5z"/></svg></span><span class="gc-action-label">Al final</span></button>
     </div>
-    <div class="gc-speed-control" role="group" aria-label="Velocidad de simulación"><button type="button" data-speed="slow">Lenta</button><button type="button" data-speed="normal" class="is-active">Normal</button><button type="button" data-speed="fast">Rápida</button></div>
-    <select id="simulation-speed" class="sr-only" aria-label="Velocidad de simulación"><option value="slow">Lenta · 1 s</option><option value="normal" selected>Normal · 0,5 s</option><option value="fast">Rápida · 0,15 s</option></select>
+    <div class="gc-speed-control" role="group" aria-label="Velocidad de simulación"><button type="button" data-speed="slow">Lenta</button><button type="button" data-speed="normal" class="is-active">Normal</button><button type="button" data-speed="fast">Rápida</button><button type="button" data-speed="ultra">Ultra-rápida</button></div>
+    <button id="key-pause-toggle" class="gc-key-pause-toggle" type="button" aria-pressed="false">Pausar en momentos clave: Desactivado</button>
+    <select id="simulation-speed" class="sr-only" aria-label="Velocidad de simulación"><option value="slow">Lenta · 1,8 s</option><option value="normal" selected>Normal · 0,9 s</option><option value="fast">Rápida · 0,35 s</option><option value="ultra">Ultra-rápida · 0,05 s</option></select>
    </div>   <div class="gc-venue" id="gc-venue">Estadio</div>
   </section>
   

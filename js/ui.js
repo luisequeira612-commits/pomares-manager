@@ -1,6 +1,6 @@
 (() => {
 const $=id=>document.getElementById(id);const initialSaveStatus=PM_ENGINE.saveStatus();const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();let careerStarted=!!loadedState;let saveBlocked=!loadedState&&initialSaveStatus.status!=="empty";const persistState=()=>saveBlocked?false:PM_ENGINE.save(state);
-const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal",changesWasRunning=false,manualAdvanceRunning=false;const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
+const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal",changesWasRunning=false,manualAdvanceRunning=false,keyPauseEnabled=false;const keyPauseSeen=new Set();const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
 const team=id=>state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const crestMarkup=(club,size=32)=>{
  const index=PM_DATA.teams.find(item=>item.id===club?.id)?.crestIndex;
@@ -237,7 +237,7 @@ function updateGamecastPlayFlash(session){
  const node=$("gc-play-flash");if(!node||!session?.lastPlay)return;
  const stamp=[session.playSequence,session.lastPlay.inning,session.lastPlay.half,session.lastPlay.batterId,session.lastPlay.outcome].join("-");
  if(session._lastFlashStamp===stamp)return;
- session._lastFlashStamp=stamp;node.textContent=gamecastPlayLabel(session.lastPlay);node.classList.remove("is-visible","is-homerun");if(session.lastPlay.outcome==="HR")node.classList.add("is-homerun");void node.offsetWidth;node.classList.add("is-visible");
+ session._lastFlashStamp=stamp;node.textContent=gamecastPlayLabel(session.lastPlay);node.classList.remove("is-visible","is-homerun");const diamond=document.querySelector(".gc-diamond");if(diamond&&session.lastPlay.outcome==="HR"){diamond.classList.remove("is-homerun");void diamond.offsetWidth;diamond.classList.add("is-homerun");diamond.addEventListener("animationend",event=>{if(event.animationName==="gc-diamond-gold-flash")diamond.classList.remove("is-homerun");},{once:true});}if(session.lastPlay.outcome==="HR")node.classList.add("is-homerun");void node.offsetWidth;node.classList.add("is-visible");
 }
 function gamecastRunnerFullName(occupant,offense){
  const players=offense?.players||[];
@@ -412,7 +412,7 @@ const GC_ICON_PAUSE='<svg viewBox="0 0 24 24" focusable="false"><rect x="6" y="5
 const GC_ICON_PLAY='<svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>';
 function updateAutoplayButton(){const toggle=$("autoplay-toggle");if(!toggle)return;const icon=toggle.querySelector(".gc-action-icon"),label=toggle.querySelector(".gc-action-label");if(icon)icon.innerHTML=autoplayRunning?GC_ICON_PAUSE:GC_ICON_PLAY;if(label)label.textContent=autoplayRunning?"Pausar":"Reanudar";}
 function stopAutoplay(){if(autoplayTimer!==null){clearTimeout(autoplayTimer);autoplayTimer=null;}autoplayRunning=false;updateAutoplayButton();}
-function startAutoplay(){if(!state.roundSessions?.some(item=>!item.result))return;setGamecastMode(true);autoplayRunning=true;updateAutoplayButton();$("autoplay-status").textContent="Partido en juego · simulación automática";if(autoplayTimer===null)autoplayTimer=setTimeout(autoAdvance,0);}
+function startAutoplay(){if(!state.roundSessions?.some(item=>!item.result))return;if(keyPauseEnabled){const current=PM_ENGINE.gamecastKeyPause(state.gameSession,null).filter(item=>!keyPauseSeen.has(item.key));if(current.length){current.forEach(item=>keyPauseSeen.add(item.key));autoplayRunning=false;updateAutoplayButton();$("autoplay-status").textContent="Pausa en momento clave: "+current.map(item=>item.reason).join(" · ")+". Pulsa Reanudar para continuar.";return;}}setGamecastMode(true);autoplayRunning=true;updateAutoplayButton();$("autoplay-status").textContent="Partido en juego · simulación automática";if(autoplayTimer===null)autoplayTimer=setTimeout(autoAdvance,0);}
 function describePlay(session){const p=session.lastPlay;if(!p)return 'La entrada continúa.';const batting=team((p.half||session.half)==='T'?session.awayId:session.homeId),defending=team((p.half||session.half)==='T'?session.homeId:session.awayId),batter=batting.players.find(x=>x.id===p.batterId);const names={BB:"BASE POR BOLAS",SO:"PONCHE",HR:"CUADRANGULAR", "3B":"TRIPLE","2B":"DOBLE","1B":"HIT",ERR:"ALCANZA POR ERROR",OUT:"OUT",SB:"ROBA UNA BASE",CS:"ATRAPADO ROBANDO"};let text=(batter?.name||'Un corredor')+' '+(names[p.outcome]||'participa en la jugada');const movements=(p.runnerEvents||[]).filter(ev=>ev.runnerId!==p.batterId).map(ev=>{const runner=batting.players.find(x=>x.id===ev.runnerId);if(!runner)return '';const action=ev.status==='scored'?'anota':ev.status==='advanced'?'avanza a '+ev.toBase+'B':ev.status==='removed'?'es puesto out':'se mantiene en base';return runner.name+' '+action;}).filter(Boolean);if(movements.length)text+='; '+movements.join(', ');const outs=(p.outEvents||[]).map(ev=>{const runner=ev.runnerId?batting.players.find(x=>x.id===ev.runnerId):batter;return (runner?.name||'Un corredor')+(ev.cause==='double_play'?' es eliminado en doble play':ev.cause==='caught_stealing'?' es atrapado robando':ev.cause==='out_at_home'?' es puesto out en home':ev.cause==='strikeout'?' es ponchado':' es retirado');});if(outs.length)text+='; '+outs.join(', ');const errors=(p.fieldingEvents||[]).filter(ev=>ev.cause==='error').map(ev=>{const f=defending.players.find(x=>x.id===ev.fielderId);return 'error de '+(f?.name||'la defensa')+(ev.position?' en '+ev.position:'');});if(errors.length)text+='; '+errors.join(', ');if(p.appealEvent?.type==='base_appeal'){const appeal=p.appealEvent,fielder=defending.players.find(x=>x.id===appeal.fielderId);text=(batter?.name||'El bateador')+' omitió tocar primera base; '+(fielder?.name||'La defensa')+' controló la pelota y tocó la almohadilla para apelar. El árbitro lo declaró out por apelación en primera base.';}if(p.runsScored)text+='; '+p.runsScored+(p.runsScored===1?' carrera anotada':' carreras anotadas');return text+'.';}
 function renderFinalGamePanel(){
  const finalPanel=$("gc-final-panel");if(!finalPanel)return;
@@ -497,7 +497,7 @@ async function advanceToNextUserAtBat(){
 function playGame(){
  const g=next(),active=state.roundSessions?.some(item=>!item.result);
  if(!g||active&&roundHasStarted())return;
- if(!active){state.played[state.round]=[];state.gameSession=null;state.roundSessions=[];PM_ENGINE.startGameSession(state,g);}
+ if(!active){keyPauseSeen.clear();state.played[state.round]=[];state.gameSession=null;state.roundSessions=[];PM_ENGINE.startGameSession(state,g);}
  setGamecastMode(true);commentary.length=0;$("game-result").textContent="¡Play ball! Comienza la jornada.";
  try{persistState();startAutoplay();render();}
  catch(err){console.error("Error al iniciar Gamecast:",err?.stack||err);stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error."; }
@@ -555,7 +555,8 @@ $("standings-b").addEventListener("click",e=>{const button=e.target.closest("[da
 $("player-profile").addEventListener("click",e=>{if(e.target===$("player-profile"))$("player-profile").close();});
 $("lineup").addEventListener("change",e=>{const control=e.target.closest(".lineup-choice");if(!control)return;try{PM_ENGINE.setLineupSlot(me(),Number(control.dataset.slot),control.value);addNews("Alineación actualizada: "+me().players.find(p=>p.id===control.value).name+" ocupa el puesto "+(Number(control.dataset.slot)+1)+".",{category:"club",teamIds:[me().id],playerIds:[control.value]});render();}catch(err){$("game-result").textContent=err.message;render();}});
 $("set-starter").addEventListener("click",()=>{try{const chosen=$("starter-select").value;PM_ENGINE.setStartingPitcher(me(),chosen);if(state.gameSession&&!roundHasStarted()&&state.gameSession.pitchingState?.[me().id])state.gameSession.pitchingState[me().id].pitcherId=chosen;const pending=state.roundSessions?.find(item=>item.homeId===me().id||item.awayId===me().id);if(pending&&!roundHasStarted()&&pending.pitchingState?.[me().id])pending.pitchingState[me().id].pitcherId=chosen;addNews("Próximo abridor confirmado: "+me().players.find(p=>p.id===$("starter-select").value).name+".",{category:"club",teamIds:[me().id],playerIds:[$("starter-select").value]});render();}catch(err){$("game-result").textContent=err.message;}});
-$("simulation-speed").addEventListener("change",e=>{simulationSpeed=e.target.value;if(autoplayRunning){stopAutoplay();startAutoplay();}});
+$("simulation-speed").addEventListener("change",e=>{simulationSpeed=e.target.value;document.querySelectorAll("[data-speed]").forEach(item=>item.classList.toggle("is-active",item.dataset.speed===simulationSpeed));if(autoplayRunning){stopAutoplay();startAutoplay();}});
+$("key-pause-toggle")?.addEventListener("click",()=>{keyPauseEnabled=!keyPauseEnabled;const button=$("key-pause-toggle");button?.setAttribute("aria-pressed",String(keyPauseEnabled));if(button){button.classList.toggle("is-active",keyPauseEnabled);button.textContent="Pausar en momentos clave: "+(keyPauseEnabled?"Activado":"Desactivado");}if(keyPauseEnabled){const current=PM_ENGINE.gamecastKeyPause(state.gameSession,null).filter(item=>!keyPauseSeen.has(item.key));if(current.length){current.forEach(item=>keyPauseSeen.add(item.key));if(autoplayRunning)stopAutoplay();$("autoplay-status").textContent="Pausa en momento clave: "+current.map(item=>item.reason).join(" · ")+". Pulsa Reanudar para continuar.";}}});
 document.querySelectorAll("[data-speed]").forEach(button=>button.addEventListener("click",()=>{const speed=$("simulation-speed");if(!speed)return;speed.value=button.dataset.speed;document.querySelectorAll("[data-speed]").forEach(item=>item.classList.toggle("is-active",item===button));speed.dispatchEvent(new Event("change",{bubbles:true}));}));
 $("changes-open")?.addEventListener("click",()=>{const sheet=$("changes-sheet");if(!sheet)return;changesWasRunning=autoplayRunning;if(changesWasRunning)stopAutoplay();render();if(sheet.showModal)sheet.showModal();else sheet.setAttribute("open","");});
 $("changes-close")?.addEventListener("click",()=>$("changes-sheet")?.close());
@@ -662,10 +663,15 @@ if(saveBlocked){const warning=$("save-warning");if(warning){warning.textContent=
 if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecastMode(true);startAutoplay();}
 async function autoAdvance(){
  if(!autoplayRunning)return;
+ autoplayTimer=null;
+ let keyPauses=[],timing={delay:0};
  try{
-  const before=state.gameSession?{inning:state.gameSession.inning,half:state.gameSession.half}:null;
+  const before=PM_ENGINE.gamecastSnapshot(state.gameSession);
   let result=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
   const primary=state.gameSession;
+  timing=PM_ENGINE.gamecastTiming(primary,before);
+  keyPauses=keyPauseEnabled?PM_ENGINE.gamecastKeyPause(primary,before).filter(item=>!keyPauseSeen.has(item.key)):[];
+  if(timing.reasons.some(reason=>reason.startsWith("Visita al montículo")))commentary.push("Visita al montículo: el manager y el receptor conversan con el lanzador.");
   if(primary?.lastPitchEvent){
    const pitch=primary.lastPitchEvent,batterTeam=team((pitch.half||before?.half||primary.half)==="T"?primary.awayId:primary.homeId),batter=batterTeam.players.find(p=>p.id===pitch.batterId),pitchLabels={BALL:"Bola",STRIKE:"Strike",FOUL:"Foul",IN_PLAY:"Contacto"};
    commentary.push((batter?.name||"Bateador")+": "+(pitchLabels[pitch.type]||pitch.type)+" · Cuenta "+pitch.balls+"-"+pitch.strikes+".");
@@ -685,6 +691,7 @@ async function autoAdvance(){
   else{renderGamecast();renderLiveScoreboard();renderFinalGamePanel();}
   $("game-commentary").innerHTML=commentary.length?"<h3>Relato del partido</h3><ol>"+commentary.slice(-18).reverse().map(line=>"<li>"+esc(line)+"</li>").join("")+"</ol>":"<p class=\"muted\">La narración aparecerá cuando comience el encuentro.</p>";
  }catch(err){stopAutoplay();$("game-result").textContent=err.message;}
- if(autoplayRunning)autoplayTimer=setTimeout(autoAdvance,simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500);
+ if(keyPauses.length&&!result.roundCompleted){keyPauses.forEach(item=>keyPauseSeen.add(item.key));stopAutoplay();$("autoplay-status").textContent="Pausa en momento clave: "+keyPauses.map(item=>item.reason).join(" · ")+". Pulsa Reanudar para continuar.";} 
+ if(autoplayRunning){const baseDelay=({slow:1800,normal:900,fast:350,ultra:50})[simulationSpeed]??900;autoplayTimer=setTimeout(autoAdvance,baseDelay+timing.delay);}
 }
 })();
