@@ -2924,6 +2924,31 @@ test("Gamecast: una carrera de corredor heredado se carga al lanzador que permit
  assert.equal(session.lastPlay.pitcherRunCredits[0].ER,1);
 });
 
+test("Gamecast: las líneas de pitcheo y las carreras heredadas sobreviven guardar y reanudar",()=>{
+ let saved=null;
+ const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
+ const e=engine(storage),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
+ const session=e.startGameSession(s,g),home=s.teams.find(t=>t.id===session.homeId),away=s.teams.find(t=>t.id===session.awayId);
+ const previousPitcher=home.rotation[1],currentPitcher=home.rotation[0],runner=away.players.find(p=>p.id===away.lineup[0]),batterId=away.lineup[1];
+ const ps=session.pitchingState[home.id];ps.pitcherId=currentPitcher;ps.runnerPitcherIds={[runner.id]:previousPitcher};
+ session.half="T";session.halfState={outs:0,bases:[null,null,runner],unearnedRunners:[]};
+ session.pendingAtBat={batterId,pitcherId:currentPitcher,outcome:"1B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ e.advanceGameSession(s,{pitchByPitch:true});
+ assert.equal(session.gamePitching[previousPitcher].ER,1);
+ assert.equal(session.gamePitching[currentPitcher].inheritedRunsAllowed,1);
+ assert.equal(session.pitchingState[home.id].gamePitching[previousPitcher].ER,1);
+ assert.equal(session.pitchingState[home.id].gamePitching[currentPitcher].inheritedRunsAllowed,1);
+ e.save(s);
+ const loaded=e.load(),resumed=loaded.gameSession,loadedHome=loaded.teams.find(t=>t.id===home.id);
+ assert.ok(resumed);
+ assert.equal(resumed.gamePitching[previousPitcher].ER,1);
+ assert.equal(resumed.gamePitching[currentPitcher].inheritedRunsAllowed,1);
+ assert.equal(resumed.gamePitching[currentPitcher].ER||0,0);
+ assert.equal(resumed.pitchingState[loadedHome.id].gamePitching[previousPitcher].ER,1);
+ assert.equal(resumed.pitchingState[loadedHome.id].gamePitching[currentPitcher].inheritedRunsAllowed,1);
+});
+
+
 test("la política de precios limita las entradas y afecta la asistencia",()=>{
  const e=engine(),base=e.newState(),club=base.teams.find(t=>t.id===base.userTeamId),game=base.schedule[0].find(g=>g.home===club.id);
  const cheap=JSON.parse(JSON.stringify(base)),expensive=JSON.parse(JSON.stringify(base));
