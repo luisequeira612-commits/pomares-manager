@@ -3897,10 +3897,13 @@ test("liga: los manejadores toleran paneles retirados del HTML",()=>{
 
 test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar estadísticas",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
- assert.ok(html.includes("Lenta · 1 s"));
- assert.ok(html.includes("Normal · 0,5 s"));
- assert.ok(html.includes("Rápida · 0,15 s"));
- assert.ok(ui.includes('simulationSpeed==="slow"?1000:simulationSpeed==="fast"?150:500'));
+ assert.ok(html.includes("Lenta · 1,8 s"));
+ assert.ok(html.includes("Normal · 0,9 s"));
+ assert.ok(html.includes("Rápida · 0,35 s"));
+ assert.ok(html.includes("Ultra-rápida · 0,05 s"));
+ assert.ok(html.includes('data-speed="ultra"'));
+ assert.ok(html.includes('id="key-pause-toggle"'));
+ assert.ok(ui.includes('slow:1800,normal:900,fast:350,ultra:50'));
  assert.ok(html.includes('id="gc-next-round"'));
  assert.ok(ui.includes('async function completeRemainingRoundAsync('));
  assert.ok(ui.includes('document.addEventListener("visibilitychange"'));
@@ -4462,5 +4465,5 @@ test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanz
  assert.ok(pauses.some(item=>item.key.startsWith("close:7:T:")));
  assert.ok(pauses.some(item=>item.key==="pitcher:p1:80"));
  assert.ok(pauses.some(item=>item.key==="bases:7:T"));
- assert.deepEqual(e.gamecastKeyPause(session,e.gamecastSnapshot(session)),[]);
+ assert.equal(e.gamecastKeyPause(session,e.gamecastSnapshot(session)).length,0);
 });
