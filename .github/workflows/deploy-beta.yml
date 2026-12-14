@@ -1,0 +1,103 @@
+name: Deploy isolated avatar beta
+
+on:
+  push:
+    branches:
+      - feature/offline-player-avatars-profile
+    paths:
+      - "index.html"
+      - "css/**"
+      - "js/**"
+      - "assets/**"
+      - "manifest.json"
+      - "sw.js"
+      - ".github/workflows/deploy-beta.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout production main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: source-main
+          persist-credentials: false
+
+      - name: Checkout beta branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/offline-player-avatars-profile
+          path: source-beta
+          persist-credentials: false
+
+      - name: Prepare production root and isolated beta path
+        run: |
+          mkdir -p _site _site/beta
+
+          # Keep the official site root identical to the existing Pages workflow.
+          cp source-main/index.html _site/
+          cp -R source-main/css source-main/js _site/
+          if [ -d source-main/assets ]; then
+            cp -R source-main/assets _site/assets
+          fi
+
+          # Publish the feature branch only under /beta/.
+          cp source-beta/index.html _site/beta/
+          cp -R source-beta/css source-beta/js _site/beta/
+          if [ -d source-beta/assets ]; then
+            cp -R source-beta/assets _site/beta/assets
+          fi
+          cp source-beta/manifest.json source-beta/sw.js _site/beta/
+
+          # Keep beta saves and import backups separate from the official game.
+          python3 - <<'PY'
+          from pathlib import Path
+          replacements = {
+              "_site/beta/js/config.js": [
+                  ('"pomares-manager-v1"', '"pomares-manager-beta-preview-v1"')
+              ],
+              "_site/beta/js/engine.js": [
+                  ('LOCAL_STORAGE_KEY:"pomares-manager-v1"',
+                   'LOCAL_STORAGE_KEY:"pomares-manager-beta-preview-v1"')
+              ],
+              "_site/beta/js/ui.js": [
+                  ('"pomares-manager-import-backup-v1"',
+                   '"pomares-manager-beta-import-backup-v1"')
+              ],
+          }
+          for filename, pairs in replacements.items():
+              path = Path(filename)
+              text = path.read_text(encoding="utf-8")
+              for old, new in pairs:
+                  text = text.replace(old, new)
+              path.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}beta/
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy production root with isolated beta
+        id: deployment
+        uses: actions/deploy-pages@v4
