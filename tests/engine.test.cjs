@@ -4203,3 +4203,28 @@ test("carreras limpias: un corredor marcado UER deja de arrastrar esa marca cuan
  assert.equal(session.halfState.bases[0],null);
  assert.equal(session.halfState.unearnedRunners.includes(runner.id),false);
 });
+
+
+test("apelaciones: un tercer out por fuerza anula todas las carreras",()=>{
+ const e=engine();
+ const result=e.evaluateAppealThirdOut({type:"base_appeal",forceOut:true,sequence:9},2,[{sequence:2},{sequence:7}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),{valid:true,reason:null,thirdOut:true,thirdOutType:"force",runsAllowed:0});
+});
+
+test("apelaciones: un tercer out de tiempo conserva solo carreras anteriores a la apelación",()=>{
+ const e=engine();
+ const result=e.evaluateAppealThirdOut({type:"base_appeal",forceOut:false,sequence:5},2,[{sequence:2},{sequence:4},{sequence:8}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),{valid:true,reason:null,thirdOut:true,thirdOutType:"timing",runsAllowed:2});
+});
+
+test("apelaciones: sin evidencia de fuerza o secuencia no resuelve el tercer out",()=>{
+ const e=engine();
+ assert.equal(e.evaluateAppealThirdOut({type:"base_appeal"},2,[{sequence:1}]).reason,"incomplete_third_out_evidence");
+ assert.equal(e.evaluateAppealThirdOut({type:"base_appeal",forceOut:false,sequence:3},2,[{sequence:"1"}]).reason,"invalid_scoring_events");
+});
+
+test("apelaciones: una apelación que no es el tercer out no anula carreras",()=>{
+ const e=engine();
+ const result=e.evaluateAppealThirdOut({type:"base_appeal",forceOut:false,sequence:5},1,[{sequence:2},{sequence:7}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),{valid:true,reason:null,thirdOut:false,thirdOutType:null,runsAllowed:2});
+});
