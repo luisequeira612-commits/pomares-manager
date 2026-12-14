@@ -607,18 +607,19 @@ $("export-save")?.addEventListener("click",()=>{
 });
 $("import-save")?.addEventListener("click",()=>$("import-save-file")?.click());
 function validateImportedSave(save){
- if(!save||typeof save!=="object"||save.version!==2)throw new Error("Versión de partida no compatible.");
+ if(!save||typeof save!=="object"||Array.isArray(save)||save.version!==2)throw new Error("Versión de partida no compatible.");
  if(!Number.isInteger(Number(save.season))||Number(save.season)<2027)throw new Error("La temporada del archivo no es válida.");
+ if(save.round!==undefined&&(!Number.isInteger(save.round)||save.round<0||save.round>window.PM_CONFIG.GAMES_PER_SEASON))throw new Error("La jornada actual de la partida no es válida.");
  if(!Array.isArray(save.teams)||save.teams.length!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La partida debe contener exactamente "+window.PM_CONFIG.TOTAL_TEAMS+" equipos.");
  const teamIds=new Set();
  save.teams.forEach((club,index)=>{
-  if(!club||typeof club!=="object"||typeof club.id!=="string"||!club.id.trim()||typeof club.name!=="string"||!club.name.trim())throw new Error("El equipo "+(index+1)+" está incompleto.");
+  if(!club||typeof club!=="object"||Array.isArray(club)||typeof club.id!=="string"||!club.id.trim()||typeof club.name!=="string"||!club.name.trim())throw new Error("El equipo "+(index+1)+" está incompleto.");
   if(teamIds.has(club.id))throw new Error("Hay equipos duplicados en el archivo.");
   teamIds.add(club.id);
   if(!Array.isArray(club.players)||club.players.length<1)throw new Error("La plantilla de "+club.name+" está vacía o dañada.");
   const playerIds=new Set();
   club.players.forEach(player=>{
-   if(!player||typeof player!=="object"||typeof player.id!=="string"||!player.id.trim()||typeof player.name!=="string"||!player.name.trim())throw new Error("Hay un jugador incompleto en "+club.name+".");
+   if(!player||typeof player!=="object"||Array.isArray(player)||typeof player.id!=="string"||!player.id.trim()||typeof player.name!=="string"||!player.name.trim())throw new Error("Hay un jugador incompleto en "+club.name+".");
    if(playerIds.has(player.id))throw new Error("Hay jugadores duplicados en "+club.name+".");
    playerIds.add(player.id);
   });
@@ -627,9 +628,17 @@ function validateImportedSave(save){
  if(!Array.isArray(save.schedule)||save.schedule.length!==window.PM_CONFIG.GAMES_PER_SEASON)throw new Error("El calendario debe contener "+window.PM_CONFIG.GAMES_PER_SEASON+" jornadas.");
  save.schedule.forEach((games,index)=>{
   if(!Array.isArray(games)||games.length!==10)throw new Error("La jornada "+(index+1)+" no contiene sus 10 partidos.");
+  const participants=new Set(),matchups=new Set();
   games.forEach(game=>{
-   if(!game||!teamIds.has(game.home)||!teamIds.has(game.away)||game.home===game.away)throw new Error("Hay un partido con equipos inválidos en la jornada "+(index+1)+".");
+   if(!game||typeof game!=="object"||Array.isArray(game)||!teamIds.has(game.home)||!teamIds.has(game.away)||game.home===game.away)throw new Error("Hay un partido con equipos inválidos en la jornada "+(index+1)+".");
+   participants.add(game.home);participants.add(game.away);
+   const matchup=JSON.stringify([game.home,game.away].sort());
+   if(matchups.has(matchup))throw new Error("Hay un enfrentamiento duplicado en la jornada "+(index+1)+".");
+   matchups.add(matchup);
+   if(game.date!==undefined&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(game.date))throw new Error("Hay una fecha inválida en la jornada "+(index+1)+".");
+   if(game.startTime!==undefined&&!/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(game.startTime))throw new Error("Hay un horario inválido en la jornada "+(index+1)+".");
   });
+  if(participants.size!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La jornada "+(index+1)+" no incluye exactamente una vez a cada equipo.");
  });
  return true;
 }
