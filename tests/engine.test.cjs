@@ -1514,12 +1514,16 @@ test("partido administrado: cada avance resuelve una aparición y conserva outs 
  assert.ok(Array.isArray(s.gameSession.lastPlay.runnerPathEvents));
  assert.ok(Array.isArray(s.gameSession.lastPlay.defensiveActionEvents));
  assert.ok(s.gameSession.lastPlay.defensiveActionEvents.every(event=>event&&typeof event.type==="string"&&event.fielderId&&Number.isInteger(event.sequence)));
+ assert.ok(Array.isArray(s.gameSession.lastPlay.scoringEvents));
+ assert.ok(Number.isInteger(s.gameSession.lastPlay.sequenceCount));
+ for(const event of [...s.gameSession.lastPlay.scoringEvents,...s.gameSession.lastPlay.runnerPathEvents,...s.gameSession.lastPlay.defensiveActionEvents])assert.ok(Number.isInteger(event.sequence)&&event.sequence>0&&event.sequence<=s.gameSession.lastPlay.sequenceCount);
+ assert.equal(new Set([...s.gameSession.lastPlay.scoringEvents,...s.gameSession.lastPlay.runnerPathEvents,...s.gameSession.lastPlay.defensiveActionEvents].map(event=>event.sequence)).size,[...s.gameSession.lastPlay.scoringEvents,...s.gameSession.lastPlay.runnerPathEvents,...s.gameSession.lastPlay.defensiveActionEvents].length);
  for(const path of s.gameSession.lastPlay.runnerPathEvents){
   assert.ok(path.runnerId);
   assert.ok(path.basesTouched.length>0||(path.fromBase===3&&path.scored));
-  assert.ok(path.basesTouched.every(base=>[1,2,3].includes(base)));
+  assert.ok(path.basesTouched.every(base=>[1,2,3,4].includes(base)));
   assert.ok(Array.isArray(path.expectedBases));
-  assert.ok(path.expectedBases.every(base=>[1,2,3].includes(base)));
+  assert.ok(path.expectedBases.every(base=>[1,2,3,4].includes(base)));
   assert.equal(JSON.stringify(path.missedBases),"[]");
   assert.ok(path.expectedBases.every(base=>path.basesTouched.includes(base)));
   assert.equal(typeof path.scored,"boolean");
@@ -1606,7 +1610,8 @@ test("partido administrado: robo exitoso conserva corredor y luego resuelve un s
  assert.equal(session.halfState.bases[1].id,runner.id);
  assert.equal(away.playerStats[runner.id].SB,1);
  const path=session.lastPlay.runnerPathEvents.find(x=>x.runnerId===runner.id);
- assert.equal(JSON.stringify(path),JSON.stringify({runnerId:runner.id,fromBase:1,expectedBases:[2],basesTouched:[2],missedBases:[],toBase:2,scored:false}));
+ assert.equal(JSON.stringify({...path,sequence:undefined}),JSON.stringify({runnerId:runner.id,fromBase:1,expectedBases:[2],basesTouched:[2],missedBases:[],toBase:2,scored:false,sequence:undefined}));
+  assert.ok(Number.isInteger(path.sequence));
 });
 
 test("partido administrado: sencillo conserva al corredor de segunda en tercera y mueve primera a segunda",()=>{
@@ -4270,4 +4275,26 @@ test("apelaciones: el constructor conserva recorridos completos y rechaza eviden
  assert.deepEqual(JSON.parse(JSON.stringify(complete)),{runnerId:"runner-2",fromBase:2,expectedBases:[3,4],basesTouched:[3,4],missedBases:[],toBase:null,scored:true});
  assert.equal(e.buildRunnerPathEvent("runner-3",2,[1,3],true),null);
  assert.equal(e.buildRunnerPathEvent("runner-4",4,[4],true),null);
+});
+
+
+test("Gamecast: las carreras y recorridos tienen secuencias únicas y ordenables",()=>{
+ const e=engine(),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
+ state.userTeamId=game.home;e.startGameSession(state,game);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away);
+ const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(player=>player.id===id));
+ session.halfState={outs:0,bases:runners,unearnedRunners:[]};
+ session.forcedOutcome="HR";
+ const original=Math.random;Math.random=()=>.99;
+ try{e.advanceGameSession(state);}finally{Math.random=original;}
+ const play=session.lastPlay,events=[...play.scoringEvents,...play.runnerPathEvents,...play.defensiveActionEvents];
+ assert.equal(play.scoringEvents.length,4);
+ assert.equal(play.runnerPathEvents.length,4);
+ assert.equal(new Set(events.map(event=>event.sequence)).size,events.length);
+ for(const score of play.scoringEvents){
+  const path=play.runnerPathEvents.find(event=>event.runnerId===score.runnerId);
+  assert.ok(path);
+  assert.ok(score.sequence<path.sequence);
+ }
+ assert.equal(play.sequenceCount,Math.max(...events.map(event=>event.sequence)));
 });
