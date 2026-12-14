@@ -1705,3 +1705,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Hallazgo: en situación de salvamento (novena entrada, ventaja de 1–3), si el cerrador está lesionado o ya fue utilizado, la rama de selección automática no recurría al relevista normal cuando el abridor seguía en el montículo.
 - Corrección en curso: seleccionar el primer RP disponible como alternativa cuando no exista CP elegible; respetar el relevo manual y la lista de pitchers ya utilizados.
 - Pruebas añadidas para cerrador ya usado y lesionado. Pendiente CI completa.
+
+
+## Fase 4 — Auditoría de mercado y finanzas — seguimiento
+- Hallazgo confirmado: al fichar desde otro club mediante el mercado del usuario, se debitaba el presupuesto comprador, pero no se acreditaba la caja/ingresos del vendedor ni se guardaban movimientos en los historiales de traspasos.
+- Corrección propuesta en rama `fix/market-transfer-finance-ledger`: acreditar el importe al club vendedor, actualizar sus ingresos acumulados y registrar compra/venta en historiales limitados a 30 movimientos; mantener sin cambio la compra de agentes libres (sin club vendedor).
+- Prueba de regresión ampliada para verificar ambos balances, ingresos acumulados y registros simétricos, además de conservar plantillas y estadísticas.
+- PR pendiente de CI antes de integrar.
