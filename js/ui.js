@@ -397,7 +397,7 @@ function render(){
   const manager=m.currentManager,managerCareer=manager?.career||{},managerProfile=manager?PM_ENGINE.managerProfile(manager):null,managerSkills=manager?.skills||{},skillValue=value=>Math.max(0,Math.min(100,Number(value)||0));$("manager-info").innerHTML=manager?'<div class="manager-info-card"><strong>'+esc(manager.name)+'</strong><div class="manager-info-chips"><span>'+esc(managerProfile.label)+'</span><span>Nivel '+managerProfile.level+'</span><span>Objetivo '+(manager.objective?.targetRank||"—")+'º</span></div><div class="manager-skill"><span>Bullpen</span><div><i style="width:'+skillValue(managerSkills.bullpenManagement)+'%"></i></div></div><div class="manager-skill"><span>Ofensiva</span><div><i style="width:'+skillValue(managerSkills.offensiveStrategy)+'%"></i></div></div><div class="manager-skill"><span>Desarrollo</span><div><i style="width:'+skillValue(managerSkills.playerDevelopment)+'%"></i></div></div><small class="manager-career">Récord: '+(managerCareer.wins||0)+'–'+(managerCareer.losses||0)+'</small></div>':'<div class="manager-info-card"><strong>Sin manager</strong></div>';
  for(const group of ["A","B"]){const rows=PM_ENGINE.standings(state,group);$("standings-"+group.toLowerCase()).innerHTML=rows.map((t,i)=>{const played=(t.wins||0)+(t.losses||0),mine=t.id===state.userTeamId;return '<tr class="'+(mine?"is-user-team":"")+'"'+(mine?' aria-label="Tu equipo"':"")+'><td>'+(i+1)+'</td><td class="standings-team-name" title="'+esc(t.name)+'"><button type="button" class="team-roster-link" data-team-roster="'+esc(t.id)+'" aria-label="Ver plantilla de '+esc(t.name)+'">'+crestMarkup(t,30)+'<b>'+esc(t.name)+'</b></button>'+(mine?'<span class="league-you-tag">TÚ</span>':"")+'</td><td>'+(t.wins||0)+'</td><td>'+(t.losses||0)+'</td><td>'+(played?(t.wins/played).toFixed(3).replace(/^0/,""):".000")+'</td></tr>';}).join("");}
 
- $("progress").style.width=(state.round/76*100)+"%";$("progress-label").textContent=state.round+" de 76 partidos · "+Math.floor(state.round/4)+" de 19 series";
+ $("progress").style.width=(state.round/window.PM_CONFIG.GAMES_PER_SEASON*100)+"%";$("progress-label").textContent=state.round+" de "+window.PM_CONFIG.GAMES_PER_SEASON+" partidos · "+Math.floor(state.round/4)+" de "+(window.PM_CONFIG.GAMES_PER_SEASON/4)+" series";
 
  renderLeagueStats();
  renderLegends();
@@ -608,7 +608,7 @@ $("import-save")?.addEventListener("click",()=>$("import-save-file")?.click());
 function validateImportedSave(save){
  if(!save||typeof save!=="object"||save.version!==2)throw new Error("Versión de partida no compatible.");
  if(!Number.isInteger(Number(save.season))||Number(save.season)<2027)throw new Error("La temporada del archivo no es válida.");
- if(!Array.isArray(save.teams)||save.teams.length!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La partida debe contener exactamente 20 equipos.");
+ if(!Array.isArray(save.teams)||save.teams.length!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La partida debe contener exactamente "+window.PM_CONFIG.TOTAL_TEAMS+" equipos.");
  const teamIds=new Set();
  save.teams.forEach((club,index)=>{
   if(!club||typeof club!=="object"||typeof club.id!=="string"||!club.id.trim()||typeof club.name!=="string"||!club.name.trim())throw new Error("El equipo "+(index+1)+" está incompleto.");
@@ -623,7 +623,7 @@ function validateImportedSave(save){
   });
  });
  if(!teamIds.has(save.userTeamId))throw new Error("El equipo seleccionado no existe en el archivo.");
- if(!Array.isArray(save.schedule)||save.schedule.length!==window.PM_CONFIG.GAMES_PER_SEASON)throw new Error("El calendario debe contener 76 jornadas.");
+ if(!Array.isArray(save.schedule)||save.schedule.length!==window.PM_CONFIG.GAMES_PER_SEASON)throw new Error("El calendario debe contener "+window.PM_CONFIG.GAMES_PER_SEASON+" jornadas.");
  save.schedule.forEach((games,index)=>{
   if(!Array.isArray(games)||games.length!==10)throw new Error("La jornada "+(index+1)+" no contiene sus 10 partidos.");
   games.forEach(game=>{
