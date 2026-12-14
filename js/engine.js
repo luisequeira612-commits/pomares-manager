@@ -120,7 +120,7 @@ function stadiumForTeam(teamId,stadiumLevel=0,shared={}){
  return stadium;
 }
 function freshClubFinance(stadium){
- return {cash:2500000,stadiumLevel:Number(stadium?.upgradeLevel)||0,academyLevel:1,trainingLevel:1,capacity:Number(stadium?.capacity)||Number(stadium?.baseCapacity)||5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0,financialHistory:[],currentSeason:null,postseasonHistory:[],currentPostseason:null,lastAwardedSeason:null};
+ return {cash:2500000,stadiumLevel:Number(stadium?.upgradeLevel)||0,academyLevel:1,trainingLevel:1,capacity:Number(stadium?.capacity)||Number(stadium?.baseCapacity)||APP_CONFIG.BASE_STADIUM_CAPACITY,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0,financialHistory:[],currentSeason:null,postseasonHistory:[],currentPostseason:null,lastAwardedSeason:null};
 }
 function clubFinanceReady(club){
  club.finance=club.finance&&typeof club.finance==="object"?club.finance:freshClubFinance(club.stadium);
@@ -132,7 +132,7 @@ function clubFinanceReady(club){
 function stadiumUpgradeCost(level){return Math.round(1200000*Math.pow(1.5,Math.max(0,Number(level)||0)));}
 function syncStadiumFinance(club){
  const f=clubFinanceReady(club),stadium=club.stadium;if(!stadium)return f;
- f.stadiumLevel=Number(stadium.upgradeLevel)||0;f.capacity=Math.min(50000,Number(stadium.baseCapacity||5000)+f.stadiumLevel*1000);stadium.capacity=f.capacity;return f;
+ f.stadiumLevel=Number(stadium.upgradeLevel)||0;f.capacity=Math.min(50000,Number(stadium.baseCapacity||APP_CONFIG.BASE_STADIUM_CAPACITY)+f.stadiumLevel*1000);stadium.capacity=f.capacity;return f;
 }
 function managerTargetRank(team){
  const peers=PM_DATA.teams.filter(item=>item.group===team.group).slice().sort((a,b)=>b.strength-a.strength||a.id.localeCompare(b.id));
@@ -480,7 +480,7 @@ function aiStadiumInvestment(state){
  state.teams.forEach(club=>{
   const f=clubFinanceReady(club),stadium=club.stadium;
   if(club.id===state.userTeamId||state.teams.some(t=>t.id===state.userTeamId&&t.stadiumId===club.stadiumId))return;
-  if(!stadium||(Number(stadium.capacity)||5000)>=50000||stadium.lastUpgradeSeason===state.season)return;
+  if(!stadium||(Number(stadium.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY)>=50000||stadium.lastUpgradeSeason===state.season)return;
   const cost=stadiumUpgradeCost(stadium.upgradeLevel||0);
   if(f.cash<cost*1.65)return;
   const rank=standings(state).findIndex(t=>t.id===club.id),success=rank<0?0:(20-rank)/19;
@@ -617,10 +617,10 @@ function aiPlayerMarket(state,rankByClub={}){
  return signed;
 }
 function newSeason(state){
- if(!state||!Array.isArray(state.teams)||state.teams.length!==20)throw new Error("Partida inválida");
+ if(!state||!Array.isArray(state.teams)||state.teams.length!==APP_CONFIG.TOTAL_TEAMS)throw new Error("Partida inválida");
  if(state.gameSession&&!state.gameSession.result||state.roundSessions?.some(session=>!session.result))throw new Error("Termina todos los partidos de la jornada antes de iniciar otra temporada");
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
- if(state.round===76){
+ if(state.round===APP_CONFIG.GAMES_PER_SEASON){
  const previousRecords=JSON.parse(JSON.stringify(state.records||{players:{},teams:{}}));
  state.records=PM_STATS.updateRecords(state.records||{players:{},teams:{}},state.teams,state.season);
  Object.entries(state.records.players||{}).forEach(([metric,record])=>{
@@ -1174,7 +1174,7 @@ function economyReady(state){
  if(!userClub)return state.economy||(state.economy={cash:2500000,stadiumLevel:0,academyLevel:0,trainingLevel:0,capacity:5000,ticketPrice:120,lifetimeRevenue:0,lifetimeExpenses:0});
  if(!userClub.finance)userClub.finance=state.economy||freshClubFinance(userClub.stadium);
  const e=clubFinanceReady(userClub);state.economy=userClub.finance;
- if(userClub.stadium){syncStadiumFinance(userClub);}else e.capacity=Math.max(5000,Number(e.capacity)||5000);
+ if(userClub.stadium){syncStadiumFinance(userClub);}else e.capacity=Math.max(5000,Number(e.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY);
  return e;
 }
 function facilityUpgradeQuote(state,facility){
@@ -1184,7 +1184,7 @@ function facilityUpgradeQuote(state,facility){
  if(!config)throw new Error("Mejora no válida");
  if(facility==="stadium"&&!club.stadium)throw new Error("El club no tiene un estadio asignado");
  const level=facility==="stadium"?Math.max(0,Number(club.stadium.upgradeLevel)||0):Math.max(0,Number(e[config.level])||0);
- const capacity=facility==="stadium"?Math.min(50000,Number(club.stadium.capacity)||Number(club.stadium.baseCapacity)||5000):e.capacity;
+ const capacity=facility==="stadium"?Math.min(50000,Number(club.stadium.capacity)||Number(club.stadium.baseCapacity)||APP_CONFIG.BASE_STADIUM_CAPACITY):e.capacity;
  const maxed=facility==="stadium"?capacity>=50000:level>=PM_FACILITY_CONFIG.maxLevel;
  const nextLevel=level+1;
  const cost=maxed?0:facility==="stadium"?stadiumUpgradeCost(level):PM_FACILITY_CONFIG[facility==="academy"?"academyCosts":"trainingCosts"][nextLevel];
@@ -1549,7 +1549,7 @@ function clubPopularityScore(club){
 }
 function clubPopularityFactor(popularity){const score=Number.isFinite(Number(popularity))?clamp(Number(popularity),0,100):50;return .65+score*.007;}
 function projectedAttendance(home,away,ticketPrice,season,round){
- const capacity=Math.max(0,Number(home?.stadium?.capacity)||5000),wins=Math.max(0,Number(home?.wins)||0),strength=Number.isFinite(Number(home?.strength))?Number(home.strength):60,opponentStrength=Number.isFinite(Number(away?.strength))?Number(away.strength):60;
+ const capacity=Math.max(0,Number(home?.stadium?.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY),wins=Math.max(0,Number(home?.wins)||0),strength=Number.isFinite(Number(home?.strength))?Number(home.strength):60,opponentStrength=Number.isFinite(Number(away?.strength))?Number(away.strength):60;
  const base=900+wins*35+Math.max(0,strength-opponentStrength)*18,variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3;
  return Math.min(capacity,Math.max(0,Math.round(base*variance*ticketDemandFactor(ticketPrice)*clubPopularityFactor(clubPopularityScore(home)))));
 }
@@ -2040,7 +2040,7 @@ function playoffSeries(id,group,high,low,bestOf,round){
  return {id,group,highSeed:high.id,lowSeed:low.id,bestOf,round,highWins:0,lowWins:0,games:[],winner:null};
 }
 function startPlayoffs(s){
- if(s.round!==76)throw new Error("La temporada regular debe completar 76 partidos");
+ if(s.round!==APP_CONFIG.GAMES_PER_SEASON)throw new Error("La temporada regular debe completar 76 partidos");
  if(s.postseason)throw new Error("Los playoffs ya comenzaron");
  const series=["A","B"].map(group=>{const r=standings(s,group);return playoffSeries("wc-"+group,group,r[1],r[2],3,"Wild Card");});
  s.postseason={round:"Wild Card",series,champion:null,history:[]};
@@ -2128,7 +2128,7 @@ function saveStatus(){
   if(raw===null)return {status:"empty"};
   let saved;
   try{saved=JSON.parse(raw);}catch(error){return {status:"corrupt-json",message:"El archivo guardado no contiene JSON válido."};}
-  if(!saved||typeof saved!=="object"||saved.version!==2||!Array.isArray(saved.teams)||saved.teams.length!==20||!Array.isArray(saved.schedule)||saved.schedule.length!==76)return {status:"invalid-structure",message:"La partida guardada tiene una estructura incompleta o no compatible."};
+  if(!saved||typeof saved!=="object"||saved.version!==2||!Array.isArray(saved.teams)||saved.teams.length!==APP_CONFIG.TOTAL_TEAMS||!Array.isArray(saved.schedule)||saved.schedule.length!==APP_CONFIG.GAMES_PER_SEASON)return {status:"invalid-structure",message:"La partida guardada tiene una estructura incompleta o no compatible."};
   return {status:"valid"};
  }catch(error){return {status:"unavailable",message:"No se pudo leer el almacenamiento local: "+(error?.message||String(error))};}
 }
