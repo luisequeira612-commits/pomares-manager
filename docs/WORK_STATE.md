@@ -1652,3 +1652,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Hallazgo: mantener el 2 de febrero como inicio fijo desplazaba el día de la semana en temporadas posteriores (por ejemplo, el 2 de febrero de 2028 cae miércoles), contradiciendo el calendario martes-viernes.
 - Corrección propuesta: cada temporada comienza el primer martes a partir del 2 de febrero; los cuatro juegos de cada serie permanecen de martes a viernes. La temporada 2027 no cambia; 2028 comienza el 8 de febrero y 2029 el 6 de febrero.
 - Se amplían pruebas de fechas y días de semana para temporadas 2028 y 2029. Pendiente CI antes de integrar.
+
+
+### Línea combinada de estadísticas de temporada — 2026-12-14
+- Auditoría detectó que el perfil y el historial mostraban la temporada regular y los playoffs en tablas separadas, y que `careerStats` no acumulaba actuaciones de postemporada.
+- La corrección mantiene `playerSeasonStats` como fuente exclusiva de temporada regular para premios, récords y clasificación; añade `playerCombinedSeasonStats` para el perfil y el total de temporada (regular + playoffs).
+- Al archivar, `seasonHistory.stats` y `careerStats` contienen el total combinado; `regularStats` y `postseasonStats` preservan el desglose auditable. La línea de postemporada se conserva por compatibilidad histórica, sin mostrarse como una segunda tabla en el perfil.
+- Pruebas verifican suma exacta, no contaminación de acumuladores regulares, archivo y ausencia de doble conteo. Pendiente CI.
