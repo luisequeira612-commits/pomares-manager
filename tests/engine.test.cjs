@@ -4464,6 +4464,6 @@ test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanz
  assert.ok(pauses.some(item=>item.key==="inning:7:T"));
  assert.ok(pauses.some(item=>item.key.startsWith("close:7:T:")));
  assert.ok(pauses.some(item=>item.key==="pitcher:p1:80"));
- assert.ok(pauses.some(item=>item.key==="bases:7:T"));
+ assert.ok(pauses.some(item=>item.key.startsWith("bases:7:T:")));
  assert.equal(e.gamecastKeyPause(session,e.gamecastSnapshot(session)).length,0);
 });
