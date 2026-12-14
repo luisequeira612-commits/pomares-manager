@@ -22,6 +22,50 @@ function startServer() {
   return new Promise(resolve => server.listen(0,"127.0.0.1",()=>resolve(server)));
 }
 
+test("PWA: la aplicación y la partida guardada abren sin conexión", {timeout:90000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  const context = await browser.newContext({serviceWorkers:"allow"});
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror",error=>errors.push(error.message));
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:15000});
+    const saved = await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      const teamId = state.userTeamId;
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo crear la partida de prueba");
+      return {teamId,saveStatus:PM_ENGINE.saveStatus().status};
+    });
+    assert.equal(saved.saveStatus,"valid","la partida debe quedar guardada antes de desconectar");
+    await context.setOffline(true);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.locator("#team-select").waitFor({state:"attached",timeout:15000});
+    await page.waitForFunction(()=>typeof window.PM_ENGINE==="object",{timeout:15000});
+    const offline = await page.evaluate(() => {
+      const state = PM_ENGINE.load();
+      return {
+        controlled:!!navigator.serviceWorker.controller,
+        engineLoaded:typeof PM_ENGINE==="object",
+        teamId:state?.userTeamId,
+        saveStatus:PM_ENGINE.saveStatus().status,
+        teamOptions:document.querySelectorAll("#team-select option").length
+      };
+    });
+    assert.equal(offline.engineLoaded,true,"el motor debe cargar desde la caché");
+    assert.equal(offline.saveStatus,"valid","la partida debe seguir siendo legible sin conexión");
+    assert.equal(offline.teamId,saved.teamId,"debe conservarse el equipo de la partida guardada");
+    assert.ok(offline.teamOptions>0,"la interfaz debe reconstruir la selección de equipo");
+    assert.deepEqual(errors,[],"no deben aparecer errores de JavaScript al iniciar sin conexión");
+  } finally {
+    await context.close();
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
 test("Finanzas: la vista del club muestra el desglose del ledger activo e histórico de postemporada", {timeout:60000}, async () => {
   const server = await startServer();
   const browser = await chromium.launch({headless:true});

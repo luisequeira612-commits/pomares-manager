@@ -1,0 +1,17 @@
+{
+  "name": "Pomares Manager",
+  "short_name": "Pomares",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0c1317",
+  "background_color": "#0c1317",
+  "icons": [
+    {
+      "src": "assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

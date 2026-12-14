@@ -10,6 +10,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check PWA and engine JavaScript syntax
+        run: |
+          node --check sw.js
+          node --check js/config.js
+          node --check js/engine.js
+      - name: Validate PWA manifest JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
       - name: Check manager navigation syntax
         run: node --check js/manager-navigation.js
       - name: Check UI syntax
