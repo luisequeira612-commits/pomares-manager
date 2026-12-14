@@ -2999,7 +2999,7 @@ test("apelaciones: rechaza rutas con datos duplicados, bases ajenas o contradicc
   {runnerId:"r1",expectedBases:[2,2],basesTouched:[],missedBases:[2]},
   {runnerId:"r2",expectedBases:[2],basesTouched:[3],missedBases:[2]},
   {runnerId:"r3",expectedBases:[2],basesTouched:[2],missedBases:[2]},
-  {runnerId:"r4",expectedBases:[2],basesTouched:[],missedBases:[4]}
+  {runnerId:"r4",expectedBases:[2],basesTouched:[],missedBases:[5]}
  ];
  malformed.forEach(path=>{
   const play={runnerPathEvents:[path]};
@@ -4227,4 +4227,27 @@ test("apelaciones: una apelación que no es el tercer out no anula carreras",()=
  const e=engine();
  const result=e.evaluateAppealThirdOut({type:"base_appeal",forceOut:false,sequence:5},1,[{sequence:2},{sequence:7}]);
  assert.deepEqual(JSON.parse(JSON.stringify(result)),{valid:true,reason:null,thirdOut:false,thirdOutType:null,runsAllowed:2});
+});
+
+
+test("apelaciones: el plato cuenta como cuarta base en recorridos de anotación",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"runner-home",fromBase:3,expectedBases:[4],basesTouched:[],missedBases:[4],toBase:null,scored:true}]};
+ assert.equal(e.validateBaseAppeal(play,"runner-home",4,1).valid,true);
+ assert.equal(e.validateBaseAppeal(play,"runner-home",4,1).reason,null);
+ assert.deepEqual(e.getBaseAppealCandidates(play,1),[{runnerId:"runner-home",base:4,thirdOut:false}]);
+});
+
+test("apelaciones: rechaza el plato si el corredor sí lo tocó",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"runner-home",fromBase:3,expectedBases:[4],basesTouched:[4],missedBases:[],scored:true}]};
+ assert.equal(e.validateBaseAppeal(play,"runner-home",4,1).reason,"base_was_touched");
+ assert.deepEqual(e.getBaseAppealCandidates(play,1),[]);
+});
+
+test("apelaciones: una acción defensiva puede apelar el plato con evidencia válida",()=>{
+ const e=engine(),play={runnerPathEvents:[{runnerId:"runner-home",fromBase:3,expectedBases:[4],basesTouched:[],missedBases:[4],scored:true}]};
+ const action={type:"touch_missed_base",runnerId:"runner-home",ballControl:{fielderId:"catcher",sequence:7},baseTouch:{fielderId:"catcher",base:4,sequence:8}};
+ const result=e.validateBaseAppealAction(play,action,["catcher"],2);
+ assert.equal(result.valid,true);
+ assert.equal(result.base,4);
+ assert.equal(result.thirdOut,true);
 });
