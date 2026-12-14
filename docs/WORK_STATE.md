@@ -1618,3 +1618,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La vista Finanzas distingue los juegos locales y visitantes del club y muestra el gasto total usando `totalExpenses`; los guardados históricos sin ese campo conservan el cálculo compatible a partir de nómina y operación.
 - Se añade una prueba E2E con una partida controlada que verifica tanto el libro activo como el historial archivado, incluido el desglose de taquilla, nómina y operación.
 - El cambio es de presentación y cobertura: no altera la caja, los cálculos del motor ni el formato de guardado.
+
+
+### Salvamento automático con ventaja ampliada — 2026-12-14
+- La selección automática de relevistas ahora utiliza la misma regla de situación de salvamento que los cambios manuales: con ventaja superior a tres carreras, evalúa si la carrera del empate está en base, al bate o en espera.
+- El motor transmite el número real de corredores en base al seleccionar el lanzador, tanto en la simulación por entradas como en el Gamecast por lanzamiento.
+- Se añaden regresiones para ventaja de cuatro carreras con dos corredores (candidato elegible) y con un corredor (sin candidato).
+- El ajuste solo determina la elegibilidad inicial del candidato; la adjudicación final sigue comprobando que el relevista cierre el partido y cumpla las reglas restantes.
