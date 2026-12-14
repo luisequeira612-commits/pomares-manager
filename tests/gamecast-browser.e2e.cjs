@@ -22,6 +22,44 @@ function startServer() {
   return new Promise(resolve => server.listen(0,"127.0.0.1",()=>resolve(server)));
 }
 
+test("Finanzas: Gamecast muestra el desglose del ledger activo e histórico de postemporada", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      const finance = PM_ENGINE.economyReady(state);
+      finance.currentPostseason = {
+        season:state.season,revenue:100000,gate:60000,merchandise:15000,sponsorship:25000,
+        payroll:30000,upkeep:10000,totalExpenses:40000,profit:60000,games:3,homeGames:1,awayGames:2
+      };
+      finance.postseasonHistory = [{
+        season:state.season-1,revenue:200000,gate:120000,merchandise:30000,sponsorship:50000,
+        payroll:60000,upkeep:20000,totalExpenses:80000,profit:120000,games:7,homeGames:4,awayGames:3
+      }];
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar el estado de prueba");
+    });
+    await page.reload({waitUntil:"networkidle"});
+    await page.locator('[data-view-target="finanzas"]').first().click();
+    const ledger = page.locator('[data-finance-block="postseason"]');
+    await ledger.waitFor({state:"visible"});
+    const content = await ledger.innerText();
+    assert.match(content,/Libro activo/);
+    assert.match(content,/Locales 1 · Visitantes 2/);
+    assert.match(content,/Locales 4 · Visitantes 3/);
+    assert.match(content,/Historial de postemporada \(1\)/);
+    assert.match(content,/Taquilla/);
+    assert.match(content,/Nómina/);
+    assert.match(content,/Operación/);
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
 test("Gamecast: una sustitución real no bloquea los controles del partido", {timeout:300000}, async () => {
   const server = await startServer();
   const browser = await chromium.launch({headless:true});
