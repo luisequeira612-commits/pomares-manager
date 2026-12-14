@@ -78,6 +78,9 @@
 .team-crest{display:inline-block;flex:0 0 auto;background-image:url('../assets/team-crests.webp');background-repeat:no-repeat;border-radius:5px;vertical-align:middle}
 /* Dantos: más espacio para su wordmark horizontal en las tablas compactas. */
 .team-crest-dantos{border-radius:3px}
+/* Dantos en la tabla de posiciones: 75 % del tamaño anterior (antes 48x30, ahora 36x23).
+   Celda del atlas escalada a 36 px (atlas 144x180); Dantos = columna 4, fila 2 (x 108, y 36) + 7 px de recorte vertical. */
+.standings-team-name .team-crest-dantos{width:36px!important;height:23px!important;background-size:144px 180px!important;background-position:-108px -43px!important}
 /* Masaya: disco claro detrás del escudo para mantener contraste sobre la interfaz oscura. */
 .team-crest-masaya{background-color:#fff;border-radius:50%;}
 .team-crest-fallback{background:var(--surface-2);border:1px solid var(--line)}
