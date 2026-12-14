@@ -664,10 +664,13 @@ if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecast
 async function autoAdvance(){
  if(!autoplayRunning)return;
  autoplayTimer=null;
+ let keyPauses=[],timing={delay:0};
  try{
   const before=PM_ENGINE.gamecastSnapshot(state.gameSession);
   let result=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
-  const primary=state.gameSession,timing=PM_ENGINE.gamecastTiming(primary,before),keyPauses=keyPauseEnabled?PM_ENGINE.gamecastKeyPause(primary,before).filter(item=>!keyPauseSeen.has(item.key)):[];
+  const primary=state.gameSession;
+  timing=PM_ENGINE.gamecastTiming(primary,before);
+  keyPauses=keyPauseEnabled?PM_ENGINE.gamecastKeyPause(primary,before).filter(item=>!keyPauseSeen.has(item.key)):[];
   if(primary?.lastPitchEvent){
    const pitch=primary.lastPitchEvent,batterTeam=team((pitch.half||before?.half||primary.half)==="T"?primary.awayId:primary.homeId),batter=batterTeam.players.find(p=>p.id===pitch.batterId),pitchLabels={BALL:"Bola",STRIKE:"Strike",FOUL:"Foul",IN_PLAY:"Contacto"};
    commentary.push((batter?.name||"Bateador")+": "+(pitchLabels[pitch.type]||pitch.type)+" · Cuenta "+pitch.balls+"-"+pitch.strikes+".");
