@@ -4169,3 +4169,22 @@ test("carreras limpias: earnedOuts y UER sobreviven guardar y reanudar Gamecast"
  assert.equal(resumed.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.UER,0),1);
  assert.equal(resumed.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.ER,0),1);
 });
+
+
+test("carreras limpias: el corredor automático de entradas extras es UER sin sumar outs hipotéticos",()=>{
+ const e=engine(),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
+ state.userTeamId=game.home;e.startGameSession(state,game);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away),defense=state.teams.find(team=>team.id===game.home);
+ const automaticRunner=offense.players.find(player=>player.id===offense.lineup[0]);
+ const batter=offense.players.find(player=>player.id===offense.lineup[1]);
+ session.inning=10;session.half="T";
+ session.halfState={outs:0,bases:[null,automaticRunner,null],unearnedRunners:[automaticRunner.id],earnedOuts:0,unearnedAllRuns:false};
+ session.pendingAtBat={batterId:batter.id,pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ const step=e.advanceGameSession(state,{pitchByPitch:true});
+ assert.equal(step.runs,2);
+ assert.equal(session.lastPlay.earnedRuns,1);
+ assert.equal(session.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.UER,0),1);
+ assert.equal(session.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.ER,0),1);
+ assert.equal(session.halfState.earnedOuts,0,"el corredor automático no representa un out hipotético");
+ assert.equal(session.halfState.unearnedAllRuns,false);
+});
