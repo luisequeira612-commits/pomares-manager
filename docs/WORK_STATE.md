@@ -1569,3 +1569,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La función exige evidencia explícita de `forceOut` y secuencia de apelación, y rechaza eventos de anotación malformados. No infiere el tipo de jugada a partir de créditos de fildeo.
 - Esta mejora no cambia aún el marcador de Gamecast: el simulador todavía no produce secuencias físicas completas de anotación y apelación. La integración queda pendiente hasta registrar esa evidencia real.
 - Pruebas añadidas para tercer out por fuerza, tercer out de tiempo, evidencia incompleta, eventos inválidos y apelación que no es tercer out.
+
+
+### Apelaciones del plato — 2026-12-14
+- El recorrido de un corredor que anota incluye ahora el plato como base 4 en `expectedBases`; el registro de bases tocadas conserva también el valor 4.
+- Los validadores de apelación aceptan bases 1–4 y siguen rechazando valores fuera del diamante, rutas contradictorias y bases ya tocadas.
+- Se agregaron pruebas de apelación al plato, rechazo cuando el corredor sí lo tocó y acción defensiva válida sobre la cuarta base.
+- Esto completa el modelo de datos para una apelación al plato; no crea por sí solo un evento físico de omisión en una jugada simulada ni cambia carreras.
