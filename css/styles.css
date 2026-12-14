@@ -76,6 +76,10 @@
 
 /* Escudos oficiales Pomares 2026: atlas local para evitar dependencias externas. */
 .team-crest{display:inline-block;flex:0 0 auto;background-image:url('../assets/team-crests.webp');background-repeat:no-repeat;border-radius:5px;vertical-align:middle}
+/* Dantos: más espacio para su wordmark horizontal en las tablas compactas. */
+.team-crest-dantos{border-radius:3px}
+/* Masaya: disco claro detrás del escudo para mantener contraste sobre la interfaz oscura. */
+.team-crest-masaya{background-color:#fff;border-radius:50%;}
 .team-crest-fallback{background:var(--surface-2);border:1px solid var(--line)}
 .standings-team-name .team-roster-link{display:flex;align-items:center;gap:8px;width:100%;min-width:0;text-align:left}
 .standings-team-name .team-roster-link b{min-width:0;overflow:hidden;text-overflow:ellipsis}
