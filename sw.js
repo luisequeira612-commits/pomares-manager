@@ -9,7 +9,7 @@ const scopeUrl=new URL(self.registration.scope);
 
 function isStaticRequest(url){
  const path=url.pathname;
- return path===scopeUrl.pathname||/\\/(?:css|js|assets)\\//.test(path)||path.endsWith("/manifest.json");
+ return path===scopeUrl.pathname||path.includes("/css/")||path.includes("/js/")||path.includes("/assets/")||path.endsWith("/manifest.json");
 }
 
 async function cacheResponse(request,cache){
