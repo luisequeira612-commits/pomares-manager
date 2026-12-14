@@ -1416,6 +1416,38 @@ test("salvamento: un empate invalida el candidato y el siguiente cambio de venta
  assert.equal(decision.losingPitcherId,away.rotation[0]);
 });
 
+test("decisión W: si el abridor no completa cinco entradas, gana el relevista más efectivo",()=>{
+ const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
+ const starter=winner.rotation[0],poor=winner.bullpen[0],effective=winner.bullpen[1];
+ const pitchingState={
+  [winner.id]:{pitcherId:effective,used:[starter,poor,effective],outsByPitcher:{[starter]:12,[poor]:3,[effective]:6},saveCandidate:null},
+  [loser.id]:{pitcherId:loser.rotation[0],used:[],outsByPitcher:{},saveCandidate:null}
+ };
+ const decision={leadTeamId:winner.id,winningPitcherId:starter,losingPitcherId:loser.rotation[0]};
+ const gamePitching={
+  [poor]:{HA:3,ER:2,UER:0,BB:1,IPouts:3,inheritedRunsAllowed:0},
+  [effective]:{HA:1,ER:0,UER:0,BB:0,IPouts:6,inheritedRunsAllowed:0}
+ };
+ const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true,gamePitching);
+ assert.equal(result.win,effective);
+ assert.equal(winner.playerStats[effective].W,1);
+ assert.equal(winner.playerStats[poor].W||0,0);
+});
+test("decisión W: las carreras de corredores heredados reducen la valoración del relevista",()=>{
+ const e=engine(),s=e.newState(),winner=s.teams[0],loser=s.teams[1];
+ const starter=winner.rotation[0],inherited=winner.bullpen[0],clean=winner.bullpen[1];
+ const pitchingState={
+  [winner.id]:{pitcherId:clean,used:[starter,inherited,clean],outsByPitcher:{[starter]:12,[inherited]:3,[clean]:3},saveCandidate:null},
+  [loser.id]:{pitcherId:loser.rotation[0],used:[],outsByPitcher:{},saveCandidate:null}
+ };
+ const decision={leadTeamId:winner.id,winningPitcherId:starter,losingPitcherId:loser.rotation[0]};
+ const gamePitching={
+  [inherited]:{HA:0,ER:0,UER:0,BB:0,IPouts:3,inheritedRunsAllowed:2},
+  [clean]:{HA:0,ER:0,UER:0,BB:0,IPouts:3,inheritedRunsAllowed:0}
+ };
+ const result=e.awardPitchingDecisions(winner,loser,pitchingState,decision,true,gamePitching);
+ assert.equal(result.win,clean);
+});
 test("salvamento: cualquier relevista puede ser candidato al entrar con ventaja de tres carreras o menos",()=>{
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
  s.userTeamId=g.home;e.startGameSession(s,g);
