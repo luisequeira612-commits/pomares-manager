@@ -1646,3 +1646,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se añade una regresión que crea una carrera con corredor heredado, comprueba la atribución al lanzador responsable y la métrica de carreras heredadas permitidas al relevista activo, guarda la partida y la vuelve a cargar.
 - La prueba verifica ambas representaciones persistidas: el agregado de pitcheo del partido en la sesión y las líneas de pitcheo por lanzador dentro de pitchingState.
 - Es una prueba de compatibilidad del guardado actual; no afirma que todos los formatos históricos o todos los estados intermedios estén ya cubiertos.
+
+
+### Alineación semanal del calendario multitemporada — 2026-12-14
+- Hallazgo: mantener el 2 de febrero como inicio fijo desplazaba el día de la semana en temporadas posteriores (por ejemplo, el 2 de febrero de 2028 cae miércoles), contradiciendo el calendario martes-viernes.
+- Corrección propuesta: cada temporada comienza el primer martes a partir del 2 de febrero; los cuatro juegos de cada serie permanecen de martes a viernes. La temporada 2027 no cambia; 2028 comienza el 8 de febrero y 2029 el 6 de febrero.
+- Se amplían pruebas de fechas y días de semana para temporadas 2028 y 2029. Pendiente CI antes de integrar.

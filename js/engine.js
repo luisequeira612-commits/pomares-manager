@@ -27,6 +27,7 @@ function schedule(teams,season=PM_DATA.season){
     ids.splice(1,0,ids.pop());
   }
   const dates=[],seasonStart=new Date(Date.UTC(Number(season)||PM_DATA.season,1,2));
+  while(seasonStart.getUTCDay()!==2)seasonStart.setUTCDate(seasonStart.getUTCDate()+1);
   matchupRounds.forEach((series,seriesIndex)=>{
     for(let gameNo=0;gameNo<4;gameNo++){
       const weekOffset=seriesIndex+(seriesIndex>=10?1:0),gameDate=new Date(seasonStart.getTime()+(weekOffset*7+gameNo)*86400000),dateLabel=gameDate.toISOString().slice(0,10);
