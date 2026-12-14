@@ -1613,3 +1613,8 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El relato del partido explica que el bateador omitió la almohadilla, el defensor controló la pelota y tocó primera para apelar, y el árbitro declaró el out.
 - La narración utiliza el nombre del defensor registrado en el evento; mantiene un texto alternativo si el jugador no está disponible.
 - No cambia el motor, las estadísticas, la secuencia de eventos ni el guardado. La regresión del navegador existente valida que los controles del Gamecast sigan funcionando.
+
+### Presentación y prueba E2E del ledger de postemporada — 2026-12-14
+- La vista Finanzas distingue los juegos locales y visitantes del club y muestra el gasto total usando `totalExpenses`; los guardados históricos sin ese campo conservan el cálculo compatible a partir de nómina y operación.
+- Se añade una prueba E2E con una partida controlada que verifica tanto el libro activo como el historial archivado, incluido el desglose de taquilla, nómina y operación.
+- El cambio es de presentación y cobertura: no altera la caja, los cálculos del motor ni el formato de guardado.
