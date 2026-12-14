@@ -671,6 +671,7 @@ async function autoAdvance(){
   const primary=state.gameSession;
   timing=PM_ENGINE.gamecastTiming(primary,before);
   keyPauses=keyPauseEnabled?PM_ENGINE.gamecastKeyPause(primary,before).filter(item=>!keyPauseSeen.has(item.key)):[];
+  if(timing.reasons.some(reason=>reason.startsWith("Visita al montículo")))commentary.push("Visita al montículo: el manager y el receptor conversan con el lanzador.");
   if(primary?.lastPitchEvent){
    const pitch=primary.lastPitchEvent,batterTeam=team((pitch.half||before?.half||primary.half)==="T"?primary.awayId:primary.homeId),batter=batterTeam.players.find(p=>p.id===pitch.batterId),pitchLabels={BALL:"Bola",STRIKE:"Strike",FOUL:"Foul",IN_PLAY:"Contacto"};
    commentary.push((batter?.name||"Bateador")+": "+(pitchLabels[pitch.type]||pitch.type)+" · Cuenta "+pitch.balls+"-"+pitch.strikes+".");
