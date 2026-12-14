@@ -1640,3 +1640,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El índice es una aproximación de simulación, no una reproducción literal del juicio del anotador oficial. Si un guardado antiguo o una llamada de compatibilidad no aporta líneas estadísticas del partido, se conserva el fallback anterior.
 - La simulación por entradas y Gamecast mantienen líneas de pitcheo aisladas por lanzador y por partido. Se registran outs, hits, bases por bolas, ponches, carreras limpias/sucias y carreras heredadas permitidas; la decisión W utiliza el registro correspondiente al modo de partido.
 - Se agregan pruebas para distinguir un relevista ineficaz de otro más efectivo y para penalizar carreras de corredores heredados.
+
+
+### Alineación semanal del calendario multitemporada — 2026-12-14
+- Hallazgo: mantener el 2 de febrero como inicio fijo desplazaba el día de la semana en temporadas posteriores (por ejemplo, el 2 de febrero de 2028 cae miércoles), contradiciendo el calendario martes-viernes.
+- Corrección propuesta: cada temporada comienza el primer martes a partir del 2 de febrero; los cuatro juegos de cada serie permanecen de martes a viernes. La temporada 2027 no cambia; 2028 comienza el 8 de febrero y 2029 el 6 de febrero.
+- Se amplían pruebas de fechas y días de semana para temporadas 2028 y 2029. Pendiente CI antes de integrar.
