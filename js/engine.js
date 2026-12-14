@@ -896,7 +896,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  const pitcher=forced||selectPitcher(defense,inning,lead,target.pitchingState);
  const pitcherId=pitcher?.id;
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
- const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id){const destination=scored?4:(basesTouched.at(-1)||fromBase);const expectedBases=Array.from({length:Math.max(0,Math.min(3,destination)-fromBase)},(_,i)=>fromBase+i+1);const touched=[...new Set(basesTouched.filter(base=>Number.isInteger(base)&&base>=1&&base<=3))];runnerPathEvents.push({runnerId:runner.id,fromBase,expectedBases,basesTouched:touched,missedBases:[],toBase:scored?null:destination,scored});}};
+ const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id){const destination=scored?4:(basesTouched.at(-1)||fromBase);const expectedBases=Array.from({length:Math.max(0,Math.min(4,destination)-fromBase)},(_,i)=>fromBase+i+1);const touched=[...new Set(basesTouched.filter(base=>Number.isInteger(base)&&base>=1&&base<=4))];runnerPathEvents.push({runnerId:runner.id,fromBase,expectedBases,basesTouched:touched,missedBases:[],toBase:scored?null:destination,scored});}};
  const score=(runner,batter,rbi=true,earned=true)=>{
   runs++;
   if(runner?.id)scoredRunnerIds.push(runner.id);
@@ -2084,10 +2084,10 @@ function validateBaseAppeal(play,runnerId,base,outs){
  if(!matches.length)return {valid:false,reason:"runner_not_in_play",thirdOut:false};
  if(matches.length!==1)return {valid:false,reason:"ambiguous_runner_path",thirdOut:false};
  const path=matches[0];
- if(!Number.isInteger(base)||base<1||base>3)return {valid:false,reason:"invalid_base",thirdOut:false};
+ if(!Number.isInteger(base)||base<1||base>4)return {valid:false,reason:"invalid_base",thirdOut:false};
  if(!Number.isInteger(outs)||outs<0||outs>2)return {valid:false,reason:"invalid_out_count",thirdOut:false};
  if(!Array.isArray(path.expectedBases)||!Array.isArray(path.basesTouched)||!Array.isArray(path.missedBases))return {valid:false,reason:"incomplete_path_data",thirdOut:false};
- const validBases=values=>values.every(value=>Number.isInteger(value)&&value>=1&&value<=3);
+ const validBases=values=>values.every(value=>Number.isInteger(value)&&value>=1&&value<=4);
  const unique=values=>new Set(values).size===values.length;
  if(!validBases(path.expectedBases)||!validBases(path.basesTouched)||!validBases(path.missedBases)||!unique(path.expectedBases)||!unique(path.basesTouched)||!unique(path.missedBases))return {valid:false,reason:"inconsistent_path_data",thirdOut:false};
  if(path.basesTouched.some(value=>!path.expectedBases.includes(value))||path.missedBases.some(value=>!path.expectedBases.includes(value))||path.missedBases.some(value=>path.basesTouched.includes(value)))return {valid:false,reason:"inconsistent_path_data",thirdOut:false};
