@@ -1087,6 +1087,37 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   const runnerIds=[...new Set([...basesBefore,...basesAfter,...scoredIds].filter(Boolean))];
   const runnerEvents=runnerIds.map(runnerId=>{const from=basesBefore.indexOf(runnerId),to=basesAfter.indexOf(runnerId);return {runnerId,fromBase:from<0?null:from+1,toBase:to<0?null:to+1,scored:scoredIds.includes(runnerId),status:scoredIds.includes(runnerId)?"scored":to<0?"removed":from<0?"reached":to>from?"advanced":to<from?"retreated":"held"};});
   playEvent={batterId:batter?.id||null,outcome,battedBall,basesBefore,basesAfter,outsBefore,outsAfter:outs,runsScored:runs-runsBefore,earnedRuns,earnedOuts,unearnedAllRuns,pitcherRunCredits,scoredRunnerIds:scoredIds,scoringEvents:scoringEvents.splice(0),runnerEvents,runnerPathEvents:runnerPathEvents.splice(0),tagUpEvents:tagUpEvents.splice(0),outEvents:outEvents.splice(0),fieldingEvents:fieldingEvents.splice(0),defensiveActionEvents:defensiveActionEvents.splice(0),sequenceCount:playSequence};
+  // Rare, isolated batter-runner miss: keep physical advancement separate from
+  // the recorded base path so the defense can make a legal appeal.
+  if(outcome==="1B"&&basesBefore.every(base=>base===null)&&playEvent.runnerPathEvents.length===1&&playEvent.runnerPathEvents[0].runnerId===batter?.id&&(target.forceMissedBaseAppeal||Math.random()<.0025)){
+   const path=playEvent.runnerPathEvents[0];
+   path.basesTouched=path.basesTouched.filter(base=>base!==1);
+   path.missedBases=[1];
+   if(target.forceMissedBaseAppeal||Math.random()<.65){
+    const fielderId=defense.fielding?.["1B"],defenders=Object.values(defense.fielding||{}).filter(Boolean);
+    const controlSequence=playSequence+1,touchSequence=playSequence+2,appealSequence=playSequence+3;
+    const action={type:"touch_missed_base",runnerId:batter.id,ballControl:{fielderId,sequence:controlSequence},baseTouch:{fielderId,base:1,sequence:touchSequence}};
+    const validation=validateBaseAppealAction(playEvent,action,defenders,outs);
+    if(validation.valid){
+     const outsBeforeAppeal=outs;
+     bases[0]=null;
+     recordOut(false,{cause:"base_appeal",fielderId,position:"1B"});
+     if(target.track){stat(offense,batter.id,"H",-1);stat(offense,batter.id,"TB",-1);stat(defense,pitcherId,"HA",-1);}
+     const decision=evaluateAppealThirdOut({type:"base_appeal",forceOut:true,sequence:appealSequence},outsBeforeAppeal,playEvent.scoringEvents);
+     appealEvent={type:"base_appeal",runnerId:batter.id,base:1,fielderId,sequence:appealSequence,thirdOut:decision.thirdOut,thirdOutType:decision.thirdOutType||null,runsAllowed:decision.runsAllowed};
+     playEvent.outcome="OUT";playEvent.battedBall=null;playEvent.basesAfter=bases.map(runner=>runner?.id||null);
+     playEvent.outsAfter=outs;playEvent.earnedOuts=earnedOuts;playEvent.unearnedAllRuns=unearnedAllRuns;
+     playEvent.runnerEvents=playEvent.runnerEvents.map(item=>item.runnerId===batter.id?{...item,toBase:null,scored:false,status:"removed"}:item);
+     playEvent.outEvents.push(...outEvents.splice(0));
+     playEvent.fieldingEvents.push(...fieldingEvents.splice(0));
+     playEvent.defensiveActionEvents.push(
+      {type:"appeal_ball_controlled",fielderId,position:"1B",sequence:controlSequence},
+      {type:"appeal_base_touched",fielderId,position:"1B",base:1,runnerId:batter.id,sequence:touchSequence}
+     );
+     playEvent.sequenceCount=appealSequence;playEvent.appealEvent=appealEvent;
+    }
+   }
+  }
   if(walkOffAllowed&&half==="B"&&target.homeRuns+runs>target.awayRuns){walkOff=true;break;}
  }
  if(target.stepMode)return {runs,outs,bases,unearnedRunners:Array.from(unearnedRunners),battersProcessed,walkOff,appealEvent,playEvent,completed:outs>=3||walkOff};
@@ -1700,7 +1731,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
    track:s.track,appeared,homeRuns:s.homeRuns,awayRuns:s.awayRuns,
    homeTeamId:h.id,pitchingState:s.pitchingState,decisionState:s.decisionState,
-   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedOutcome:pending.outcome,forcedBattedBall:s.forcedBattedBall,forcedBatterId:pending.batterId,forcedPitcherId:pending.pitcherId,pitchCountRecorded:true
+   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedOutcome:pending.outcome,forcedBattedBall:s.forcedBattedBall,forcedBatterId:pending.batterId,forcedPitcherId:pending.pitcherId,pitchCountRecorded:true,forceMissedBaseAppeal:s.forceMissedBaseAppeal===true
   });
   s.pendingAtBat=null;
  }else{
