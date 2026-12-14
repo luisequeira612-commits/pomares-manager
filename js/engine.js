@@ -801,7 +801,7 @@ function activePitcher(team){
 }
 function managerBullpenFatigueThreshold(manager){const skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100);return clamp(70+(60-skill)*.22,64,76);}
 function managerDevelopmentBonus(manager){return Math.max(0,clamp((Number(manager?.skills?.playerDevelopment)||60)-60,0,40)*.00015);}
-function selectPitcher(team,inning,lead,pitchingState){
+function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
  const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team)?.id,pitches:0,used:[],saveCandidate:null,pitchesByPitcher:{}});
  let current=team.players.find(p=>p.id===ps.pitcherId);
  if(!playerAvailable(current)){
@@ -827,7 +827,7 @@ function selectPitcher(team,inning,lead,pitchingState){
   ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);
   // Any reliever entering with a save-eligible lead can earn a save;
   // final eligibility also checks that this pitcher finishes the game.
-  if(next.role==="pitcher"&&next.position!=="SP"&&lead>0&&lead<=3)ps.saveCandidate=next.id;
+  if(next.role==="pitcher"&&next.position!=="SP"&&isSaveSituationAtEntry(lead,runnersOnBase))ps.saveCandidate=next.id;
  }
  return team.players.find(p=>p.id===ps.pitcherId&&playerAvailable(p))||current||activePitcher(team);
 }
@@ -893,7 +893,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  let outs=target.halfState?.outs||0,runs=0,earnedRuns=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let earnedOuts=Number.isInteger(target.halfState?.earnedOuts)?target.halfState.earnedOuts:outs,unearnedAllRuns=!!target.halfState?.unearnedAllRuns;const pitchingForDefense=target.pitchingState?.[defense.id],runnerPitcherIds=pitchingForDefense?(pitchingForDefense.runnerPitcherIds||(pitchingForDefense.runnerPitcherIds={})):{},pitcherRunCredits=[];let battersProcessed=0,walkOff=false,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[],tagUpEvents=[],defensiveActionEvents=[],scoringEvents=[],playSequence=0;
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
  const forced=target.forcedPitcherId?defense.players.find(p=>p.id===target.forcedPitcherId&&playerAvailable(p)):null;
- const pitcher=forced||selectPitcher(defense,inning,lead,target.pitchingState);
+ const pitcher=forced||selectPitcher(defense,inning,lead,target.pitchingState,(target.halfState?.bases||[]).filter(Boolean).length);
  const pitcherId=pitcher?.id;
  if(pitcherId&&target.track&&!target.appeared.has(pitcherId)){target.appeared.add(pitcherId);stat(defense,pitcherId,"G");if(pitcher?.position==="SP")stat(defense,pitcherId,"GS");}
  const tracePath=(runner,fromBase,basesTouched,scored)=>{if(runner?.id){const event=buildRunnerPathEvent(runner.id,fromBase,basesTouched,scored);if(event){event.sequence=++playSequence;runnerPathEvents.push(event);}}};
@@ -1698,7 +1698,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   const lead=defense.id===h.id?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
   const ps=s.pitchingState[defense.id];
   let pitcher=s.pendingAtBat?defense.players.find(p=>p.id===s.pendingAtBat.pitcherId&&playerAvailable(p)):null;
-  if(!pitcher){pitcher=selectPitcher(defense,s.inning,lead,s.pitchingState);if(!pitcher)throw new Error("No hay lanzadores disponibles: todos están lesionados");}
+  if(!pitcher){pitcher=selectPitcher(defense,s.inning,lead,s.pitchingState,(s.halfState?.bases||[]).filter(Boolean).length);if(!pitcher)throw new Error("No hay lanzadores disponibles: todos están lesionados");}
   gamePitcherId=pitcher.id;pitchingBefore={...(defense.playerStats?.[gamePitcherId]||{})};
   if(s.pendingAtBat&&s.pendingAtBat.pitcherId!==pitcher.id){
    s.pendingAtBat.pitcherId=pitcher.id;
