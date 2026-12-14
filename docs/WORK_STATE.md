@@ -1660,3 +1660,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La interfaz muestra el escudo junto al equipo en las tablas de clasificación y en la ficha emergente de plantilla.
 - No se modifica el motor de simulación, las valoraciones, los identificadores, la distribución de grupos ni el estado guardado; los equipos de partidas existentes resuelven su escudo mediante el catálogo base.
 - Pendiente: CI del PR y comprobación visual en GitHub Pages antes de fusionar.
+
+
+## Fase 1 — Integridad de guardados y calendario — 2026-12-14
+- Rama `audit/phase-1-save-integrity`, basada en `main` al iniciar esta intervención.
+- Hallazgo corregido: la migración de partidas sin fecha calculaba desde el 2 de febrero, aunque el calendario vigente inicia el primer martes a partir de esa fecha. La recuperación ahora reutiliza la misma función de inicio de temporada que la generación del calendario.
+- Se amplía la regresión de migración a 2028 para comprobar el primer martes, el descanso de mitad de temporada y que todas las jornadas queden de martes a viernes.
+- La importación ahora rechaza jornadas con equipos repetidos/ausentes, enfrentamientos duplicados, objetos de partido mal formados, fechas/horarios con formato inválido y números de jornada fuera de rango.
+- Se preserva compatibilidad: fechas, horarios y número de jornada ausentes en archivos históricos no se rechazan solo por no existir.
+- Pendiente: ejecutar CI completa y añadir pruebas de navegador para importaciones válidas e inválidas; revisar además límites de tamaño/recuperación de almacenamiento y migraciones de versiones anteriores.
