@@ -56,14 +56,16 @@ test("el calendario usa el año de cada nueva temporada",()=>{
  s.round=76;
  e.newSeason(s);
  assert.equal(s.season,2028);
- assert.equal(s.schedule[0][0].date,"2028-02-02");
- assert.equal(s.schedule[39][0].date,"2028-04-08");
- assert.equal(s.schedule[75][0].date,"2028-06-17");
+ assert.equal(s.schedule[0][0].date,"2028-02-08");
+ assert.equal(s.schedule[39][0].date,"2028-04-14");
+ assert.equal(s.schedule[75][0].date,"2028-06-23");
+ assert.ok(s.schedule.flat().every(game=>[2,3,4,5].includes(new Date(game.date+"T00:00:00Z").getUTCDay())),"todos los juegos deben quedar de martes a viernes");
  s.round=76;
  e.newSeason(s);
  assert.equal(s.season,2029);
- assert.equal(s.schedule[0][0].date,"2029-02-02");
- assert.equal(s.schedule[75][0].date,"2029-06-18");
+ assert.equal(s.schedule[0][0].date,"2029-02-06");
+ assert.equal(s.schedule[75][0].date,"2029-06-22");
+ assert.ok(s.schedule.flat().every(game=>[2,3,4,5].includes(new Date(game.date+"T00:00:00Z").getUTCDay())),"la temporada 2029 también debe jugarse de martes a viernes");
 });
 
 test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=>{
