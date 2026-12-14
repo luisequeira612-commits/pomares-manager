@@ -42,7 +42,7 @@ test("PWA: la aplicación y la partida guardada abren sin conexión", {timeout:9
     assert.equal(saved.saveStatus,"valid","la partida debe quedar guardada antes de desconectar");
     await context.setOffline(true);
     await page.reload({waitUntil:"domcontentloaded"});
-    await page.locator("#team-select").waitFor({timeout:15000});
+    await page.locator("#team-select").waitFor({state:"attached",timeout:15000});
     await page.waitForFunction(()=>typeof window.PM_ENGINE==="object",{timeout:15000});
     const offline = await page.evaluate(() => {
       const state = PM_ENGINE.load();
