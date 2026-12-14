@@ -4193,13 +4193,12 @@ test("carreras limpias: el corredor automático de entradas extras es UER sin su
 test("carreras limpias: un corredor marcado UER deja de arrastrar esa marca cuando es eliminado",()=>{
  const e=engine(),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
  state.userTeamId=game.home;e.startGameSession(state,game);
- const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away),defense=state.teams.find(team=>team.id===game.home);
- const runner=offense.players.find(player=>player.id===offense.lineup[0]);
+ const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away);
+ const runner=offense.players.find(player=>player.id===offense.lineup[1]);runner.attributes.speed=60;
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[runner.id],earnedOuts:0,unearnedAllRuns:false};
  session.forcedBattedBall="ground";
- session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"OUT",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
- const original=Math.random,rolls=[.99,.1];Math.random=()=>rolls.length?rolls.shift():.1;
- try{e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=original;}
+ const original=Math.random,rolls=[0,.75,.5,0];Math.random=()=>rolls.shift()??.99;
+ try{e.advanceGameSession(state);}finally{Math.random=original;}
  assert.equal(session.halfState.outs,2);
  assert.equal(session.halfState.bases[0],null);
  assert.equal(session.halfState.unearnedRunners.includes(runner.id),false);
