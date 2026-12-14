@@ -22,6 +22,91 @@ function startServer() {
   return new Promise(resolve => server.listen(0,"127.0.0.1",()=>resolve(server)));
 }
 
+test("Finanzas: la vista del club muestra el desglose del ledger activo e histórico de postemporada", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    // Evita que el estado inicial de la UI sobrescriba el fixture al recargar.
+    // El guardado/carga del motor se valida explícitamente dentro de la prueba.
+    await page.addInitScript(() => {
+      const addWindowListener = window.addEventListener.bind(window);
+      window.addEventListener = (type, ...args) => {
+        if (type === "pagehide") return;
+        return addWindowListener(type, ...args);
+      };
+      const addDocumentListener = Document.prototype.addEventListener;
+      Document.prototype.addEventListener = function(type, ...args) {
+        if (type === "visibilitychange") return;
+        return addDocumentListener.call(this, type, ...args);
+      };
+    });
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      const club = state.teams.find(team=>team.id===state.userTeamId);
+      PM_ENGINE.economyReady(state);
+      club.finance.currentPostseason = {
+        season:state.season,revenue:100000,gate:60000,merchandise:15000,sponsorship:25000,
+        payroll:30000,upkeep:10000,totalExpenses:40000,profit:60000,games:3,homeGames:1,awayGames:2
+      };
+      club.finance.postseasonHistory = [{
+        season:state.season-1,revenue:200000,gate:120000,merchandise:30000,sponsorship:50000,
+        payroll:60000,upkeep:20000,totalExpenses:80000,profit:120000,games:7,homeGames:4,awayGames:3
+      }];
+      state.economy = club.finance;
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar el estado de prueba");
+      const restored = PM_ENGINE.load();
+      if (restored?.teams?.find(team=>team.id===restored.userTeamId)?.finance?.currentPostseason?.games !== 3) {
+        throw new Error("El ledger de postemporada no sobrevivió a la serialización");
+      }
+    });
+    await page.reload({waitUntil:"networkidle"});
+    const persistenceDiagnostics = await page.evaluate(() => {
+      const raw = localStorage.getItem("pomares-manager-v1");
+      let saved = null;
+      try { saved = raw ? JSON.parse(raw) : null; } catch {}
+      const restored = PM_ENGINE.load();
+      const club = restored?.teams?.find(team=>team.id===restored.userTeamId);
+      const rawClub = saved?.teams?.find(team=>team.id===saved.userTeamId);
+      return {
+        saveStatus:PM_ENGINE.saveStatus(),
+        rawExists:raw!==null,
+        rawVersion:saved?.version,
+        rawUserTeamId:saved?.userTeamId,
+        rawClubFound:!!rawClub,
+        rawFinanceKeys:rawClub?.finance?Object.keys(rawClub.finance):[],
+        rawFinance:rawClub?.finance ?? null,
+        rawEconomyKeys:saved?.economy?Object.keys(saved.economy):[],
+        rawEconomy:saved?.economy ?? null,
+        loadedUserTeamId:restored?.userTeamId,
+        loadedFinance:club?.finance ?? null,
+        loadedGames:club?.finance?.currentPostseason?.games ?? null,
+        loadedSeason:restored?.season
+      };
+    });
+    assert.equal(persistenceDiagnostics.loadedGames,3,"La carga inicial debe conservar el ledger del club: "+JSON.stringify(persistenceDiagnostics));
+
+    await page.locator('[data-view-target="finanzas"]').first().click();
+    const ledger = page.locator('[data-finance-block="postseason"]');
+    await ledger.waitFor({state:"visible"});
+    const content = await ledger.innerText();
+    assert.match(content,/Libro activo/);
+    assert.match(content,/Locales 1 · Visitantes 2/);
+    const history = ledger.locator("details");
+    await history.locator("summary").click();
+    assert.match(await ledger.innerText(),/Locales 4 · Visitantes 3/);
+    assert.match(content,/Historial de postemporada \(1\)/);
+    assert.match(content,/Taquilla/);
+    assert.match(content,/Nómina/);
+    assert.match(content,/Operación/);
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
 test("Gamecast: una sustitución real no bloquea los controles del partido", {timeout:300000}, async () => {
   const server = await startServer();
   const browser = await chromium.launch({headless:true});
