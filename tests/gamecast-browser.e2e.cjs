@@ -58,11 +58,15 @@ test("Finanzas: la vista del club muestra el desglose del ledger activo e histó
         saveStatus:PM_ENGINE.saveStatus(),
         rawExists:raw!==null,
         rawVersion:saved?.version,
-        rawGames:rawClub?.finance?.currentPostseason?.games ?? null,
-        rawEconomyGames:saved?.economy?.currentPostseason?.games ?? null,
-        loadedGames:club?.finance?.currentPostseason?.games ?? null,
-        loadedSeason:restored?.season,
-        ledgerSeason:club?.finance?.currentPostseason?.season ?? null
+        rawUserTeamId:saved?.userTeamId,
+        rawClubFound:!!rawClub,
+        rawFinanceKeys:rawClub?.finance?Object.keys(rawClub.finance):[],
+        rawFinance:rawClub?.finance ?? null,
+        rawEconomyKeys:saved?.economy?Object.keys(saved.economy):[],
+        rawEconomy:saved?.economy ?? null,
+        loadedUserTeamId:restored?.userTeamId,
+        loadedFinance:club?.finance ?? null,
+        loadedSeason:restored?.season
       };
     });
     assert.equal(persistenceDiagnostics.loadedGames,3,"La carga inicial debe conservar el ledger del club: "+JSON.stringify(persistenceDiagnostics));
