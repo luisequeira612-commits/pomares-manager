@@ -1546,7 +1546,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 ### Inventario de trabajo pendiente de Fase 4
 1. Completar reglas de apelación: fuerza frente a jugada de tiempo, retocado de bases, base omitida y escenarios de tercer out; validar tag-up.
-2. Ampliar decisiones oficiales W/L/SV, especialmente salvamentos con múltiples cambios de ventaja.
+2. Ampliar decisiones oficiales W/L/SV: PR #108 cubre cambios repetidos de ventaja y PR #109 mejora la elección del relevista ganador; quedan pendientes otros escenarios límite y validación integral de reglas.
 3. Refinar carreras limpias/no limpias para reconstruir si la entrada habría terminado sin el error; la aproximación actual no es una reconstrucción completa.
 4. Ejecutar pruebas reproducibles a gran escala para probabilidades de errores, hits, outs y dobles plays.
 5. Auditar persistencia, importación, guardado/carga y migraciones de partidas antiguas, incluyendo estadísticas y ledger financiero.
@@ -1640,3 +1640,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El índice es una aproximación de simulación, no una reproducción literal del juicio del anotador oficial. Si un guardado antiguo o una llamada de compatibilidad no aporta líneas estadísticas del partido, se conserva el fallback anterior.
 - La simulación por entradas y Gamecast mantienen líneas de pitcheo aisladas por lanzador y por partido. Se registran outs, hits, bases por bolas, ponches, carreras limpias/sucias y carreras heredadas permitidas; la decisión W utiliza el registro correspondiente al modo de partido.
 - Se agregan pruebas para distinguir un relevista ineficaz de otro más efectivo y para penalizar carreras de corredores heredados.
+
+
+### Persistencia de líneas de pitcheo al reanudar Gamecast — 2026-12-14
+- Se añade una regresión que crea una carrera con corredor heredado, comprueba la atribución al lanzador responsable y la métrica de carreras heredadas permitidas al relevista activo, guarda la partida y la vuelve a cargar.
+- La prueba verifica ambas representaciones persistidas: el agregado de pitcheo del partido en la sesión y las líneas de pitcheo por lanzador dentro de pitchingState.
+- Es una prueba de compatibilidad del guardado actual; no afirma que todos los formatos históricos o todos los estados intermedios estén ya cubiertos.
