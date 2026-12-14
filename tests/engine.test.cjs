@@ -4198,7 +4198,7 @@ test("carreras limpias: un corredor marcado UER deja de arrastrar esa marca cuan
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[runner.id],earnedOuts:0,unearnedAllRuns:false};
  session.forcedBattedBall="ground";
  session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"OUT",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
- const original=Math.random;Math.random=()=>.1;
+ const original=Math.random,rolls=[.99,.1];Math.random=()=>rolls.length?rolls.shift():.1;
  try{e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=original;}
  assert.equal(session.halfState.outs,2);
  assert.equal(session.halfState.bases[0],null);
