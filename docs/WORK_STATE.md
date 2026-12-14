@@ -1638,5 +1638,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La evaluación utiliza estadísticas del partido: outs, carreras limpias y sucias, hits, bases por bolas y carreras de corredores heredados que anotan durante la actuación del relevista.
 - Se descuenta una aparición muy breve e ineficaz cuando existe otro relevista con una actuación de al menos tres outs. Los empates conservan el orden de aparición como desempate estable.
 - El índice es una aproximación de simulación, no una reproducción literal del juicio del anotador oficial. Si un guardado antiguo o una llamada de compatibilidad no aporta líneas estadísticas del partido, se conserva el fallback anterior.
-- La simulación por entradas ahora selecciona al lanzador antes de capturar el diferencial estadístico, de modo que las cifras de partido se asignen al relevista que realmente lanzó esa entrada.
+- La simulación por entradas y Gamecast mantienen líneas de pitcheo aisladas por lanzador y por partido. Se registran outs, hits, bases por bolas, ponches, carreras limpias/sucias y carreras heredadas permitidas; la decisión W utiliza el registro correspondiente al modo de partido.
 - Se agregan pruebas para distinguir un relevista ineficaz de otro más efectivo y para penalizar carreras de corredores heredados.
