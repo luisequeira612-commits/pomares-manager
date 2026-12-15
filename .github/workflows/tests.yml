@@ -18,3 +18,5 @@ jobs:
         run: node scripts/ratings-report.cjs
       - name: Run 10-season facilities comparison
         run: node scripts/facilities-simulation.cjs
+      - name: Run 10-season league finance simulation
+        run: node scripts/league-finance-simulation.cjs
