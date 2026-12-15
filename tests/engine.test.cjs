@@ -5060,7 +5060,7 @@ test("retiro masivo: un club lleno de veteranos reemplaza toda la plantilla sin 
  s.teams.forEach(team=>team.players.forEach(player=>{player.age=25;player.retirementAge=99;}));
  const previous=club.players.map(player=>({id:player.id,role:player.role,position:player.position}));
  const previousIds=new Set(previous.map(player=>player.id));
- s.freeAgents=(s.freeAgents||[]).filter(player=>player.academyTeamId!==club.id);
+ s.freeAgents=(s.freeAgents||[]).filter(player=>!(player.bornAs==="academy"&&(player.academyTeamId===club.id||(!player.academyTeamId&&club.id===s.userTeamId))));
  club.players.forEach(player=>{player.age=35;player.retirementAge=36;});
  const original=Math.random;Math.random=()=>.5;
  try{e.newSeason(s);}finally{Math.random=original;}
