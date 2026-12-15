@@ -1859,3 +1859,6 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Compatibilidad: los guardados antiguos de 76 jornadas se amplían a 152 conservando resultados, progreso, fechas históricas, plantillas y estado del evento. Si el evento antiguo de la jornada 40 ya terminó, se archiva en `midseasonBreakHistory` cuando se crea la nueva pausa de la jornada 76; si sigue activo, debe completarse antes de continuar.
 - La importación JSON acepta ambos tamaños de calendario y migra los antiguos antes de guardarlos.
 - Pendiente: completar la actualización de todas las pruebas de temporada, ejecutar CI (motor, Gamecast y simulaciones económicas), corregir regresiones y revisar la interfaz de calendario/progreso para que indique 152 jornadas. No fusionar hasta que los checks estén verdes.
+
+- Auditorías económicas longitudinales: los scripts de finanzas, instalaciones comerciales y ampliación de estadios también se adaptan a 152 partidos, 76 localías y 76 visitas; el mantenimiento de estadio se modela en 76 partidos locales y academia/entrenamiento en 152 juegos.
+- CI: Engine tests se habilita en pull requests y el workflow económico se activa cuando la PR toca motor, configuración, datos o scripts de simulación. Ambos siguen pendientes de ejecución/verificación en esta rama.
