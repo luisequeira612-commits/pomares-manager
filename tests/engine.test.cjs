@@ -156,6 +156,19 @@ test("al cargar una carrera antigua en la jornada 76 se abre la nueva pausa cent
  assert.equal(loaded.midseasonBreakHistory.length,1);
  assert.equal(loaded.midseasonBreakHistory[0].afterGames,40);
 });
+test("una temporada antigua de 76 juegos ya en playoffs se archiva al iniciar el siguiente año",()=>{
+ const e=engine(),s=e.newState(),previousSeason=s.season,champion=s.teams[0];
+ s.schedule=s.schedule.slice(0,76);s.round=76;s.postseason={champion:champion.id,round:"Campeón"};
+ e.migrateSchedule(s);
+ assert.equal(s.legacySeasonLength,76);
+ assert.equal(s.schedule.length,152);
+ e.newSeason(s);
+ assert.equal(s.season,previousSeason+1);
+ assert.equal(s.round,0);
+ assert.equal(s.legacySeasonLength,null);
+ assert.equal(s.schedule.length,152);
+ assert.equal(s.lastArchivedSeason,previousSeason);
+});
 test("managers: cada entrenador recibe atributos propios y persistentes",()=>{
  const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
  for(const key of ["bullpenManagement","offensiveStrategy","playerDevelopment"]){
