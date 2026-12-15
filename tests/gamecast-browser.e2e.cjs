@@ -257,3 +257,35 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
     await new Promise(resolve=>server.close(resolve));
   }
 });
+
+
+test("Festival: el botón abre el Gamecast e inicia la simulación automática", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror",error=>errors.push(error.stack||error.message));
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      state.round = PM_CONFIG.SERIES_BEFORE_BREAK * PM_CONFIG.GAMES_PER_SERIES;
+      PM_ENGINE.checkMidseasonBreak(state);
+      if (state.midseasonBreak?.phase !== "derby") throw new Error("No se pudo preparar el Festival de prueba");
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar el Festival de prueba");
+    });
+    await page.reload({waitUntil:"networkidle"});
+    const launch = page.locator("#derby-watch-gamecast");
+    await launch.waitFor({state:"visible"});
+    await launch.click();
+    await page.waitForFunction(() => document.body.classList.contains("gamecast-mode") &&
+      document.querySelector("#gc-event-view")?.hidden === false &&
+      document.querySelector("#gc-event-view")?.textContent.includes("Festival de Cuadrangulares"), {timeout:10000});
+    await page.waitForFunction(() => document.querySelector("#autoplay-status")?.textContent.includes("Festival en curso"), {timeout:10000});
+    assert.deepEqual(errors,[],"el inicio del Gamecast no debe producir errores JavaScript");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
