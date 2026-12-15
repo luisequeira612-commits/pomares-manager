@@ -482,11 +482,11 @@ async function advanceToNextUserAtBat(){
  manualAdvanceRunning=true;document.body.dataset.manualAdvanceRunning="true";
  try{
   const user=state.gamecastUserTeamId||state.userTeamId;let batting=session.half==="T"?session.awayId:session.homeId;
-  const initialCursor=team(user)?.battingCursor||0;let guard=0,advanced=false;
+  const initialCursor=gamecastTeam(user)?.battingCursor||0;let guard=0,advanced=false;
   while(session&&!session.result&&guard++<5000){
    for(let batch=0;batch<18&&!session.result;batch++){
     batting=session.half==="T"?session.awayId:session.homeId;
-    if(batting===user&&(team(user)?.battingCursor||0)!==initialCursor){advanced=true;break;}
+    if(batting===user&&(gamecastTeam(user)?.battingCursor||0)!==initialCursor){advanced=true;break;}
     const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
     if(step.halfCompleted)persistState();
    }
