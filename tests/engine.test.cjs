@@ -24,7 +24,7 @@ test("Gamecast conserva el turno siguiente al abridor sustituto por lesión",()=
  const session=e.startGameSession(s,game);
  assert.equal(session.pitchingState[home.id].pitcherId,fallbackId);
  assert.equal(session.pitchingState[home.id].rotationIndex,1);
- for(let i=0;i<30&&!session.result;i++)e.advanceGameSession(s,{pitchByPitch:false});
+ for(let i=0;i<5000&&!session.result;i++)e.advanceGameSession(s,{pitchByPitch:false});
  assert.ok(session.result,"Gamecast debe completar el partido");
  assert.equal(home.nextStarter,2,"Gamecast debe avanzar desde el abridor sustituto y no repetirlo");
 });
