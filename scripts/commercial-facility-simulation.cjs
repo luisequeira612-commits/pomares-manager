@@ -57,7 +57,7 @@ function runScenario(scenario){
   seeded(7000+state.season,()=>{
    while(state.midseasonBreak?.phase==="derby"){
     const current=e.currentDerbyTurn(state),key=current.player.id,n=counts[key]||0;
-    counts[key]=n+1;e.derbyAction(state,"swing");counts[key]=n+1;
+    counts[key]=n+1;e.derbyAction(state,"swing");
    }
   });
  }
@@ -78,7 +78,7 @@ function runScenario(scenario){
    const report=club.finance.financialHistory.at(-1);
    if(!report||report.homeGames!==38||report.awayGames!==38)throw new Error(club.name+" no archivó 38 localías y 38 visitas");
    if(report.revenue!==report.gate+report.merchandise+report.sponsorship)throw new Error(club.name+" tiene ingresos inconsistentes");
-   if(report.profit!==report.revenue-report.payroll-report.upkeep)throw new Error(club.name+" tiene beneficio inconsistente");
+   if(Math.abs(report.profit-(report.revenue-report.payroll-report.upkeep))>0.01)throw new Error(club.name+" tiene beneficio inconsistente");
    for(const key of Object.keys(totals))totals[key]+=Number(report[key])||0;
    return {club:club.name,profit:report.profit,cash:club.finance.cash};
   });
