@@ -1,4 +1,4 @@
-## Corrección del acceso al Gamecast del Festival — 2026-12-15
+## Corrección del acceso al Gamecast del Festival y del Juego de Estrellas — 2026-12-15
 
 - Se detectó que `renderMidseason()` generaba el botón `#derby-watch-gamecast`, pero el listener delegado de `#midseason-event` no atendía ese ID. El clic no cambiaba `state.gamecastEvent`, no abría la pantalla ni iniciaba la simulación.
 - La interfaz ahora valida que el Festival siga activo, establece el modo `derby`, persiste el estado, renderiza el panel del evento y arranca la reproducción automática en Gamecast. Al volver a entrar, se reanuda desde el estado persistido.
