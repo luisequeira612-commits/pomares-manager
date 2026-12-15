@@ -1266,7 +1266,7 @@ function marketListings(state,limit=1000,position="all"){
  const listings=[];
  (state.freeAgents||[]).filter(p=>p.bornAs!=="academy"||p.freeAgent===true||p.status==="free-agent"||p.academyTeamId===user.id).forEach(p=>{const price=Math.round(((Number(p.overall)||50)*18000+(Number(p.potential)||p.overall)*7000+Math.max(0,27-(Number(p.age)||25))*12000)*Math.max(.65,1-(Number(p.age)||25)*.006));listings.push({playerId:p.id,name:p.name,role:p.role,position:p.position,age:p.age,overall:p.overall,potential:p.potential,teamId:null,teamName:"Agente libre",price,source:"academy"});});
  state.teams.filter(t=>t.id!==user.id).forEach(club=>{
-  const reserve=[...(club.bench||[]),...(club.bullpen||[])];
+  const reserve=club.players.filter(player=>!(club.lineup||[]).includes(player.id)&&!(club.rotation||[]).includes(player.id)).map(player=>player.id);
   [...new Set(reserve)].forEach(id=>{const p=club.players.find(x=>x.id===id);if(!p)return;
    const terms=aiPlayerSaleTerms(club,p);if(terms.protected)return;
    listings.push({playerId:p.id,name:p.name,role:p.role,position:p.position,age:p.age,overall:p.overall,potential:p.potential,teamId:club.id,teamName:club.name,price:terms.askingPrice});
