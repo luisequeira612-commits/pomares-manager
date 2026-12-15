@@ -169,11 +169,11 @@ console.table(results.flatMap(r=>r.seasonRows.map(row=>({escenario:r.id,...row})
 console.log("BALANCE FINAL Y DESGLOSE POR CLUB");
 console.table(results.flatMap(r=>r.finalClubs.map(c=>({escenario:r.id,...c}))));
 console.log("DIAGNÓSTICO DE CLUBES CON CAJA O BENEFICIO ACUMULADO NEGATIVO POR ESCENARIO");
-console.table(results.flatMap(r=>r.finalClubs.filter(c=>c.cash<0||c.cumulativeProfit<0).map(c=>({scenario:r.id,...c})))));
+console.table(results.flatMap(r=>r.finalClubs.filter(c=>c.cash<0||c.cumulativeProfit<0).map(c=>({scenario:r.id,...c}))));
 console.log("COMPARACIÓN DE AJUSTES D/E/F FRENTE AL ESCENARIO C");
 console.table(results.filter(r=>["D","E","F"].includes(r.id)).map(r=>({
  scenario:r.id,facilityUpkeepMultiplier:SCENARIOS.find(s=>s.id===r.id).facilityUpkeepMultiplier,
- upkeepSaved:r.results?.totals?.upkeep??(results.find(x=>x.id==="C").totals.upkeep-r.totals.upkeep),
+ upkeepSaved:results.find(x=>x.id==="C").totals.upkeep-r.totals.upkeep,
  profitGain:r.totals.profit-results.find(x=>x.id==="C").totals.profit,
  endingCashGain:r.finalCash-results.find(x=>x.id==="C").finalCash,
  negativeCashClubs:r.negativeCashClubs,negativeOperatingClubs:r.negativeCumulativeOperatingClubs
