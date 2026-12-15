@@ -39,7 +39,7 @@ function simulateSeason(){
 const output=[],ledgerBySeason=[],upkeepCounterfactual=[],counterfactualByClub=new Map();
 function cashSnapshot(){return new Map(state.teams.map(club=>{const awards=club.finance.awardHistory||[],transfers=club.finance.transferHistory||[];return [club.id,{cash:Number(club.finance.cash)||0,lifetimeRevenue:Number(club.finance.lifetimeRevenue)||0,lifetimeExpenses:Number(club.finance.lifetimeExpenses)||0,awardTotal:awards.reduce((sum,item)=>sum+(Number(item.performancePrize)||0),0),transferPurchaseTotal:transfers.filter(item=>item.type==="purchase").reduce((sum,item)=>sum+(Number(item.price)||0),0),transferSaleTotal:transfers.filter(item=>item.type==="sale").reduce((sum,item)=>sum+(Number(item.price)||0),0),awardEntries:awards.length,transferEntries:transfers.length,stadiumLevel:Number(club.stadium?.upgradeLevel)||0,academyLevel:Number(club.finance.academyLevel)||1,trainingLevel:Number(club.finance.trainingLevel)||1}];}));}
 for(let year=0;year<10;year++){
- const opening=cashSnapshot();
+ const completedSeason=state.season,opening=cashSnapshot();
  seeded(20261215+year*1009,simulateSeason);
  const afterGames=cashSnapshot();
  const clubs=state.teams.map(club=>{
@@ -83,13 +83,13 @@ for(let year=0;year<10;year++){
    transition.push({club:club.name,season:state.season,cashBefore:Math.round(a.cash),award:awardDelta,transferIn,transferOut,otherExpenses,cashAfter:Math.round(b.cash),cashDelta:Math.round(cashDelta),unexplainedDelta,stadiumLevelBefore:a.stadiumLevel,stadiumLevelAfter:b.stadiumLevel});
   });
  }
- ledgerBySeason.push({season:state.season,clubs:state.teams.map(club=>{
+ ledgerBySeason.push({season:completedSeason,clubs:state.teams.map(club=>{
   const report=club.finance.financialHistory.at(-1),a=opening.get(club.id),b=afterGames.get(club.id);
   return {club:club.name,openingCash:Math.round(a.cash),operatingProfit:Math.round(report.profit),cashAfterRegular:Math.round(b.cash),closingCash:Math.round(club.finance.cash)};
  }),transition});
  const sorted=[...clubs].sort((a,b)=>a.cash-b.cash);
  upkeepCounterfactual.push({season:state.season,clubs:clubs.length,baselineNegative:clubs.filter(c=>c.profit<0).length,baselineProfitable:clubs.filter(c=>c.profit>0).length,baselineProfit:clubs.reduce((n,c)=>n+c.profit,0),homeOnlyNegative:clubs.filter(c=>c.counterfactualProfit<0).length,homeOnlyProfitable:clubs.filter(c=>c.counterfactualProfit>0).length,homeOnlyProfit:clubs.reduce((n,c)=>n+c.counterfactualProfit,0),upkeepSavings:clubs.reduce((n,c)=>n+c.upkeepSavings,0)});
- output.push({season:state.season,clubs:clubs.length,totalCash:clubs.reduce((n,c)=>n+c.cash,0),negativeCash:clubs.filter(c=>c.cash<0).length,profitableClubs:clubs.filter(c=>c.profit>0).length,averageProfit:Math.round(clubs.reduce((n,c)=>n+c.profit,0)/clubs.length),lowestCash:sorted[0].name+" ("+Math.round(sorted[0].cash)+")",highestCash:sorted.at(-1).name+" ("+Math.round(sorted.at(-1).cash)+")"});
+ output.push({season:completedSeason,clubs:clubs.length,totalCash:clubs.reduce((n,c)=>n+c.cash,0),negativeCash:clubs.filter(c=>c.cash<0).length,profitableClubs:clubs.filter(c=>c.profit>0).length,averageProfit:Math.round(clubs.reduce((n,c)=>n+c.profit,0)/clubs.length),lowestCash:sorted[0].name+" ("+Math.round(sorted[0].cash)+")",highestCash:sorted.at(-1).name+" ("+Math.round(sorted.at(-1).cash)+")"});
 }
 console.log("SIMULACIÓN DE 10 TEMPORADAS COMPLETAS · SOLO TEMPORADA REGULAR · SIN PLAYOFFS");
 console.table(output);
