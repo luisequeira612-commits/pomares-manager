@@ -1781,3 +1781,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La implementación queda sujeta a pruebas automáticas y simulación financiera antes de fusionarse.
 
 - La primera ejecución de CI detectó que `scripts/league-finance-simulation.cjs` todavía esperaba el coste anterior de academia/entrenamiento. Se actualizó su modelo de conciliación al nuevo factor 0.90; el fallo era del diagnóstico desactualizado, no de las 346 pruebas automáticas ni de la regresión de Gamecast, que pasaron.
+
+
+### Corrección de ubicación del aviso de jugadas en Gamecast — 2026-12-14
+- Hallazgo: `#gc-play-flash` estaba fuera de `.gc-diamond` y su posicionamiento absoluto tomaba como referencia todo `.gc-field-panel`; por eso el mensaje podía aparecer sobre el espacio de los controles y no dentro del terreno.
+- Corrección: el aviso pasa a ser hijo directo de `.gc-diamond`, que ya es el contenedor posicionado del campo SVG. Se centra sobre el diamante con límites de ancho y tipografía adaptables a móvil.
+- El destello de jonrón y la generación del texto siguen usando el mismo ID y la misma lógica JavaScript. No se toca la simulación, los corredores, el marcador, los controles ni el formato de guardado.
+- Validar CI de Gamecast y revisión visual en móvil antes de integrar.
