@@ -1810,3 +1810,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Estelí es el único club que termina con caja negativa en los tres escenarios. La ampliación por sí sola no resuelve su déficit.
 - Lectura: subir el límite a 3,000 o 5,000 aumenta mucho la inversión, pero apenas cambia la taquilla; 5,000 añade solo 4,000 plazas más que 3,000 a cambio de C$30,375,000 adicionales. No se debe elevar el límite de forma aislada ni fusionar un cambio de producción con esta evidencia.
 - Próximo paso: instrumentar la ocupación real por estadio (asistencia/capacidad, partidos cercanos al lleno y demanda no atendida) y probar una política de inversión condicionada a demanda, caja y recuperación estimada. Mantener por ahora el límite de producción actual de 1,000 plazas por temporada hasta tener ese contrafactual.
+
+
+### Diagnóstico de demanda de estadios — PR #150 integrada — 2026-12-15
+- PR #150 integrada en `main` tras pasar las cuatro verificaciones del commit: pruebas del motor, informe de ratings, regresión de Gamecast y simulaciones económicas.
+- La simulación de 2027–2036 cubrió 7,600 partidos y 19 estadios. La ocupación media anual descendió de 24.91% a 20.01%; no hubo partidos con ocupación ≥90%, llenos ni demanda proyectada por encima del aforo.
+- La ampliación hipotética de 1,000 plazas generó C$0 de ingresos adicionales estimados. No hay evidencia para aumentar el límite de ampliación automática.
+- La demanda de público es una proyección de la fórmula actual del motor, no asistencia observada ni ventas perdidas reales.
+- Siguiente diagnóstico: desglosar por temporada y club la demanda base, victorias, popularidad y factores de precio/popularidad para explicar la baja ocupación y su descenso. No cambiar todavía la fórmula de asistencia ni la economía de producción.
