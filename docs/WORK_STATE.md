@@ -1779,3 +1779,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - No se modifican los niveles iniciales de instalaciones de IA ni del jugador, salarios, ingresos, patrocinios, precios, premios ni inversiones.
 - El campo histórico `upkeep` mantiene su significado y estructura; no se cambia el formato de las partidas guardadas.
 - La implementación queda sujeta a pruebas automáticas y simulación financiera antes de fusionarse.
+
+- La primera ejecución de CI detectó que `scripts/league-finance-simulation.cjs` todavía esperaba el coste anterior de academia/entrenamiento. Se actualizó su modelo de conciliación al nuevo factor 0.90; el fallo era del diagnóstico desactualizado, no de las 346 pruebas automáticas ni de la regresión de Gamecast, que pasaron.
