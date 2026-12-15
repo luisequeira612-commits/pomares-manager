@@ -354,7 +354,7 @@ function render(){
  $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo+" · "+formatGameDate(g)+" · "+formatGameTime(g.startTime):(state.midseasonBreak&&!state.midseasonBreak.completed?"Pausa de mitad de temporada":"Temporada regular finalizada");
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
  $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':(state.midseasonBreak&&!state.midseasonBreak.completed?'Eventos especiales en curso':'Temporada completada');
- const session=state.gameSession&&!state.gameSession.result?state.gameSession:null,sessionPending=!!((state.roundSessions?.some(item=>!item.result)||state.gameSession&&!state.gameSession.result)&&!roundHasStarted()),roundActive=!!((state.roundSessions?.some(item=>!item.result)||(state.gameSession&&!state.gameSession.result))&&roundHasStarted());
+ const session=state.gameSession&&!state.gameSession.result?state.gameSession:null,specialEventPending=!!state.midseasonBreak&&!state.midseasonBreak.completed,specialGameActive=["all-star","postseason","derby"].includes(state.gamecastEvent),sessionPending=!!((state.roundSessions?.some(item=>!item.result)||state.gameSession&&!state.gameSession.result)&&!roundHasStarted()),roundActive=specialEventPending||specialGameActive||!!((state.roundSessions?.some(item=>!item.result)||(state.gameSession&&!state.gameSession.result))&&roundHasStarted());
  $("team-strategy").value=m.strategy||"balanced";$("team-strategy").disabled=roundActive;
  $("team-select").disabled=roundActive;$("set-starter").disabled=roundActive;
  $("play-game").disabled=!g||roundActive;$("play-game").textContent=roundActive?"Jornada en curso":"Iniciar partido";
