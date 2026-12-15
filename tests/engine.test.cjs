@@ -693,6 +693,17 @@ test("lesiones: impide alinear o seleccionar manualmente a un jugador lesionado"
  e.injurePlayer(club,pitcher.id,"minor");
  assert.throws(()=>e.setStartingPitcher(club,pitcher.id),/lesionado/);
 });
+test("lesiones sufridas durante un partido cuentan todos los partidos completos de baja",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players.find(p=>p.role==="position");
+ e.injurePlayer(club,player.id,"minor","test");player.injury.startedAt=s.season+":"+s.round;
+ s.round=1;s.roundPrepared=false;e.prepareRound(s);
+ assert.equal(player.injury.gamesRemaining,2,"no debe descontarse antes del primer partido que se pierde");
+ assert.equal(e.playerAvailable(player),false);
+ s.round=2;s.roundPrepared=false;e.prepareRound(s);
+ assert.equal(player.injury.gamesRemaining,1);assert.equal(e.playerAvailable(player),false);
+ s.round=3;s.roundPrepared=false;e.prepareRound(s);
+ assert.equal(player.injury,undefined);assert.equal(e.playerAvailable(player),true);
+});
 test("lesiones: gravedad, duración y recuperación se conservan por jugador",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],player=club.players.find(p=>p.role==="position");
  const originalOverall=player.overall,originalStats=club.playerStats[player.id];
