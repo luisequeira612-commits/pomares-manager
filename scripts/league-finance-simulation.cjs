@@ -53,5 +53,19 @@ for(let year=0;year<10;year++){
 }
 console.log("SIMULACIÓN DE 10 TEMPORADAS COMPLETAS · SOLO TEMPORADA REGULAR · SIN PLAYOFFS");
 console.table(output);
-console.log("BALANCE FINAL POR CLUB");
-console.table(state.teams.map(club=>({club:club.name,cash:Math.round(club.finance.cash),revenue:Math.round(club.finance.lifetimeRevenue),expenses:Math.round(club.finance.lifetimeExpenses),seasons:club.finance.financialHistory.length})));
+console.log("BALANCE FINAL Y DESGLOSE ACUMULADO POR CLUB");
+console.table(state.teams.map(club=>{
+ const reports=club.finance.financialHistory;
+ const sum=key=>reports.reduce((total,report)=>total+(Number(report[key])||0),0);
+ return {
+  club:club.name,
+  cash:Math.round(club.finance.cash),
+  gate:Math.round(sum("gate")),
+  merchandise:Math.round(sum("merchandise")),
+  sponsorship:Math.round(sum("sponsorship")),
+  payroll:Math.round(sum("payroll")),
+  upkeep:Math.round(sum("upkeep")),
+  operatingProfit:Math.round(sum("profit")),
+  seasons:reports.length
+ };
+}));
