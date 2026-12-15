@@ -2572,13 +2572,13 @@ test("scouting: no permite explorar la propia plantilla ni gastar sin fondos",()
  assert.equal(club.scoutingReports.length,0);
 });
 test("rivalidades: acumula enfrentamientos, balance, carreras y playoffs sin duplicar un juego",()=>{
- const e=engine(),s=e.newState(),a=s.teams[0],b=s.teams[1];
+ const e=engine(),s=e.newState(),a=s.teams[0],b=s.teams[1],initialRivalries=s.rivalries.length,alreadyTracked=s.rivalries.some(item=>item.teamAId===a.id&&item.teamBId===b.id||item.teamAId===b.id&&item.teamBId===a.id);
  e.recordRivalryGame(s,a.id,b.id,5,3,"regular","game-1");
  e.recordRivalryGame(s,b.id,a.id,2,4,"playoffs","game-2");
  e.recordRivalryGame(s,a.id,b.id,2,5,"regular","game-3");
  e.recordRivalryGame(s,a.id,b.id,5,3,"regular","game-1");
- assert.equal(s.rivalries.length,1);
- const rivalry=e.clubRivalries(s,a.id)[0];
+ assert.equal(s.rivalries.length,initialRivalries+(alreadyTracked?0:1));
+ const rivalry=e.clubRivalries(s,a.id).find(item=>item.rivalId===b.id);
  assert.equal(rivalry.games,3);assert.equal(rivalry.wins,2);assert.equal(rivalry.losses,1);
  assert.equal(rivalry.playoffGames,1);assert.equal(rivalry.runsFor,11);assert.equal(rivalry.runsAgainst,10);
  assert.ok(rivalry.intensity>=0&&rivalry.intensity<=100);
@@ -2586,7 +2586,8 @@ test("rivalidades: acumula enfrentamientos, balance, carreras y playoffs sin dup
 test("rivalidades: los partidos simulados de temporada regular se registran automáticamente",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[0][0];
  e.play(s,game);
- const rivalry=s.rivalries.find(item=>item.teamAId===game.home||item.teamBId===game.home);
+ const ids=[game.home,game.away].sort();
+ const rivalry=s.rivalries.find(item=>item.teamAId===ids[0]&&item.teamBId===ids[1]);
  assert.ok(rivalry);assert.equal(rivalry.games,1);assert.equal(rivalry.regularGames,1);
 });
 test("rivalidades: los partidos de playoffs se guardan como postemporada",()=>{
@@ -2594,7 +2595,8 @@ test("rivalidades: los partidos de playoffs se guardan como postemporada",()=>{
  for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((team,index)=>{team.wins=60-index*5;team.losses=16+index*5;});
  e.startPlayoffs(s);const series=s.postseason.series[0];
  e.simulatePostseasonGame(s,series.id);
- const rivalry=s.rivalries.find(item=>item.teamAId===series.highSeed||item.teamBId===series.highSeed);
+ const ids=[series.highSeed,series.lowSeed].sort();
+ const rivalry=s.rivalries.find(item=>item.teamAId===ids[0]&&item.teamBId===ids[1]);
  assert.ok(rivalry);assert.equal(rivalry.playoffGames,1);
 });
 test("finanzas: los playoffs registran caja y balance separado hasta archivar el campeonato",()=>{
@@ -2747,6 +2749,20 @@ test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 10
  assert.ok(high>low);
  home.popularity=150;assert.equal(e.clubPopularityScore(home),100);
  home.popularity=-20;assert.equal(e.clubPopularityScore(home),0);
+});
+test("rivalidades históricas: se inicializan las nueve en el orden de importancia indicado",()=>{
+ const e=engine(),s=e.newState();
+ const expected=[["club-boer","club-dantos"],["club-leon","club-chinandega"],["club-granada","club-masaya"],["club-esteli","club-jinotega"],["club-caribe-norte","club-caribe-sur"],["club-leon","club-granada"],["club-matagalpa","club-jinotega"],["club-esteli","club-matagalpa"],["club-boaco","club-chontales"]];
+ const actual=s.rivalries.filter(item=>item.historic).sort((a,b)=>b.historicImportance-a.historicImportance).map(item=>[item.teamAId,item.teamBId]);
+ assert.equal(JSON.stringify(actual),JSON.stringify(expected.map(pair=>pair.slice().sort())));
+ assert.equal(actual.length,9);
+ const top=s.rivalries.find(item=>item.historicImportance===9),bottom=s.rivalries.find(item=>item.historicImportance===1);
+ assert.ok(top&&bottom);
+ const home=s.teams.find(team=>team.id==="club-boer"),away=s.teams.find(team=>team.id==="club-dantos");
+ const topAttendance=e.projectedAttendance(home,away,120,s.season,1,s);
+ const nonRival={...away,id:"neutral-opponent"};
+ const neutralAttendance=e.projectedAttendance(home,nonRival,120,s.season,1,s);
+ assert.ok(topAttendance>neutralAttendance,"el clásico principal debe aumentar la asistencia desde el inicio");
 });
 test("asistencia: popularidad del visitante, equilibrio del duelo y rivalidad aumentan la demanda",()=>{
  const e=engine(),s=e.newState(),home={id:"attendance-home",wins:30,strength:70,popularity:60,stadium:{capacity:50000}},away={id:"attendance-away",strength:70,popularity:10};
@@ -4934,4 +4950,37 @@ test("estadios IA: invierte en una franquicia con presupuesto y respeta los reci
  assert.ok(candidate.finance.cash<beforeCash);
  assert.ok(shared.every(club=>club.stadium.capacity===stadium.capacity),"todos los clubes que comparten recinto deben ver el mismo aforo");
  assert.equal(stadium.lastUpgradeSeason,s.season-1,"la inversión debe quedar registrada en la temporada que acaba de cerrarse");
+});
+
+test("rivalidades históricas: aparecen en la interfaz del club antes de jugarse",()=>{
+ const e=engine(),s=e.newState();
+ const boer=e.clubRivalries(s,"club-boer");
+ assert.equal(boer.length,1);
+ assert.equal(boer[0].rivalName,"Dantos");
+ assert.equal(boer[0].games,0);
+ assert.equal(boer[0].label,"Rivalidad histórica");
+ assert.equal(boer[0].historicImportance,9);
+ const leon=e.clubRivalries(s,"club-leon");
+ assert.equal(leon.length,2);
+ assert.ok(leon.every(item=>item.historic&&item.games===0));
+});
+test("rivalidades históricas: migra partidas guardadas sin perder el historial previo",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState();
+ const rivalry=s.rivalries.find(item=>item.historicImportance===9);
+ delete rivalry.historic;delete rivalry.historicImportance;
+ rivalry.games=4;rivalry.regularGames=4;rivalry.winsA=3;rivalry.winsB=1;
+ rivalry.runsA=18;rivalry.runsB=11;
+ rivalry.meetings=[{key:"legacy-game",season:2026,round:12,stage:"regular",homeId:rivalry.teamAId,awayId:rivalry.teamBId,homeRuns:5,awayRuns:2,winnerId:rivalry.teamAId}];
+ storage.value=JSON.stringify(s);
+ const loaded=e.load(),migrated=loaded.rivalries.find(item=>item.teamAId===rivalry.teamAId&&item.teamBId===rivalry.teamBId);
+ assert.ok(migrated.historic);
+ assert.equal(migrated.historicImportance,9);
+ assert.equal(migrated.games,4);
+ assert.equal(migrated.winsA,3);
+ assert.equal(migrated.winsB,1);
+ assert.equal(migrated.runsA,18);
+ assert.equal(migrated.runsB,11);
+ assert.equal(migrated.meetings.length,1);
+ assert.equal(e.clubRivalries(loaded,rivalry.teamAId).find(item=>item.rivalId===rivalry.teamBId).historicImportance,9);
 });
