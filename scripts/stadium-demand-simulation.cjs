@@ -16,6 +16,12 @@ function bucket(meta){return{id:meta.id,name:meta.name,games:0,attendance:0,capa
 function add(b,attendance,capacity,demand,price,metrics){b.games++;b.attendance+=attendance;b.capacityTotal+=capacity;b.demandTotal+=demand;b.baseTotal+=metrics.base;b.winsTotal+=metrics.wins;b.popularityTotal+=metrics.popularity;b.ticketFactorTotal+=metrics.ticketFactor;b.popularityFactorTotal+=metrics.popularityFactor;if(attendance>=capacity)b.sellouts++;if(capacity>0&&attendance/capacity>=.9)b.nearFull++;const lost=Math.max(0,demand-capacity),extra=Math.min(lost,1000);b.unmet+=lost;b.recoverable+=extra;b.extraRevenue+=extra*price*1.08;}
 const state=seeded(20261214,()=>e.newState()),clubs=new Map(),stadiums=new Map(),annual=[];
 const demandScenarios=[1.25,1.5,1.75,2].map(multiplier=>({multiplier,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,sellouts:0,unmet:0}));
+const factorScenarios=[
+ {name:"Actual (base)",ticket:"actual",popularity:"actual"},
+ {name:"Popularidad neutral (x1)",ticket:"actual",popularity:"neutral"},
+ {name:"Precio neutral (x1)",ticket:"neutral",popularity:"actual"},
+ {name:"Precio y popularidad neutrales",ticket:"neutral",popularity:"neutral"}
+].map(s=>({...s,games:0,capacity:0,attendance:0,demand:0,sellouts:0}));
 function finishMidseason(){const counts={};seeded(7000+state.season,()=>{while(state.midseasonBreak?.phase==="derby"){const turn=e.currentDerbyTurn(state),id=turn.player.id,n=counts[id]||0;counts[id]=n+1;e.derbyAction(state,"swing");}});seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
 for(let year=0;year<10;year++){
  const season=state.season,summary={season,games:0,attendance:0,capacity:0,demand:0,base:0,wins:0,popularity:0,ticketFactor:0,popularityFactor:0,sellouts:0,nearFull:0,unmet:0,extraRevenue:0};
@@ -28,7 +34,7 @@ for(let year=0;year<10;year++){
    const wins=Math.max(0,Number(home.wins)||0),popularity=e.clubPopularityScore(home),base=900+wins*35+Math.max(0,(Number(home.strength)||60)-(Number(away.strength)||60))*18;
    const variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3,ticketFactor=e.ticketDemandFactor(price),popularityFactor=e.clubPopularityFactor(popularity);
    const demand=Math.max(0,Math.round(base*variance*ticketFactor*popularityFactor));
-   return {home,cap,price,demand,metrics:{base,wins,popularity,ticketFactor,popularityFactor}};
+   return {home,cap,price,demand,variance,metrics:{base,wins,popularity,ticketFactor,popularityFactor}};
   }),results=seeded(20261215+year*1009+round,()=>e.simulateRound(state));
   if(!results||results.length!==games.length)throw Error("Jornada incompleta: "+round);
   results.forEach((result,i)=>{
@@ -69,6 +75,8 @@ for(let year=0;year<10;year++){
  if(year<9)seeded(9000+season,()=>e.newSeason(state));
 }
 function report(b){const occ=b.capacityTotal?100*b.attendance/b.capacityTotal:0,rate=b.games?100*b.sellouts/b.games:0,near=b.games?100*b.nearFull/b.games:0,cost=e.stadiumUpgradeCost(b.level),annualRevenue=b.extraRevenue/10;return{name:b.name,homeGames:b.games,occupancyPct:+occ.toFixed(2),avgDemand:+(b.demandTotal/b.games).toFixed(1),avgBase:+(b.baseTotal/b.games).toFixed(1),avgWins:+(b.winsTotal/b.games).toFixed(1),avgPopularity:+(b.popularityTotal/b.games).toFixed(1),avgTicketFactor:+(b.ticketFactorTotal/b.games).toFixed(3),avgPopularityFactor:+(b.popularityFactorTotal/b.games).toFixed(3),nearFullGames:b.nearFull,nearFullPct:+near.toFixed(2),sellouts:b.sellouts,selloutPct:+rate.toFixed(2),estimatedUnmetDemand:b.unmet,extraSeatsUsedIfPlus1000:b.recoverable,extraRevenue10Seasons:Math.round(b.extraRevenue),nextUpgradeCost:Math.round(cost),paybackSeasons:annualRevenue?+(cost/annualRevenue).toFixed(2):null};}
+console.log("EFECTO AISLADO DE PRECIO Y POPULARIDAD (mismos partidos y misma variación determinista)");
+console.table(factorScenarios.map(s=>({scenario:s.name,games:s.games,occupancyPct:s.capacity?+(100*s.attendance/s.capacity).toFixed(2):0,avgDemand:s.games?+(s.demand/s.games).toFixed(1):0,sellouts:s.sellouts,attendanceDeltaVsBase:s.attendance-factorScenarios[0].attendance})));
 console.log("SENSIBILIDAD DE DEMANDA (multiplicadores hipotéticos; misma simulación base, sin repetir temporadas)");
 console.table(demandScenarios.map(s=>({demandMultiplier:"x"+s.multiplier,games:s.games,occupancyPct:s.capacity?+(100*s.attendance/s.capacity).toFixed(2):0,additionalAttendance10Seasons:s.extraAttendance,additionalGateAndMerchRevenue10Seasons:Math.round(s.extraRevenue),sellouts:s.sellouts,projectedUnmetDemand:s.unmet})));
 console.log("EVOLUCIÓN ANUAL");console.table(annual.map(x=>({season:x.season,games:x.games,occupancyPct:x.occupancyPct,avgDemand:x.avgDemand,avgBase:x.avgBase,avgWins:x.avgWins,avgPopularity:x.avgPopularity,avgTicketFactor:x.avgTicketFactor,avgPopularityFactor:x.avgPopularityFactor,nearFull:x.nearFull,sellouts:x.sellouts,estimatedUnmetDemand:x.unmet,extraRevenue:Math.round(x.extraRevenue)})));
