@@ -18,6 +18,16 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("Gamecast conserva el turno siguiente al abridor sustituto por lesión",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0][0],home=s.teams.find(team=>team.id===game.home),fallbackId=home.rotation[1];
+ e.injurePlayer(home,home.rotation[0],"minor","test");
+ const session=e.startGameSession(s,game);
+ assert.equal(session.pitchingState[home.id].pitcherId,fallbackId);
+ assert.equal(session.pitchingState[home.id].rotationIndex,1);
+ for(let i=0;i<30&&!session.result;i++)e.advanceGameSession(s,{pitchByPitch:false});
+ assert.ok(session.result,"Gamecast debe completar el partido");
+ assert.equal(home.nextStarter,2,"Gamecast debe avanzar desde el abridor sustituto y no repetirlo");
+});
 test("la rotación avanza desde el abridor realmente utilizado si el programado está lesionado",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[0][0],home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
  const fallbackId=home.rotation[1];
