@@ -1357,7 +1357,9 @@ function applyHomeGameFinance(state,home,away,result){
   const attendance=isHome?(Number.isFinite(result.attendance)&&club.id===state.userTeamId?result.attendance:projectedAttendance(home,away,e.ticketPrice,state.season,state.round)):0;
   const gate=attendance*e.ticketPrice,merchandise=Math.round(attendance*e.ticketPrice*.08);
   const payroll=Math.round(club.players.reduce((sum,p)=>sum+(Number(p.salary)||((Number(p.overall)||50)*1250+18000)),0)/APP_CONFIG.GAMES_PER_SEASON);
-  const upkeep=18000+(Number(club.stadium?.upgradeLevel)||0)*9000+e.academyLevel*7000+e.trainingLevel*6000;
+  const stadiumUpkeep=isHome?18000+(Number(club.stadium?.upgradeLevel)||0)*9000:0;
+  const facilityUpkeep=e.academyLevel*7000+e.trainingLevel*6000;
+  const upkeep=stadiumUpkeep+facilityUpkeep;
   const sponsorship=Math.round((600000+(Number(club.stadium?.upgradeLevel)||0)*150000+e.academyLevel*80000+e.trainingLevel*80000+club.wins*1200)/APP_CONFIG.GAMES_PER_SEASON);
   const revenue=gate+merchandise+sponsorship,net=revenue-payroll-upkeep;
   e.cash+=net;e.lifetimeRevenue+=revenue;e.lifetimeExpenses+=payroll+upkeep;
