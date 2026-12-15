@@ -4679,6 +4679,8 @@ test("Juego de Estrellas: se abre en Gamecast y asigna el control al grupo del c
  assert.equal(s.gamecastEvent,"all-star");
  assert.equal(s.gamecastUserTeamId,"allstar-B");
  assert.equal(s.gameSession,s.midseasonBreak.allStar.session);
+ const controlled=s.gamecastTeams.find(team=>team.id==="allstar-B"),reliever=controlled.bullpen[0];
+ if(reliever)e.changeGamePitcher(s,"allstar-B",reliever);
  let guard=0;
  while(s.midseasonBreak.phase==="all-star"&&guard++<1000)e.advanceGameSession(s,{pitchByPitch:false});
  assert.equal(s.midseasonBreak.completed,true);
@@ -4701,8 +4703,8 @@ test("Festival de cuadrangulares: avanza automáticamente desde Gamecast sin con
 test("playoffs: el partido del club usuario se juega en Gamecast y registra resultado y finanzas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
  s.round=76;
- s.teams.filter(team=>team.group==="A").forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
- s.teams.filter(team=>team.group==="B").forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
+ const userPeers=s.teams.filter(team=>team.group===club.group&&team.id!==club.id);club.wins=55;club.losses=21;userPeers.forEach((team,index)=>{team.wins=index===0?60:50-index*3;team.losses=76-team.wins;});
+ s.teams.filter(team=>team.group!==club.group).forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
  const finance=e.economyReady(s),cashBefore=finance.cash;
  e.startPlayoffs(s);
  const series=s.postseason.series.find(item=>item.highSeed===club.id||item.lowSeed===club.id);
