@@ -2182,7 +2182,7 @@ test("jugador que supera su edad de retiro se archiva y su plaza recibe un regen
  assert.equal(e.findPlayer(s,oldId).active,false);
 });
 test("los retiros de veteranos se cubren con prospectos de la academia cuando existen y el boletín cuenta toda la liga",()=>{
- const e=engine(),s=e.newState(),targets=[];
+ const e=engine(),s=e.newState(),targets=[],retirementSeason=s.season;
  s.teams.forEach((club,clubIndex)=>{
   const veteran=club.players.find(player=>player.role==="position");
   if(!veteran)return;
@@ -2197,7 +2197,7 @@ test("los retiros de veteranos se cubren con prospectos de la academia cuando ex
  assert.equal(targets.slice(0,20).length,20);
  e.newSeason(s);
  const promoted=s.teams.reduce((total,club)=>total+club.players.filter(player=>player.promotedFromAcademy).length,0);
- const retired=s.retiredPlayers.filter(player=>player.retiredAfterSeason===s.season).length;
+ const retired=s.retiredPlayers.filter(player=>player.retiredAfterSeason===retirementSeason).length;
  assert.equal(retired,20);
  assert.equal(promoted,20,"cada veterano debe dar paso a un prospecto de su propia academia");
  const seasonNews=s.news.find(item=>item.message.includes("jugador(es) se retiraron"));
