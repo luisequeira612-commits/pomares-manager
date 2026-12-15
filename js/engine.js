@@ -2268,7 +2268,7 @@ function advancePostseasonGameSession(state,options={}){
    });
   });
   const home=state.teams.find(team=>team.id===homeId),away=state.teams.find(team=>team.id===awayId);
-  home.nextStarter=((home.nextStarter||0)+1)%Math.max(1,home.rotation.length);away.nextStarter=((away.nextStarter||0)+1)%Math.max(1,away.rotation.length);
+  advanceStarterRotation(home,session.pitchingState);advanceStarterRotation(away,session.pitchingState);
   const highName=state.teams.find(team=>team.id===series.highSeed).name;
   if(session.result.winner===highName)series.highWins++;else series.lowWins++;
   series.games.push(session.result);const need=Math.floor(series.bestOf/2)+1;
