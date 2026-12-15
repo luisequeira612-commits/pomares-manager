@@ -1829,3 +1829,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La ampliación hipotética de 1,000 plazas generó C$0 de ingresos adicionales estimados. No hay evidencia para aumentar el límite de ampliación automática.
 - La demanda de público es una proyección de la fórmula actual del motor, no asistencia observada ni ventas perdidas reales.
 - Siguiente diagnóstico: desglosar por temporada y club la demanda base, victorias, popularidad y factores de precio/popularidad para explicar la baja ocupación y su descenso. No cambiar todavía la fórmula de asistencia ni la economía de producción.
+
+
+### Estadísticas combinadas de jugadores — actualización 2026-12-15
+- Se reconstruye el cambio de PR #113 sobre `main` actualizado; la rama original estaba divergida y 60 commits detrás, por lo que no se reutiliza ni se fusiona a ciegas.
+- `playerSeasonStats` sigue siendo exclusivamente de temporada regular para premios, récords y clasificación. `playerCombinedSeasonStats` suma regular + playoffs para perfiles y acumulados de carrera.
+- El historial por temporada guarda `stats` combinadas y conserva `regularStats` / `postseasonStats` como desglose verificable. El acumulado de carrera incorpora la postemporada una sola vez al archivar.
+- El perfil deja de mostrar una segunda tabla de playoffs que podía inducir a interpretar dos líneas separadas; la línea principal y el historial presentan totales combinados.
+- Pruebas de suma exacta, desglose, archivo y no doble conteo; pendiente CI de la rama reconstruida.
