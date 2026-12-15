@@ -49,7 +49,7 @@ test("el calendario asigna fechas y horarios reales a las 152 jornadas de 2027",
  assert.equal(session.date,"2027-02-02");
  assert.equal(session.startTime,"18:00");
 });
-test("calendario: cada pareja juega cuatro veces y cada club termina con 38 localías",()=>{
+test("calendario: cada pareja juega ocho veces y cada club termina con 76 localías",()=>{
  const state=engine().newState(),gamesByPair=new Map(),gamesByClub=new Map();
  state.teams.forEach(team=>gamesByClub.set(team.id,{games:0,home:0,away:0}));
  for(const round of state.schedule){
@@ -260,7 +260,7 @@ test("managers: despide en pretemporada solo al incumplir claramente el objetivo
  const e=engine(),s=e.newState(),group=s.teams.filter(t=>t.group==="A"),target=group[0],safe=group[9];
  target.currentManager.objective={targetRank:1,competition:"group",season:s.season};
  safe.currentManager.objective={targetRank:10,competition:"group",season:s.season};
- group.forEach((club,index)=>{club.wins=index===0?10:60-index;club.losses=76-club.wins;});
+ group.forEach((club,index)=>{club.wins=index===0?10:60-index;club.losses=152-club.wins;});
  const oldId=target.currentManager.id;
  const changes=e.evaluateManagerChanges(s,"preseason");
  assert.ok(changes.some(change=>change.clubId===target.id));
@@ -761,7 +761,7 @@ test("genera 152 fechas de diez juegos: 38 series de cuatro",()=>{
     for(let j=1;j<4;j++)assert.equal(series[j].map(g=>[g.home,g.away].sort().join(">")).join("|"),series[0].map(g=>[g.home,g.away].sort().join(">")).join("|"));
   }
 });
-test("cada equipo juega un partido por fecha y 4 contra cada rival",()=>{
+test("cada equipo juega un partido por fecha y 8 contra cada rival",()=>{
   const s=engine().newState(),counts=new Map();
   for(const date of s.schedule){
     const ids=date.flatMap(g=>[g.home,g.away]);assert.equal(new Set(ids).size,20);
