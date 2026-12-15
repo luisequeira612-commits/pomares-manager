@@ -1729,3 +1729,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El desglose acumulado muestra una diferencia importante en ingresos de taquilla: Dantos C$104.076.000 frente a Estelí C$60.974.400. Los gastos de mantenimiento acumulados también son elevados en todos los clubes (por ejemplo, Granada C$88.540.000; Dantos C$80.256.000; Boaco C$23.560.000).
 - Precaución: el beneficio operativo suma los registros históricos del libro regular y no equivale necesariamente al cambio total de caja; la caja también puede reflejar premios, transferencias, inversiones y otras operaciones. No atribuir el déficit exclusivamente a mantenimiento o nómina sin auditar esos flujos.
 - Próximo trabajo: ampliar la instrumentación para separar premios, transferencias, inversiones de estadio/instalaciones, scouting y cualquier otro movimiento de caja; comprobar la consistencia entre caja inicial, movimientos y caja final por club. Solo después proponer ajustes de balance.
+
+
+### Conciliación de caja en pretemporada — 2026-12-15
+- PR #137 integrada en `main` mediante squash: `aa6c06ab4e73a53fb65500b959f3d94da3ded222`.
+- Se amplió `scripts/league-finance-simulation.cjs` para conciliar, por club y temporada, la variación de caja regular con el beneficio operativo archivado y para desglosar los movimientos de pretemporada en premios, transferencias de compra/venta y otros gastos.
+- La simulación comprueba diferencias no explicadas y falla si una conciliación no cuadra. El script mantiene semillas reproducibles.
+- CI del HEAD revisado antes de fusionar: Engine tests (push y pull_request), Gamecast browser regression y Tests and facilities simulation, incluida la simulación financiera de diez temporadas: todo aprobado.
+- La PR solo modifica el script de auditoría; no cambia el motor económico, las reglas, los datos ni el formato de guardado.
+- Próximo paso de Fase 4: auditar por separado los movimientos de caja de los 20 clubes y localizar el origen de los déficits antes de proponer cualquier cambio de balance. No ajustar premios, nómina, taquilla, mantenimiento ni transferencias sin evidencia.
