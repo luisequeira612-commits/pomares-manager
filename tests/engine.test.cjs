@@ -4875,3 +4875,30 @@ test("el mercado incluye todas las posiciones y permite filtrar cada una",()=>{
   assert.ok(matches.every(player=>player.position===position), "el filtro "+position+" no debe mezclar posiciones");
  });
 });
+
+test("academia: si solo hay dos prospectos compatibles para cuatro retiros, completa las otras plazas con regens",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),original=Math.random;
+ try{
+  Math.random=()=>.99;
+  club.players.forEach(player=>{player.age=25;player.retirementAge=99;});
+  e.newSeason(s);
+  const prospects=s.freeAgents.filter(player=>player.bornAs==="academy"&&player.academyTeamId===club.id);
+  assert.ok(prospects.length>=2);
+  const veterans=club.players.filter(player=>player.role==="position").slice(0,4);
+  assert.equal(veterans.length,4);
+  const role=veterans[0].role,position=veterans[0].position;
+  veterans.forEach(player=>{player.role=role;player.position=position;player.age=35;player.retirementAge=36;});
+  prospects.forEach((player,index)=>{player.role=role;player.position=position;player.overall=70-index;player.potential=80-index;});
+  const selected=prospects.slice(0,2),selectedIds=new Set(selected.map(player=>player.id));
+  s.freeAgents=s.freeAgents.filter(player=>player.bornAs!=="academy"||player.academyTeamId!==club.id||selectedIds.has(player.id));
+  const before=club.players.length;
+  e.newSeason(s);
+  const promoted=club.players.filter(player=>player.promotedFromAcademy);
+  const regens=club.players.filter(player=>player.bornAs==="regen"&&player.age>=18&&player.age<=22);
+  assert.equal(club.players.length,before,"la plantilla debe conservar sus plazas");
+  assert.equal(promoted.length,2,"solo deben ascender los dos prospectos disponibles");
+  assert.ok(selected.every(player=>promoted.some(item=>item.id===player.id)));
+  assert.ok(regens.length>=2,"las dos vacantes restantes deben cubrirse con regens");
+  assert.equal(new Set(club.players.map(player=>player.id)).size,club.players.length,"no debe haber IDs duplicados");
+ }finally{Math.random=original;}
+});
