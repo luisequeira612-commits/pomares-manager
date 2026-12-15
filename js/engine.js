@@ -1292,6 +1292,16 @@ function buyPlayer(state,playerId,outgoingPlayerId=null){
  ensureJerseyNumbers(buyer);if(seller)ensureJerseyNumbers(seller);
  e.cash-=listing.price;e.lifetimeExpenses+=listing.price;
  const from=seller?seller.name:"la academia / agencia libre";
+ e.transferHistory=Array.isArray(e.transferHistory)?e.transferHistory:[];
+ e.transferHistory.push({season:state.season,type:"purchase",playerId:incoming.id,playerName:incoming.name,price:listing.price,fromClubId:seller?.id||null,fromClub:from,outgoingPlayerId:outgoing.id,outgoingPlayerName:outgoing.name});
+ e.transferHistory=e.transferHistory.slice(-30);
+ if(seller){
+  const sellerFinance=clubFinanceReady(seller);
+  sellerFinance.cash+=listing.price;sellerFinance.lifetimeRevenue+=listing.price;
+  sellerFinance.transferHistory=Array.isArray(sellerFinance.transferHistory)?sellerFinance.transferHistory:[];
+  sellerFinance.transferHistory.push({season:state.season,type:"sale",playerId:incoming.id,playerName:incoming.name,price:listing.price,toClubId:buyer.id,toClub:buyer.name,replacementPlayerId:outgoing.id,replacementPlayerName:outgoing.name});
+  sellerFinance.transferHistory=sellerFinance.transferHistory.slice(-30);
+ }
  addNews(state,"Fichaje: "+incoming.name+" llega desde "+from+" por "+formatCordobas(listing.price)+". "+outgoing.name+" deja el roster.",{teamIds:[buyer.id,...(seller?[seller.id]:[])],playerIds:[incoming.id,outgoing.id],round:null});
  save(state);return {player:incoming.name,from,price:listing.price,replaced:outgoing.name,cash:e.cash};
 }
