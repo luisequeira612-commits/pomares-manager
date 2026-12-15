@@ -1,5 +1,6 @@
 /* Diagnóstico reproducible de demanda y aforo en diez temporadas.
    No modifica el motor ni los guardados. Ejecutar: node scripts/stadium-demand-simulation.cjs
+   La validación CI de este diagnóstico se ejecuta de forma aislada.
 */
 const fs=require("node:fs"),vm=require("node:vm");
 const context={window:{},console,Math,localStorage:{getItem(){return null;},setItem(){}}};
