@@ -36,8 +36,8 @@ function simulateSeason(){
   if(!result)throw new Error("La temporada se detuvo en la jornada "+state.round);
  }
 }
-const output=[],ledgerBySeason=[];
-function cashSnapshot(){return new Map(state.teams.map(club=>{const awards=club.finance.awardHistory||[],transfers=club.finance.transferHistory||[];return [club.id,{cash:Number(club.finance.cash)||0,lifetimeRevenue:Number(club.finance.lifetimeRevenue)||0,lifetimeExpenses:Number(club.finance.lifetimeExpenses)||0,awardTotal:awards.reduce((sum,item)=>sum+(Number(item.performancePrize)||0),0),transferPurchaseTotal:transfers.filter(item=>item.type==="purchase").reduce((sum,item)=>sum+(Number(item.price)||0),0),transferSaleTotal:transfers.filter(item=>item.type==="sale").reduce((sum,item)=>sum+(Number(item.price)||0),0),awardEntries:awards.length,transferEntries:transfers.length,stadiumLevel:Number(club.stadium?.upgradeLevel)||0}];}));}
+const output=[],ledgerBySeason=[],upkeepCounterfactual=[];
+function cashSnapshot(){return new Map(state.teams.map(club=>{const awards=club.finance.awardHistory||[],transfers=club.finance.transferHistory||[];return [club.id,{cash:Number(club.finance.cash)||0,lifetimeRevenue:Number(club.finance.lifetimeRevenue)||0,lifetimeExpenses:Number(club.finance.lifetimeExpenses)||0,awardTotal:awards.reduce((sum,item)=>sum+(Number(item.performancePrize)||0),0),transferPurchaseTotal:transfers.filter(item=>item.type==="purchase").reduce((sum,item)=>sum+(Number(item.price)||0),0),transferSaleTotal:transfers.filter(item=>item.type==="sale").reduce((sum,item)=>sum+(Number(item.price)||0),0),awardEntries:awards.length,transferEntries:transfers.length,stadiumLevel:Number(club.stadium?.upgradeLevel)||0,academyLevel:Number(club.finance.academyLevel)||1,trainingLevel:Number(club.finance.trainingLevel)||1}];}));}
 for(let year=0;year<10;year++){
  const opening=cashSnapshot();
  seeded(20261215+year*1009,simulateSeason);
@@ -51,7 +51,7 @@ for(let year=0;year<10;year++){
   const start=opening.get(club.id),gameEnd=afterGames.get(club.id);
   const operatingCashDelta=gameEnd.cash-start.cash;
   if(operatingCashDelta!==report.profit)throw new Error(club.name+" tiene diferencia entre caja de temporada regular y beneficio operativo: "+(operatingCashDelta-report.profit));
-  return {name:club.name,cash:f.cash,profit:report.profit,revenue:report.revenue,payroll:report.payroll,upkeep:report.upkeep};
+  return {name:club.name,cash:f.cash,profit:report.profit,revenue:report.revenue,payroll:report.payroll,upkeep:report.upkeep,stadiumLevel:start.stadiumLevel,academyLevel:start.academyLevel,trainingLevel:start.trainingLevel,homeOnlyStadiumUpkeep,upkeepSavings,counterfactualProfit};
  });
  const transition=[];
  if(year<9){
@@ -84,7 +84,7 @@ for(let year=0;year<10;year++){
 }
 console.log("SIMULACIÓN DE 10 TEMPORADAS COMPLETAS · SOLO TEMPORADA REGULAR · SIN PLAYOFFS");
 console.table(output);
-console.log("CONCILIACIÓN DE CAJA POR CLUB Y TEMPORADA (antes de la pretemporada siguiente)");
+console.log("CONTRAFactual MECÁNICO: MANTENIMIENTO DEL ESTADIO SOLO EN 38 LOCALÍAS; ACADEMIA Y ENTRENAMIENTO EN 76 PARTIDOS");\nconsole.table(upkeepCounterfactual);\nconsole.log("DESGLOSE POR CLUB: ESCENARIO DE MANTENIMIENTO EN LOCALÍAS");\nconsole.table(state.teams.map(club=>{const reports=club.finance.financialHistory;const sum=key=>reports.reduce((total,report)=>total+(Number(report[key])||0),0);const levels=club.finance;const stadiumLevel=Number(club.stadium?.upgradeLevel)||0;const academyLevel=Number(levels.academyLevel)||1;const trainingLevel=Number(levels.trainingLevel)||1;const modeledSavings=10*38*(18000+stadiumLevel*9000);return {club:club.name,finalCash:Math.round(club.finance.cash),actualOperatingProfit:Math.round(sum("profit")),actualUpkeep:Math.round(sum("upkeep")),finalLevels:academyLevel+"/"+trainingLevel,stadiumLevel,illustrativeSavingsAtFinalLevels:Math.round(modeledSavings)};}));\nconsole.log("CONCILIACIÓN DE CAJA POR CLUB Y TEMPORADA (antes de la pretemporada siguiente)");
 console.table(ledgerBySeason.flatMap(item=>item.clubs.map(row=>({...row,season:item.season}))));
 console.log("MOVIMIENTOS DE PRETEMPORADA: premios, ingresos por ventas, compras y otros gastos");
 console.table(ledgerBySeason.flatMap(item=>item.transition));
