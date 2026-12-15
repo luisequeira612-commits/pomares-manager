@@ -2203,9 +2203,15 @@ function playoffSeries(id,group,high,low,bestOf,round){
 function startPlayoffs(s){
  if(s.round!==APP_CONFIG.GAMES_PER_SEASON)throw new Error("La temporada regular debe completar "+APP_CONFIG.GAMES_PER_SEASON+" partidos");
  if(s.postseason)throw new Error("Los playoffs ya comenzaron");
- const series=["A","B"].map(group=>{const r=standings(s,group);return playoffSeries("wc-"+group,group,r[1],r[2],3,"Wild Card");});
- s.postseason={round:"Wild Card",series,champion:null,history:[]};
- addNews(s,"¡Comienzan los playoffs! Seis equipos buscan el campeonato.",{round:null,stage:"playoffs"});
+ const series=["A","B"].flatMap(group=>{
+  const ranked=standings(s,group);
+  return [
+   playoffSeries("qf-"+group+"-1",group,ranked[0],ranked[3],5,"Cuartos de final"),
+   playoffSeries("qf-"+group+"-2",group,ranked[1],ranked[2],5,"Cuartos de final")
+  ];
+ });
+ s.postseason={round:"Cuartos de final",series,champion:null,history:[],format:"eight-team-cross-group"};
+ addNews(s,"¡Comienzan los playoffs! Ocho equipos, cuatro por grupo, buscan el campeonato nacional.",{round:null,stage:"playoffs"});
  return s.postseason;
 }
 function clonePlayerStats(stats){if(typeof structuredClone==="function")return structuredClone(stats||{});return Object.fromEntries(Object.entries(stats||{}).map(([playerId,line])=>[playerId,line&&typeof line==="object"?{...line}:line]));}
@@ -2305,7 +2311,14 @@ function simulatePostseasonGame(s,id){
 }
 function advancePostseason(s){
  const p=s.postseason;if(!p||p.champion||p.series.some(x=>!x.winner))return false;
- if(p.round==="Wild Card"){
+ if(p.round==="Cuartos de final"){
+  p.round="Semifinales";
+  p.series=["A","B"].map(group=>{
+   const upper=p.series.find(x=>x.id==="qf-"+group+"-1"),lower=p.series.find(x=>x.id==="qf-"+group+"-2");
+   return playoffSeries("sf-"+group,group,s.teams.find(t=>t.id===upper.winner),s.teams.find(t=>t.id===lower.winner),5,"Semifinal");
+  });
+ }else if(p.round==="Wild Card"){
+  // Compatibilidad: permite terminar una postemporada antigua que ya estaba en curso al actualizar.
   p.round="Semifinales";
   p.series=["A","B"].map(group=>{const wc=p.series.find(x=>x.group===group),rank=standings(s,group);return playoffSeries("sf-"+group,group,rank[0],s.teams.find(t=>t.id===wc.winner),5,"Semifinal");});
  }else if(p.round==="Semifinales"){
