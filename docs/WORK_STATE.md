@@ -1788,3 +1788,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Corrección: el aviso pasa a ser hijo directo de `.gc-diamond`, que ya es el contenedor posicionado del campo SVG. Se centra sobre el diamante con límites de ancho y tipografía adaptables a móvil.
 - El destello de jonrón y la generación del texto siguen usando el mismo ID y la misma lógica JavaScript. No se toca la simulación, los corredores, el marcador, los controles ni el formato de guardado.
 - Validar CI de Gamecast y revisión visual en móvil antes de integrar.
+
+
+## Separación de CI rápida y simulaciones económicas — 2026-12-15
+- Hallazgo: el workflow `.github/workflows/tests.yml` ejecutaba tres simulaciones de diez temporadas en cada PR, incluso si el cambio solo afectaba CSS, Gamecast o documentación. Esto retrasaba cambios sin aportar cobertura relevante.
+- Se conserva en el flujo habitual la suite automatizada del motor y el informe de valoraciones; las regresiones de navegador de Gamecast siguen en su workflow específico.
+- Las simulaciones de instalaciones, finanzas y escenarios comerciales pasan a `.github/workflows/economy-simulations.yml`, activado en PR/push solo cuando cambian `js/engine.js`, `js/data.js` o alguno de los tres scripts de simulación. También queda disponible ejecución manual (`workflow_dispatch`).
+- El workflow económico tiene un límite de 30 minutos para evitar ejecuciones atascadas indefinidamente.
+- Los cambios visuales, de Gamecast, documentación y otras áreas que no afectan al modelo económico ya no esperan las simulaciones longitudinales. Los cambios de motor/datos económicos sí conservan esa validación.
+- El workflow general de pruebas del motor deja de ejecutarse en cada push de ramas de trabajo; se ejecuta en PR y al actualizar `main`, evitando duplicar el mismo conjunto de pruebas por cada commit de una rama.
+- Esta separación modifica únicamente CI y documentación; no cambia el juego, la economía ni los guardados.
+- Pendiente: validar los workflows en GitHub Actions mediante una PR de esta rama y confirmar que una PR solo visual no active el workflow económico.
