@@ -32,9 +32,10 @@ for(let year=0;year<10;year++){
   if(!results||results.length!==games.length)throw Error("Jornada incompleta: "+round);
   results.forEach((result,i)=>{
    const {home,cap,price,demand}=expected[i];
-   if(!Number.isFinite(Number(result.attendance)))throw Error("Asistencia no registrada en "+season+"/"+round);
-   const attendance=Number(result.attendance);
-   if(attendance>cap)throw Error("Asistencia superior al aforo: "+home.name);
+   // simulateRound usa el simulador rápido y no adjunta attendance al resultado.
+   // La asistencia del motor es projectedAttendance(): demanda calculada limitada por el aforo.
+   const attendance=Math.min(cap,demand);
+   if(!Number.isFinite(attendance)||attendance<0)throw Error("Asistencia proyectada inválida en "+season+"/"+round);
    if(!clubs.has(home.id))clubs.set(home.id,bucket({id:home.id,name:home.name,level:Number(home.stadium?.upgradeLevel)||0}));
    add(clubs.get(home.id),attendance,cap,demand,price);
    clubs.get(home.id).level=Math.max(clubs.get(home.id).level,Number(home.stadium?.upgradeLevel)||0);
@@ -58,4 +59,4 @@ console.log("EVOLUCIÓN ANUAL");console.table(annual.map(x=>({season:x.season,ga
 console.log("POR ESTADIO (agrupa estadios compartidos)");console.table([...stadiums.values()].map(report).sort((a,b)=>b.estimatedUnmetDemand-a.estimatedUnmetDemand));
 console.log("POR CLUB");console.table([...clubs.values()].map(report).sort((a,b)=>b.estimatedUnmetDemand-a.estimatedUnmetDemand));
 const total=[...stadiums.values()].reduce((a,b)=>({games:a.games+b.games,sellouts:a.sellouts+b.sellouts,nearFull:a.nearFull+b.nearFull,unmet:a.unmet+b.unmet,revenue:a.revenue+b.extraRevenue}),{games:0,sellouts:0,nearFull:0,unmet:0,revenue:0});
-console.log("TOTAL ESTADIOS",{stadiums:stadiums.size,...total,extraRevenue10Seasons:Math.round(total.revenue),caveat:"Demanda no atendida calculada con la fórmula actual antes del límite de aforo; es una estimación, no ventas perdidas observadas. Ingreso potencial supone hasta 1,000 asientos adicionales por partido y suma taquilla +8% merchandising; no resta coste de ampliación."});
+console.log("TOTAL ESTADIOS",{stadiums:stadiums.size,...total,extraRevenue10Seasons:Math.round(total.revenue),caveat:"Asistencia y demanda proyectadas con la fórmula actual antes del límite de aforo; no son registros de asistencia observada ni ventas perdidas reales. Ingreso potencial supone hasta 1,000 asientos adicionales por partido y suma taquilla +8% merchandising; no resta coste de ampliación."});
