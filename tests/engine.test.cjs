@@ -4671,6 +4671,54 @@ test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanz
 });
 
  
+test("Juego de Estrellas: se abre en Gamecast y asigna el control al grupo del club del usuario",()=>{
+ const e=engine(),initial=e.newState(),groupB=initial.teams.find(team=>team.group==="B"),s=e.newState(groupB.id);
+ s.round=40;e.startMidseasonBreak(s);e.simulateDerby(s);
+ assert.equal(s.midseasonBreak.phase,"all-star");
+ e.startAllStarGame(s);
+ assert.equal(s.gamecastEvent,"all-star");
+ assert.equal(s.gamecastUserTeamId,"allstar-B");
+ assert.equal(s.gameSession,s.midseasonBreak.allStar.session);
+ const controlled=s.gamecastTeams.find(team=>team.id==="allstar-B"),pitching=s.gameSession.pitchingState["allstar-B"],reliever=controlled.bullpen.find(id=>id!==pitching.pitcherId&&!(pitching.used||[]).includes(id)&&!(controlled.players.find(player=>player.id===id)?.injury?.gamesRemaining));
+ if(reliever)assert.equal(e.changeGamePitcher(s,"allstar-B",reliever),true);
+ let guard=0;
+ while(s.midseasonBreak.phase==="all-star"&&guard++<1000)e.advanceGameSession(s,{pitchByPitch:false});
+ assert.equal(s.midseasonBreak.completed,true);
+ assert.equal(s.gamecastEvent,"all-star-finished");
+ assert.ok(s.gameSession.result);
+});
+
+test("Festival de cuadrangulares: avanza automáticamente desde Gamecast sin controles manuales",()=>{
+ const e=engine(),s=e.newState();s.round=40;e.startMidseasonBreak(s);
+ e.startDerbyGamecast(s);
+ let guard=0;
+ while(s.midseasonBreak.phase==="derby"&&guard++<10000)e.advanceDerbyGamecast(s);
+ assert.ok(guard<10000);
+ assert.equal(s.gamecastEvent,"derby-finished");
+ assert.equal(s.midseasonBreak.phase,"all-star");
+ assert.ok(s.gamecastEventResult?.champion);
+});
+
+test("playoffs: el partido del club usuario se juega en Gamecast y registra resultado y finanzas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ s.round=76;
+ const userPeers=s.teams.filter(team=>team.group===club.group&&team.id!==club.id);club.wins=55;club.losses=21;userPeers.forEach((team,index)=>{team.wins=index===0?60:50-index*3;team.losses=76-team.wins;});
+ s.teams.filter(team=>team.group!==club.group).forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
+ const finance=e.economyReady(s),cashBefore=finance.cash;
+ e.startPlayoffs(s);
+ const series=s.postseason.series.find(item=>item.highSeed===club.id||item.lowSeed===club.id);
+ assert.ok(series);
+ e.startPostseasonGameSession(s,series.id);
+ assert.equal(s.gamecastEvent,"postseason");
+ assert.equal(s.gameSession.homeId===club.id||s.gameSession.awayId===club.id,true);
+ let guard=0;
+ while(!s.gameSession.result&&guard++<5000)e.advanceGameSession(s,{pitchByPitch:false});
+ assert.ok(s.gameSession.result);
+ assert.equal(series.games.length,1);
+ assert.ok(finance.cash>cashBefore);
+ assert.ok(club.players.some(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0)));
+});
+
 test("simular una fecha actualiza finanzas y la interfaz persiste el resultado",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
  const e=engine(storage),s=e.newState(),finance=e.economyReady(s),before=finance.cash;
