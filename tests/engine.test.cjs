@@ -754,7 +754,7 @@ test("cada equipo juega un partido por fecha y 4 contra cada rival",()=>{
 });
 test("cada serie alterna localía y visitante dos juegos por equipo",()=>{
   const s=engine().newState();
-  for(let i=0;i<76;i+=4)for(let g=0;g<10;g++){
+  for(let i=0;i<152;i+=4)for(let g=0;g<10;g++){
     const series=s.schedule.slice(i,i+4).map(d=>d[g]);assert.equal(series.filter(x=>x.home===series[0].home).length,2);
   }
 });
@@ -2621,9 +2621,9 @@ test("finanzas: los playoffs registran caja y balance separado hasta archivar el
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),group=club.group;
  s.round=152;
  const groupPeers=s.teams.filter(team=>team.group===group&&team.id!==club.id);
- groupPeers.forEach((team,index)=>{team.wins=index===0?60:49-index;team.losses=76-team.wins;});
+ groupPeers.forEach((team,index)=>{team.wins=index===0?60:49-index;team.losses=152-team.wins;});
  club.wins=55;club.losses=21;
- s.teams.filter(team=>team.group!==group).forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
+ s.teams.filter(team=>team.group!==group).forEach((team,index)=>{team.wins=60-index*5;team.losses=152-team.wins;});
  const finance=e.economyReady(s),cashBefore=finance.cash;
  e.startPlayoffs(s);
  const series=s.postseason.series.find(item=>item.highSeed===club.id||item.lowSeed===club.id);
@@ -3277,7 +3277,7 @@ test("los contratos controlan salario anual y duración y se renuevan al expirar
  assert.equal(player.contractYears,2);assert.ok(player.salary>=salary);
  assert.equal(s.economy.contractHistory.at(-1).type,"automatic");assert.equal(s.economy.contractHistory.at(-1).playerId,player.id);assert.equal(s.economy.contractHistory.at(-1).previousSalary,salary);
 });
-test("el balance anual archiva 76 partidos, ingresos desglosados y gastos",()=>{
+test("el balance anual archiva 152 partidos, ingresos desglosados y gastos",()=>{
  const e=engine(),s=e.newState();simulateFullSeason(e,s);
  const report=s.economy.financialHistory.at(-1);
  assert.ok(report);assert.equal(report.season,s.season);assert.equal(report.homeGames,76);assert.equal(report.awayGames,76);
@@ -3302,8 +3302,8 @@ test("la economía y los contratos sobreviven tres temporadas completas en los v
   const finance=team.finance,history=finance.financialHistory;
   assert.equal(history.length,3,team.name+" debe archivar las tres temporadas");
   history.forEach((report,index)=>{
-   assert.equal(report.homeGames,76,team.name+" temporada "+(index+1)+" debe registrar 38 localías");
-   assert.equal(report.awayGames,76,team.name+" temporada "+(index+1)+" debe registrar 38 visitas");
+   assert.equal(report.homeGames,76,team.name+" temporada "+(index+1)+" debe registrar 76 localías");
+   assert.equal(report.awayGames,76,team.name+" temporada "+(index+1)+" debe registrar 76 visitas");
    assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship,team.name+" debe cuadrar ingresos");
    assert.equal(report.profit,report.revenue-report.payroll-report.upkeep,team.name+" debe cuadrar gastos");
    const averageAttendance=report.attendanceTotal/report.homeGames,capacity=Number(team.stadium?.capacity)||5000,occupancy=averageAttendance/capacity;
@@ -4314,7 +4314,7 @@ test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y re
  assert.equal(session.gamePitching[pitcherId].K,1);
  assert.equal(session.gamePitching[pitcherId].IPouts,1);
  assert.ok(batterId);
- assert.equal(s.round,40);
+ assert.equal(s.round,76);
  assert.equal(JSON.stringify(s.teams.map(t=>({id:t.id,wins:t.wins,losses:t.losses,stats:t.playerStats}))),recordsBefore);
  e.save(s);
  const resumed=e.load();
@@ -4324,7 +4324,7 @@ test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y re
  assert.ok(result.innings>=9);
  assert.equal(resumed.midseasonBreak.completed,true);
  assert.equal(resumed.allStarHistory.length,1);
- assert.equal(resumed.round,40);
+ assert.equal(resumed.round,76);
  assert.equal(JSON.stringify(resumed.teams.map(t=>({id:t.id,wins:t.wins,losses:t.losses,stats:t.playerStats}))),recordsBefore);
  assert.equal(resumed.teams.flatMap(t=>t.players).filter(p=>(p.allStarSelections||0)>0).length,50);
  assert.equal(resumed.teams.flatMap(t=>t.players).reduce((n,p)=>n+(p.allStarMvp||0),0),1);
@@ -4359,7 +4359,7 @@ test("Juego de Estrellas: la simulación automática y la interactiva comparten 
 });
 
 test("Juego de Estrellas: Grupo A es local y Grupo B visitante en el Gamecast",()=>{
- const e=engine(),s=e.newState();s.round=40;e.startMidseasonBreak(s);e.simulateDerby(s);e.startAllStarGame(s);
+ const e=engine(),s=e.newState();s.round=76;e.startMidseasonBreak(s);e.simulateDerby(s);e.startAllStarGame(s);
  assert.equal(s.gameSession.homeId,"allstar-A");assert.equal(s.gameSession.awayId,"allstar-B");
  const ui=fs.readFileSync("js/ui.js","utf8");assert.ok(ui.includes("id=allstar-start"));assert.ok(ui.includes("Jugar Juego de Estrellas en Gamecast"));
 });
@@ -4848,7 +4848,7 @@ test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanz
  
 test("Juego de Estrellas: se abre en Gamecast y asigna el control al grupo del club del usuario",()=>{
  const e=engine(),initial=e.newState(),groupB=initial.teams.find(team=>team.group==="B"),s=e.newState(groupB.id);
- s.round=40;e.startMidseasonBreak(s);e.simulateDerby(s);
+ s.round=76;e.startMidseasonBreak(s);e.simulateDerby(s);
  assert.equal(s.midseasonBreak.phase,"all-star");
  e.startAllStarGame(s);
  assert.equal(s.gamecastEvent,"all-star");
@@ -4864,7 +4864,7 @@ test("Juego de Estrellas: se abre en Gamecast y asigna el control al grupo del c
 });
 
 test("Festival de cuadrangulares: avanza automáticamente desde Gamecast sin controles manuales",()=>{
- const e=engine(),s=e.newState();s.round=40;e.startMidseasonBreak(s);
+ const e=engine(),s=e.newState();s.round=76;e.startMidseasonBreak(s);
  e.startDerbyGamecast(s);
  let guard=0;
  while(s.midseasonBreak.phase==="derby"&&guard++<10000)e.advanceDerbyGamecast(s);
@@ -4877,8 +4877,8 @@ test("Festival de cuadrangulares: avanza automáticamente desde Gamecast sin con
 test("playoffs: el partido del club usuario se juega en Gamecast y registra resultado y finanzas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
  s.round=152;
- const userPeers=s.teams.filter(team=>team.group===club.group&&team.id!==club.id);club.wins=55;club.losses=21;userPeers.forEach((team,index)=>{team.wins=index===0?60:50-index*3;team.losses=76-team.wins;});
- s.teams.filter(team=>team.group!==club.group).forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
+ const userPeers=s.teams.filter(team=>team.group===club.group&&team.id!==club.id);club.wins=55;club.losses=21;userPeers.forEach((team,index)=>{team.wins=index===0?60:50-index*3;team.losses=152-team.wins;});
+ s.teams.filter(team=>team.group!==club.group).forEach((team,index)=>{team.wins=60-index*5;team.losses=152-team.wins;});
  const finance=e.economyReady(s),cashBefore=finance.cash;
  e.startPlayoffs(s);
  const series=s.postseason.series.find(item=>item.highSeed===club.id||item.lowSeed===club.id);
@@ -4908,7 +4908,7 @@ test("simular una fecha actualiza finanzas y la interfaz persiste el resultado",
 test("iniciar la siguiente temporada suma el premio y la interfaz persiste el balance",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
  const e=engine(storage),s=e.newState(),finance=e.economyReady(s);
- s.round=152;s.teams.forEach((team,index)=>{team.wins=76-index;team.losses=index;});
+ s.round=152;s.teams.forEach((team,index)=>{team.wins=152-index;team.losses=index;});
  const before=finance.cash;storage.value=null;e.newSeason(s);
  assert.equal(s.season,2028);
  assert.ok(finance.cash>before,"el premio deportivo debe sumarse al efectivo");
