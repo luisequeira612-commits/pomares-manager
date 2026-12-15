@@ -1848,3 +1848,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La llave superior de cada grupo conserva el lado de bracket para que A1/A4 enfrente al ganador A2/A3 (y equivalente en B); la serie final coloca al campeón A como highSeed y al campeón B como lowSeed.
 - Las partidas con una postemporada antigua en fase "Wild Card" conservan la transición anterior para permitir completar una carrera ya iniciada. Las nuevas postemporadas usan `format: "eight-team-cross-group"`.
 - Tests cubren clasificación y cruces correctos, pertenencia de los equipos a su grupo, 4/2/1 series, longitudes 5/5/7 y final A contra B.
+
+
+## Temporada regular de 152 partidos — implementación en revisión — 2026-12-15
+
+- Decisión aprobada por el usuario: 20 clubes, 19 rivales, ocho partidos contra cada rival (cuatro en casa y cuatro de visita), 152 jornadas por club.
+- El calendario conserva la primera vuelta de 19 series y añade una segunda vuelta en orden inverso. Cada serie contiene cuatro partidos; cada club disputa 76 localías y 76 visitas.
+- La pausa central ocurre después de la jornada 76. El Festival de Cuadrangulares y el Juego de Estrellas conservan sus flujos de juego/simulación; los playoffs comienzan únicamente al completar la jornada 152.
+- Nómina y patrocinios se distribuyen sobre 152 partidos sin duplicar el presupuesto anual. El archivo financiero cierra tras el juego 152.
+- Compatibilidad: los guardados antiguos de 76 jornadas se amplían a 152 conservando resultados, progreso, fechas históricas, plantillas y estado del evento. Si el evento antiguo de la jornada 40 ya terminó, se archiva en `midseasonBreakHistory` cuando se crea la nueva pausa de la jornada 76; si sigue activo, debe completarse antes de continuar.
+- La importación JSON acepta ambos tamaños de calendario y migra los antiguos antes de guardarlos.
+- Pendiente: completar la actualización de todas las pruebas de temporada, ejecutar CI (motor, Gamecast y simulaciones económicas), corregir regresiones y revisar la interfaz de calendario/progreso para que indique 152 jornadas. No fusionar hasta que los checks estén verdes.
