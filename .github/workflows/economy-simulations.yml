@@ -1,22 +1,6 @@
 name: Economy and facilities simulations
 on:
   workflow_dispatch:
-  push:
-    branches: ["main"]
-    paths:
-      - "js/engine.js"
-      - "js/data.js"
-      - "scripts/facilities-simulation.cjs"
-      - "scripts/league-finance-simulation.cjs"
-      - "scripts/commercial-facility-simulation.cjs"
-  pull_request:
-    branches: ["main"]
-    paths:
-      - "js/engine.js"
-      - "js/data.js"
-      - "scripts/facilities-simulation.cjs"
-      - "scripts/league-finance-simulation.cjs"
-      - "scripts/commercial-facility-simulation.cjs"
 jobs:
   economy:
     runs-on: ubuntu-latest
@@ -27,11 +11,8 @@ jobs:
         with:
           node-version: 22
       - name: Run 10-season facilities comparison
-        if: github.event_name == 'workflow_dispatch'
         run: node scripts/facilities-simulation.cjs
       - name: Run 10-season league finance simulation
-        if: github.event_name == 'workflow_dispatch'
         run: node scripts/league-finance-simulation.cjs
       - name: Compare 10-season commercial facility scenarios
-        if: github.event_name == 'workflow_dispatch'
         run: node scripts/commercial-facility-simulation.cjs
