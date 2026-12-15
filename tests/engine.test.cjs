@@ -2181,6 +2181,29 @@ test("jugador que supera su edad de retiro se archiva y su plaza recibe un regen
  assert.equal(regen.role,veteran.role);assert.equal(regen.position,veteran.position);
  assert.equal(e.findPlayer(s,oldId).active,false);
 });
+test("los retiros de veteranos se cubren con prospectos de la academia cuando existen y el boletín cuenta toda la liga",()=>{
+ const e=engine(),s=e.newState(),targets=[];
+ s.teams.forEach((club,clubIndex)=>{
+  const veteran=club.players.find(player=>player.role==="position");
+  if(!veteran)return;
+  targets.push({club,veteran});
+ });
+ targets.slice(0,20).forEach(({club,veteran},index)=>{
+  club.players.forEach(player=>{if(player.id!==veteran.id)player.retirementAge=99;});
+  veteran.age=35;veteran.retirementAge=36;
+  const prospect={...veteran,id:"academy-retire-test-"+index,name:"Prospecto de prueba "+index,age:20,bornAs:"academy",status:"academy",academyTeamId:club.id,academySeason:s.season,retirementAge:39,careerStats:{...veteran.careerStats},seasonHistory:[],promotedFromAcademy:false};
+  s.freeAgents.push(prospect);
+ });
+ assert.equal(targets.slice(0,20).length,20);
+ e.newSeason(s);
+ const promoted=s.teams.reduce((total,club)=>total+club.players.filter(player=>player.promotedFromAcademy).length,0);
+ const retired=s.retiredPlayers.filter(player=>player.retiredAfterSeason===s.season).length;
+ assert.equal(retired,20);
+ assert.equal(promoted,20,"cada veterano debe dar paso a un prospecto de su propia academia");
+ const seasonNews=s.news.find(item=>item.message.includes("jugador(es) se retiraron"));
+ assert.ok(seasonNews);
+ assert.match(seasonNews.message,/20 prospecto\(s\) de la academia ascendieron/);
+});
 test("los jugadores jóvenes mantienen identidad y sus temporadas anteriores tras el regen",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[1],id=player.id;
  player.age=22;player.retirementAge=39;club.playerStats[id].H=12;e.newSeason(s);
