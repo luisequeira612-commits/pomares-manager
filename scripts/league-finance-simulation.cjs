@@ -37,7 +37,7 @@ function simulateSeason(){
  }
 }
 const output=[],ledgerBySeason=[];
-function cashSnapshot(){return new Map(state.teams.map(club=>[club.id,{cash:Number(club.finance.cash)||0,lifetimeRevenue:Number(club.finance.lifetimeRevenue)||0,lifetimeExpenses:Number(club.finance.lifetimeExpenses)||0,awards:(club.finance.awardHistory||[]).length,transfers:(club.finance.transferHistory||[]).length,stadiumLevel:Number(club.stadium?.upgradeLevel)||0}]));}
+function cashSnapshot(){return new Map(state.teams.map(club=>{const awards=club.finance.awardHistory||[],transfers=club.finance.transferHistory||[];return [club.id,{cash:Number(club.finance.cash)||0,lifetimeRevenue:Number(club.finance.lifetimeRevenue)||0,lifetimeExpenses:Number(club.finance.lifetimeExpenses)||0,awardTotal:awards.reduce((sum,item)=>sum+(Number(item.performancePrize)||0),0),transferPurchaseTotal:transfers.filter(item=>item.type==="purchase").reduce((sum,item)=>sum+(Number(item.price)||0),0),transferSaleTotal:transfers.filter(item=>item.type==="sale").reduce((sum,item)=>sum+(Number(item.price)||0),0),awardEntries:awards.length,transferEntries:transfers.length,stadiumLevel:Number(club.stadium?.upgradeLevel)||0}];}));}
 for(let year=0;year<10;year++){
  const opening=cashSnapshot();
  seeded(20261215+year*1009,simulateSeason);
@@ -60,13 +60,14 @@ for(let year=0;year<10;year++){
   const after=cashSnapshot();
   state.teams.forEach(club=>{
    const a=before.get(club.id),b=after.get(club.id),f=club.finance;
-   const awardDelta=(f.awardHistory||[]).slice(a.awards).filter(x=>x.season===state.season).reduce((n,x)=>n+(Number(x.performancePrize)||0),0);
+   const awardDelta=b.awardTotal-a.awardTotal;
+   const transferIn=b.transferSaleTotal-a.transferSaleTotal;
+   const transferOut=b.transferPurchaseTotal-a.transferPurchaseTotal;
    const revenueDelta=b.lifetimeRevenue-a.lifetimeRevenue;
    const expenseDelta=b.lifetimeExpenses-a.lifetimeExpenses;
-   const transferOut=(f.transferHistory||[]).slice(a.transfers).filter(x=>x.season===state.season&&x.type==="purchase").reduce((n,x)=>n+(Number(x.price)||0),0);
    const otherExpenses=expenseDelta-transferOut;
-   const transferIn=revenueDelta-awardDelta;
-   if(transferIn<0||transferOut<0||otherExpenses<0)throw new Error(club.name+" tiene movimientos de pretemporada no clasificados en los acumulados históricos");
+   if(a.awardEntries>=20||b.awardEntries>=20||a.transferEntries>=30||b.transferEntries>=30)throw new Error(club.name+" alcanzó el límite de historial financiero; la simulación necesita contadores acumulados para una conciliación segura");
+   if(transferIn<0||transferOut<0||awardDelta<0||otherExpenses<0||revenueDelta!==awardDelta+transferIn)throw new Error(club.name+" tiene movimientos de pretemporada no clasificados en los acumulados históricos");
    const cashDelta=b.cash-a.cash;
    const classifiedDelta=awardDelta+transferIn-transferOut-otherExpenses;
    const unexplainedDelta=Math.round(cashDelta-classifiedDelta);
