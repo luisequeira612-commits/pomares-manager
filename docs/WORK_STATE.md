@@ -1718,3 +1718,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Primera corrida: al cierre de 2036, ocho clubes terminaron con caja negativa y seis fueron rentables en esa temporada. Madriz cerró en −C$12.070.120; Boaco en C$31.660.870 y Dantos en C$33.199.667. Es una señal de desequilibrio a investigar, no una justificación para modificar premios o gastos todavía.
 - Revisión posterior detectó que el generador de semilla cubría los partidos, pero no la creación inicial de la partida ni `newSeason()`, que también usa aleatoriedad. Se prepara una corrección para fijar ambas etapas antes de tomar decisiones económicas basadas en cifras longitudinales.
 - La simulación excluye playoffs y los saldos de salida se interpretan al final de la temporada regular, antes del siguiente premio de temporada.
+
+
+### Resultados reproducibles de la auditoría financiera — 2026-12-15
+- PR #134 integrada: la simulación controla la aleatoriedad de la creación inicial del estado y de cada transición newSeason(), además de los partidos. Los resultados longitudinales se consideran reproducibles con la semilla del script.
+- PR #135 integrada: el informe de diez temporadas ahora desglosa por club taquilla, merchandising, patrocinios, nómina, mantenimiento, beneficio operativo y caja final. No modifica el motor ni las reglas económicas.
+- CI del commit de PR #135: 346/346 pruebas de motor aprobadas; Gamecast browser regression aprobada; Tests and facilities simulation aprobada, incluida la ejecución de diez temporadas.
+- Simulación 2027–2036, temporada regular solamente y sin playoffs: en 2036, 10 clubes tenían caja negativa y 7 fueron rentables durante esa temporada. El promedio de beneficio operativo de los 20 clubes en 2036 fue −C$632.088.
+- Saldos finales 2036: Estelí −C$16.097.353; Chontales −C$8.486.506; Nueva Segovia −C$9.310.215; Madriz −C$9.110.882; Río San Juan −C$10.224.549. Dantos cerró en C$35.243.097 y Boaco en C$30.999.704.
+- El desglose acumulado muestra una diferencia importante en ingresos de taquilla: Dantos C$104.076.000 frente a Estelí C$60.974.400. Los gastos de mantenimiento acumulados también son elevados en todos los clubes (por ejemplo, Granada C$88.540.000; Dantos C$80.256.000; Boaco C$23.560.000).
+- Precaución: el beneficio operativo suma los registros históricos del libro regular y no equivale necesariamente al cambio total de caja; la caja también puede reflejar premios, transferencias, inversiones y otras operaciones. No atribuir el déficit exclusivamente a mantenimiento o nómina sin auditar esos flujos.
+- Próximo trabajo: ampliar la instrumentación para separar premios, transferencias, inversiones de estadio/instalaciones, scouting y cualquier otro movimiento de caja; comprobar la consistencia entre caja inicial, movimientos y caja final por club. Solo después proponer ajustes de balance.
