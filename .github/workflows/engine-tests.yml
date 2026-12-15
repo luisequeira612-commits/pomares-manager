@@ -25,7 +25,7 @@ jobs:
         run: node --check js/ui.js
       - name: Run focused tests on pull requests
         if: github.event_name == 'pull_request'
-        run: node --test --test-name-pattern="^(?!.*(?:potencial legendario no garantiza|potencial se respeta durante varias temporadas))"
+        run: node --test --test-name-pattern="^(?!.*(?:potencial legendario no garantiza|potencial se respeta durante varias temporadas)).*"
 
       - name: Run full test suite on main or manual dispatch
         if: github.event_name != 'pull_request'
