@@ -2748,6 +2748,21 @@ test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 10
  home.popularity=150;assert.equal(e.clubPopularityScore(home),100);
  home.popularity=-20;assert.equal(e.clubPopularityScore(home),0);
 });
+test("asistencia: popularidad del visitante, equilibrio del duelo y rivalidad aumentan la demanda",()=>{
+ const e=engine(),s=e.newState(),home={id:"attendance-home",wins:30,strength:70,popularity:60,stadium:{capacity:50000}},away={id:"attendance-away",strength:70,popularity:10};
+ const baseline=e.projectedAttendance(home,away,100,2027,30,s);
+ away.popularity=90;
+ const popularOpponent=e.projectedAttendance(home,away,100,2027,30,s);
+ assert.ok(popularOpponent>baseline,"un visitante más popular debe atraer más público");
+ away.popularity=90;away.strength=69;
+ const closeMatch=e.projectedAttendance(home,away,100,2027,30,s);
+ assert.ok(closeMatch>=popularOpponent,"un duelo equilibrado no debe atraer menos público");
+ const ids=[home.id,away.id].sort();
+ s.rivalries=[{teamAId:ids[0],teamBId:ids[1],games:18,winsA:10,winsB:8,playoffGames:3,meetings:[],intensity:90}];
+ const rivalry=e.projectedAttendance(home,away,100,2027,30,s);
+ assert.ok(rivalry>closeMatch,"una rivalidad reconocida debe aumentar la demanda");
+ assert.ok(rivalry<=home.stadium.capacity);
+});
 test("popularidad: los resultados y títulos mejoran la afición y las malas temporadas la reducen",()=>{
  const e=engine(),s=e.newState(),base=s.teams[0];
  const winner={...base,id:"pop-winner",wins:60,losses:16,popularity:50},loser={...base,id:"pop-loser",wins:16,losses:60,popularity:50};

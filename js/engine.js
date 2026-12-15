@@ -1391,7 +1391,7 @@ function applyHomeGameFinance(state,home,away,result){
  let userFinance=null;
  [home,away].forEach(club=>{
   const e=clubFinanceReady(club),isHome=home.id===club.id;
-  const attendance=isHome?(Number.isFinite(result.attendance)&&club.id===state.userTeamId?result.attendance:projectedAttendance(home,away,e.ticketPrice,state.season,state.round)):0;
+  const attendance=isHome?(Number.isFinite(result.attendance)&&club.id===state.userTeamId?result.attendance:projectedAttendance(home,away,e.ticketPrice,state.season,state.round,state)):0;
   const gate=attendance*e.ticketPrice,merchandise=Math.round(attendance*e.ticketPrice*.08);
   const payroll=Math.round(club.players.reduce((sum,p)=>sum+(Number(p.salary)||((Number(p.overall)||50)*1250+18000)),0)/APP_CONFIG.GAMES_PER_SEASON);
   const stadiumUpkeep=isHome?18000+(Number(club.stadium?.upgradeLevel)||0)*9000:0;
@@ -1626,11 +1626,19 @@ function clubPopularityScore(club){
  return score;
 }
 function clubPopularityFactor(popularity){const score=Number.isFinite(Number(popularity))?clamp(Number(popularity),0,100):50;return .65+score*.007;}
-function projectedAttendance(home,away,ticketPrice,season,round){
+function rivalryDemandFactor(state,home,away){
+ if(!state||!Array.isArray(state.rivalries))return 1;
+ const ids=[home?.id,away?.id].sort(),record=state.rivalries.find(item=>item.teamAId===ids[0]&&item.teamBId===ids[1]||item.teamAId===ids[1]&&item.teamBId===ids[0]);
+ return record?1+clamp(Number(record.intensity)||rivalryIntensity(record),0,100)*.0025:1;
+}
+function projectedAttendance(home,away,ticketPrice,season,round,state=null){
  const capacity=Math.max(0,Number(home?.stadium?.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY),wins=Math.max(0,Number(home?.wins)||0),strength=Number.isFinite(Number(home?.strength))?Number(home.strength):60,opponentStrength=Number.isFinite(Number(away?.strength))?Number(away.strength):60;
  const base=900+wins*35+Math.max(0,strength-opponentStrength)*18,variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3;
- const demandMultiplier=1.5;
- return Math.min(capacity,Math.max(0,Math.round(base*variance*ticketDemandFactor(ticketPrice)*clubPopularityFactor(clubPopularityScore(home))*demandMultiplier)));
+ const opponentAppeal=.82+clubPopularityScore(away)*.0036;
+ const matchupAppeal=1+Math.max(0,12-Math.abs(strength-opponentStrength))*.004;
+ const lateSeasonAppeal=Number(round)>=65?1.04:Number(round)>=50?1.02:1;
+ const rivalryAppeal=rivalryDemandFactor(state,home,away);
+ return Math.min(capacity,Math.max(0,Math.round(base*variance*ticketDemandFactor(ticketPrice)*clubPopularityFactor(clubPopularityScore(home))*opponentAppeal*matchupAppeal*lateSeasonAppeal*rivalryAppeal*1.5)));
 }
 function updateClubPopularity(club,rankIndex,state){
  const before=clubPopularityScore(club),games=Math.max(0,(Number(club.wins)||0)+(Number(club.losses)||0)),winRate=games?(Number(club.wins)||0)/games:.5;
@@ -1648,7 +1656,7 @@ function createGameSession(state,g){
  return {homeId:home.id,awayId:away.id,lineupSnapshots:{[home.id]:{lineup:home.lineup.slice(),fielding:{...home.fielding}},[away.id]:{lineup:away.lineup.slice(),fielding:{...away.fielding}}},roundNumber:state.round+1,date:g.date||null,startTime:g.startTime||"18:00",homeRuns:0,awayRuns:0,inning:1,half:"T",linescore:[],appeared:[],pitchingState:{
   [home.id]:{pitcherId:activePitcher(home)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{},runnerPitcherIds:{}},
   [away.id]:{pitcherId:activePitcher(away)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{},runnerPitcherIds:{}}
- },decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},gameBatting:{},gamePitching:{},gameFielding:{[home.id]:{E:0},[away.id]:{E:0}},attendance:projectedAttendance(home,away,home.id===state.userTeamId?economyReady(state).ticketPrice:120,state.season,state.round),track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
+ },decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},gameBatting:{},gamePitching:{},gameFielding:{[home.id]:{E:0},[away.id]:{E:0}},attendance:projectedAttendance(home,away,home.id===state.userTeamId?economyReady(state).ticketPrice:120,state.season,state.round,state),track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
 }
 function startGameSession(state,g){
  if(state.midseasonBreak&&!state.midseasonBreak.completed)throw new Error("Completa el Festival de Cuadrangulares y el Juego de Estrellas antes de reanudar la liga");
