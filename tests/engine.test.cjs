@@ -3288,6 +3288,10 @@ test("la economía y los contratos sobreviven tres temporadas completas en los v
    assert.equal(report.awayGames,38,team.name+" temporada "+(index+1)+" debe registrar 38 visitas");
    assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship,team.name+" debe cuadrar ingresos");
    assert.equal(report.profit,report.revenue-report.payroll-report.upkeep,team.name+" debe cuadrar gastos");
+   const averageAttendance=report.attendanceTotal/report.homeGames,capacity=Number(team.stadium?.capacity)||5000,occupancy=averageAttendance/capacity;
+   assert.ok(averageAttendance>0,team.name+" debe atraer público en sus partidos locales");
+   assert.ok(occupancy>=.15,team.name+" debe superar el 15% de ocupación media durante la temporada");
+   assert.ok(averageAttendance<=capacity,team.name+" no puede superar el aforo medio del estadio");
   });
   assert.ok(Number.isFinite(finance.cash),team.name+" debe conservar saldo numérico");
   assert.ok(finance.cash>=0,team.name+" no debe terminar insolvente después de tres temporadas");
