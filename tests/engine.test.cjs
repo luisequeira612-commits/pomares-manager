@@ -2821,7 +2821,7 @@ test("el fichaje entre clubes conserva plantillas, balances e historiales tras g
  assert.equal(storage.value!==null,true,"el fichaje debe guardarse automáticamente");
  const loaded=e.load(),loadedBuyer=loaded.teams.find(team=>team.id===buyer.id),loadedSeller=loaded.teams.find(team=>team.id===seller.id);
  assert.ok(loadedBuyer.players.some(player=>player.id===listing.playerId));
- assert.ok(loadedSeller.players.some(player=>player.id===result.replaced));
+ assert.ok(loadedSeller.players.some(player=>player.name===result.replaced));
  assert.equal(loadedBuyer.players.length,buyer.players.length);
  assert.equal(loadedSeller.players.length,seller.players.length);
  assert.equal(loadedBuyer.finance.cash,buyerCash-listing.price);
