@@ -2748,6 +2748,20 @@ test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 10
  home.popularity=150;assert.equal(e.clubPopularityScore(home),100);
  home.popularity=-20;assert.equal(e.clubPopularityScore(home),0);
 });
+test("rivalidades históricas: se inicializan las nueve en el orden de importancia indicado",()=>{
+ const e=engine(),s=e.newState();
+ const expected=[["boer","dantos"],["leon","chinandega"],["granada","masaya"],["esteli","jinotega"],["caribe-norte","caribe-sur"],["leon","granada"],["matagalpa","jinotega"],["esteli","matagalpa"],["boaco","chontales"]];
+ const actual=s.rivalries.filter(item=>item.historic).sort((a,b)=>b.historicImportance-a.historicImportance).map(item=>[item.teamAId,item.teamBId]);
+ assert.deepEqual(actual,expected.map(pair=>pair.slice().sort()));
+ assert.equal(actual.length,9);
+ const top=s.rivalries.find(item=>item.historicImportance===9),bottom=s.rivalries.find(item=>item.historicImportance===1);
+ assert.ok(top&&bottom);
+ const home=s.teams.find(team=>team.id==="boer"),away=s.teams.find(team=>team.id==="dantos");
+ const topAttendance=e.projectedAttendance(home,away,120,s.season,1,s);
+ const nonRival={...away,id:"neutral-opponent"};
+ const neutralAttendance=e.projectedAttendance(home,nonRival,120,s.season,1,s);
+ assert.ok(topAttendance>neutralAttendance,"el clásico principal debe aumentar la asistencia desde el inicio");
+});
 test("asistencia: popularidad del visitante, equilibrio del duelo y rivalidad aumentan la demanda",()=>{
  const e=engine(),s=e.newState(),home={id:"attendance-home",wins:30,strength:70,popularity:60,stadium:{capacity:50000}},away={id:"attendance-away",strength:70,popularity:10};
  const baseline=e.projectedAttendance(home,away,100,2027,30,s);
