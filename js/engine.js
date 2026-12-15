@@ -854,7 +854,7 @@ function managerDevelopmentBonus(manager){return Math.max(0,clamp((Number(manage
 function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
  const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team)?.id,pitches:0,used:[],saveCandidate:null,pitchesByPitcher:{}});
  let current=team.players.find(p=>p.id===ps.pitcherId);
- if(!playerAvailable(current)){
+ if(!current||!playerAvailable(current)){
   const replacement=team.players.find(p=>p.role==="pitcher"&&playerAvailable(p)&&!ps.used.includes(p.id))
    ||team.players.find(p=>p.role==="position"&&playerAvailable(p)&&!ps.used.includes(p.id));
   if(replacement){ps.pitcherId=replacement.id;ps.pitches=0;ps.used.push(replacement.id);current=replacement;}
