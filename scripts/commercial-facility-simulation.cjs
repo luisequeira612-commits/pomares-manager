@@ -19,7 +19,7 @@ function patchEngine(source,annualMaintenance,facilityUpkeepMultiplier=1){
    "const base=(900+wins*35+Math.max(0,strength-opponentStrength)*18)*(1+(Number(home?.finance?.commercialLevel)||0)*.01),variance="],
   ["const gate=attendance*e.ticketPrice,merchandise=Math.round(attendance*e.ticketPrice*.08);",
    "const commercialLevel=Number(e.commercialLevel)||0;const gate=attendance*e.ticketPrice,merchandise=Math.round(attendance*e.ticketPrice*.08*(1+commercialLevel*.02));"],
-  ["const facilityUpkeep=e.academyLevel*7000+e.trainingLevel*6000;",
+  ["const facilityUpkeep=Math.round((e.academyLevel*7000+e.trainingLevel*6000)*.9);",
    "const facilityUpkeep=(e.academyLevel*7000+e.trainingLevel*6000)*"+String(facilityUpkeepMultiplier)+";"],
   ["const upkeep=stadiumUpkeep+facilityUpkeep;",
    "const commercialUpkeep="+(annualMaintenance?String(annualMaintenance)+"/APP_CONFIG.GAMES_PER_SEASON":"0")+";const upkeep=stadiumUpkeep+facilityUpkeep+commercialUpkeep;"],
