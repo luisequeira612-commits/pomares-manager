@@ -4720,29 +4720,27 @@ test("playoffs: el partido del club usuario se juega en Gamecast y registra resu
 });
 
  
-test("simular una fecha guarda el balance actualizado y el avance de la temporada",()=>{
+test("simular una fecha actualiza finanzas y la interfaz persiste el resultado",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
  const e=engine(storage),s=e.newState(),finance=e.economyReady(s),before=finance.cash;
- e.simulateRound(s);
+ storage.value=null;e.simulateRound(s);
  assert.notEqual(finance.cash,before,"la fecha debe mover la caja del club");
- const saved=JSON.parse(storage.value);
- assert.equal(saved.round,1);
- assert.equal(saved.teams.find(team=>team.id===s.userTeamId).finance.cash,finance.cash);
- assert.equal(saved.economy.cash,finance.cash);
+ assert.equal(s.round,1);
+ assert.equal(storage.value,null,"el motor no debe saltarse la protección de guardado de la interfaz");
+ const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf('$("simulate-day").addEventListener("click"'),end=ui.indexOf('\n$("club-finances")',start);
+ assert.ok(start>=0&&end>start&&ui.slice(start,end).includes("persistState()"));
 });
 
-test("iniciar la siguiente temporada guarda el premio deportivo y conserva el balance financiero",()=>{
+test("iniciar la siguiente temporada suma el premio y la interfaz persiste el balance",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
  const e=engine(storage),s=e.newState(),finance=e.economyReady(s);
- s.round=76;
- s.teams.forEach((team,index)=>{team.wins=76-index;team.losses=index;});
- const before=finance.cash;
- e.newSeason(s);
- const saved=JSON.parse(storage.value);
- assert.equal(saved.season,s.season);
+ s.round=76;s.teams.forEach((team,index)=>{team.wins=76-index;team.losses=index;});
+ const before=finance.cash;storage.value=null;e.newSeason(s);
+ assert.equal(s.season,2028);
  assert.ok(finance.cash>before,"el premio deportivo debe sumarse al efectivo");
- assert.equal(saved.teams.find(team=>team.id===s.userTeamId).finance.cash,finance.cash);
- assert.equal(saved.economy.cash,finance.cash);
+ assert.equal(storage.value,null,"newSeason no debe escribir fuera de la protección de la interfaz");
+ const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf('$("postseason-panel")?.addEventListener("click"'),end=ui.indexOf('\n$("autoplay-toggle")',start);
+ const handler=ui.slice(start,end);assert.ok(handler.includes("PM_ENGINE.newSeason(state)"));assert.ok(handler.includes("persistState();render();"));
 });
 
  
