@@ -2812,6 +2812,26 @@ test("el mercado permite fichar un suplente y conserva 25 jugadores y sus estadÃ
  assert.equal(seller.finance.transferHistory.at(-1).price,listing.price);
  assert.equal(e.marketListings(s,100).some(p=>p.playerId===listing.playerId),false);
 });
+test("el fichaje entre clubes conserva plantillas, balances e historiales tras guardar y cargar",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId),listing=e.marketListings(s,100).find(item=>item.teamId),seller=s.teams.find(team=>team.id===listing.teamId);
+ s.economy.cash=100000000;
+ const buyerCash=buyer.finance.cash,sellerCash=seller.finance.cash;
+ const result=e.buyPlayer(s,listing.playerId);
+ assert.equal(storage.value!==null,true,"el fichaje debe guardarse automÃ¡ticamente");
+ const loaded=e.load(),loadedBuyer=loaded.teams.find(team=>team.id===buyer.id),loadedSeller=loaded.teams.find(team=>team.id===seller.id);
+ assert.ok(loadedBuyer.players.some(player=>player.id===listing.playerId));
+ assert.ok(loadedSeller.players.some(player=>player.name===result.replaced));
+ assert.equal(loadedBuyer.players.length,buyer.players.length);
+ assert.equal(loadedSeller.players.length,seller.players.length);
+ assert.equal(loadedBuyer.finance.cash,buyerCash-listing.price);
+ assert.equal(loadedSeller.finance.cash,sellerCash+listing.price);
+ assert.equal(loadedBuyer.finance.transferHistory.at(-1).type,"purchase");
+ assert.equal(loadedSeller.finance.transferHistory.at(-1).type,"sale");
+ assert.equal(loadedBuyer.finance.transferHistory.at(-1).playerId,listing.playerId);
+ assert.equal(loadedSeller.finance.transferHistory.at(-1).playerId,listing.playerId);
+ assert.equal(loaded.economy.cash,loadedBuyer.finance.cash);
+});
 test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
  const e=engine(),s=e.newState(),listing=e.marketListings(s,1)[0],counts=s.teams.map(t=>t.players.length);
  s.economy.cash=0;assert.throws(()=>e.buyPlayer(s,listing.playerId),/Fondos insuficientes/);
