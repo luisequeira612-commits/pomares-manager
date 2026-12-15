@@ -4668,3 +4668,29 @@ test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanz
  assert.ok(pauses.some(item=>item.key.startsWith("bases:7:T:")));
  assert.equal(e.gamecastKeyPause(session,e.gamecastSnapshot(session)).length,0);
 });
+
+ 
+test("simular una fecha guarda el balance actualizado y el avance de la temporada",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),finance=e.economyReady(s),before=finance.cash;
+ e.simulateRound(s);
+ assert.notEqual(finance.cash,before,"la fecha debe mover la caja del club");
+ const saved=JSON.parse(storage.value);
+ assert.equal(saved.round,1);
+ assert.equal(saved.teams.find(team=>team.id===s.userTeamId).finance.cash,finance.cash);
+ assert.equal(saved.economy.cash,finance.cash);
+});
+
+test("iniciar la siguiente temporada guarda el premio deportivo y conserva el balance financiero",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),finance=e.economyReady(s);
+ s.round=76;
+ s.teams.forEach((team,index)=>{team.wins=76-index;team.losses=index;});
+ const before=finance.cash;
+ e.newSeason(s);
+ const saved=JSON.parse(storage.value);
+ assert.equal(saved.season,s.season);
+ assert.ok(finance.cash>before,"el premio deportivo debe sumarse al efectivo");
+ assert.equal(saved.teams.find(team=>team.id===s.userTeamId).finance.cash,finance.cash);
+ assert.equal(saved.economy.cash,finance.cash);
+});
