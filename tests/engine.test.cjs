@@ -3507,6 +3507,28 @@ test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensaci
  assert.equal(buyer.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedOffer.minimumOffer,"la IA debe pagar el mínimo aceptable del vendedor, no su precio anunciado");
  assert.equal(actualSeller.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedOffer.minimumOffer);
 });
+test("mercado IA: los clubes incorporan agentes libres con presupuesto y límite de plantilla",()=>{
+ const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
+ const clubs=s.teams.filter(club=>club.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map((club,index)=>[club.id,index]));
+ clubs.forEach(club=>{club.bench=[];club.bullpen=[];club.finance.cash=0;});
+ const buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-free-agent-market")<.12);
+ assert.ok(buyer,"debe existir un club con prioridad para agentes libres");
+ buyer.finance.cash=100000000;
+ const weakest=buyer.players.find(player=>player.role==="position"&&player.position==="SS");
+ const freeAgent={id:"released-free-agent-test",name:"Agente Libre",bornAs:"free-agent",status:"free-agent",freeAgent:true,role:"position",position:"SS",age:23,overall:Math.min(99,(weakest?.overall||50)+12),potential:99,salary:90000,contractYears:0,attributes:{contact:80,power:80,speed:80,defense:80},careerStats:{},seasonHistory:[]};
+ s.freeAgents=[freeAgent];
+ const before=buyer.players.length,signed=e.aiPlayerMarket(s,rankMap);
+ assert.equal(signed.length,1);
+ assert.equal(signed[0].type,"free-agent");
+ assert.equal(signed[0].price,0);
+ assert.equal(buyer.players.length,before+1);
+ assert.ok(buyer.players.some(player=>player.id===freeAgent.id));
+ assert.equal(s.freeAgents.some(player=>player.id===freeAgent.id),false);
+ assert.equal(buyer.finance.transferHistory.at(-1).type,"free-agent-signing");
+ assert.equal(buyer.finance.transferHistory.at(-1).salary,freeAgent.salary);
+ assert.ok(buyer.players.length<=35);
+});
+
 test("mercado IA: no negocia con el equipo del usuario ni gasta sin presupuesto",()=>{
  const e=engine(),s=e.newState(),user=s.teams.find(t=>t.id===s.userTeamId);
  const clubs=s.teams.filter(t=>t.id!==user.id),buyer=clubs[0],seller=clubs[1];
