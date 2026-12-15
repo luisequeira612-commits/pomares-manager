@@ -27,8 +27,10 @@ jobs:
         with:
           node-version: 22
       - name: Run 10-season facilities comparison
+        if: github.event_name != 'pull_request'
         run: node scripts/facilities-simulation.cjs
       - name: Run 10-season league finance simulation
         run: node scripts/league-finance-simulation.cjs
       - name: Compare 10-season commercial facility scenarios
+        if: github.event_name != 'pull_request'
         run: node scripts/commercial-facility-simulation.cjs

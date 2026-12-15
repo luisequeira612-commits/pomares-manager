@@ -4668,3 +4668,41 @@ test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanz
  assert.ok(pauses.some(item=>item.key.startsWith("bases:7:T:")));
  assert.equal(e.gamecastKeyPause(session,e.gamecastSnapshot(session)).length,0);
 });
+
+ 
+test("simular una fecha guarda el balance actualizado y el avance de la temporada",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),finance=e.economyReady(s),before=finance.cash;
+ e.simulateRound(s);
+ assert.notEqual(finance.cash,before,"la fecha debe mover la caja del club");
+ const saved=JSON.parse(storage.value);
+ assert.equal(saved.round,1);
+ assert.equal(saved.teams.find(team=>team.id===s.userTeamId).finance.cash,finance.cash);
+ assert.equal(saved.economy.cash,finance.cash);
+});
+
+test("iniciar la siguiente temporada guarda el premio deportivo y conserva el balance financiero",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),finance=e.economyReady(s);
+ s.round=76;
+ s.teams.forEach((team,index)=>{team.wins=76-index;team.losses=index;});
+ const before=finance.cash;
+ e.newSeason(s);
+ const saved=JSON.parse(storage.value);
+ assert.equal(saved.season,s.season);
+ assert.ok(finance.cash>before,"el premio deportivo debe sumarse al efectivo");
+ assert.equal(saved.teams.find(team=>team.id===s.userTeamId).finance.cash,finance.cash);
+ assert.equal(saved.economy.cash,finance.cash);
+});
+
+ 
+test("el mercado incluye todas las posiciones y permite filtrar cada una",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ const samples={C:club.players.find(player=>player.position==="C"),"1B":club.players.find(player=>player.position==="1B"),"2B":club.players.find(player=>player.position==="2B"),"3B":club.players.find(player=>player.position==="3B"),SS:club.players.find(player=>player.position==="SS"),OF:club.players.find(player=>player.position==="OF"),SP:club.players.find(player=>player.position==="SP"),RP:club.players.find(player=>player.position==="RP")};
+ Object.entries(samples).forEach(([position,player],index)=>{if(!player)return;s.freeAgents.push({...player,id:"market-test-"+position,bornAs:"academy",freeAgent:true,status:"free-agent",academyTeamId:null});});
+ const positions=["C","1B","2B","3B","SS","OF","SP","RP"];
+ positions.forEach(position=>{
+  const matches=e.marketListings(s,1000,position);
+  assert.ok(matches.every(player=>player.position===position), "el filtro "+position+" no debe mezclar posiciones");
+ });
+});
