@@ -4668,3 +4668,52 @@ test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanz
  assert.ok(pauses.some(item=>item.key.startsWith("bases:7:T:")));
  assert.equal(e.gamecastKeyPause(session,e.gamecastSnapshot(session)).length,0);
 });
+
+ 
+test("Juego de Estrellas: se abre en Gamecast y asigna el control al grupo del club del usuario",()=>{
+ const e=engine(),initial=e.newState(),groupB=initial.teams.find(team=>team.group==="B"),s=e.newState(groupB.id);
+ for(let i=0;i<40;i++)e.simulateRound(s);
+ e.simulateDerby(s);
+ assert.equal(s.midseasonBreak.phase,"all-star");
+ e.startAllStarGame(s);
+ assert.equal(s.gamecastEvent,"all-star");
+ assert.equal(s.gamecastUserTeamId,"allstar-B");
+ assert.equal(s.gameSession,s.midseasonBreak.allStar.session);
+ let guard=0;
+ while(s.midseasonBreak.phase==="all-star"&&guard++<1000)e.advanceGameSession(s,{pitchByPitch:false});
+ assert.equal(s.midseasonBreak.completed,true);
+ assert.equal(s.gamecastEvent,"all-star-finished");
+ assert.ok(s.gameSession.result);
+});
+
+test("Festival de cuadrangulares: avanza automáticamente desde Gamecast sin controles manuales",()=>{
+ const e=engine(),s=e.newState();
+ for(let i=0;i<40;i++)e.simulateRound(s);
+ e.startDerbyGamecast(s);
+ let guard=0;
+ while(s.midseasonBreak.phase==="derby"&&guard++<10000)e.advanceDerbyGamecast(s);
+ assert.ok(guard<10000);
+ assert.equal(s.gamecastEvent,"derby-finished");
+ assert.equal(s.midseasonBreak.phase,"all-star");
+ assert.ok(s.gamecastEventResult?.champion);
+});
+
+test("playoffs: el partido del club usuario se juega en Gamecast y registra resultado y finanzas",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ s.round=76;
+ s.teams.filter(team=>team.group==="A").forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
+ s.teams.filter(team=>team.group==="B").forEach((team,index)=>{team.wins=60-index*5;team.losses=76-team.wins;});
+ const finance=e.economyReady(s),cashBefore=finance.cash;
+ e.startPlayoffs(s);
+ const series=s.postseason.series.find(item=>item.highSeed===club.id||item.lowSeed===club.id);
+ assert.ok(series);
+ e.startPostseasonGameSession(s,series.id);
+ assert.equal(s.gamecastEvent,"postseason");
+ assert.equal(s.gameSession.homeId===club.id||s.gameSession.awayId===club.id,true);
+ let guard=0;
+ while(!s.gameSession.result&&guard++<5000)e.advanceGameSession(s,{pitchByPitch:false});
+ assert.ok(s.gameSession.result);
+ assert.equal(series.games.length,1);
+ assert.ok(finance.cash>cashBefore);
+ assert.ok(club.players.some(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0)));
+});
