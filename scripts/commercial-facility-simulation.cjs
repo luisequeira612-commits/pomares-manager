@@ -70,6 +70,17 @@ function runScenario(scenario){
   }
  }
  const totals={gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0};
+ const initialProfile=new Map(state.teams.map(club=>{
+  const byIds=ids=>(ids||[]).map(id=>club.players.find(player=>player.id===id)).filter(Boolean);
+  const average=players=>players.length?players.reduce((sum,player)=>sum+(Number(player.overall)||0),0)/players.length:0;
+  const lineup=byIds(club.lineup),rotation=byIds(club.rotation),bullpen=byIds(club.bullpen),bench=byIds(club.bench);
+  return [club.id,{
+   strength:club.strength,initialPopularity:club.popularity,initialTicketPrice:club.finance.ticketPrice,initialCapacity:club.stadium?.capacity||0,initialStadiumLevel:club.stadium?.upgradeLevel||0,initialAcademyLevel:club.finance.academyLevel,initialTrainingLevel:club.finance.trainingLevel,
+   lineupAverage:Number(average(lineup).toFixed(2)),rotationAverage:Number(average(rotation).toFixed(2)),bullpenAverage:Number(average(bullpen).toFixed(2)),benchAverage:Number(average(bench).toFixed(2)),
+   lineupHigh80:lineup.filter(player=>player.overall>=80).length,rotationHigh80:rotation.filter(player=>player.overall>=80).length
+  }];
+ }));
+ const perClubTotals=new Map(state.teams.map(club=>[club.id,{club:club.name,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0}]));
  const seasonRows=[];
  applyCommercialLevels();
  for(let year=0;year<10;year++){
@@ -80,6 +91,8 @@ function runScenario(scenario){
    if(report.revenue!==report.gate+report.merchandise+report.sponsorship)throw new Error(club.name+" tiene ingresos inconsistentes");
    if(Math.abs(report.profit-(report.revenue-report.payroll-report.upkeep))>0.01)throw new Error(club.name+" tiene beneficio inconsistente");
    for(const key of Object.keys(totals))totals[key]+=Number(report[key])||0;
+   const clubTotals=perClubTotals.get(club.id);
+   for(const key of Object.keys(clubTotals))if(key!=="club")clubTotals[key]+=Number(report[key])||0;
    return {club:club.name,profit:report.profit,cash:club.finance.cash};
   });
   seasonRows.push({
@@ -94,10 +107,29 @@ function runScenario(scenario){
    applyCommercialLevels();
   }
  }
- const finalClubs=state.teams.map(club=>({
-  club:club.name,cash:Math.round(club.finance.cash),
-  cumulativeProfit:Math.round(club.finance.financialHistory.reduce((sum,row)=>sum+(Number(row.profit)||0),0))
- }));
+ const finalClubs=state.teams.map(club=>{
+  const profile=initialProfile.get(club.id),financial=perClubTotals.get(club.id);
+  return {
+   club:club.name,cash:Math.round(club.finance.cash),
+   cumulativeProfit:Math.round(club.finance.financialHistory.reduce((sum,row)=>sum+(Number(row.profit)||0),0)),
+   revenue:financial.gate+financial.merchandise+financial.sponsorship,
+   gate:Math.round(financial.gate),merchandise:Math.round(financial.merchandise),sponsorship:Math.round(financial.sponsorship),
+   payroll:Math.round(financial.payroll),upkeep:Math.round(financial.upkeep),
+   strength:profile.strength,initialPopularity:profile.initialPopularity,finalPopularity:Math.round(Number(club.popularity)||0),
+   initialTicketPrice:profile.initialTicketPrice,finalTicketPrice:club.finance.ticketPrice,
+   initialStadiumLevel:profile.initialStadiumLevel,finalStadiumLevel:club.stadium?.upgradeLevel||0,
+   finalCapacity:club.stadium?.capacity||0,academyLevel:club.finance.academyLevel,trainingLevel:club.finance.trainingLevel,
+   lineupAverage:profile.lineupAverage,rotationAverage:profile.rotationAverage,bullpenAverage:profile.bullpenAverage,benchAverage:profile.benchAverage,
+   lineupHigh80:profile.lineupHigh80,rotationHigh80:profile.rotationHigh80,
+   wins:club.wins,losses:club.losses,runsFor:club.runsFor,runsAgainst:club.runsAgainst,runDifferential:club.runsFor-club.runsAgainst,
+   injuredPlayers:club.players.filter(player=>player.injury&&Number(player.injury.gamesRemaining)>0).length,
+   availableRotation:club.rotation.filter(id=>{const player=club.players.find(item=>item.id===id);return player&&!player.injury||player&&Number(player.injury.gamesRemaining)<=0;}).length,
+   battingAverage:(()=>{const lines=club.players.filter(player=>player.role==="position").map(player=>club.playerStats?.[player.id]||{});const ab=lines.reduce((sum,line)=>sum+(Number(line.AB)||0),0),hits=lines.reduce((sum,line)=>sum+(Number(line.H)||0),0);return ab?Number((hits/ab).toFixed(3)):0;})(),
+   homeRuns:club.players.filter(player=>player.role==="position").reduce((sum,player)=>sum+(Number(club.playerStats?.[player.id]?.HR)||0),0),
+   pitcherERA:(()=>{const lines=club.players.filter(player=>player.role==="pitcher").map(player=>club.playerStats?.[player.id]||{});const outs=lines.reduce((sum,line)=>sum+(Number(line.IPouts)||0),0),earned=lines.reduce((sum,line)=>sum+(Number(line.ER)||0),0);return outs?Number((earned*27/outs).toFixed(2)):0;})(),
+   pitcherWHIP:(()=>{const lines=club.players.filter(player=>player.role==="pitcher").map(player=>club.playerStats?.[player.id]||{});const outs=lines.reduce((sum,line)=>sum+(Number(line.IPouts)||0),0),hits=lines.reduce((sum,line)=>sum+(Number(line.HA)||0),0),walks=lines.reduce((sum,line)=>sum+(Number(line.BB_allowed)||0),0);return outs?Number(((hits+walks)*3/outs).toFixed(2)):0;})()
+  };
+ });
  return {
   id:scenario.id,name:scenario.name,totals:Object.fromEntries(Object.entries(totals).map(([key,value])=>[key,Math.round(value)])),
   averageProfitPerClubSeason:Math.round(totals.profit/200),
@@ -129,5 +161,7 @@ console.table(results.slice(1).map(r=>({
 })));
 console.log("EVOLUCIÓN ANUAL");
 console.table(results.flatMap(r=>r.seasonRows.map(row=>({escenario:r.id,...row}))));
-console.log("BALANCE FINAL POR CLUB");
+console.log("BALANCE FINAL Y DESGLOSE POR CLUB");
 console.table(results.flatMap(r=>r.finalClubs.map(c=>({escenario:r.id,...c}))));
+console.log("DIAGNÓSTICO DE CLUBES CON CAJA O BENEFICIO ACUMULADO NEGATIVO EN ESCENARIO C");
+console.table(results.find(r=>r.id==="C").finalClubs.filter(c=>c.cash<0||c.cumulativeProfit<0));
