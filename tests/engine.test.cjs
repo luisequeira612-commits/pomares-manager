@@ -4902,3 +4902,21 @@ test("academia: si solo hay dos prospectos compatibles para cuatro retiros, comp
   assert.equal(new Set(club.players.map(player=>player.id)).size,club.players.length,"no debe haber IDs duplicados");
  }finally{Math.random=original;}
 });
+
+test("estadios IA: invierte en una franquicia con presupuesto y respeta los recintos compartidos",()=>{
+ const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
+ const ranked=e.standings(s),candidate=ranked.find((club,index)=>{
+  if(club.id===s.userTeamId||s.teams.some(team=>team.id===s.userTeamId&&team.stadiumId===club.stadiumId))return false;
+  const capacity=Number(club.stadium.capacity)||5000,success=(20-index)/19,capacityNeed=1-capacity/50000,priority=Math.max(0,Math.min(.32,.12+success*.18+capacityNeed*.08));
+  return roll(s.season+":"+club.id+":stadium-priority")<priority;
+ });
+ assert.ok(candidate,"debe existir al menos un club de IA seleccionado para invertir");
+ s.teams.forEach(club=>{club.finance.cash=100000000;club.players.forEach(player=>{player.retirementAge=99;});});
+ const stadium=candidate.stadium,shared=s.teams.filter(club=>club.stadiumId===candidate.stadiumId),beforeLevel=stadium.upgradeLevel||0,beforeCapacity=stadium.capacity,beforeCash=candidate.finance.cash;
+ e.newSeason(s);
+ assert.equal(stadium.upgradeLevel,beforeLevel+1);
+ assert.equal(stadium.capacity,Math.min(50000,(stadium.baseCapacity||5000)+(beforeLevel+1)*1000));
+ assert.ok(candidate.finance.cash<beforeCash);
+ assert.ok(shared.every(club=>club.stadium.capacity===stadium.capacity),"todos los clubes que comparten recinto deben ver el mismo aforo");
+ assert.equal(stadium.lastUpgradeSeason,s.season-1,"la inversión debe quedar registrada en la temporada que acaba de cerrarse");
+});
