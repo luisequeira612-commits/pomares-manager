@@ -1837,3 +1837,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El historial por temporada guarda `stats` combinadas y conserva `regularStats` / `postseasonStats` como desglose verificable. El acumulado de carrera incorpora la postemporada una sola vez al archivar.
 - El perfil deja de mostrar una segunda tabla de playoffs que podía inducir a interpretar dos líneas separadas; la línea principal y el historial presentan totales combinados.
 - Pruebas de suma exacta, desglose, archivo y no doble conteo; pendiente CI de la rama reconstruida.
+
+
+## Formato de playoffs de ocho equipos — decisión aprobada 2026-12-15
+
+- Clasifican los cuatro primeros de cada grupo (A y B): ocho equipos en total.
+- Cuartos de final dentro de cada grupo, al mejor de cinco: A1 vs A4, A2 vs A3, B1 vs B4 y B2 vs B3.
+- Semifinales dentro de cada grupo, al mejor de cinco: los ganadores de los dos cruces de ese grupo se enfrentan.
+- Gran Final al mejor de siete: campeón del Grupo A contra campeón del Grupo B, garantizando representación de ambos grupos.
+- La llave superior de cada grupo conserva el lado de bracket para que A1/A4 enfrente al ganador A2/A3 (y equivalente en B); la serie final coloca al campeón A como highSeed y al campeón B como lowSeed.
+- Las partidas con una postemporada antigua en fase "Wild Card" conservan la transición anterior para permitir completar una carrera ya iniciada. Las nuevas postemporadas usan `format: "eight-team-cross-group"`.
+- Tests cubren clasificación y cruces correctos, pertenencia de los equipos a su grupo, 4/2/1 series, longitudes 5/5/7 y final A contra B.
