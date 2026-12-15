@@ -1754,3 +1754,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los tres escenarios parten de la misma semilla y ejecutan temporadas completas con la lógica actual del juego. Se comparan ingresos por categoría, gastos, beneficio operativo, caja final y clubes deficitarios.
 - La instalación es solo una variable de simulación: no se añade al motor de producción ni al guardado, y no se aplican costes de construcción. Los resultados sirven para decidir el balance antes de implementar.
 - Se actualiza el control del simulador financiero existente para reconocer el mantenimiento físico del estadio solo en 38 localías y el mantenimiento de academia/entrenamiento en los 76 partidos, conforme a PR #141.
+
+
+### Diagnóstico por club de la instalación comercial — 2026-12-15
+- Se amplía la simulación A/B/C para desglosar por club taquilla, merchandising, patrocinios, nómina, mantenimiento, beneficio operativo y caja final.
+- Se incluyen fuerza, popularidad inicial/final, precio de entrada, nivel/capacidad del estadio y niveles de academia/entrenamiento para relacionar resultados con las características deportivas y comerciales de cada club.
+- El objetivo inmediato es explicar por qué Estelí sigue con caja negativa en B y C, y comprobar si hay otros clubes con beneficio acumulado negativo, antes de fijar porcentajes definitivos o implementar la instalación.
+- Cambio exclusivamente diagnóstico: no altera reglas del motor, partidas guardadas ni economía de producción.
