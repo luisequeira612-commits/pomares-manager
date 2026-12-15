@@ -1582,9 +1582,18 @@ function ensureHistoricalRivalries(state){
  state.rivalries=Array.isArray(state.rivalries)?state.rivalries:[];
  HISTORICAL_RIVALRIES.forEach(([first,second],index)=>{
   const ids=[first,second].sort(),id=ids.join("::");
-  if(state.rivalries.some(item=>item.id===id))return;
   const teamA=state.teams.find(team=>team.id===ids[0]),teamB=state.teams.find(team=>team.id===ids[1]);
   if(!teamA||!teamB)return;
+  const existing=state.rivalries.find(item=>item.id===id||item.teamAId===ids[0]&&item.teamBId===ids[1]||item.teamAId===ids[1]&&item.teamBId===ids[0]);
+  if(existing){
+   existing.historic=true;
+   existing.historicImportance=HISTORICAL_RIVALRIES.length-index;
+   existing.meetings=Array.isArray(existing.meetings)?existing.meetings:[];
+   existing.recentKeys=Array.isArray(existing.recentKeys)?existing.recentKeys:[];
+   existing.teamAName=existing.teamAName||state.teams.find(team=>team.id===existing.teamAId)?.name||teamA.name;
+   existing.teamBName=existing.teamBName||state.teams.find(team=>team.id===existing.teamBId)?.name||teamB.name;
+   return;
+  }
   state.rivalries.push({id,teamAId:ids[0],teamBId:ids[1],teamAName:teamA.name,teamBName:teamB.name,games:0,regularGames:0,playoffGames:0,winsA:0,winsB:0,runsA:0,runsB:0,meetings:[],recentKeys:[],historic:true,historicImportance:HISTORICAL_RIVALRIES.length-index});
  });
 }
