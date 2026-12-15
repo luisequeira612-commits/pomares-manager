@@ -1624,9 +1624,9 @@ function clubRivalries(state,teamId){
   const isA=record.teamAId===teamId,rivalId=isA?record.teamBId:record.teamAId;
   const latest=(record.meetings||[]).slice(-1)[0]||null,meetings=(record.meetings||[]).slice().reverse().slice(0,5).map(game=>({...game,ourRuns:game.homeId===teamId?game.homeRuns:game.awayRuns,rivalRuns:game.homeId===teamId?game.awayRuns:game.homeRuns}));
   const wins=isA?record.winsA:record.winsB,losses=isA?record.winsB:record.winsA,intensity=rivalryIntensity(record),games=Number(record.games)||0;
-  const label=games>=12&&intensity>=70?"Clásico histórico":games>=8&&intensity>=55?"Rivalidad fuerte":games>=5&&intensity>=45?"Rivalidad en desarrollo":"Duelo frecuente";
-  return {id:record.id,rivalId,rivalName:isA?record.teamBName:record.teamAName,games,wins,losses,runsFor:isA?record.runsA:record.runsB,runsAgainst:isA?record.runsB:record.runsA,regularGames:record.regularGames||0,playoffGames:record.playoffGames||0,intensity,label,lastMeeting:latest?{...latest,ourRuns:latest.homeId===teamId?latest.homeRuns:latest.awayRuns,rivalRuns:latest.homeId===teamId?latest.awayRuns:latest.homeRuns}:null,meetings};
- }).filter(record=>record.games>=3).sort((a,b)=>b.intensity-a.intensity||b.games-a.games||a.rivalName.localeCompare(b.rivalName,"es"));
+  const label=record.historic?"Rivalidad histórica":games>=12&&intensity>=70?"Clásico histórico":games>=8&&intensity>=55?"Rivalidad fuerte":games>=5&&intensity>=45?"Rivalidad en desarrollo":"Duelo frecuente";
+  return {id:record.id,rivalId,rivalName:isA?record.teamBName:record.teamAName,games,wins,losses,historic:!!record.historic,historicImportance:Number(record.historicImportance)||0,runsFor:isA?record.runsA:record.runsB,runsAgainst:isA?record.runsB:record.runsA,regularGames:record.regularGames||0,playoffGames:record.playoffGames||0,intensity,label,lastMeeting:latest?{...latest,ourRuns:latest.homeId===teamId?latest.homeRuns:latest.awayRuns,rivalRuns:latest.homeId===teamId?latest.awayRuns:latest.homeRuns}:null,meetings};
+ }).filter(record=>record.games>=3||record.historic).sort((a,b)=>b.intensity-a.intensity||b.games-a.games||a.rivalName.localeCompare(b.rivalName,"es"));
 }
 function ticketDemandFactor(ticketPrice){const price=Number(ticketPrice)||100;return clamp(1.15-((price-100)/500)-Math.max(0,price-100)/200,.18,1.35);}
 function clubPopularityScore(club){
