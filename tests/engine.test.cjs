@@ -2485,6 +2485,21 @@ test("scouting: genera un informe con rango de potencial, fortalezas y encaje y 
  assert.equal(again.alreadyScouted,true);assert.equal(finance.cash,afterFirst);
  assert.ok(club.scoutingReports.some(item=>item.playerId===target.playerId));
 });
+test("scouting: registra los gastos de playoffs en el libro de postemporada",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),finance=e.economyReady(s);
+ finance.cash=1000000;s.postseason={round:"final",champion:null};
+ const target=e.marketListings(s,1000)[0],cashBefore=finance.cash,report=e.scoutPlayer(s,target.playerId);
+ assert.equal(finance.cash,cashBefore-report.cost);
+ assert.equal(finance.currentSeason,null);
+ assert.equal(finance.currentPostseason.season,s.season);
+ assert.equal(finance.currentPostseason.scouting,report.cost);
+ assert.equal(finance.currentPostseason.profit,-report.cost);
+ const afterFirst=finance.cash,again=e.scoutPlayer(s,target.playerId);
+ assert.equal(again.alreadyScouted,true);
+ assert.equal(finance.cash,afterFirst);
+ assert.equal(finance.currentPostseason.scouting,report.cost);
+ assert.equal(club.scoutingReports.length,1);
+});
 test("scouting: evalúa profundidad de pitchers por rol de posición y no por todo el cuerpo de lanzadores",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),rival=s.teams.find(team=>team.id!==club.id),target=rival.players.find(player=>player.role==="pitcher"&&player.position==="CP");
  assert.ok(target);
