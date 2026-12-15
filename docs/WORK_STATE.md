@@ -1761,3 +1761,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Se incluyen fuerza, popularidad inicial/final, precio de entrada, nivel/capacidad del estadio y niveles de academia/entrenamiento para relacionar resultados con las características deportivas y comerciales de cada club.
 - El objetivo inmediato es explicar por qué Estelí sigue con caja negativa en B y C, y comprobar si hay otros clubes con beneficio acumulado negativo, antes de fijar porcentajes definitivos o implementar la instalación.
 - Cambio exclusivamente diagnóstico: no altera reglas del motor, partidas guardadas ni economía de producción.
+
+- Ampliación deportiva del diagnóstico: promedios OVR de alineación, rotación, bullpen y banca; jugadores de 80+ en titulares/rotación; balance W-L y diferencial de carreras; lesiones y abridores disponibles; promedio de bateo, HR, ERA y WHIP. Estos indicadores permiten separar una plantilla inferior de problemas de pitcheo, ofensiva, lesiones o variación de resultados.
