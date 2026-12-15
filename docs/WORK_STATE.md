@@ -3,6 +3,8 @@
 - Se detectó que `renderMidseason()` generaba el botón `#derby-watch-gamecast`, pero el listener delegado de `#midseason-event` no atendía ese ID. El clic no cambiaba `state.gamecastEvent`, no abría la pantalla ni iniciaba la simulación.
 - La interfaz ahora valida que el Festival siga activo, establece el modo `derby`, persiste el estado, renderiza el panel del evento y arranca la reproducción automática en Gamecast. Al volver a entrar, se reanuda desde el estado persistido.
 - Se añade una prueba E2E de navegador que prepara la pausa de mitad de temporada, pulsa el botón y verifica la apertura del Gamecast y el inicio del autoplay.
+- También se corrige el acceso del Juego de Estrellas: el botón inicia el Gamecast normal, conserva el control del grupo del equipo del usuario y activa el autoplay. Se añade una prueba E2E específica para el Grupo B.
+- Las pruebas de ambos eventos bloquean los listeners `pagehide` y `visibilitychange` durante la preparación del fixture, para impedir que la recarga sobrescriba el estado de prueba con el estado inicial de la interfaz.
 - Alcance: `js/ui.js`, `tests/gamecast-browser.e2e.cjs` y este documento. No se cambian las reglas del Derby, el motor de swings, el bracket ni las estadísticas.
 - Pendiente: ejecutar CI completa y revisar el resultado antes de fusionar.
 
