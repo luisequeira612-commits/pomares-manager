@@ -794,7 +794,7 @@ function newSeason(state){
  addNews(state,"Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; "+promoted+" prospecto(s) de la academia ascendieron al primer equipo.",{season:nextSeason,round:null});
  for(let i=managerRetirements.length-1;i>=0;i--)addNews(state,managerRetirements[i],{season:nextSeason,round:null});
  if(aiSignings.length)addNews(state,"Mercado de temporada: "+aiSignings.map(x=>x.type==="free-agent"?x.club+" incorporó como agente libre a "+x.player+" (salario anual "+formatCordobas(x.salary)+")":x.club+" fichó a "+x.player+" ("+formatCordobas(x.price)+")").join("; ")+".",{season:nextSeason,round:null});
- save(state);return state;
+ return state;
 }
 function retirePlayerNumber(state,playerId,reason="Homenaje a su trayectoria"){
  const found=findPlayer(state,playerId);
@@ -2139,7 +2139,7 @@ function simulateRound(s){
   const games=s.schedule[s.round],results=games.map(g=>play(s,g));
   s.played[s.round]=results;s.roundSessions=games.map((g,i)=>({homeId:g.home,awayId:g.away,homeRuns:results[i].homeRuns,awayRuns:results[i].awayRuns,inning:results[i].innings,game:g,result:results[i]}));
   s.round++;s.roundPrepared=false;evaluateManagerChanges(s,"midseason");if(s.round===40)startMidseasonBreak(s);
-  addNews(s,"Jornada "+s.round+" completada: los diez partidos finalizaron.",{category:"results",round:s.round,stage:"temporada regular"});save(s);return results;
+  addNews(s,"Jornada "+s.round+" completada: los diez partidos finalizaron.",{category:"results",round:s.round,stage:"temporada regular"});return results;
 }
 
 function playoffSeries(id,group,high,low,bestOf,round){
