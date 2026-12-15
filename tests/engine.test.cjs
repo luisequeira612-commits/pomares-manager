@@ -4896,7 +4896,7 @@ test("Festival de cuadrangulares: avanza automáticamente desde Gamecast sin con
 test("playoffs: el partido del club usuario se juega en Gamecast y registra resultado y finanzas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
  s.round=152;
- const userPeers=s.teams.filter(team=>team.group===club.group&&team.id!==club.id);club.wins=55;club.losses=21;userPeers.forEach((team,index)=>{team.wins=index===0?60:50-index*3;team.losses=152-team.wins;});
+ const userPeers=s.teams.filter(team=>team.group===club.group&&team.id!==club.id);club.wins=55;club.losses=97;userPeers.forEach((team,index)=>{team.wins=index===0?60:50-index*3;team.losses=152-team.wins;});
  s.teams.filter(team=>team.group!==club.group).forEach((team,index)=>{team.wins=60-index*5;team.losses=152-team.wins;});
  const finance=e.economyReady(s),cashBefore=finance.cash;
  e.startPlayoffs(s);
