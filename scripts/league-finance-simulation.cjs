@@ -63,10 +63,10 @@ for(let year=0;year<10;year++){
    const awardDelta=(f.awardHistory||[]).slice(a.awards).filter(x=>x.season===state.season).reduce((n,x)=>n+(Number(x.performancePrize)||0),0);
    const revenueDelta=b.lifetimeRevenue-a.lifetimeRevenue;
    const expenseDelta=b.lifetimeExpenses-a.lifetimeExpenses;
-   const investment=Array.from({length:Math.max(0,b.stadiumLevel-a.stadiumLevel)},(_,index)=>e.stadiumUpgradeCost(a.stadiumLevel+index)).reduce((n,cost)=>n+cost,0);
+   const transferOut=(f.transferHistory||[]).slice(a.transfers).filter(x=>x.season===state.season&&x.type==="purchase").reduce((n,x)=>n+(Number(x.price)||0),0);
+   const investment=expenseDelta-transferOut;
    const transferIn=revenueDelta-awardDelta;
-   const transferOut=expenseDelta-investment;
-   if(transferIn<0||transferOut<0)throw new Error(club.name+" tiene movimientos de pretemporada no clasificados en los acumulados históricos");
+   if(transferIn<0||transferOut<0||investment<0)throw new Error(club.name+" tiene movimientos de pretemporada no clasificados en los acumulados históricos");
    const cashDelta=b.cash-a.cash;
    const classifiedDelta=awardDelta+transferIn-transferOut-investment;
    transition.push({club:club.name,season:state.season,cashBefore:Math.round(a.cash),award:awardDelta,transferIn,transferOut,stadiumInvestment:investment,cashAfter:Math.round(b.cash),cashDelta:Math.round(cashDelta),unexplainedDelta:Math.round(cashDelta-classifiedDelta),stadiumLevelBefore:a.stadiumLevel,stadiumLevelAfter:b.stadiumLevel});
