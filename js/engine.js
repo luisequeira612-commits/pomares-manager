@@ -1524,10 +1524,10 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
  addNews(state,injuryNews,{teamIds:[owner.id],playerIds:[candidate.id,...(record.replacementPlayerId?[record.replacementPlayerId]:[])],round:state.round+1,stage:"temporada regular"});
  return record;
 }
-function recoverPlayerInjuries(teams){
+function recoverPlayerInjuries(teams,skipStartedAt=null){
  let recovered=0;
  (teams||[]).forEach(team=>(team.players||[]).forEach(player=>{
-  if(!player.injury)return;
+  if(!player.injury||skipStartedAt&&player.injury.startedAt===skipStartedAt)return;
   player.injury.gamesRemaining=Math.max(0,(Number(player.injury.gamesRemaining)||0)-1);
   if(player.injury.gamesRemaining===0){delete player.injury;recovered++;}
  }));
@@ -1536,7 +1536,9 @@ function recoverPlayerInjuries(teams){
 function prepareRound(state){
  if(state.roundPrepared)return false;
  state.teams.forEach(team=>team.players.filter(p=>p.role==="pitcher").forEach(p=>{p.pitchingFatigue=clamp((Number(p.pitchingFatigue)||0)-8,0,100);}));
- recoverPlayerInjuries(state.teams);
+ // Una lesión sufrida en la jornada recién terminada debe conservar intacta
+ // su duración para que el jugador se pierda el número completo de partidos.
+ recoverPlayerInjuries(state.teams,state.round>0?state.season+":"+(state.round-1):null);
  state.roundPrepared=true;return true;
 }
 function applyPitchingWorkload(teams,pitchingState){
