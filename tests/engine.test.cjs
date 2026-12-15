@@ -2931,15 +2931,19 @@ test("se puede fichar un prospecto de academia y enviar un suplente al mercado l
  assert.equal(s.freeAgents.some(p=>p.id===prospect.id),false);
 });
 
-test("los ingresos y gastos se registran tanto en juegos de local como de visitante",()=>{
+test("el mantenimiento del estadio solo se cobra en local y academia/entrenamiento en ambos",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  const home=s.schedule[0].find(g=>g.home===club.id),away=s.schedule[1].find(g=>g.away===club.id);
  const local=e.play(s,home).finance,visitante=e.play(s,away).finance;
+ const stadiumUpkeep=18000+(Number(club.stadium?.upgradeLevel)||0)*9000;
+ const facilityUpkeep=club.finance.academyLevel*7000+club.finance.trainingLevel*6000;
  assert.equal(local.venue,"local");assert.ok(local.attendance>0);assert.ok(local.gate>0);
  assert.equal(visitante.venue,"visitante");assert.equal(visitante.attendance,0);assert.equal(visitante.gate,0);
  assert.ok(local.sponsorship>0&&visitante.sponsorship>0);
  assert.ok(local.payroll>0&&visitante.payroll>0);
- assert.ok(local.upkeep>0&&visitante.upkeep>0);
+ assert.equal(local.upkeep,stadiumUpkeep+facilityUpkeep);
+ assert.equal(visitante.upkeep,facilityUpkeep,"el club visitante no debe pagar el mantenimiento del estadio");
+ assert.equal(local.upkeep-visitante.upkeep,stadiumUpkeep);
 });
 test("la sesión conserva asistencia local y estadísticas de bateo por partido",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),g=s.schedule[0].find(x=>x.home===club.id);
