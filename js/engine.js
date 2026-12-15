@@ -700,7 +700,7 @@ function newSeason(state){
     }
     careerReady(replacement);replacement.proDebutSeason=nextSeason;players.push(replacement);
    }else{
-    if(player.contractYears===0){if(club.id===state.userTeamId){player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;}else{aiRenewContract(club,player,state.season);}}
+    if(player.contractYears===0){if(club.id===state.userTeamId){const previousSalary=Math.max(0,Number(player.salary)||0);player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;const history=clubFinanceReady(club).contractHistory;history.push({season:state.season,type:"automatic",playerId:player.id,playerName:player.name,previousSalary,newSalary:player.salary,previousYears:0,years:2,overall:Number(player.overall)||0,potential:Number(player.potential)||Number(player.overall)||0,performanceScore:null});clubFinanceReady(club).contractHistory=history.slice(-50);}else{aiRenewContract(club,player,state.season);}}
     player.status="active";
     const managerDevelopment=managerDevelopmentBonus(club.currentManager),trainingLevel=clubFinanceReady(club).trainingLevel||1;
     developPlayer(player,nextSeason,trainingLevel,managerDevelopment);
