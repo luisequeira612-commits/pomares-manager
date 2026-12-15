@@ -9,7 +9,6 @@ on:
       - "scripts/facilities-simulation.cjs"
       - "scripts/league-finance-simulation.cjs"
       - "scripts/commercial-facility-simulation.cjs"
-      - "scripts/stadium-demand-simulation.cjs"
   pull_request:
     branches: ["main"]
     paths:
@@ -18,7 +17,6 @@ on:
       - "scripts/facilities-simulation.cjs"
       - "scripts/league-finance-simulation.cjs"
       - "scripts/commercial-facility-simulation.cjs"
-      - "scripts/stadium-demand-simulation.cjs"
 jobs:
   economy:
     runs-on: ubuntu-latest
@@ -34,5 +32,3 @@ jobs:
         run: node scripts/league-finance-simulation.cjs
       - name: Compare 10-season commercial facility scenarios
         run: node scripts/commercial-facility-simulation.cjs
-      - name: Diagnose 10-season stadium demand and occupancy
-        run: node scripts/stadium-demand-simulation.cjs
