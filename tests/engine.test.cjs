@@ -2572,12 +2572,12 @@ test("scouting: no permite explorar la propia plantilla ni gastar sin fondos",()
  assert.equal(club.scoutingReports.length,0);
 });
 test("rivalidades: acumula enfrentamientos, balance, carreras y playoffs sin duplicar un juego",()=>{
- const e=engine(),s=e.newState(),a=s.teams[0],b=s.teams[1],initialRivalries=s.rivalries.length;
+ const e=engine(),s=e.newState(),a=s.teams[0],b=s.teams[1],initialRivalries=s.rivalries.length,alreadyTracked=s.rivalries.some(item=>item.teamAId===a.id&&item.teamBId===b.id||item.teamAId===b.id&&item.teamBId===a.id);
  e.recordRivalryGame(s,a.id,b.id,5,3,"regular","game-1");
  e.recordRivalryGame(s,b.id,a.id,2,4,"playoffs","game-2");
  e.recordRivalryGame(s,a.id,b.id,2,5,"regular","game-3");
  e.recordRivalryGame(s,a.id,b.id,5,3,"regular","game-1");
- assert.equal(s.rivalries.length,initialRivalries+(s.rivalries.some(item=>item.teamAId===a.id&&item.teamBId===b.id||item.teamAId===b.id&&item.teamBId===a.id)?0:1));
+ assert.equal(s.rivalries.length,initialRivalries+(alreadyTracked?0:1));
  const rivalry=e.clubRivalries(s,a.id).find(item=>item.rivalId===b.id);
  assert.equal(rivalry.games,3);assert.equal(rivalry.wins,2);assert.equal(rivalry.losses,1);
  assert.equal(rivalry.playoffGames,1);assert.equal(rivalry.runsFor,11);assert.equal(rivalry.runsAgainst,10);
