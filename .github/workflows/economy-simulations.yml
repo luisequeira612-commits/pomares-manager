@@ -1,5 +1,15 @@
 name: Economy and facilities simulations
 on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "js/engine.js"
+      - "js/config.js"
+      - "js/data.js"
+      - "scripts/facilities-simulation.cjs"
+      - "scripts/league-finance-simulation.cjs"
+      - "scripts/commercial-facility-simulation.cjs"
+      - "scripts/stadium-expansion-simulation.cjs"
   workflow_dispatch:
 jobs:
   economy:
