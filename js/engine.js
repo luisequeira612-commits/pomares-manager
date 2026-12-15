@@ -131,7 +131,7 @@ function clubFinanceReady(club){
  const f=club.finance;f.cash=Number(f.cash)||0;f.stadiumLevel=Number(f.stadiumLevel)||Number(club.stadium?.upgradeLevel)||0;
  f.academyLevel=clamp(Math.round(Number(f.academyLevel)||1),1,10);f.trainingLevel=clamp(Math.round(Number(f.trainingLevel)||1),1,10);
  f.ticketPrice=Number(f.ticketPrice)||120;f.lifetimeRevenue=Number(f.lifetimeRevenue)||0;f.lifetimeExpenses=Number(f.lifetimeExpenses)||0;
- f.financialHistory=Array.isArray(f.financialHistory)?f.financialHistory:[];f.postseasonHistory=Array.isArray(f.postseasonHistory)?f.postseasonHistory:[];f.currentPostseason=f.currentPostseason&&typeof f.currentPostseason==="object"?f.currentPostseason:null;return f;
+ f.financialHistory=Array.isArray(f.financialHistory)?f.financialHistory:[];f.postseasonHistory=Array.isArray(f.postseasonHistory)?f.postseasonHistory:[];f.contractHistory=Array.isArray(f.contractHistory)?f.contractHistory:[];f.currentPostseason=f.currentPostseason&&typeof f.currentPostseason==="object"?f.currentPostseason:null;return f;
 }
 function stadiumUpgradeCost(level){return Math.round(1200000*Math.pow(1.5,Math.max(0,Number(level)||0)));}
 function syncStadiumFinance(club){
@@ -700,7 +700,7 @@ function newSeason(state){
     }
     careerReady(replacement);replacement.proDebutSeason=nextSeason;players.push(replacement);
    }else{
-    if(player.contractYears===0){if(club.id===state.userTeamId){player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;}else{aiRenewContract(club,player,state.season);}}
+    if(player.contractYears===0){if(club.id===state.userTeamId){const previousSalary=Math.max(0,Number(player.salary)||0);player.salary=Math.round((Number(player.salary)||80000)*(player.age>=33?1.01:1.05));player.contractYears=2;const history=clubFinanceReady(club).contractHistory;history.push({season:state.season,type:"automatic",playerId:player.id,playerName:player.name,previousSalary,newSalary:player.salary,previousYears:0,years:2,overall:Number(player.overall)||0,potential:Number(player.potential)||Number(player.overall)||0,performanceScore:null});clubFinanceReady(club).contractHistory=history.slice(-50);}else{aiRenewContract(club,player,state.season);}}
     player.status="active";
     const managerDevelopment=managerDevelopmentBonus(club.currentManager),trainingLevel=clubFinanceReady(club).trainingLevel||1;
     developPlayer(player,nextSeason,trainingLevel,managerDevelopment);
@@ -1324,7 +1324,10 @@ function offerContract(state,playerId,annualSalary,years){
  const minimum=Math.round((Number(player.overall)||50)*700),maximum=Math.round((Number(player.overall)||50)*6000+100000);
  if(!Number.isFinite(salary)||salary<minimum||salary>maximum)throw new Error("El salario debe estar entre "+formatCordobas(minimum)+" y "+formatCordobas(maximum)+" por temporada");
  if(!Number.isInteger(duration)||duration<1||duration>5)throw new Error("El contrato debe durar entre 1 y 5 temporadas");
+ const previousSalary=Math.max(0,Number(player.salary)||0),previousYears=Math.max(0,Number(player.contractYears)||0);
  player.salary=salary;player.contractYears=duration;
+ e.contractHistory.push({season:state.season,type:"manual",playerId:player.id,playerName:player.name,previousSalary,newSalary:salary,previousYears,years:duration,overall:Number(player.overall)||0,potential:Number(player.potential)||Number(player.overall)||0,performanceScore:null});
+ e.contractHistory=e.contractHistory.slice(-50);
  addNews(state,"Nuevo contrato: "+player.name+" · "+formatCordobas(salary)+" por temporada durante "+duration+" temporadas.",{teamIds:[club.id],playerIds:[player.id],round:null});
  save(state);return {player:player.name,salary,years:duration};
 }
