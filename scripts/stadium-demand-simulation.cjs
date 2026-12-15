@@ -42,6 +42,14 @@ for(let year=0;year<10;year++){
    // simulateRound usa el simulador rápido y no adjunta attendance al resultado.
    // La asistencia del motor es projectedAttendance(): demanda calculada limitada por el aforo.
    const attendance=Math.min(cap,demand);
+   factorScenarios.forEach(scenario=>{
+    const ticketFactor=scenario.ticket==="neutral"?1:metrics.ticketFactor;
+    const popularityFactor=scenario.popularity==="neutral"?1:metrics.popularityFactor;
+    const scenarioDemand=Math.max(0,Math.round(metrics.base*expected[i].variance*ticketFactor*popularityFactor));
+    const scenarioAttendance=Math.min(cap,scenarioDemand);
+    scenario.games++;scenario.capacity+=cap;scenario.attendance+=scenarioAttendance;scenario.demand+=scenarioDemand;
+    if(scenarioAttendance>=cap)scenario.sellouts++;
+   });
    demandScenarios.forEach(scenario=>{
     const scenarioDemand=Math.round(demand*scenario.multiplier),scenarioAttendance=Math.min(cap,scenarioDemand),extraAttendance=Math.max(0,scenarioAttendance-attendance);
     scenario.games++;scenario.capacity+=cap;scenario.attendance+=scenarioAttendance;scenario.extraAttendance+=extraAttendance;
