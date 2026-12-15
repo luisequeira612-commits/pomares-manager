@@ -1576,7 +1576,7 @@ function ensureFielding(team){
  team.fielding={C:find("C"),"1B":find("1B"),"2B":find("2B"),"3B":find("3B"),SS:find("SS"),LF:outfield[0]?.id,CF:outfield[1]?.id,RF:outfield[2]?.id};
  team.removedPlayers=team.removedPlayers||[];
 }
-const HISTORICAL_RIVALRIES=[["boer","dantos"],["leon","chinandega"],["granada","masaya"],["esteli","jinotega"],["caribe-norte","caribe-sur"],["leon","granada"],["matagalpa","jinotega"],["esteli","matagalpa"],["boaco","chontales"]];
+const HISTORICAL_RIVALRIES=[["club-boer","club-dantos"],["club-leon","club-chinandega"],["club-granada","club-masaya"],["club-esteli","club-jinotega"],["club-caribe-norte","club-caribe-sur"],["club-leon","club-granada"],["club-matagalpa","club-jinotega"],["club-esteli","club-matagalpa"],["club-boaco","club-chontales"]];
 function ensureHistoricalRivalries(state){
  if(!state||!Array.isArray(state.teams))return;
  state.rivalries=Array.isArray(state.rivalries)?state.rivalries:[];
