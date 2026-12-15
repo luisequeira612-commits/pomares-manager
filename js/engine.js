@@ -491,7 +491,7 @@ function aiStadiumInvestment(state){
   if(f.cash<cost*1.65)return;
   const rank=standings(state).findIndex(t=>t.id===club.id),success=rank<0?0:(APP_CONFIG.TOTAL_TEAMS-rank)/(APP_CONFIG.TOTAL_TEAMS-1);
   const capacityNeed=1-(Number(stadium.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY)/50000;
-  const priority=clamp(.035+success*.13+capacityNeed*.08,0,.22);
+  const priority=clamp(.12+success*.18+capacityNeed*.08,0,.32);
   if(stableRoll(state.season+":"+club.id+":stadium-priority")>=priority)return;
   f.cash-=cost;f.lifetimeExpenses+=cost;
   stadium.upgradeLevel=(Number(stadium.upgradeLevel)||0)+1;
@@ -1592,7 +1592,8 @@ function clubPopularityFactor(popularity){const score=Number.isFinite(Number(pop
 function projectedAttendance(home,away,ticketPrice,season,round){
  const capacity=Math.max(0,Number(home?.stadium?.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY),wins=Math.max(0,Number(home?.wins)||0),strength=Number.isFinite(Number(home?.strength))?Number(home.strength):60,opponentStrength=Number.isFinite(Number(away?.strength))?Number(away.strength):60;
  const base=900+wins*35+Math.max(0,strength-opponentStrength)*18,variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3;
- return Math.min(capacity,Math.max(0,Math.round(base*variance*ticketDemandFactor(ticketPrice)*clubPopularityFactor(clubPopularityScore(home)))));
+ const demandMultiplier=1.5;
+ return Math.min(capacity,Math.max(0,Math.round(base*variance*ticketDemandFactor(ticketPrice)*clubPopularityFactor(clubPopularityScore(home))*demandMultiplier)));
 }
 function updateClubPopularity(club,rankIndex,state){
  const before=clubPopularityScore(club),games=Math.max(0,(Number(club.wins)||0)+(Number(club.losses)||0)),winRate=games?(Number(club.wins)||0)/games:.5;
