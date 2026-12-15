@@ -1,4 +1,4 @@
-name: Tests and facilities simulation
+name: Engine tests and ratings report
 on:
   push:
     branches: ["main", "fix/ratings-and-regional-roster-names"]
@@ -16,9 +16,3 @@ jobs:
         run: node --test tests/engine.test.cjs
       - name: Print real league ratings distribution and team averages
         run: node scripts/ratings-report.cjs
-      - name: Run 10-season facilities comparison
-        run: node scripts/facilities-simulation.cjs
-      - name: Run 10-season league finance simulation
-        run: node scripts/league-finance-simulation.cjs
-      - name: Compare 10-season commercial facility scenarios
-        run: node scripts/commercial-facility-simulation.cjs
