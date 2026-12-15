@@ -1738,3 +1738,19 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - CI del HEAD revisado antes de fusionar: Engine tests (push y pull_request), Gamecast browser regression y Tests and facilities simulation, incluida la simulación financiera de diez temporadas: todo aprobado.
 - La PR solo modifica el script de auditoría; no cambia el motor económico, las reglas, los datos ni el formato de guardado.
 - Próximo paso de Fase 4: auditar por separado los movimientos de caja de los 20 clubes y localizar el origen de los déficits antes de proponer cualquier cambio de balance. No ajustar premios, nómina, taquilla, mantenimiento ni transferencias sin evidencia.
+
+
+### Corrección del mantenimiento del estadio en partidos de visitante — 2026-12-15
+- Decisión de diseño confirmada por el usuario: el club solo paga mantenimiento físico del estadio cuando juega como local.
+- En partidos de visitante se elimina el coste base del estadio y el suplemento por nivel de estadio. Se conservan, por ahora, los costes de academia y entrenamiento en los 76 partidos de temporada regular.
+- No se modifican los niveles iniciales de instalaciones de los clubes controlados por IA ni las ventajas deportivas asociadas.
+- El cambio no modifica el formato de guardado: el campo histórico `upkeep` sigue representando el total de gastos de mantenimiento e instalaciones del partido.
+- PR #140 fusionada: el contrafactual de diez temporadas estima un ahorro acumulado de C$164.502.000 y reduce el resultado operativo agregado desde -C$48.286.706 a +C$116.215.294. Siete clubes siguen con resultado operativo acumulado negativo; se requiere continuar el diagnóstico de ingresos y costes estructurales.
+- Se añade una prueba que verifica el coste local completo y que en visita solo se cobra academia/entrenamiento.
+
+### Simulación comparativa del Centro de Marketing y Comercialización — 2026-12-15
+- Se añade una simulación diagnóstica independiente de diez temporadas para comparar A (sin instalación), B (niveles 5–7 IA / nivel 1 usuario, mantenimiento fijo de C$100,000 por club-temporada) y C (mismos niveles, sin mantenimiento).
+- El modelo aplica los efectos propuestos por nivel: +2% de patrocinios, +1% de demanda de asistencia y +2% de merchandising; la asistencia adicional se aplica antes del límite de capacidad del estadio.
+- Los tres escenarios parten de la misma semilla y ejecutan temporadas completas con la lógica actual del juego. Se comparan ingresos por categoría, gastos, beneficio operativo, caja final y clubes deficitarios.
+- La instalación es solo una variable de simulación: no se añade al motor de producción ni al guardado, y no se aplican costes de construcción. Los resultados sirven para decidir el balance antes de implementar.
+- Se actualiza el control del simulador financiero existente para reconocer el mantenimiento físico del estadio solo en 38 localías y el mantenimiento de academia/entrenamiento en los 76 partidos, conforme a PR #141.

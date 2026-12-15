@@ -1,0 +1,133 @@
+/* Ejecutar: node scripts/commercial-facility-simulation.cjs
+   Comparación diagnóstica A/B/C a diez temporadas. No modifica el motor ni los guardados.
+   Los tres escenarios usan la misma semilla y simulan la temporada regular completa. */
+const fs=require("node:fs");
+const vm=require("node:vm");
+
+const SCENARIOS=[
+ {id:"A",name:"Sin instalación",level:0,annualMaintenance:0},
+ {id:"B",name:"Niveles 5–7 IA / 1 usuario · mantenimiento bajo",level:1,annualMaintenance:100000},
+ {id:"C",name:"Niveles 5–7 IA / 1 usuario · sin mantenimiento",level:1,annualMaintenance:0}
+];
+
+function patchEngine(source,annualMaintenance){
+ const replacements=[
+  ["const base=900+wins*35+Math.max(0,strength-opponentStrength)*18,variance=",
+   "const base=(900+wins*35+Math.max(0,strength-opponentStrength)*18)*(1+(Number(home?.finance?.commercialLevel)||0)*.01),variance="],
+  ["const gate=attendance*e.ticketPrice,merchandise=Math.round(attendance*e.ticketPrice*.08);",
+   "const commercialLevel=Number(e.commercialLevel)||0;const gate=attendance*e.ticketPrice,merchandise=Math.round(attendance*e.ticketPrice*.08*(1+commercialLevel*.02));"],
+  ["const upkeep=stadiumUpkeep+facilityUpkeep;",
+   "const commercialUpkeep="+(annualMaintenance?String(annualMaintenance)+"/APP_CONFIG.GAMES_PER_SEASON":"0")+";const upkeep=stadiumUpkeep+facilityUpkeep+commercialUpkeep;"],
+  ["const sponsorship=Math.round((600000+(Number(club.stadium?.upgradeLevel)||0)*150000+e.academyLevel*80000+e.trainingLevel*80000+club.wins*1200)/APP_CONFIG.GAMES_PER_SEASON);",
+   "const sponsorship=Math.round((600000+(Number(club.stadium?.upgradeLevel)||0)*150000+e.academyLevel*80000+e.trainingLevel*80000+club.wins*1200)/APP_CONFIG.GAMES_PER_SEASON*(1+commercialLevel*.02));"]
+ ];
+ for(const [before,after] of replacements){
+  if(!source.includes(before))throw new Error("No se pudo instrumentar el motor: "+before.slice(0,90));
+  source=source.replace(before,after);
+ }
+ return source;
+}
+
+function seeded(seed,fn){
+ const original=Math.random;let value=seed>>>0;
+ Math.random=()=>{value=(Math.imul(value,1664525)+1013904223)>>>0;return value/4294967296;};
+ try{return fn();}finally{Math.random=original;}
+}
+
+function runScenario(scenario){
+ const context={window:{},console,Math,localStorage:{getItem(){return null;},setItem(){}}};
+ for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js"]){
+  let source=fs.readFileSync(file,"utf8");
+  if(file==="js/engine.js")source=patchEngine(source,scenario.annualMaintenance);
+  vm.runInNewContext(source,context,{filename:file});
+  if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
+  if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
+  if(file==="js/stats.js")context.PM_STATS=context.window.PM_STATS;
+ }
+ const e=context.window.PM_ENGINE;
+ const state=seeded(20261214,()=>e.newState());
+ function applyCommercialLevels(){
+  state.teams.forEach(club=>{
+   club.finance.commercialLevel=scenario.level===0?0:(club.id===state.userTeamId?1:club.finance.academyLevel);
+   if(club.finance.commercialLevel>0&&club.finance.commercialLevel<1)throw new Error("Nivel comercial inválido");
+  });
+ }
+ function finishDerby(){
+  const counts={};
+  seeded(7000+state.season,()=>{
+   while(state.midseasonBreak?.phase==="derby"){
+    const current=e.currentDerbyTurn(state),key=current.player.id,n=counts[key]||0;
+    counts[key]=n+1;e.derbyAction(state,"swing");
+   }
+  });
+ }
+ function finishMidseason(){finishDerby();seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
+ function simulateSeason(){
+  while(state.round<76){
+   if(state.round===40&&!state.midseasonBreak?.completed)finishMidseason();
+   const result=e.simulateRound(state);
+   if(!result)throw new Error("La temporada se detuvo en la jornada "+state.round);
+  }
+ }
+ const totals={gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0};
+ const seasonRows=[];
+ applyCommercialLevels();
+ for(let year=0;year<10;year++){
+  seeded(20261215+year*1009,simulateSeason);
+  const clubs=state.teams.map(club=>{
+   const report=club.finance.financialHistory.at(-1);
+   if(!report||report.homeGames!==38||report.awayGames!==38)throw new Error(club.name+" no archivó 38 localías y 38 visitas");
+   if(report.revenue!==report.gate+report.merchandise+report.sponsorship)throw new Error(club.name+" tiene ingresos inconsistentes");
+   if(Math.abs(report.profit-(report.revenue-report.payroll-report.upkeep))>0.01)throw new Error(club.name+" tiene beneficio inconsistente");
+   for(const key of Object.keys(totals))totals[key]+=Number(report[key])||0;
+   return {club:club.name,profit:report.profit,cash:club.finance.cash};
+  });
+  seasonRows.push({
+   season:state.season,
+   revenue:Math.round(clubs.reduce((sum,c)=>sum+(state.teams.find(t=>t.name===c.club).finance.financialHistory.at(-1).revenue||0),0)),
+   profit:Math.round(clubs.reduce((sum,c)=>sum+c.profit,0)),
+   negativeOperatingClubs:clubs.filter(c=>c.profit<0).length,
+   negativeCashClubs:clubs.filter(c=>c.cash<0).length
+  });
+  if(year<9){
+   seeded(9000+state.season,()=>e.newSeason(state));
+   applyCommercialLevels();
+  }
+ }
+ const finalClubs=state.teams.map(club=>({
+  club:club.name,cash:Math.round(club.finance.cash),
+  cumulativeProfit:Math.round(club.finance.financialHistory.reduce((sum,row)=>sum+(Number(row.profit)||0),0))
+ }));
+ return {
+  id:scenario.id,name:scenario.name,totals:Object.fromEntries(Object.entries(totals).map(([key,value])=>[key,Math.round(value)])),
+  averageProfitPerClubSeason:Math.round(totals.profit/200),
+  finalCash:finalClubs.reduce((sum,c)=>sum+c.cash,0),
+  negativeCashClubs:finalClubs.filter(c=>c.cash<0).length,
+  negativeCumulativeOperatingClubs:finalClubs.filter(c=>c.cumulativeProfit<0).length,
+  seasonRows,finalClubs
+ };
+}
+
+const results=SCENARIOS.map(runScenario);
+console.log("COMPARACIÓN A/B/C · 10 TEMPORADAS · 20 CLUBES · 76 JUEGOS · SIN PLAYOFFS");
+console.table(results.map(r=>({
+ escenario:r.id,ingresos:Math.round(r.totals.gate+r.totals.merchandise+r.totals.sponsorship),
+ taquilla:r.totals.gate,merchandising:r.totals.merchandise,patrocinios:r.totals.sponsorship,
+ nómina:r.totals.payroll,mantenimiento:r.totals.upkeep,beneficio:r.totals.profit,
+ beneficioMedioClubTemporada:r.averageProfitPerClubSeason,cajaFinal:r.finalCash,
+ clubesCajaNegativa:r.negativeCashClubs,clubesBeneficioAcumuladoNegativo:r.negativeCumulativeOperatingClubs
+})));
+console.log("CAMBIO FRENTE A A (C$ acumulados en diez temporadas)");
+console.table(results.slice(1).map(r=>({
+ escenario:r.id,taquilla:r.totals.gate-results[0].totals.gate,
+ merchandising:r.totals.merchandise-results[0].totals.merchandise,
+ patrocinios:r.totals.sponsorship-results[0].totals.sponsorship,
+ mantenimiento:r.totals.upkeep-results[0].totals.upkeep,
+ beneficio:r.totals.profit-results[0].totals.profit,
+ cajaFinal:r.finalCash-results[0].finalCash,
+ clubesCajaNegativa:r.negativeCashClubs-results[0].negativeCashClubs
+})));
+console.log("EVOLUCIÓN ANUAL");
+console.table(results.flatMap(r=>r.seasonRows.map(row=>({escenario:r.id,...row}))));
+console.log("BALANCE FINAL POR CLUB");
+console.table(results.flatMap(r=>r.finalClubs.map(c=>({escenario:r.id,...c}))));
