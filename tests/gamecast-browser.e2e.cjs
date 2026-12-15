@@ -257,3 +257,105 @@ test("Gamecast: una sustitución real no bloquea los controles del partido", {ti
     await new Promise(resolve=>server.close(resolve));
   }
 });
+
+
+test("Festival: el botón abre el Gamecast e inicia la simulación automática", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    // Evita que los listeners de salida de la interfaz sobrescriban el fixture al recargar.
+    await page.addInitScript(() => {
+      const addWindowListener = window.addEventListener.bind(window);
+      window.addEventListener = (type, ...args) => {
+        if (type === "pagehide") return;
+        return addWindowListener(type, ...args);
+      };
+      const addDocumentListener = Document.prototype.addEventListener;
+      Document.prototype.addEventListener = function(type, ...args) {
+        if (type === "visibilitychange") return;
+        return addDocumentListener.call(this, type, ...args);
+      };
+    });
+    const errors = [];
+    page.on("pageerror",error=>errors.push(error.stack||error.message));
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      state.round = window.PM_CONFIG.SERIES_BEFORE_BREAK * window.PM_CONFIG.GAMES_PER_SERIES;
+      PM_ENGINE.checkMidseasonBreak(state);
+      if (state.midseasonBreak?.phase !== "derby") throw new Error("No se pudo preparar el Festival de prueba");
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar el Festival de prueba");
+    });
+    await page.reload({waitUntil:"networkidle"});
+    const launch = page.locator("#derby-watch-gamecast");
+    await launch.waitFor({state:"visible"});
+    await launch.click();
+    await page.waitForFunction(() => document.body.classList.contains("gamecast-mode") &&
+      document.querySelector("#gc-event-view")?.hidden === false &&
+      document.querySelector("#gc-event-view")?.textContent.includes("Festival de Cuadrangulares"), {timeout:10000});
+    await page.waitForFunction(() => document.querySelector("#autoplay-status")?.textContent.includes("Festival en curso"), {timeout:10000});
+    assert.deepEqual(errors,[],"el inicio del Gamecast no debe producir errores JavaScript");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
+
+test("Juego de Estrellas: el botón abre Gamecast y asigna el grupo del usuario", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    // Evita que los listeners de salida de la interfaz sobrescriban el fixture al recargar.
+    await page.addInitScript(() => {
+      const addWindowListener = window.addEventListener.bind(window);
+      window.addEventListener = (type, ...args) => {
+        if (type === "pagehide") return;
+        return addWindowListener(type, ...args);
+      };
+      const addDocumentListener = Document.prototype.addEventListener;
+      Document.prototype.addEventListener = function(type, ...args) {
+        if (type === "visibilitychange") return;
+        return addDocumentListener.call(this, type, ...args);
+      };
+    });
+    const errors = [];
+    page.on("pageerror",error=>errors.push(error.stack||error.message));
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      const groupB = state.teams.find(team=>team.group==="B");
+      if (!groupB) throw new Error("No existe un equipo del Grupo B para la prueba");
+      state.userTeamId = groupB.id;
+      state.round = window.PM_CONFIG.SERIES_BEFORE_BREAK * window.PM_CONFIG.GAMES_PER_SERIES;
+      PM_ENGINE.checkMidseasonBreak(state);
+      state.midseasonBreak.phase = "all-star";
+      state.midseasonBreak.allStar = null;
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar el Juego de Estrellas de prueba");
+    });
+    await page.reload({waitUntil:"networkidle"});
+    await page.locator("#allstar-start").waitFor({state:"visible"});
+    await page.locator("#allstar-start").click();
+    await page.waitForFunction(() => document.body.classList.contains("gamecast-mode") &&
+      document.querySelector("#gamecast-view")?.hidden === false &&
+      !!document.querySelector("#gc-score-body")?.textContent.trim(), {timeout:10000});
+    const live = await page.evaluate(() => ({
+      event:window.PM_ENGINE.load()?.gamecastEvent,
+      userTeamId:window.PM_ENGINE.load()?.gamecastUserTeamId,
+      status:document.querySelector("#autoplay-status")?.textContent,
+      screenVisible:document.querySelector("#gamecast-screen")?.getAttribute("aria-hidden")==="false"
+    }));
+    assert.equal(live.event,"all-star","el evento debe quedar en modo Juego de Estrellas");
+    assert.equal(live.userTeamId,"allstar-B","el usuario de un club del Grupo B debe controlar al Grupo B");
+    assert.equal(live.screenVisible,true,"la pantalla Gamecast debe abrirse");
+    assert.match(live.status,/Partido en juego|Pausa en momento clave/,"la sesión debe quedar lista para avanzar en Gamecast");
+    assert.deepEqual(errors,[],"el inicio del Juego de Estrellas no debe producir errores JavaScript");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
