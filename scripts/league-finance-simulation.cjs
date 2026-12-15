@@ -49,6 +49,13 @@ for(let year=0;year<10;year++){
   if(report.revenue!==report.gate+report.merchandise+report.sponsorship)throw new Error(club.name+" tiene ingresos desglosados inconsistentes");
   if(report.profit!==report.revenue-report.payroll-report.upkeep)throw new Error(club.name+" tiene gastos o beneficio inconsistentes");
   const start=opening.get(club.id),gameEnd=afterGames.get(club.id);
+  const stadiumCostPerGame=18000+start.stadiumLevel*9000;
+  const facilityCostPerGame=start.academyLevel*7000+start.trainingLevel*6000;
+  const modeledBaselineUpkeep=76*(stadiumCostPerGame+facilityCostPerGame);
+  if(modeledBaselineUpkeep!==report.upkeep)throw new Error(club.name+" tiene mantenimiento archivado distinto del modelo desglosado: "+(report.upkeep-modeledBaselineUpkeep));
+  const homeOnlyStadiumUpkeep=38*stadiumCostPerGame+76*facilityCostPerGame;
+  const upkeepSavings=report.upkeep-homeOnlyStadiumUpkeep;
+  const counterfactualProfit=report.profit+upkeepSavings;
   const operatingCashDelta=gameEnd.cash-start.cash;
   if(operatingCashDelta!==report.profit)throw new Error(club.name+" tiene diferencia entre caja de temporada regular y beneficio operativo: "+(operatingCashDelta-report.profit));
   return {name:club.name,cash:f.cash,profit:report.profit,revenue:report.revenue,payroll:report.payroll,upkeep:report.upkeep,stadiumLevel:start.stadiumLevel,academyLevel:start.academyLevel,trainingLevel:start.trainingLevel,homeOnlyStadiumUpkeep,upkeepSavings,counterfactualProfit};
@@ -80,11 +87,16 @@ for(let year=0;year<10;year++){
   return {club:club.name,openingCash:Math.round(a.cash),operatingProfit:Math.round(report.profit),cashAfterRegular:Math.round(b.cash),closingCash:Math.round(club.finance.cash)};
  }),transition});
  const sorted=[...clubs].sort((a,b)=>a.cash-b.cash);
+ upkeepCounterfactual.push({season:state.season,clubs:clubs.length,baselineNegative:clubs.filter(c=>c.profit<0).length,baselineProfitable:clubs.filter(c=>c.profit>0).length,baselineProfit:clubs.reduce((n,c)=>n+c.profit,0),homeOnlyNegative:clubs.filter(c=>c.counterfactualProfit<0).length,homeOnlyProfitable:clubs.filter(c=>c.counterfactualProfit>0).length,homeOnlyProfit:clubs.reduce((n,c)=>n+c.counterfactualProfit,0),upkeepSavings:clubs.reduce((n,c)=>n+c.upkeepSavings,0)});
  output.push({season:state.season,clubs:clubs.length,totalCash:clubs.reduce((n,c)=>n+c.cash,0),negativeCash:clubs.filter(c=>c.cash<0).length,profitableClubs:clubs.filter(c=>c.profit>0).length,averageProfit:Math.round(clubs.reduce((n,c)=>n+c.profit,0)/clubs.length),lowestCash:sorted[0].name+" ("+Math.round(sorted[0].cash)+")",highestCash:sorted.at(-1).name+" ("+Math.round(sorted.at(-1).cash)+")"});
 }
 console.log("SIMULACIÓN DE 10 TEMPORADAS COMPLETAS · SOLO TEMPORADA REGULAR · SIN PLAYOFFS");
 console.table(output);
-console.log("CONTRAFactual MECÁNICO: MANTENIMIENTO DEL ESTADIO SOLO EN 38 LOCALÍAS; ACADEMIA Y ENTRENAMIENTO EN 76 PARTIDOS");\nconsole.table(upkeepCounterfactual);\nconsole.log("DESGLOSE POR CLUB: ESCENARIO DE MANTENIMIENTO EN LOCALÍAS");\nconsole.table(state.teams.map(club=>{const reports=club.finance.financialHistory;const sum=key=>reports.reduce((total,report)=>total+(Number(report[key])||0),0);const levels=club.finance;const stadiumLevel=Number(club.stadium?.upgradeLevel)||0;const academyLevel=Number(levels.academyLevel)||1;const trainingLevel=Number(levels.trainingLevel)||1;const modeledSavings=10*38*(18000+stadiumLevel*9000);return {club:club.name,finalCash:Math.round(club.finance.cash),actualOperatingProfit:Math.round(sum("profit")),actualUpkeep:Math.round(sum("upkeep")),finalLevels:academyLevel+"/"+trainingLevel,stadiumLevel,illustrativeSavingsAtFinalLevels:Math.round(modeledSavings)};}));\nconsole.log("CONCILIACIÓN DE CAJA POR CLUB Y TEMPORADA (antes de la pretemporada siguiente)");
+console.log("CONTRAFactual MECÁNICO: MANTENIMIENTO DEL ESTADIO SOLO EN 38 LOCALÍAS; ACADEMIA Y ENTRENAMIENTO EN 76 PARTIDOS");
+console.table(upkeepCounterfactual);
+console.log("DESGLOSE POR CLUB: ESCENARIO DE MANTENIMIENTO EN LOCALÍAS");
+console.table(ledgerBySeason.flatMap(item=>item.clubs.map(row=>({...row,season:item.season}))));
+console.log("CONCILIACIÓN DE CAJA POR CLUB Y TEMPORADA (antes de la pretemporada siguiente)");
 console.table(ledgerBySeason.flatMap(item=>item.clubs.map(row=>({...row,season:item.season}))));
 console.log("MOVIMIENTOS DE PRETEMPORADA: premios, ingresos por ventas, compras y otros gastos");
 console.table(ledgerBySeason.flatMap(item=>item.transition));
