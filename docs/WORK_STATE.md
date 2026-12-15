@@ -1862,3 +1862,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 - Auditorías económicas longitudinales: los scripts de finanzas, instalaciones comerciales y ampliación de estadios también se adaptan a 152 partidos, 76 localías y 76 visitas; el mantenimiento de estadio se modela en 76 partidos locales y academia/entrenamiento en 152 juegos.
 - CI: Engine tests se habilita en pull requests y el workflow económico se activa cuando la PR toca motor, configuración, datos o scripts de simulación. Ambos siguen pendientes de ejecución/verificación en esta rama.
+
+### Validación de la temporada de 152 partidos — 2026-12-15
+
+- Suite completa `node --test tests/engine.test.cjs`: 367/367 aprobadas, 0 fallidas en la repetición completa. Una primera ejecución tuvo un fallo aleatorio aislado en una prueba de carreras limpias; la prueba pasó al ejecutarse sola y la suite completa pasó en la repetición.
+- `scripts/league-finance-simulation.cjs`: diez temporadas de temporada regular, 20 clubes por temporada; 0 clubes con caja negativa y 20/20 clubes con beneficio operativo positivo en cada temporada. La conciliación de caja no reportó errores.
+- `scripts/commercial-facility-simulation.cjs`: ejecución de validación excedió el límite del entorno aislado; resultado pendiente. La regresión E2E de Gamecast y los checks oficiales de GitHub Actions también siguen pendientes de confirmación; no fusionar todavía.
