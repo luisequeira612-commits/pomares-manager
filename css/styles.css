@@ -88,3 +88,5 @@
 .standings-team-name .team-roster-link b{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .team-profile-heading{display:flex;align-items:center;gap:13px;margin:3px 0 12px}
 .team-profile-heading h2{margin:0}
+
+.gc-event-view{width:min(100%,960px);margin:0 auto 1rem;padding:1.25rem;min-height:65vh;overflow:auto}.gc-event-view h2{margin:.35rem 0 1rem}.gc-event-view .derby-bracket{display:grid;gap:.75rem;margin-top:1rem}.gc-event-view .bracket-round{padding:.75rem;border:1px solid rgba(255,255,255,.14);border-radius:12px}
