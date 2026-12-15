@@ -3485,7 +3485,11 @@ test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensaci
  const seller=clubs.find(club=>club.id!==buyer.id&&[...(club.bench||[]),...(club.bullpen||[])].some(id=>club.players.some(p=>p.id===id&&p.role===outgoing.role&&p.position===outgoing.position)));
  assert.ok(seller,"debe existir un club vendedor con reserva de la misma posición");
  const incoming=seller.players.find(p=>[...(seller.bench||[]),...(seller.bullpen||[])].includes(p.id)&&p.role===outgoing.role&&p.position===outgoing.position);
- incoming.overall=Math.min(100,outgoing.overall+12);incoming.potential=100;
+ outgoing.overall=60;outgoing.potential=65;incoming.age=28;incoming.overall=80;incoming.potential=100;incoming.contractYears=2;
+ buyer.bench=[outgoing.id];buyer.bullpen=[];seller.bench=[incoming.id];seller.bullpen=[];
+ clubs.filter(club=>club.id!==buyer.id&&club.id!==seller.id).forEach(club=>{club.bench=[];club.bullpen=[];});
+ const expectedTerms=e.aiPlayerSaleTerms(seller,incoming),expectedOffer=e.aiPlayerOfferDecision(seller,incoming,expectedTerms.askingPrice);
+ assert.ok(expectedOffer.minimumOffer>expectedTerms.askingPrice,"la prueba debe cubrir una oferta mínima superior al precio anunciado");
  s.teams.forEach(club=>{club.finance.cash=club.id===buyer.id?100000000:club.id===seller.id?0:0;});
  const ranks=Object.fromEntries(s.teams.map((club,index)=>[club.id,index]));ranks[buyer.id]=0;
  const before=buyer.finance.cash,buyerIds=buyer.players.map(p=>p.id);
@@ -3500,6 +3504,8 @@ test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensaci
  assert.ok(actualSeller.finance.cash>0);
  assert.ok(buyer.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
  assert.ok(actualSeller.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
+ assert.equal(buyer.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedOffer.minimumOffer,"la IA debe pagar el mínimo aceptable del vendedor, no su precio anunciado");
+ assert.equal(actualSeller.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedOffer.minimumOffer);
 });
 test("mercado IA: no negocia con el equipo del usuario ni gasta sin presupuesto",()=>{
  const e=engine(),s=e.newState(),user=s.teams.find(t=>t.id===s.userTeamId);
