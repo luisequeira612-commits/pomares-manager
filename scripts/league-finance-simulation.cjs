@@ -59,7 +59,7 @@ for(let year=0;year<10;year++){
   seeded(9000+state.season,()=>e.newSeason(state));
   const after=cashSnapshot();
   state.teams.forEach(club=>{
-   const a=before.get(club.id),b=after.get(club.id),f=club.finance;
+   const a=before.get(club.id),b=after.get(club.id);
    const awardDelta=b.awardTotal-a.awardTotal;
    const transferIn=b.transferSaleTotal-a.transferSaleTotal;
    const transferOut=b.transferPurchaseTotal-a.transferPurchaseTotal;
