@@ -264,6 +264,19 @@ test("Festival: el botón abre el Gamecast e inicia la simulación automática",
   const browser = await chromium.launch({headless:true});
   try {
     const page = await browser.newPage();
+    // Evita que los listeners de salida de la interfaz sobrescriban el fixture al recargar.
+    await page.addInitScript(() => {
+      const addWindowListener = window.addEventListener.bind(window);
+      window.addEventListener = (type, ...args) => {
+        if (type === "pagehide") return;
+        return addWindowListener(type, ...args);
+      };
+      const addDocumentListener = Document.prototype.addEventListener;
+      Document.prototype.addEventListener = function(type, ...args) {
+        if (type === "visibilitychange") return;
+        return addDocumentListener.call(this, type, ...args);
+      };
+    });
     const errors = [];
     page.on("pageerror",error=>errors.push(error.stack||error.message));
     await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
@@ -296,6 +309,19 @@ test("Juego de Estrellas: el botón abre Gamecast y asigna el grupo del usuario"
   const browser = await chromium.launch({headless:true});
   try {
     const page = await browser.newPage();
+    // Evita que los listeners de salida de la interfaz sobrescriban el fixture al recargar.
+    await page.addInitScript(() => {
+      const addWindowListener = window.addEventListener.bind(window);
+      window.addEventListener = (type, ...args) => {
+        if (type === "pagehide") return;
+        return addWindowListener(type, ...args);
+      };
+      const addDocumentListener = Document.prototype.addEventListener;
+      Document.prototype.addEventListener = function(type, ...args) {
+        if (type === "visibilitychange") return;
+        return addDocumentListener.call(this, type, ...args);
+      };
+    });
     const errors = [];
     page.on("pageerror",error=>errors.push(error.stack||error.message));
     await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
