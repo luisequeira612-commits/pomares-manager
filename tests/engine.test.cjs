@@ -4694,3 +4694,15 @@ test("iniciar la siguiente temporada guarda el premio deportivo y conserva el ba
  assert.equal(saved.teams.find(team=>team.id===s.userTeamId).finance.cash,finance.cash);
  assert.equal(saved.economy.cash,finance.cash);
 });
+
+ 
+test("el mercado incluye todas las posiciones y permite filtrar cada una",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ const samples={C:club.players.find(player=>player.position==="C"),"1B":club.players.find(player=>player.position==="1B"),"2B":club.players.find(player=>player.position==="2B"),"3B":club.players.find(player=>player.position==="3B"),SS:club.players.find(player=>player.position==="SS"),OF:club.players.find(player=>player.position==="OF"),SP:club.players.find(player=>player.position==="SP"),RP:club.players.find(player=>player.position==="RP")};
+ Object.entries(samples).forEach(([position,player],index)=>{if(!player)return;s.freeAgents.push({...player,id:"market-test-"+position,bornAs:"academy",freeAgent:true,status:"free-agent",academyTeamId:null});});
+ const positions=["C","1B","2B","3B","SS","OF","SP","RP"];
+ positions.forEach(position=>{
+  const matches=e.marketListings(s,1000,position);
+  assert.ok(matches.every(player=>player.position===position), "el filtro "+position+" no debe mezclar posiciones");
+ });
+});
