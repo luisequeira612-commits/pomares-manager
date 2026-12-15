@@ -4183,9 +4183,10 @@ test("Juego de Estrellas: la simulación automática y la interactiva comparten 
  assert.equal(s.allStarHistory.length,1);
 });
 
-test("Juego de Estrellas: el marcador por entrada muestra Grupo A antes de Grupo B",()=>{
- const ui=fs.readFileSync("js/ui.js","utf8");
- assert.ok(ui.includes('const lines=session.linescore.map(row=>"<span>"+row.inning+": "+row.home+"–"+row.away+"</span>").join(" ");'));
+test("Juego de Estrellas: Grupo A es local y Grupo B visitante en el Gamecast",()=>{
+ const e=engine(),s=e.newState();s.round=40;e.startMidseasonBreak(s);e.simulateDerby(s);e.startAllStarGame(s);
+ assert.equal(s.gameSession.homeId,"allstar-A");assert.equal(s.gameSession.awayId,"allstar-B");
+ const ui=fs.readFileSync("js/ui.js","utf8");assert.ok(ui.includes("id=allstar-start"));assert.ok(ui.includes("Jugar Juego de Estrellas en Gamecast"));
 });
 
 test("economía: el estado financiero del club es la fuente de verdad",()=>{
