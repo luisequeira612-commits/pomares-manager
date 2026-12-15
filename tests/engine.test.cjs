@@ -2204,6 +2204,37 @@ test("los retiros de veteranos se cubren con prospectos de la academia cuando ex
  assert.ok(seasonNews);
  assert.match(seasonNews.message,/20 prospecto\(s\) de la academia ascendieron/);
 });
+test("un club con varios veteranos asciende prospectos distintos para cubrir todas las vacantes",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ const veterans=club.players.filter(player=>player.role==="position").slice(0,6);
+ assert.equal(veterans.length,6);
+ club.players.forEach(player=>{if(!veterans.includes(player))player.retirementAge=99;});
+ veterans.forEach((veteran,index)=>{
+  veteran.age=35;veteran.retirementAge=36;
+  s.freeAgents.push({...veteran,id:"academy-multi-"+index,name:"Academia multi "+index,age:20,bornAs:"academy",status:"academy",academyTeamId:club.id,retirementAge:39,careerStats:{...veteran.careerStats},seasonHistory:[],promotedFromAcademy:false});
+ });
+ const before=club.players.length;
+ e.newSeason(s);
+ const promoted=club.players.filter(player=>player.promotedFromAcademy);
+ assert.equal(club.players.length,before,"la plantilla no debe perder plazas");
+ assert.equal(promoted.length,6,"deben ascender seis prospectos para seis retiros");
+ assert.equal(new Set(promoted.map(player=>player.id)).size,6,"no se puede ascender dos veces al mismo prospecto");
+ assert.ok(veterans.every(veteran=>!club.players.some(player=>player.id===veteran.id)));
+});
+test("si un club pierde varios veteranos sin prospectos compatibles, las plazas se cubren con regens jóvenes",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
+ const veterans=club.players.filter(player=>player.role==="position").slice(0,4);
+ assert.equal(veterans.length,4);
+ club.players.forEach(player=>{if(!veterans.includes(player))player.retirementAge=99;});
+ veterans.forEach(player=>{player.age=35;player.retirementAge=36;});
+ s.freeAgents=s.freeAgents.filter(prospect=>prospect.academyTeamId!==club.id);
+ const before=club.players.length;
+ e.newSeason(s);
+ assert.equal(club.players.length,before,"los retiros no deben reducir el tamaño de plantilla");
+ assert.ok(veterans.every(veteran=>!club.players.some(player=>player.id===veteran.id)));
+ const youngReplacements=club.players.filter(player=>player.bornAs==="regen"&&player.age>=18&&player.age<=22);
+ assert.ok(youngReplacements.length>=4,"cada vacante sin prospecto compatible debe recibir un regen joven");
+});
 test("los jugadores jóvenes mantienen identidad y sus temporadas anteriores tras el regen",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[1],id=player.id;
  player.age=22;player.retirementAge=39;club.playerStats[id].H=12;e.newSeason(s);
