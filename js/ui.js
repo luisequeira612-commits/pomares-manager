@@ -333,9 +333,9 @@ function renderPostseason(){
  }
  root.hidden=false;
  const series=(postseason.series||[]).map(q=>{
-  const high=team(q.highSeed),low=team(q.lowSeed),winner=q.winner?team(q.winner):null;
+  const high=team(q.highSeed),low=team(q.lowSeed),winner=q.winner?team(q.winner):null,userSeries=q.highSeed===state.userTeamId||q.lowSeed===state.userTeamId,activeGame=state.gamecastEvent==="postseason"&&state.gamecastSeriesId===q.id&&!state.gameSession?.result;
   const games=(q.games||[]).map((g,i)=>'<li>Juego '+(i+1)+': '+esc(g.away)+' '+g.awayRuns+' – '+g.homeRuns+' '+esc(g.home)+'</li>').join("");
-  return '<article class="postseason-series"><h3>'+esc(q.round||postseason.round)+' · '+esc(q.group||"Nacional")+'</h3><p>'+esc(high?.name||"Equipo")+" "+q.highWins+' – '+q.lowWins+" "+esc(low?.name||"Equipo")+'</p>'+(winner?'<p><b>Clasificado: '+esc(winner.name)+'</b></p>':'')+'<ol>'+games+'</ol>'+(winner?'':'<button type="button" class="secondary" data-postseason-action="game" data-series="'+esc(q.id)+'">Simular juego</button> <button type="button" data-postseason-action="series" data-series="'+esc(q.id)+'">Simular serie</button>')+'</article>';
+  return '<article class="postseason-series"><h3>'+esc(q.round||postseason.round)+' · '+esc(q.group||"Nacional")+'</h3><p>'+esc(high?.name||"Equipo")+" "+q.highWins+' – '+q.lowWins+" "+esc(low?.name||"Equipo")+'</p>'+(winner?'<p><b>Clasificado: '+esc(winner.name)+'</b></p>':'')+'<ol>'+games+'</ol>'+(winner?'':userSeries?'<button type="button" data-postseason-action="play" data-series="'+esc(q.id)+'">'+(activeGame?'Continuar en Gamecast':'Jugar en Gamecast')+'</button>':'<button type="button" class="secondary" data-postseason-action="game" data-series="'+esc(q.id)+'">Simular juego</button> <button type="button" data-postseason-action="series" data-series="'+esc(q.id)+'">Simular serie</button>')+'</article>';
  }).join("");
  const allWon=(postseason.series||[]).length>0&&postseason.series.every(q=>q.winner);
  root.innerHTML='<p class="eyebrow">POSTEMPORADA · TEMPORADA '+state.season+'</p><h2>'+esc(postseason.round)+'</h2><div class="postseason-series-list">'+series+'</div>'+(postseason.champion?'<p class="postseason-champion"><b>¡Campeón nacional: '+esc(team(postseason.champion)?.name||"Equipo")+'!</b></p><button type="button" data-postseason-action="new-season">Iniciar temporada siguiente</button>':allWon?'<button type="button" data-postseason-action="advance">Avanzar ronda</button>':'');
@@ -704,7 +704,7 @@ async function autoAdvance(){
   if(before&&primary&&(primary.inning!==before.inning||primary.half!==before.half))commentary.push(primary.result?"Final: "+primary.result.away+" "+primary.result.awayRuns+" – "+primary.result.homeRuns+" "+primary.result.home+".":"Cambio de entrada: "+primary.inning+" · "+(primary.half==="T"?"Alta":"Baja")+".");
   if(result.halfCompleted)persistState();
   if(primary?.result&&!result.roundCompleted){const completed=await completeRemainingRoundAsync(()=>autoplayRunning);if(completed)result={...result,roundCompleted:true};}
-  if(result.roundCompleted){stopAutoplay();commentary.push("La jornada terminó: los diez partidos son finales.");$("game-result").textContent="¡Jornada completa!";}
+  if(result.roundCompleted){stopAutoplay();if(state.gamecastEvent==="all-star-finished"){$("game-result").textContent="¡Juego de Estrellas finalizado!";commentary.push("El Juego de Estrellas llegó a su final.");}else if(state.gamecastEvent==="postseason"){$("game-result").textContent="¡Partido de playoffs finalizado!";commentary.push("El encuentro de postemporada llegó a su final.");}else{commentary.push("La jornada terminó: los diez partidos son finales.");$("game-result").textContent="¡Jornada completa!";}}
   else if(primary?.result){$("game-result").textContent="Tu partido terminó. Los otros encuentros continúan automáticamente.";}
   else $("game-result").textContent="Partido en desarrollo. "+(primary?primary.awayRuns+" – "+primary.homeRuns:"");
   if(primary?.result||result.roundCompleted)persistState();
