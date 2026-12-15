@@ -36,23 +36,57 @@ function simulateSeason(){
   if(!result)throw new Error("La temporada se detuvo en la jornada "+state.round);
  }
 }
-const output=[];
+const output=[],ledgerBySeason=[];
+function cashSnapshot(){return new Map(state.teams.map(club=>[club.id,{cash:Number(club.finance.cash)||0,lifetimeRevenue:Number(club.finance.lifetimeRevenue)||0,lifetimeExpenses:Number(club.finance.lifetimeExpenses)||0,awards:(club.finance.awardHistory||[]).length,transfers:(club.finance.transferHistory||[]).length,stadiumLevel:Number(club.stadium?.upgradeLevel)||0}]));}
 for(let year=0;year<10;year++){
+ const opening=cashSnapshot();
  seeded(20261215+year*1009,simulateSeason);
+ const afterGames=cashSnapshot();
  const clubs=state.teams.map(club=>{
   const f=club.finance,report=f.financialHistory.at(-1);
   if(!report)throw new Error(club.name+" no archivó el balance de la temporada "+state.season);
   if(report.homeGames!==38||report.awayGames!==38)throw new Error(club.name+" no completó 38 localías y 38 visitas");
   if(report.revenue!==report.gate+report.merchandise+report.sponsorship)throw new Error(club.name+" tiene ingresos desglosados inconsistentes");
   if(report.profit!==report.revenue-report.payroll-report.upkeep)throw new Error(club.name+" tiene gastos o beneficio inconsistentes");
+  const start=opening.get(club.id),gameEnd=afterGames.get(club.id);
+  const operatingCashDelta=gameEnd.cash-start.cash;
+  if(operatingCashDelta!==report.profit)throw new Error(club.name+" tiene diferencia entre caja de temporada regular y beneficio operativo: "+(operatingCashDelta-report.profit));
   return {name:club.name,cash:f.cash,profit:report.profit,revenue:report.revenue,payroll:report.payroll,upkeep:report.upkeep};
  });
+ const transition=[];
+ if(year<9){
+  const before=afterGames;
+  seeded(9000+state.season,()=>e.newSeason(state));
+  const after=cashSnapshot();
+  state.teams.forEach(club=>{
+   const a=before.get(club.id),b=after.get(club.id),f=club.finance;
+   const awardDelta=(f.awardHistory||[]).slice(a.awards).filter(x=>x.season===state.season).reduce((n,x)=>n+(Number(x.performancePrize)||0),0);
+   const revenueDelta=b.lifetimeRevenue-a.lifetimeRevenue;
+   const expenseDelta=b.lifetimeExpenses-a.lifetimeExpenses;
+   const transferOut=(f.transferHistory||[]).slice(a.transfers).filter(x=>x.season===state.season&&x.type==="purchase").reduce((n,x)=>n+(Number(x.price)||0),0);
+   const otherExpenses=expenseDelta-transferOut;
+   const transferIn=revenueDelta-awardDelta;
+   if(transferIn<0||transferOut<0||otherExpenses<0)throw new Error(club.name+" tiene movimientos de pretemporada no clasificados en los acumulados históricos");
+   const cashDelta=b.cash-a.cash;
+   const classifiedDelta=awardDelta+transferIn-transferOut-otherExpenses;
+   const unexplainedDelta=Math.round(cashDelta-classifiedDelta);
+   if(unexplainedDelta!==0)throw new Error(club.name+" tiene caja no conciliada en la transición de pretemporada "+state.season+": "+unexplainedDelta);
+   transition.push({club:club.name,season:state.season,cashBefore:Math.round(a.cash),award:awardDelta,transferIn,transferOut,otherExpenses,cashAfter:Math.round(b.cash),cashDelta:Math.round(cashDelta),unexplainedDelta,stadiumLevelBefore:a.stadiumLevel,stadiumLevelAfter:b.stadiumLevel});
+  });
+ }
+ ledgerBySeason.push({season:state.season,clubs:state.teams.map(club=>{
+  const report=club.finance.financialHistory.at(-1),a=opening.get(club.id),b=afterGames.get(club.id);
+  return {club:club.name,openingCash:Math.round(a.cash),operatingProfit:Math.round(report.profit),cashAfterRegular:Math.round(b.cash),closingCash:Math.round(club.finance.cash)};
+ }),transition});
  const sorted=[...clubs].sort((a,b)=>a.cash-b.cash);
  output.push({season:state.season,clubs:clubs.length,totalCash:clubs.reduce((n,c)=>n+c.cash,0),negativeCash:clubs.filter(c=>c.cash<0).length,profitableClubs:clubs.filter(c=>c.profit>0).length,averageProfit:Math.round(clubs.reduce((n,c)=>n+c.profit,0)/clubs.length),lowestCash:sorted[0].name+" ("+Math.round(sorted[0].cash)+")",highestCash:sorted.at(-1).name+" ("+Math.round(sorted.at(-1).cash)+")"});
- if(year<9)seeded(9000+state.season,()=>e.newSeason(state));
 }
 console.log("SIMULACIÓN DE 10 TEMPORADAS COMPLETAS · SOLO TEMPORADA REGULAR · SIN PLAYOFFS");
 console.table(output);
+console.log("CONCILIACIÓN DE CAJA POR CLUB Y TEMPORADA (antes de la pretemporada siguiente)");
+console.table(ledgerBySeason.flatMap(item=>item.clubs.map(row=>({...row,season:item.season}))));
+console.log("MOVIMIENTOS DE PRETEMPORADA: premios, ingresos por ventas, compras y otros gastos");
+console.table(ledgerBySeason.flatMap(item=>item.transition));
 console.log("BALANCE FINAL Y DESGLOSE ACUMULADO POR CLUB");
 console.table(state.teams.map(club=>{
  const reports=club.finance.financialHistory;
