@@ -3113,7 +3113,11 @@ test("los contratos controlan salario anual y duración y se renuevan al expirar
  const e=engine(),s=e.newState(),player=s.teams.find(t=>t.id===s.userTeamId).players[0];
  const result=e.offerContract(s,player.id,120000,3);
  assert.equal(result.salary,120000);assert.equal(player.contractYears,3);
+ const history=s.economy.contractHistory;
+ assert.equal(history.length,1);assert.equal(history[0].type,"manual");assert.equal(history[0].playerId,player.id);
+ assert.equal(history[0].newSalary,120000);assert.equal(history[0].years,3);assert.equal(history[0].previousSalary,player.salary===120000?history[0].previousSalary:0);
  assert.throws(()=>e.offerContract(s,player.id,1,3),/salario debe estar/);
+ assert.equal(history.length,1,"una oferta rechazada no debe registrarse");
  assert.throws(()=>e.offerContract(s,player.id,120000,6),/debe durar/);
  player.age=20;player.retirementAge=39;
  player.contractYears=1;const salary=player.salary;e.newSeason(s);
