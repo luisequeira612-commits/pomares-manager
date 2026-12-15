@@ -13,7 +13,6 @@ jobs:
         with:
           node-version: 22
       - name: Run automated tests
-        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
         run: node --test tests/engine.test.cjs
       - name: Print real league ratings distribution and team averages
         run: node scripts/ratings-report.cjs
