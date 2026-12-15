@@ -2188,7 +2188,7 @@ function startPostseasonGameSession(state,id){
  recoverPlayerInjuries(originals);originals.forEach(team=>managerReady(team,state.season));
  const teams=originals.map(team=>({...team,playerStats:clonePlayerStats(team.playerStats),lineup:(team.lineup||[]).slice(),fielding:{...(team.fielding||{})},bench:(team.bench||[]).slice(),bullpen:(team.bullpen||[]).slice(),rotation:(team.rotation||[]).slice(),removedPlayers:[]}));
  const wrapper={teams,trackStats:true,trackRivalries:false,postseason:true,round:APP_CONFIG.GAMES_PER_SEASON+n,season:state.season,userTeamId:state.userTeamId,played:{},roundSessions:[]};
- const session=createGameSession(wrapper,{home:homeId,away:awayId,series:n,game:n});
+ const session=createGameSession(wrapper,{home:homeId,away:awayId,series:series.round,game:n});
  state.gamecastEvent="postseason";state.gamecastSeriesId=id;state.gamecastTeams=teams;state.gamecastWrapper=wrapper;state.gamecastUserTeamId=state.userTeamId;state.gameSession=session;state.roundSessions=[session];
  save(state);return session;
 }
