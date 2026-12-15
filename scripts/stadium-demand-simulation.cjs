@@ -47,6 +47,7 @@ for(let year=0;year<10;year++){
     const popularityFactor=scenario.popularity==="neutral"?1:metrics.popularityFactor;
     const scenarioDemand=Math.max(0,Math.round(metrics.base*expected[i].variance*ticketFactor*popularityFactor));
     const scenarioAttendance=Math.min(cap,scenarioDemand);
+    if(scenario.ticket==="actual"&&scenario.popularity==="actual"&&(scenarioDemand!==demand||scenarioAttendance!==attendance))throw Error("El escenario base no coincide con la demanda original");
     scenario.games++;scenario.capacity+=cap;scenario.attendance+=scenarioAttendance;scenario.demand+=scenarioDemand;
     if(scenarioAttendance>=cap)scenario.sellouts++;
    });
@@ -82,6 +83,7 @@ for(let year=0;year<10;year++){
  annual.push(summary);
  if(year<9)seeded(9000+season,()=>e.newSeason(state));
 }
+if(factorScenarios.some(s=>s.games===0||s.games!==factorScenarios[0].games||s.capacity!==factorScenarios[0].capacity))throw Error("Escenarios de demanda incompletos o no comparables");
 function report(b){const occ=b.capacityTotal?100*b.attendance/b.capacityTotal:0,rate=b.games?100*b.sellouts/b.games:0,near=b.games?100*b.nearFull/b.games:0,cost=e.stadiumUpgradeCost(b.level),annualRevenue=b.extraRevenue/10;return{name:b.name,homeGames:b.games,occupancyPct:+occ.toFixed(2),avgDemand:+(b.demandTotal/b.games).toFixed(1),avgBase:+(b.baseTotal/b.games).toFixed(1),avgWins:+(b.winsTotal/b.games).toFixed(1),avgPopularity:+(b.popularityTotal/b.games).toFixed(1),avgTicketFactor:+(b.ticketFactorTotal/b.games).toFixed(3),avgPopularityFactor:+(b.popularityFactorTotal/b.games).toFixed(3),nearFullGames:b.nearFull,nearFullPct:+near.toFixed(2),sellouts:b.sellouts,selloutPct:+rate.toFixed(2),estimatedUnmetDemand:b.unmet,extraSeatsUsedIfPlus1000:b.recoverable,extraRevenue10Seasons:Math.round(b.extraRevenue),nextUpgradeCost:Math.round(cost),paybackSeasons:annualRevenue?+(cost/annualRevenue).toFixed(2):null};}
 console.log("EFECTO AISLADO DE PRECIO Y POPULARIDAD (mismos partidos y misma variación determinista)");
 console.table(factorScenarios.map(s=>({scenario:s.name,games:s.games,occupancyPct:s.capacity?+(100*s.attendance/s.capacity).toFixed(2):0,avgDemand:s.games?+(s.demand/s.games).toFixed(1):0,sellouts:s.sellouts,attendanceDeltaVsBase:s.attendance-factorScenarios[0].attendance})));
