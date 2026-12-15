@@ -40,6 +40,8 @@ test("el calendario asigna fechas y horarios reales a las 152 jornadas de 2027",
  assert.equal(s.schedule[39][0].date,"2027-04-09");
  assert.equal(s.schedule[40][0].date,"2027-04-13");
  assert.equal(s.schedule[75][0].date,"2027-06-11");
+ assert.equal(s.schedule[76][0].date,"2027-06-22");
+ assert.equal(s.schedule[151][0].date,"2027-10-29");
  for(const round of s.schedule){
   assert.equal(round.length,10);
   assert.equal(new Set(round.flatMap(g=>[g.home,g.away])).size,20);
@@ -69,7 +71,7 @@ test("calendario: cada pareja juega ocho veces y cada club termina con 76 local�
  }
  assert.equal(gamesByPair.size,190,"cada pareja de clubes debe enfrentarse");
  for(const [key,pair] of gamesByPair){
-  assert.equal(pair.games,8,"la pareja "+key+" debe jugar cuatro partidos");
+  assert.equal(pair.games,8,"la pareja "+key+" debe jugar ocho partidos");
   assert.deepEqual(Object.values(pair.home).sort((a,b)=>a-b),[4,4],"la pareja "+key+" debe repartir la localía");
  }
  for(const [id,record] of gamesByClub){
@@ -105,7 +107,7 @@ test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=
  const loaded=e.load();
  assert.equal(loaded.round,12);
  assert.equal(loaded.schedule[0][0].date,"2027-02-02");
- assert.equal(loaded.schedule[40][0].date,"2027-04-20");
+ assert.equal(loaded.schedule[40][0].date,"2027-04-13");
  assert.equal(loaded.schedule[0][0].startTime,"18:00");
 });
 test("la migración de fechas conserva el primer martes en temporadas posteriores",()=>{
@@ -118,8 +120,8 @@ test("la migración de fechas conserva el primer martes en temporadas posteriore
  const loaded=e.load();
  assert.equal(loaded.schedule[0][0].date,"2028-02-08");
  assert.equal(loaded.schedule[39][0].date,"2028-04-14");
- assert.equal(loaded.schedule[40][0].date,"2028-04-25");
- assert.equal(loaded.schedule[75][0].date,"2028-06-23");
+ assert.equal(loaded.schedule[40][0].date,"2028-04-18");
+ assert.equal(loaded.schedule[75][0].date,"2028-06-16");
  assert.ok(loaded.schedule.flat().every(game=>[2,3,4,5].includes(new Date(game.date+"T00:00:00Z").getUTCDay())));
 });
 test("migra guardados antiguos de 76 jornadas sin perder resultados ni eventos",()=>{
