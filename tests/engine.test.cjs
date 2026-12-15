@@ -3677,7 +3677,7 @@ test("mercado IA: detecta sucesión urgente cuando el titular es veterano y tien
  assert.equal(succession,28);
 });
 
-test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensación económica",()=>{
+test("mercado IA: un club endeudado puede vender una reserva y recibir compensación",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
  const clubs=s.teams.filter(t=>t.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map((club,index)=>[club.id,index])),buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-market")<.07+(19-rankMap[club.id])/19*.13&&[...(club.bench||[]),...(club.bullpen||[])].length);
  assert.ok(buyer,"debe existir un club con prioridad de mercado");
@@ -3691,7 +3691,7 @@ test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensaci
  clubs.filter(club=>club.id!==buyer.id&&club.id!==seller.id).forEach(club=>{club.bench=[];club.bullpen=[];});
  const expectedTerms=e.aiPlayerSaleTerms(seller,incoming),expectedOffer=e.aiPlayerOfferDecision(seller,incoming,expectedTerms.askingPrice);
  assert.ok(expectedOffer.minimumOffer>expectedTerms.askingPrice,"la prueba debe cubrir una oferta mínima superior al precio anunciado");
- s.teams.forEach(club=>{club.finance.cash=club.id===buyer.id?100000000:club.id===seller.id?0:0;});
+ s.teams.forEach(club=>{club.finance.cash=club.id===buyer.id?100000000:club.id===seller.id?-1000000:0;});
  const ranks=Object.fromEntries(s.teams.map((club,index)=>[club.id,index]));ranks[buyer.id]=0;
  const before=buyer.finance.cash,buyerIds=buyer.players.map(p=>p.id);
  const signed=e.aiPlayerMarket(s,ranks);
