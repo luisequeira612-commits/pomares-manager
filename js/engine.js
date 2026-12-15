@@ -859,6 +859,13 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
   if(replacement){ps.pitcherId=replacement.id;ps.pitches=0;ps.used.push(replacement.id);current=replacement;}
   else current=null;
  }
+ function rotationIndexForPitcher(team,pitcherId){return Array.isArray(team.rotation)?team.rotation.indexOf(pitcherId):-1;}
+ function advanceStarterRotation(team,pitchingState){
+  const rotation=team.rotation||[];if(!rotation.length)return;
+  const actualIndex=pitchingState?.[team.id]?.rotationIndex;
+  const current=Number.isInteger(actualIndex)&&actualIndex>=0?actualIndex:((team.nextStarter||0)%rotation.length);
+  team.nextStarter=(current+1)%rotation.length;
+ }
  const starter=current?.position==="SP";
  let next=null;
  const fatigueThreshold=managerBullpenFatigueThreshold(team.currentManager);
@@ -1549,8 +1556,8 @@ function play(state,g){
  if(Array.isArray(state.schedule))prepareRound(state);
  const track=state.trackStats!==false,appeared=new Set(),decisionState={homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null};
  const pitchingState={
-  [h.id]:{pitcherId:activePitcher(h)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}},
-  [a.id]:{pitcherId:activePitcher(a)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}}
+  [h.id]:{pitcherId:activePitcher(h)?.id,rotationIndex:rotationIndexForPitcher(h,activePitcher(h)?.id),pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}},
+  [a.id]:{pitcherId:activePitcher(a)?.id,rotationIndex:rotationIndexForPitcher(a,activePitcher(a)?.id),pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}}
  };
  
  let hr=0,ar=0,inning=1;const linescore=[];
@@ -1568,7 +1575,7 @@ function play(state,g){
  else{a.wins++;h.losses++;awardPitchingDecisions(a,h,pitchingState,decisionState,track,pitchingState[a.id].gamePitching);}
  if(track&&!state.postseason&&Number.isInteger(state.round)&&state.round<APP_CONFIG.GAMES_PER_SEASON){h.headToHead=h.headToHead||{};a.headToHead=a.headToHead||{};h.headToHead[a.id]=h.headToHead[a.id]||{wins:0,losses:0};a.headToHead[h.id]=a.headToHead[h.id]||{wins:0,losses:0};if(hr>ar){h.headToHead[a.id].wins++;a.headToHead[h.id].losses++;}else{a.headToHead[h.id].wins++;h.headToHead[a.id].losses++;}[h,a].forEach(club=>club.players.forEach(player=>{player.seasonTeamGames=player.seasonTeamGames||{};player.seasonTeamGames[club.id]=(Number(player.seasonTeamGames[club.id])||0)+1;}));}
  if(track)recordManagerGame(state,h,a,hr>ar?h:a);
- if(track){h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);}
+ if(track){advanceStarterRotation(h,pitchingState);advanceStarterRotation(a,pitchingState);}
  const result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:inning,winner:hr>ar?h.name:a.name,linescore,series:g.series,game:g.game};
  if(track)recordRivalryGame(state,h.id,a.id,hr,ar,"regular",`regular:${state.season}:${state.round}:${g.series??0}:${g.game??0}`);
  applyHomeGameFinance(state,h,a,result);return result;
@@ -1680,8 +1687,8 @@ function createGameSession(state,g){
  [home,away].forEach(team=>{normalizeRosterRoles(team);ensureFielding(team);team.removedPlayers=[];availableGameBench(team);availableGameBullpen(team);});
  home.battingCursor=0;away.battingCursor=0;
  return {homeId:home.id,awayId:away.id,lineupSnapshots:{[home.id]:{lineup:home.lineup.slice(),fielding:{...home.fielding}},[away.id]:{lineup:away.lineup.slice(),fielding:{...away.fielding}}},roundNumber:state.round+1,date:g.date||null,startTime:g.startTime||"18:00",homeRuns:0,awayRuns:0,inning:1,half:"T",linescore:[],appeared:[],pitchingState:{
-  [home.id]:{pitcherId:activePitcher(home)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{},runnerPitcherIds:{}},
-  [away.id]:{pitcherId:activePitcher(away)?.id,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{},runnerPitcherIds:{}}
+  [home.id]:{pitcherId:activePitcher(home)?.id,rotationIndex:rotationIndexForPitcher(home,activePitcher(home)?.id),pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{},runnerPitcherIds:{}},
+  [away.id]:{pitcherId:activePitcher(away)?.id,rotationIndex:rotationIndexForPitcher(away,activePitcher(away)?.id),pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{},runnerPitcherIds:{}}
  },decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},gameBatting:{},gamePitching:{},gameFielding:{[home.id]:{E:0},[away.id]:{E:0}},attendance:projectedAttendance(home,away,home.id===state.userTeamId?economyReady(state).ticketPrice:120,state.season,state.round,state),track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
 }
 function startGameSession(state,g){
@@ -1778,8 +1785,8 @@ function finishSession(state,s){
  if(s.track)recordManagerGame(state,h,a,winner);
  if(s.track){
   awardPitchingDecisions(winner,loser,s.pitchingState,s.decisionState,true,s.gamePitching);
-  h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);
-  a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);
+  advanceStarterRotation(h,s.pitchingState);
+  advanceStarterRotation(a,s.pitchingState);
  }
  s.result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:s.inning,winner:winner.name,linescore:s.linescore,series:s.game.series,game:s.game.game,attendance:s.attendance,stadium:h.stadium};
  if(s.track)recordRivalryGame(state,h.id,a.id,hr,ar,"regular",`regular:${state.season}:${s.round}:${s.game?.series??0}:${s.game?.game??0}`);
@@ -2304,7 +2311,7 @@ function simulatePostseasonGame(s,id){
    Object.entries(delta).forEach(([key,amount])=>{line[key]=(Number(line[key])||0)+amount;});
   });
  });
- h.nextStarter=((h.nextStarter||0)+1)%Math.max(1,h.rotation.length);a.nextStarter=((a.nextStarter||0)+1)%Math.max(1,a.rotation.length);
+ advanceStarterRotation(h,temp.pitchingState);advanceStarterRotation(a,temp.pitchingState);
  const highName=s.teams.find(t=>t.id===q.highSeed).name;
  if(result.winner===highName)q.highWins++;else q.lowWins++;
  q.games.push(result);
