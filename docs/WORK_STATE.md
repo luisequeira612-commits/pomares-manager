@@ -1738,3 +1738,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - CI del HEAD revisado antes de fusionar: Engine tests (push y pull_request), Gamecast browser regression y Tests and facilities simulation, incluida la simulación financiera de diez temporadas: todo aprobado.
 - La PR solo modifica el script de auditoría; no cambia el motor económico, las reglas, los datos ni el formato de guardado.
 - Próximo paso de Fase 4: auditar por separado los movimientos de caja de los 20 clubes y localizar el origen de los déficits antes de proponer cualquier cambio de balance. No ajustar premios, nómina, taquilla, mantenimiento ni transferencias sin evidencia.
+
+
+### Corrección del mantenimiento del estadio en partidos de visitante — 2026-12-15
+- Decisión de diseño confirmada por el usuario: el club solo paga mantenimiento físico del estadio cuando juega como local.
+- En partidos de visitante se elimina el coste base del estadio y el suplemento por nivel de estadio. Se conservan, por ahora, los costes de academia y entrenamiento en los 76 partidos de temporada regular.
+- No se modifican los niveles iniciales de instalaciones de los clubes controlados por IA ni las ventajas deportivas asociadas.
+- El cambio no modifica el formato de guardado: el campo histórico `upkeep` sigue representando el total de gastos de mantenimiento e instalaciones del partido.
+- PR #140 fusionada: el contrafactual de diez temporadas estima un ahorro acumulado de C$164.502.000 y reduce el resultado operativo agregado desde -C$48.286.706 a +C$116.215.294. Siete clubes siguen con resultado operativo acumulado negativo; se requiere continuar el diagnóstico de ingresos y costes estructurales.
+- Se añade una prueba que verifica el coste local completo y que en visita solo se cobra academia/entrenamiento.
