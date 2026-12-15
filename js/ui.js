@@ -586,7 +586,7 @@ $("midseason-event")?.addEventListener("click",e=>{
    PM_ENGINE.startDerbyGamecast(state);
    persistState();render();renderGamecast();startAutoplay();return;
   }
-  if(id==="allstar-start"){PM_ENGINE.startAllStarGame(state);$("game-result").textContent="Juego de Estrellas iniciado. Avanza lanzamiento a lanzamiento.";render();return;}
+  if(id==="allstar-start"){PM_ENGINE.startAllStarGame(state);persistState();$("game-result").textContent="Juego de Estrellas iniciado. Controlas al Grupo "+(me()?.group||"A")+". Avanza lanzamiento a lanzamiento.";render();setGamecastMode(true);startAutoplay();return;}
   if(id==="allstar-simulate"||id==="allstar-simulate-rest"){const r=PM_ENGINE.simulateAllStarGame(state);$("game-result").textContent="Juego de Estrellas finalizado"+(r.winner==="T"?" en empate: ":" : Grupo "+r.winner+" ")+r.score.A+"–"+r.score.B+". MVP: "+r.mvp.playerName;render();return;}
   if(id==="allstar-next-pitch"){const r=PM_ENGINE.advanceAllStarGame(state,{pitchByPitch:true});const pitch=r.session?.lastPitchEvent;$("game-result").textContent=r.eventResult?"Juego de Estrellas finalizado"+(r.eventResult.winner==="T"?" en empate: ":" : Grupo "+r.eventResult.winner+" ")+r.eventResult.score.A+"–"+r.eventResult.score.B+". MVP: "+r.eventResult.mvp.playerName:pitch?"Lanzamiento: "+pitch.type+" · Cuenta "+pitch.balls+"-"+pitch.strikes+".":"El juego continúa.";render();return;}
   if(id==="derby-simulate"){const r=PM_ENGINE.simulateDerby(state);const winner=state.teams.flatMap(t=>t.players).find(p=>p.id===r.champion);$("game-result").textContent="Festival completado. Campeón: "+(winner?.name||"—")+". "+r.actions+" swings simulados.";render();return;}
