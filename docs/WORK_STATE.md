@@ -1711,3 +1711,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - PR #130 integrada en `main` (commit `bc2e077c84fe9d442129bb4697a10e808a48bc69`): normaliza `contractHistory` también en partidas antiguas y registra renovaciones manuales y automáticas del equipo del usuario, incluyendo salario/duración anteriores y nuevos. Historial limitado a 50 entradas. CI completo aprobado.
 - Revisiones de contratos: existen límites de salario y duración, renovaciones de IA según edad/rendimiento/potencial y pruebas de persistencia durante tres temporadas. No se cambió el modelo de nómina.
 - La Fase 4 sigue abierta: falta completar la auditoría de ingresos y gastos de temporada regular/postemporada, equilibrio financiero de los otros 19 clubes, y revisar instalaciones, presupuestos y scouting con simulaciones longitudinales.
+
+
+### Reproducibilidad de la simulación financiera — 2026-12-15
+- PR #133 integrada en `main` (`da9b1cf0f0f34545361444a0eba3723d602da47c`): simulación de diez temporadas completas de liga regular para los 20 clubes; CI completo aprobado.
+- Primera corrida: al cierre de 2036, ocho clubes terminaron con caja negativa y seis fueron rentables en esa temporada. Madriz cerró en −C$12.070.120; Boaco en C$31.660.870 y Dantos en C$33.199.667. Es una señal de desequilibrio a investigar, no una justificación para modificar premios o gastos todavía.
+- Revisión posterior detectó que el generador de semilla cubría los partidos, pero no la creación inicial de la partida ni `newSeason()`, que también usa aleatoriedad. Se prepara una corrección para fijar ambas etapas antes de tomar decisiones económicas basadas en cifras longitudinales.
+- La simulación excluye playoffs y los saldos de salida se interpretan al final de la temporada regular, antes del siguiente premio de temporada.

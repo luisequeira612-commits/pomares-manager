@@ -11,12 +11,14 @@ for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/st
  if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
  if(file==="js/stats.js")context.PM_STATS=context.window.PM_STATS;
 }
-const e=context.window.PM_ENGINE,state=e.newState();
+const e=context.window.PM_ENGINE;
 function seeded(seed,fn){
  const original=Math.random;let value=seed>>>0;
  Math.random=()=>{value=(Math.imul(value,1664525)+1013904223)>>>0;return value/4294967296;};
  try{return fn();}finally{Math.random=original;}
 }
+// También se fija la aleatoriedad al crear la partida y al generar cada pretemporada.
+const state=seeded(20261214,()=>e.newState());
 function finishDerby(){
  const counts={};
  seeded(7000+state.season,()=>{
@@ -47,7 +49,7 @@ for(let year=0;year<10;year++){
  });
  const sorted=[...clubs].sort((a,b)=>a.cash-b.cash);
  output.push({season:state.season,clubs:clubs.length,totalCash:clubs.reduce((n,c)=>n+c.cash,0),negativeCash:clubs.filter(c=>c.cash<0).length,profitableClubs:clubs.filter(c=>c.profit>0).length,averageProfit:Math.round(clubs.reduce((n,c)=>n+c.profit,0)/clubs.length),lowestCash:sorted[0].name+" ("+Math.round(sorted[0].cash)+")",highestCash:sorted.at(-1).name+" ("+Math.round(sorted.at(-1).cash)+")"});
- if(year<9)e.newSeason(state);
+ if(year<9)seeded(9000+state.season,()=>e.newSeason(state));
 }
 console.log("SIMULACIÓN DE 10 TEMPORADAS COMPLETAS · SOLO TEMPORADA REGULAR · SIN PLAYOFFS");
 console.table(output);
