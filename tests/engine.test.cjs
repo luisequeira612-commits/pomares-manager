@@ -3509,7 +3509,7 @@ test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensaci
 });
 test("mercado IA: los clubes incorporan agentes libres con presupuesto y límite de plantilla",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
- const clubs=s.teams.filter(club=>club.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map((club,index)=>[club.id,index]));
+ const clubs=s.teams.filter(club=>club.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map(club=>[club.id,0]));
  clubs.forEach(club=>{club.bench=[];club.bullpen=[];club.finance.cash=0;});
  const buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-free-agent-market")<.12);
  assert.ok(buyer,"debe existir un club con prioridad para agentes libres");
