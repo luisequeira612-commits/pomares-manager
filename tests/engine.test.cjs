@@ -4680,7 +4680,7 @@ test("Juego de Estrellas: se abre en Gamecast y asigna el control al grupo del c
  assert.equal(s.gamecastEvent,"all-star");
  assert.equal(s.gamecastUserTeamId,"allstar-B");
  assert.equal(s.gameSession,s.midseasonBreak.allStar.session);
- const controlled=s.gamecastTeams.find(team=>team.id==="allstar-B"),pitching=s.gameSession.pitchingState["allstar-B"],reliever=controlled.bullpen.find(id=>id!==pitching.pitcherId&&!(pitching.used||[]).includes(id));
+ const controlled=s.gamecastTeams.find(team=>team.id==="allstar-B"),pitching=s.gameSession.pitchingState["allstar-B"],reliever=controlled.bullpen.find(id=>id!==pitching.pitcherId&&!(pitching.used||[]).includes(id)&&!(controlled.players.find(player=>player.id===id)?.injury?.gamesRemaining));
  if(reliever)assert.equal(e.changeGamePitcher(s,"allstar-B",reliever),true);
  let guard=0;
  while(s.midseasonBreak.phase==="all-star"&&guard++<1000)e.advanceGameSession(s,{pitchByPitch:false});
