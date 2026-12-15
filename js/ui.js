@@ -633,7 +633,7 @@ function validateImportedSave(save){
   });
  });
  if(!teamIds.has(save.userTeamId))throw new Error("El equipo seleccionado no existe en el archivo.");
- if(!Array.isArray(save.schedule)||save.schedule.length!==window.PM_CONFIG.GAMES_PER_SEASON)throw new Error("El calendario debe contener "+window.PM_CONFIG.GAMES_PER_SEASON+" jornadas.");
+ if(!Array.isArray(save.schedule)||![76,window.PM_CONFIG.GAMES_PER_SEASON].includes(save.schedule.length))throw new Error("El calendario debe contener 76 jornadas (partida antigua) o "+window.PM_CONFIG.GAMES_PER_SEASON+" jornadas.");
  save.schedule.forEach((games,index)=>{
   if(!Array.isArray(games)||games.length!==10)throw new Error("La jornada "+(index+1)+" no contiene sus 10 partidos.");
   const participants=new Set(),matchups=new Set();
@@ -655,6 +655,7 @@ $("import-save-file")?.addEventListener("change",async e=>{
  try{
   const imported=JSON.parse(await file.text());
   validateImportedSave(imported);
+  PM_ENGINE.migrateSchedule(imported);
   if(!confirm("¿Importar esta partida? Reemplazará el progreso actual de este navegador. Se guardará una copia de seguridad del progreso actual antes de continuar."))return;
   const previousState=state,backupKey="pomares-manager-import-backup-v1";
   localStorage.setItem(backupKey,JSON.stringify({savedAt:new Date().toISOString(),state:previousState}));
