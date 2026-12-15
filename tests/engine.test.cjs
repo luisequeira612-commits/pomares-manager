@@ -3574,6 +3574,28 @@ test("mercado IA: los clubes incorporan agentes libres con presupuesto y límite
  assert.ok(buyer.players.length<=35);
 });
 
+test("mercado IA: no duplica agentes libres repetidos ni jugadores ya inscritos en otro club",()=>{
+ const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
+ const clubs=s.teams.filter(club=>club.id!==s.userTeamId);
+ clubs.forEach(club=>{club.bench=[];club.bullpen=[];club.finance.cash=100000000;});
+ const ranks=Object.fromEntries(s.teams.map(club=>[club.id,0]));
+ const buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-free-agent-market")<.12);
+ assert.ok(buyer,"debe existir un club con prioridad para agentes libres");
+ const sample=buyer.players.find(player=>player.role==="position");
+ const freeAgent={...sample,id:"duplicate-ai-free-agent",name:"Agente duplicado",bornAs:"free-agent",status:"free-agent",freeAgent:true,age:23,overall:Math.min(99,sample.overall+10),potential:99,salary:80000,contractYears:0};
+ s.freeAgents=[{...freeAgent},{...freeAgent}];
+ const signed=e.aiPlayerMarket(s,ranks);
+ assert.equal(signed.filter(item=>item.player===freeAgent.name).length,1);
+ assert.equal(s.freeAgents.some(player=>player.id===freeAgent.id),false,"debe retirar todas las copias del mercado");
+ assert.equal(s.teams.filter(club=>club.players.some(player=>player.id===freeAgent.id)).length,1,"un jugador solo puede pertenecer a un club");
+ const stale={...freeAgent,id:"already-rostered-free-agent"};
+ const rosterClub=clubs.find(club=>club.id!==buyer.id);
+ rosterClub.players.push(stale);
+ s.freeAgents=[{...stale}];
+ e.aiPlayerMarket(s,ranks);
+ assert.equal(s.teams.filter(club=>club.players.some(player=>player.id===stale.id)).length,1,"no debe fichar como agente libre a alguien que ya pertenece a otro club");
+});
+
 test("mercado IA: no negocia con el equipo del usuario ni gasta sin presupuesto",()=>{
  const e=engine(),s=e.newState(),user=s.teams.find(t=>t.id===s.userTeamId);
  const clubs=s.teams.filter(t=>t.id!==user.id),buyer=clubs[0],seller=clubs[1];

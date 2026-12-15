@@ -626,7 +626,7 @@ function aiPlayerMarket(state,rankByClub={}){
   const rank=Number(rankByClub[buyer.id]??19),success=(19-rank)/19;
   if(stableRoll(state.season+":"+buyer.id+":ai-free-agent-market")>=.04+success*.08)return;
   const finance=clubFinanceReady(buyer),options=[];
-  freeAgents.filter(player=>player?.freeAgent===true&&player.status==="free-agent"&&(Number(player.age)||18)<=32&&(Number(player.overall)||0)>=45&&!buyer.players.some(existing=>existing.id===player.id)).forEach(player=>{
+  freeAgents.filter(player=>player?.freeAgent===true&&player.status==="free-agent"&&(Number(player.age)||18)<=32&&(Number(player.overall)||0)>=45&&!state.teams.some(club=>(club.players||[]).some(existing=>existing.id===player.id))).forEach(player=>{
    const samePosition=buyer.players.map((existing,index)=>({player:existing,index})).filter(item=>item.player.role===player.role&&item.player.position===player.position).sort((a,b)=>(Number(a.player.overall)||0)-(Number(b.player.overall)||0));
    const weakest=samePosition[0],candidateOverall=Number(player.overall)||0,candidatePotential=Number(player.potential)||candidateOverall;
    if(weakest&&candidateOverall<(Number(weakest.player.overall)||0)-2&&candidatePotential<(Number(weakest.player.potential)||Number(weakest.player.overall)||0)+8)return;
@@ -645,7 +645,7 @@ function aiPlayerMarket(state,rankByClub={}){
   finance.transferHistory=Array.isArray(finance.transferHistory)?finance.transferHistory:[];
   finance.transferHistory.push({season:state.season,type:"free-agent-signing",playerId:player.id,playerName:player.name,price:0,salary,years,fromClub:"Agencia libre"});
   finance.transferHistory=finance.transferHistory.slice(-30);
-  const freeIndex=freeAgents.findIndex(candidate=>candidate.id===player.id);if(freeIndex>=0)freeAgents.splice(freeIndex,1);
+  for(let freeIndex=freeAgents.length-1;freeIndex>=0;freeIndex--)if(freeAgents[freeIndex]?.id===player.id)freeAgents.splice(freeIndex,1);
   usedClubs.add(buyer.id);signed.push({club:buyer.name,player:player.name,from:"Agencia libre",price:0,type:"free-agent",salary,years});
  });
  return signed;
