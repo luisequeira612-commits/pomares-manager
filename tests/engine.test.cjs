@@ -827,23 +827,36 @@ test("clasificación: usa enfrentamientos directos y criterios deterministas par
  assert.equal(JSON.stringify(e.standings(s).slice(0,3).map(team=>team.id)),JSON.stringify([a.id,b.id,c.id]));
 });
 
-test("playoffs: seis clasificados, series 3/5/7 y campeón",()=>{
+test("playoffs: ocho clasificados, bracket por grupo y final A contra B (5/5/7)",()=>{
   const e=engine(),s=e.newState();s.round=76;
   for(const group of ["A","B"]){
     const clubs=s.teams.filter(t=>t.group===group);
     clubs.forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});
   }
   const p=e.startPlayoffs(s);
-  assert.equal(p.series.length,2);assert.ok(p.series.every(x=>x.bestOf===3));
+  assert.equal(p.format,"eight-team-cross-group");
+  assert.equal(p.round,"Cuartos de final");
+  assert.equal(p.series.length,4);
+  assert.ok(p.series.every(x=>x.bestOf===5));
+  for(const group of ["A","B"]){
+    const ranked=e.standings(s,group),upper=p.series.find(x=>x.id==="qf-"+group+"-1"),lower=p.series.find(x=>x.id==="qf-"+group+"-2");
+    assert.equal(upper.highSeed,ranked[0].id);assert.equal(upper.lowSeed,ranked[3].id);
+    assert.equal(lower.highSeed,ranked[1].id);assert.equal(lower.lowSeed,ranked[2].id);
+    assert.ok(p.series.filter(x=>x.group===group).every(x=>s.teams.find(t=>t.id===x.highSeed).group===group&&s.teams.find(t=>t.id===x.lowSeed).group===group));
+  }
   assert.throws(()=>e.startPlayoffs(s));
   for(const q of [...p.series])e.simulatePostseasonSeries(s,q.id);
   assert.equal(e.advancePostseason(s),true);
   assert.equal(s.postseason.round,"Semifinales");
+  assert.equal(s.postseason.series.length,2);
   assert.ok(s.postseason.series.every(x=>x.bestOf===5));
   for(const q of [...s.postseason.series])e.simulatePostseasonSeries(s,q.id);
   assert.equal(e.advancePostseason(s),true);
   assert.equal(s.postseason.round,"Gran Final");
+  assert.equal(s.postseason.series.length,1);
   assert.equal(s.postseason.series[0].bestOf,7);
+  const final=s.postseason.series[0],finalA=s.teams.find(t=>t.id===final.highSeed),finalB=s.teams.find(t=>t.id===final.lowSeed);
+  assert.equal(finalA.group,"A");assert.equal(finalB.group,"B");
   e.simulatePostseasonSeries(s,"final");
   assert.equal(e.advancePostseason(s),true);
   assert.equal(s.postseason.round,"Campeón");
