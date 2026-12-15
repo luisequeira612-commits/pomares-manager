@@ -1747,3 +1747,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El cambio no modifica el formato de guardado: el campo histórico `upkeep` sigue representando el total de gastos de mantenimiento e instalaciones del partido.
 - PR #140 fusionada: el contrafactual de diez temporadas estima un ahorro acumulado de C$164.502.000 y reduce el resultado operativo agregado desde -C$48.286.706 a +C$116.215.294. Siete clubes siguen con resultado operativo acumulado negativo; se requiere continuar el diagnóstico de ingresos y costes estructurales.
 - Se añade una prueba que verifica el coste local completo y que en visita solo se cobra academia/entrenamiento.
+
+### Simulación comparativa del Centro de Marketing y Comercialización — 2026-12-15
+- Se añade una simulación diagnóstica independiente de diez temporadas para comparar A (sin instalación), B (niveles 5–7 IA / nivel 1 usuario, mantenimiento fijo de C$100,000 por club-temporada) y C (mismos niveles, sin mantenimiento).
+- El modelo aplica los efectos propuestos por nivel: +2% de patrocinios, +1% de demanda de asistencia y +2% de merchandising; la asistencia adicional se aplica antes del límite de capacidad del estadio.
+- Los tres escenarios parten de la misma semilla y ejecutan temporadas completas con la lógica actual del juego. Se comparan ingresos por categoría, gastos, beneficio operativo, caja final y clubes deficitarios.
+- La instalación es solo una variable de simulación: no se añade al motor de producción ni al guardado, y no se aplican costes de construcción. Los resultados sirven para decidir el balance antes de implementar.
+- Se actualiza el control del simulador financiero existente para reconocer el mantenimiento físico del estadio solo en 38 localías y el mantenimiento de academia/entrenamiento en los 76 partidos, conforme a PR #141.
