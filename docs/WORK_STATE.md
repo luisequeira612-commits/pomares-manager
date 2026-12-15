@@ -1771,3 +1771,13 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El mantenimiento físico del estadio permanece intacto y se sigue cobrando solo en localía. No se cambian niveles de instalaciones de la IA, nóminas, premios, ingresos, precios ni guardados.
 - La finalidad es hallar el menor ajuste que estabilice caja y beneficio de todos los clubes durante diez temporadas, evitando una sobrecorrección que genere excedentes excesivos.
 - Escenarios D/E/F son contrafactuales instrumentados en el script de simulación; no representan cambios aprobados para el juego real.
+
+
+### Ajuste económico del mantenimiento de academia y entrenamiento — 2026-12-15
+- La sensibilidad A/B/C/D/E/F de diez temporadas identificó el escenario E como el menor ajuste que deja a los 20 clubes con caja positiva y beneficio operativo acumulado positivo: reducción del 10% del coste de academia y entrenamiento.
+- Se prepara el cambio de producción para multiplicar exclusivamente el coste conjunto de academia/entrenamiento por 0.90. El mantenimiento físico del estadio no cambia y sigue cobrándose solo en localía.
+- No se modifican los niveles iniciales de instalaciones de IA ni del jugador, salarios, ingresos, patrocinios, precios, premios ni inversiones.
+- El campo histórico `upkeep` mantiene su significado y estructura; no se cambia el formato de las partidas guardadas.
+- La implementación queda sujeta a pruebas automáticas y simulación financiera antes de fusionarse.
+
+- La primera ejecución de CI detectó que `scripts/league-finance-simulation.cjs` todavía esperaba el coste anterior de academia/entrenamiento. Se actualizó su modelo de conciliación al nuevo factor 0.90; el fallo era del diagnóstico desactualizado, no de las 346 pruebas automáticas ni de la regresión de Gamecast, que pasaron.

@@ -50,7 +50,7 @@ for(let year=0;year<10;year++){
   if(report.profit!==report.revenue-report.payroll-report.upkeep)throw new Error(club.name+" tiene gastos o beneficio inconsistentes");
   const start=opening.get(club.id),gameEnd=afterGames.get(club.id);
   const stadiumCostPerGame=18000+start.stadiumLevel*9000;
-  const facilityCostPerGame=start.academyLevel*7000+start.trainingLevel*6000;
+  const facilityCostPerGame=Math.round((start.academyLevel*7000+start.trainingLevel*6000)*.9);
   const modeledBaselineUpkeep=38*stadiumCostPerGame+76*facilityCostPerGame;
   if(modeledBaselineUpkeep!==report.upkeep)throw new Error(club.name+" tiene mantenimiento archivado distinto del modelo desglosado: "+(report.upkeep-modeledBaselineUpkeep));
   const homeOnlyStadiumUpkeep=38*stadiumCostPerGame+76*facilityCostPerGame;
