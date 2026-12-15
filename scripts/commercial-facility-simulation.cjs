@@ -70,6 +70,8 @@ function runScenario(scenario){
   }
  }
  const totals={gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0};
+ const initialProfile=new Map(state.teams.map(club=>[club.id,{strength:club.strength,initialPopularity:club.popularity,initialTicketPrice:club.finance.ticketPrice,initialCapacity:club.stadium?.capacity||0,initialStadiumLevel:club.stadium?.upgradeLevel||0,initialAcademyLevel:club.finance.academyLevel,initialTrainingLevel:club.finance.trainingLevel}]));
+ const perClubTotals=new Map(state.teams.map(club=>[club.id,{club:club.name,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0}]));
  const seasonRows=[];
  applyCommercialLevels();
  for(let year=0;year<10;year++){
@@ -80,6 +82,8 @@ function runScenario(scenario){
    if(report.revenue!==report.gate+report.merchandise+report.sponsorship)throw new Error(club.name+" tiene ingresos inconsistentes");
    if(Math.abs(report.profit-(report.revenue-report.payroll-report.upkeep))>0.01)throw new Error(club.name+" tiene beneficio inconsistente");
    for(const key of Object.keys(totals))totals[key]+=Number(report[key])||0;
+   const clubTotals=perClubTotals.get(club.id);
+   for(const key of Object.keys(clubTotals))if(key!=="club")clubTotals[key]+=Number(report[key])||0;
    return {club:club.name,profit:report.profit,cash:club.finance.cash};
   });
   seasonRows.push({
@@ -94,10 +98,20 @@ function runScenario(scenario){
    applyCommercialLevels();
   }
  }
- const finalClubs=state.teams.map(club=>({
-  club:club.name,cash:Math.round(club.finance.cash),
-  cumulativeProfit:Math.round(club.finance.financialHistory.reduce((sum,row)=>sum+(Number(row.profit)||0),0))
- }));
+ const finalClubs=state.teams.map(club=>{
+  const profile=initialProfile.get(club.id),financial=perClubTotals.get(club.id);
+  return {
+   club:club.name,cash:Math.round(club.finance.cash),
+   cumulativeProfit:Math.round(club.finance.financialHistory.reduce((sum,row)=>sum+(Number(row.profit)||0),0)),
+   revenue:financial.gate+financial.merchandise+financial.sponsorship,
+   gate:Math.round(financial.gate),merchandise:Math.round(financial.merchandise),sponsorship:Math.round(financial.sponsorship),
+   payroll:Math.round(financial.payroll),upkeep:Math.round(financial.upkeep),
+   strength:profile.strength,initialPopularity:profile.initialPopularity,finalPopularity:Math.round(Number(club.popularity)||0),
+   initialTicketPrice:profile.initialTicketPrice,finalTicketPrice:club.finance.ticketPrice,
+   initialStadiumLevel:profile.initialStadiumLevel,finalStadiumLevel:club.stadium?.upgradeLevel||0,
+   finalCapacity:club.stadium?.capacity||0,academyLevel:club.finance.academyLevel,trainingLevel:club.finance.trainingLevel
+  };
+ });
  return {
   id:scenario.id,name:scenario.name,totals:Object.fromEntries(Object.entries(totals).map(([key,value])=>[key,Math.round(value)])),
   averageProfitPerClubSeason:Math.round(totals.profit/200),
@@ -129,5 +143,7 @@ console.table(results.slice(1).map(r=>({
 })));
 console.log("EVOLUCIÓN ANUAL");
 console.table(results.flatMap(r=>r.seasonRows.map(row=>({escenario:r.id,...row}))));
-console.log("BALANCE FINAL POR CLUB");
+console.log("BALANCE FINAL Y DESGLOSE POR CLUB");
 console.table(results.flatMap(r=>r.finalClubs.map(c=>({escenario:r.id,...c}))));
+console.log("DIAGNÓSTICO DE CLUBES CON CAJA O BENEFICIO ACUMULADO NEGATIVO EN ESCENARIO C");
+console.table(results.find(r=>r.id==="C").finalClubs.filter(c=>c.cash<0||c.cumulativeProfit<0));
