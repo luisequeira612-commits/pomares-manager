@@ -3123,6 +3123,7 @@ test("los contratos controlan salario anual y duración y se renuevan al expirar
  player.age=20;player.retirementAge=39;
  player.contractYears=1;const salary=player.salary;e.newSeason(s);
  assert.equal(player.contractYears,2);assert.ok(player.salary>=salary);
+ assert.equal(s.economy.contractHistory.at(-1).type,"automatic");assert.equal(s.economy.contractHistory.at(-1).playerId,player.id);assert.equal(s.economy.contractHistory.at(-1).previousSalary,salary);
 });
 test("el balance anual archiva 76 partidos, ingresos desglosados y gastos",()=>{
  const e=engine(),s=e.newState();simulateFullSeason(e,s);
