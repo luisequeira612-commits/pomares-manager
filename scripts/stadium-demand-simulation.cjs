@@ -23,7 +23,7 @@ for(let year=0;year<10;year++){
   const round=state.round,games=state.schedule[round],expected=games.map(game=>{
    const home=state.teams.find(t=>t.id===game.home),away=state.teams.find(t=>t.id===game.away);
    if(!home||!away)throw Error("Enfrentamiento inválido en "+season+"/"+round);
-   const cap=Math.max(0,Number(home.stadium?.capacity)||5000),price=Math.max(1,Number(home.finance?.ticketPrice)||120);
+   const cap=Math.max(0,Number(home.stadium?.capacity)||5000),price=home.id===state.userTeamId?Math.max(1,Number(e.economyReady(state).ticketPrice)||120):120;
    const base=900+Math.max(0,Number(home.wins)||0)*35+Math.max(0,(Number(home.strength)||60)-(Number(away.strength)||60))*18;
    const variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3;
    const demand=Math.max(0,Math.round(base*variance*e.ticketDemandFactor(price)*e.clubPopularityFactor(e.clubPopularityScore(home))));
