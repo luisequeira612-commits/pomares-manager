@@ -2832,6 +2832,31 @@ test("el fichaje entre clubes conserva plantillas, balances e historiales tras g
  assert.equal(loadedSeller.finance.transferHistory.at(-1).playerId,listing.playerId);
  assert.equal(loaded.economy.cash,loadedBuyer.finance.cash);
 });
+test("el fichaje de agente libre conserva el intercambio y el historial tras guardar y cargar",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState(),buyer=s.teams.find(team=>team.id===s.userTeamId);
+ const sample=buyer.players.find(player=>player.role==="position"&&player.position==="SS");
+ const freeAgent={...sample,id:"free-agent-save-load",name:"Agente Libre Test",bornAs:"free-agent",status:"free-agent",freeAgent:true,age:24,overall:sample.overall+5,potential:99,contractYears:0};
+ s.freeAgents=[freeAgent];s.economy.cash=100000000;
+ const outgoing=buyer.players.find(player=>player.role==="position"&&player.position==="SS"&&buyer.bench.includes(player.id));
+ assert.ok(outgoing);
+ const count=buyer.players.length,price=e.marketListings(s,1000).find(item=>item.playerId===freeAgent.id).price;
+ const result=e.buyPlayer(s,freeAgent.id,outgoing.id);
+ assert.equal(result.player,freeAgent.name);
+ assert.equal(buyer.players.length,count);
+ assert.ok(buyer.players.some(player=>player.id===freeAgent.id));
+ assert.ok(s.freeAgents.some(player=>player.id===outgoing.id));
+ assert.equal(s.freeAgents.some(player=>player.id===freeAgent.id),false);
+ assert.equal(s.economy.cash,100000000-price);
+ assert.equal(buyer.finance.transferHistory.at(-1).type,"purchase");
+ assert.equal(buyer.finance.transferHistory.at(-1).playerId,freeAgent.id);
+ const loaded=e.load(),loadedBuyer=loaded.teams.find(team=>team.id===buyer.id);
+ assert.ok(loadedBuyer.players.some(player=>player.id===freeAgent.id));
+ assert.ok(loaded.freeAgents.some(player=>player.id===outgoing.id));
+ assert.equal(loaded.freeAgents.some(player=>player.id===freeAgent.id),false);
+ assert.equal(loadedBuyer.players.length,count);
+ assert.equal(loadedBuyer.finance.transferHistory.at(-1).playerId,freeAgent.id);
+});
 test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
  const e=engine(),s=e.newState(),listing=e.marketListings(s,1)[0],counts=s.teams.map(t=>t.players.length);
  s.economy.cash=0;assert.throws(()=>e.buyPlayer(s,listing.playerId),/Fondos insuficientes/);
