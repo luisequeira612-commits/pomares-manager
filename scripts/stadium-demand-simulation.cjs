@@ -20,22 +20,28 @@ for(let year=0;year<10;year++){
  const season=state.season,summary={season,games:0,attendance:0,capacity:0,sellouts:0,nearFull:0,unmet:0,extraRevenue:0};
  while(state.round<76){
   if(state.round===40&&!state.midseasonBreak?.completed)finishMidseason();
-  const round=state.round,games=state.schedule[round],results=seeded(20261215+year*1009+round,()=>e.simulateRound(state));
-  if(!results||results.length!==games.length)throw Error("Jornada incompleta: "+round);
-  results.forEach((result,i)=>{
-   const game=games[i],home=state.teams.find(t=>t.id===game.home),away=state.teams.find(t=>t.id===game.away);
-   if(!home||!away||!Number.isFinite(Number(result.attendance)))throw Error("Asistencia no registrada en "+season+"/"+round);
+  const round=state.round,games=state.schedule[round],expected=games.map(game=>{
+   const home=state.teams.find(t=>t.id===game.home),away=state.teams.find(t=>t.id===game.away);
+   if(!home||!away)throw Error("Enfrentamiento inválido en "+season+"/"+round);
    const cap=Math.max(0,Number(home.stadium?.capacity)||5000),price=Math.max(1,Number(home.finance?.ticketPrice)||120);
    const base=900+Math.max(0,Number(home.wins)||0)*35+Math.max(0,(Number(home.strength)||60)-(Number(away.strength)||60))*18;
    const variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3;
    const demand=Math.max(0,Math.round(base*variance*e.ticketDemandFactor(price)*e.clubPopularityFactor(e.clubPopularityScore(home))));
+   return {home,cap,price,demand};
+  }),results=seeded(20261215+year*1009+round,()=>e.simulateRound(state));
+  if(!results||results.length!==games.length)throw Error("Jornada incompleta: "+round);
+  results.forEach((result,i)=>{
+   const {home,cap,price,demand}=expected[i];
+   if(!Number.isFinite(Number(result.attendance)))throw Error("Asistencia no registrada en "+season+"/"+round);
    const attendance=Number(result.attendance);
    if(attendance>cap)throw Error("Asistencia superior al aforo: "+home.name);
    if(!clubs.has(home.id))clubs.set(home.id,bucket({id:home.id,name:home.name,level:Number(home.stadium?.upgradeLevel)||0}));
    add(clubs.get(home.id),attendance,cap,demand,price);
+   clubs.get(home.id).level=Math.max(clubs.get(home.id).level,Number(home.stadium?.upgradeLevel)||0);
    const id=home.stadium?.id||home.stadiumId||home.id;
    if(!stadiums.has(id))stadiums.set(id,bucket({id,name:home.stadium?.name||home.name,level:Number(home.stadium?.upgradeLevel)||0}));
    add(stadiums.get(id),attendance,cap,demand,price);
+   stadiums.get(id).level=Math.max(stadiums.get(id).level,Number(home.stadium?.upgradeLevel)||0);
    summary.games++;summary.attendance+=attendance;summary.capacity+=cap;
    if(attendance>=cap)summary.sellouts++;
    if(cap>0&&attendance/cap>=.9)summary.nearFull++;
