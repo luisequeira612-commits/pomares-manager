@@ -581,6 +581,11 @@ $("event-history")?.addEventListener("click",e=>{const button=e.target.closest("
 $("midseason-event")?.addEventListener("click",e=>{
  const id=e.target.id;
  try{
+  if(id==="derby-watch-gamecast"){
+   if(!state.midseasonBreak||state.midseasonBreak.phase!=="derby")throw new Error("El Festival de Cuadrangulares no está disponible");
+   state.gamecastEvent="derby";state.gamecastTeams=null;state.gamecastUserTeamId=null;state.gamecastWrapper=null;state.gamecastSeriesId=null;
+   persistState();render();renderGamecast();startAutoplay();return;
+  }
   if(id==="allstar-start"){PM_ENGINE.startAllStarGame(state);$("game-result").textContent="Juego de Estrellas iniciado. Avanza lanzamiento a lanzamiento.";render();return;}
   if(id==="allstar-simulate"||id==="allstar-simulate-rest"){const r=PM_ENGINE.simulateAllStarGame(state);$("game-result").textContent="Juego de Estrellas finalizado"+(r.winner==="T"?" en empate: ":" : Grupo "+r.winner+" ")+r.score.A+"–"+r.score.B+". MVP: "+r.mvp.playerName;render();return;}
   if(id==="allstar-next-pitch"){const r=PM_ENGINE.advanceAllStarGame(state,{pitchByPitch:true});const pitch=r.session?.lastPitchEvent;$("game-result").textContent=r.eventResult?"Juego de Estrellas finalizado"+(r.eventResult.winner==="T"?" en empate: ":" : Grupo "+r.eventResult.winner+" ")+r.eventResult.score.A+"–"+r.eventResult.score.B+". MVP: "+r.eventResult.mvp.playerName:pitch?"Lanzamiento: "+pitch.type+" · Cuenta "+pitch.balls+"-"+pitch.strikes+".":"El juego continúa.";render();return;}
