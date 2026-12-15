@@ -18,6 +18,7 @@ on:
       - "scripts/facilities-simulation.cjs"
       - "scripts/league-finance-simulation.cjs"
       - "scripts/commercial-facility-simulation.cjs"
+      - "scripts/stadium-demand-simulation.cjs"
 jobs:
   economy:
     runs-on: ubuntu-latest
