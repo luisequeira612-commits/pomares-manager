@@ -3708,6 +3708,37 @@ test("mercado IA: dos clubes rivales pueden intercambiar reservas con compensaci
  assert.equal(buyer.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedOffer.minimumOffer,"la IA debe pagar el mínimo aceptable del vendedor, no su precio anunciado");
  assert.equal(actualSeller.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedOffer.minimumOffer);
 });
+test("mercado IA: conserva estadísticas acumuladas de ambos jugadores y clubes al intercambiar",()=>{
+ const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
+ const clubs=s.teams.filter(club=>club.id!==s.userTeamId),ranks=Object.fromEntries(s.teams.map((club,index)=>[club.id,index]));
+ const buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-market")<.07+(19-ranks[club.id])/19*.13&&[...(club.bench||[]),...(club.bullpen||[])].length);
+ assert.ok(buyer);
+ const outgoing=buyer.players.find(player=>[...(buyer.bench||[]),...(buyer.bullpen||[])].includes(player.id));
+ const seller=clubs.find(club=>club.id!==buyer.id&&[...(club.bench||[]),...(club.bullpen||[])].some(id=>club.players.some(player=>player.id===id&&player.role===outgoing.role&&player.position===outgoing.position)));
+ assert.ok(outgoing&&seller);
+ const incoming=seller.players.find(player=>[...(seller.bench||[]),...(seller.bullpen||[])].includes(player.id)&&player.role===outgoing.role&&player.position===outgoing.position);
+ outgoing.overall=60;outgoing.potential=65;incoming.age=28;incoming.overall=80;incoming.potential=100;incoming.contractYears=2;
+ buyer.bench=[outgoing.id];buyer.bullpen=[];seller.bench=[incoming.id];seller.bullpen=[];
+ clubs.filter(club=>club.id!==buyer.id&&club.id!==seller.id).forEach(club=>{club.bench=[];club.bullpen=[];});
+ const buyerStats={...buyer.playerStats[outgoing.id],H:41,HR:8,PA:120};
+ const sellerStats={...seller.playerStats[incoming.id],H:77,HR:19,PA:210};
+ buyer.playerStats[outgoing.id]=buyerStats;seller.playerStats[incoming.id]=sellerStats;
+ s.teams.forEach(club=>{club.finance.cash=club.id===buyer.id?100000000:0;});
+ ranks[buyer.id]=0;
+ const beforeIds=buyer.players.map(player=>player.id),signed=e.aiPlayerMarket(s,ranks);
+ assert.equal(signed.length,1);
+ const movedIn=buyer.players.find(player=>!beforeIds.includes(player.id));
+ const movedOut=seller.players.find(player=>beforeIds.includes(player.id));
+ assert.ok(movedIn&&movedOut);
+ assert.equal(buyer.playerStats[outgoing.id].H,41);
+ assert.equal(buyer.playerStats[outgoing.id].HR,8);
+ assert.equal(buyer.playerStats[outgoing.id].PA,120);
+ assert.equal(seller.playerStats[incoming.id].H,77);
+ assert.equal(seller.playerStats[incoming.id].HR,19);
+ assert.equal(seller.playerStats[incoming.id].PA,210);
+ assert.ok(buyer.playerStats[movedIn.id],"el nuevo jugador del comprador debe tener registro estadístico");
+ assert.ok(seller.playerStats[movedOut.id],"el jugador recibido por el vendedor debe tener registro estadístico");
+});
 test("mercado IA: los clubes incorporan agentes libres con presupuesto y límite de plantilla",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
  const clubs=s.teams.filter(club=>club.id!==s.userTeamId),rankMap=Object.fromEntries(s.teams.map(club=>[club.id,0]));
