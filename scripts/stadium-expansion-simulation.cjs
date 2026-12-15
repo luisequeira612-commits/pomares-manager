@@ -76,6 +76,7 @@ function runScenario(scenario){
   gate:0,profit:0
  }]));
  for(let year=0;year<10;year++){
+  const completedSeason=state.season;
   seeded(20261215+year*1009,simulateSeason);
   state.teams.forEach(c=>{
    const row=c.finance.financialHistory.at(-1),item=clubTotals.get(c.id);
@@ -104,7 +105,7 @@ function runScenario(scenario){
     }
    });
   }
-  annual.push({season:state.season,stadiumsExpanded:upgrades.length,seatsAdded:upgrades.reduce((n,x)=>n+x.addedSeats,0),clubsExpanded:upgrades.length,upgrades});
+  annual.push({season:completedSeason,stadiumsExpanded:upgrades.length,seatsAdded:upgrades.reduce((n,x)=>n+x.addedSeats,0),clubsExpanded:upgrades.length,upgrades});
  }
  state.teams.forEach(c=>{
   const item=clubTotals.get(c.id);item.finalCapacity=Number(c.stadium?.capacity)||0;
