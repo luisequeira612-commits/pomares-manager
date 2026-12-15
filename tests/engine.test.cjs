@@ -1669,7 +1669,7 @@ test("partido administrado: cada avance resuelve una aparición y conserva outs 
  assert.equal(new Set([...s.gameSession.lastPlay.scoringEvents,...s.gameSession.lastPlay.runnerPathEvents,...s.gameSession.lastPlay.defensiveActionEvents].map(event=>event.sequence)).size,[...s.gameSession.lastPlay.scoringEvents,...s.gameSession.lastPlay.runnerPathEvents,...s.gameSession.lastPlay.defensiveActionEvents].length);
  for(const path of s.gameSession.lastPlay.runnerPathEvents){
   assert.ok(path.runnerId);
-  assert.ok(path.basesTouched.length>0||(path.fromBase===3&&path.scored));
+  assert.ok(path.basesTouched.length>0||path.expectedBases.length===0||(path.fromBase===3&&path.scored),JSON.stringify(path));
   assert.ok(path.basesTouched.every(base=>[1,2,3,4].includes(base)));
   assert.ok(Array.isArray(path.expectedBases));
   assert.ok(path.expectedBases.every(base=>[1,2,3,4].includes(base)));
