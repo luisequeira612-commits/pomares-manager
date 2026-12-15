@@ -4949,3 +4949,16 @@ test("estadios IA: invierte en una franquicia con presupuesto y respeta los reci
  assert.ok(shared.every(club=>club.stadium.capacity===stadium.capacity),"todos los clubes que comparten recinto deben ver el mismo aforo");
  assert.equal(stadium.lastUpgradeSeason,s.season-1,"la inversión debe quedar registrada en la temporada que acaba de cerrarse");
 });
+
+test("rivalidades históricas: aparecen en la interfaz del club antes de jugarse",()=>{
+ const e=engine(),s=e.newState();
+ const boer=e.clubRivalries(s,"club-boer");
+ assert.equal(boer.length,1);
+ assert.equal(boer[0].rivalName,"Dantos");
+ assert.equal(boer[0].games,0);
+ assert.equal(boer[0].label,"Rivalidad histórica");
+ assert.equal(boer[0].historicImportance,9);
+ const leon=e.clubRivalries(s,"club-leon");
+ assert.equal(leon.length,2);
+ assert.ok(leon.every(item=>item.historic&&item.games===0));
+});
