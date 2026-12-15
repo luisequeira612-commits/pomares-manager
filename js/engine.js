@@ -1641,7 +1641,7 @@ function clubPopularityFactor(popularity){const score=Number.isFinite(Number(pop
 function rivalryDemandFactor(state,home,away){
  if(!state||!Array.isArray(state.rivalries))return 1;
  const ids=[home?.id,away?.id].sort(),record=state.rivalries.find(item=>item.teamAId===ids[0]&&item.teamBId===ids[1]||item.teamAId===ids[1]&&item.teamBId===ids[0]);
- return record?1+clamp(Number(record.intensity)||rivalryIntensity(record),0,100)*.0025:1;
+ return record?1+clamp(Number(record.intensity)||rivalryIntensity(record),0,100)*.0015+clamp(Number(record.historicImportance)||0,0,9)*.015:1;
 }
 function projectedAttendance(home,away,ticketPrice,season,round,state=null){
  const capacity=Math.max(0,Number(home?.stadium?.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY),wins=Math.max(0,Number(home?.wins)||0),strength=Number.isFinite(Number(home?.strength))?Number(home.strength):60,opponentStrength=Number.isFinite(Number(away?.strength))?Number(away.strength):60;
