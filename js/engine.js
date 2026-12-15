@@ -654,7 +654,7 @@ function newSeason(state){
  if(!state||!Array.isArray(state.teams)||state.teams.length!==APP_CONFIG.TOTAL_TEAMS)throw new Error("Partida inválida");
  if(state.gameSession&&!state.gameSession.result||state.roundSessions?.some(session=>!session.result))throw new Error("Termina todos los partidos de la jornada antes de iniciar otra temporada");
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
- if(state.round===APP_CONFIG.GAMES_PER_SEASON){
+ if(state.round===APP_CONFIG.GAMES_PER_SEASON||(state.legacySeasonLength===76&&state.round===76&&state.postseason?.champion)){
  const previousRecords=JSON.parse(JSON.stringify(state.records||{players:{},teams:{}}));
  state.records=PM_STATS.updateRecords(state.records||{players:{},teams:{}},state.teams,state.season);
  Object.entries(state.records.players||{}).forEach(([metric,record])=>{
@@ -788,7 +788,7 @@ function newSeason(state){
  const retainedAcademy=state.freeAgents.filter(prospect=>prospect.bornAs==="academy"&&retainedAcademyIds.has(prospect.id)),openFreeAgents=state.freeAgents.filter(prospect=>prospect.bornAs!=="academy").concat(releasedProspects).slice(-100);state.freeAgents=[...retainedAcademy,...openFreeAgents];
  state.academyArchive=state.academyArchive.slice(-200);
  const aiSignings=aiPlayerMarket(state,rankByClub);
- state.season=nextSeason;state.schedule=schedule(state.teams,nextSeason);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;
+ state.season=nextSeason;state.schedule=schedule(state.teams,nextSeason);state.round=0;state.roundPrepared=false;state.played={};state.gameSession=null;state.roundSessions=[];state.postseason=null;state.midseasonBreak=null;state.legacySeasonLength=null;
  state.lastArchivedSeason=nextSeason-1;
  const promoted=state.teams.reduce((total,team)=>total+(team.players||[]).filter(player=>player.promotedFromAcademy).length,0);
  addNews(state,"Comienza la temporada "+nextSeason+". "+retired.length+" jugador(es) se retiraron; "+promoted+" prospecto(s) de la academia ascendieron al primer equipo.",{season:nextSeason,round:null});
@@ -2352,7 +2352,7 @@ function simulatePostseasonSeries(s,id){
  while(!q.winner)result=simulatePostseasonGame(s,id);
  return result;
 }
-function migrateSchedule(state){if(!state||!Array.isArray(state.schedule))return state;if(state.schedule.length===76){const legacy=state.schedule,seasonStart=seasonStartDate(Number(state.season)||PM_DATA.season);legacy.forEach((games,index)=>{const seriesIndex=Math.floor(index/APP_CONFIG.GAMES_PER_SERIES),gameNo=index%APP_CONFIG.GAMES_PER_SERIES,weekOffset=seriesIndex+(seriesIndex>=10?1:0),date=new Date(seasonStart.getTime()+(weekOffset*7+gameNo)*86400000).toISOString().slice(0,10);(games||[]).forEach(game=>{game.date=game.date||date;game.startTime=game.startTime||"18:00";});});state.schedule=schedule(state.teams,Number(state.season)||PM_DATA.season);legacy.forEach((games,index)=>(games||[]).forEach((game,gameIndex)=>{const target=state.schedule[index]?.[gameIndex];if(target){target.date=game.date;target.startTime=game.startTime;}}));}state.midseasonBreakHistory=Array.isArray(state.midseasonBreakHistory)?state.midseasonBreakHistory:[];return state;}
+function migrateSchedule(state){if(!state||!Array.isArray(state.schedule))return state;if(state.schedule.length===76){state.legacySeasonLength=76;const legacy=state.schedule,seasonStart=seasonStartDate(Number(state.season)||PM_DATA.season);legacy.forEach((games,index)=>{const seriesIndex=Math.floor(index/APP_CONFIG.GAMES_PER_SERIES),gameNo=index%APP_CONFIG.GAMES_PER_SERIES,weekOffset=seriesIndex+(seriesIndex>=10?1:0),date=new Date(seasonStart.getTime()+(weekOffset*7+gameNo)*86400000).toISOString().slice(0,10);(games||[]).forEach(game=>{game.date=game.date||date;game.startTime=game.startTime||"18:00";});});state.schedule=schedule(state.teams,Number(state.season)||PM_DATA.season);legacy.forEach((games,index)=>(games||[]).forEach((game,gameIndex)=>{const target=state.schedule[index]?.[gameIndex];if(target){target.date=game.date;target.startTime=game.startTime;}}));}state.midseasonBreakHistory=Array.isArray(state.midseasonBreakHistory)?state.midseasonBreakHistory:[];return state;}
 function save(s){try{normalizeNews(s);localStorage.setItem(KEY,JSON.stringify(s));const warning=typeof document!=="undefined"&&document.getElementById("save-warning");if(warning)warning.hidden=true;return true;}catch(e){console.warn("No se pudo guardar la partida",e);const warning=typeof document!=="undefined"&&document.getElementById("save-warning");if(warning){warning.textContent="No se pudo guardar la partida en este dispositivo. Exporta una copia JSON para no perder tu progreso.";warning.hidden=false;}return false;}}
 function saveStatus(){
  try{
