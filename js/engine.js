@@ -2177,6 +2177,7 @@ function startPlayoffs(s){
 function clonePlayerStats(stats){if(typeof structuredClone==="function")return structuredClone(stats||{});return Object.fromEntries(Object.entries(stats||{}).map(([playerId,line])=>[playerId,line&&typeof line==="object"?{...line}:line]));}
 function startPostseasonGameSession(state,id){
  const postseason=state.postseason;if(!postseason||postseason.champion)throw new Error("No hay playoffs activos");
+ if(state.gamecastEvent==="postseason"&&state.gameSession&&!state.gameSession.result&&state.gamecastSeriesId!==id)throw new Error("Termina el partido de playoffs que está en curso antes de iniciar otro.");
  const series=postseason.series.find(item=>item.id===id);if(!series||series.winner)throw new Error("Serie no disponible");
  if(state.gamecastEvent==="postseason"&&state.gamecastSeriesId===id&&state.gameSession&&!state.gameSession.result)return state.gameSession;
  const n=series.games.length+1,bestOf=series.bestOf,highHome=bestOf===3?n<=2:bestOf===5?(n<=2||n===5):(n<=2||n===6||n===7);
@@ -2228,6 +2229,7 @@ function advancePostseasonGameSession(state,options={}){
 }
 function simulatePostseasonGame(s,id){
  const p=s.postseason;if(!p||p.champion)throw new Error("No hay playoffs activos");
+ if(s.gamecastEvent==="postseason"&&s.gameSession&&!s.gameSession.result)throw new Error("Termina el partido de playoffs que está en curso antes de simular otro.");
  const q=p.series.find(x=>x.id===id);if(!q||q.winner)throw new Error("Serie no disponible");
  const n=q.games.length+1,b=q.bestOf;
  const highHome=b===3?n<=2:b===5?(n<=2||n===5):(n<=2||n===6||n===7);
