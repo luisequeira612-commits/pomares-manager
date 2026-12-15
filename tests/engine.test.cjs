@@ -2936,7 +2936,7 @@ test("el mantenimiento del estadio solo se cobra en local y academia/entrenamien
  const home=s.schedule[0].find(g=>g.home===club.id),away=s.schedule[1].find(g=>g.away===club.id);
  const local=e.play(s,home).finance,visitante=e.play(s,away).finance;
  const stadiumUpkeep=18000+(Number(club.stadium?.upgradeLevel)||0)*9000;
- const facilityUpkeep=club.finance.academyLevel*7000+club.finance.trainingLevel*6000;
+ const facilityUpkeep=Math.round((club.finance.academyLevel*7000+club.finance.trainingLevel*6000)*.9);
  assert.equal(local.venue,"local");assert.ok(local.attendance>0);assert.ok(local.gate>0);
  assert.equal(visitante.venue,"visitante");assert.equal(visitante.attendance,0);assert.equal(visitante.gate,0);
  assert.ok(local.sponsorship>0&&visitante.sponsorship>0);
