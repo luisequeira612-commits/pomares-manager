@@ -597,8 +597,8 @@ function aiPlayerMarket(state,rankByClub={}){
    clubs.filter(seller=>seller.id!==buyer.id&&!usedClubs.has(seller.id)).forEach(seller=>{
     const sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
     seller.players.filter(p=>sellerReserve.includes(p.id)&&p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8)).forEach(incoming=>{
-     const terms=aiPlayerSaleTerms(seller,incoming),price=terms.askingPrice,decision=aiPlayerOfferDecision(seller,incoming,price),budget=aiMarketBudgetTerms(rankByClub[buyer.id]??19,price,finance.cash);
-     if(decision.accepted&&budget.canAfford)options.push({seller,old,incoming,price,marketValue:terms.marketValue,need:aiClubPositionNeed(buyer,old)});
+     const terms=aiPlayerSaleTerms(seller,incoming),decision=aiPlayerOfferDecision(seller,incoming,terms.askingPrice),price=decision.minimumOffer,budget=aiMarketBudgetTerms(rankByClub[buyer.id]??19,price,finance.cash);
+     if(!terms.protected&&budget.canAfford)options.push({seller,old,incoming,price,marketValue:terms.marketValue,need:aiClubPositionNeed(buyer,old)});
     });
    });
   });
