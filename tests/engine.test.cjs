@@ -5076,3 +5076,26 @@ test("retiro masivo: un club lleno de veteranos reemplaza toda la plantilla sin 
  const allIds=s.teams.flatMap(team=>team.players.map(player=>player.id));
  assert.equal(new Set(allIds).size,allIds.length,"no debe haber IDs duplicados entre clubes");
 });
+
+
+test("retiro simultáneo: todos los clubes reemplazan a sus veteranos sin compartir IDs",()=>{
+ const e=engine(),s=e.newState(),original=Math.random;
+ const before=s.teams.map(club=>({id:club.id,count:club.players.length,players:club.players.map(player=>({id:player.id,role:player.role,position:player.position}))}));
+ const retiredIds=new Set(before.flatMap(club=>club.players.map(player=>player.id)));
+ s.freeAgents=(s.freeAgents||[]).filter(player=>player.bornAs!=="academy");
+ s.teams.forEach(club=>club.players.forEach(player=>{player.age=35;player.retirementAge=36;}));
+ Math.random=()=>.5;
+ try{e.newSeason(s);}finally{Math.random=original;}
+ const retired=s.retiredPlayers.filter(player=>retiredIds.has(player.id));
+ assert.equal(retired.length,before.reduce((total,club)=>total+club.count,0),"todos los veteranos deben quedar archivados");
+ const active=s.teams.flatMap(club=>club.players);
+ assert.equal(active.length,before.reduce((total,club)=>total+club.count,0),"la liga debe conservar todas las plazas");
+ assert.equal(new Set(active.map(player=>player.id)).size,active.length,"no debe haber IDs duplicados entre equipos");
+ before.forEach(previous=>{
+  const club=s.teams.find(team=>team.id===previous.id);
+  assert.equal(club.players.length,previous.count,"cada club debe conservar su plantilla");
+  assert.ok(club.players.every(player=>player.bornAs==="regen"&&player.age>=18&&player.age<=22),"sin prospectos, cada vacante debe recibir un regen joven");
+  const counts=items=>items.reduce((map,item)=>{const key=item.role+":"+item.position;map[key]=(map[key]||0)+1;return map;},{});
+  assert.deepEqual(counts(club.players),counts(previous.players),"cada club debe conservar sus roles y posiciones");
+ });
+});
