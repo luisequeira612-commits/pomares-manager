@@ -69,7 +69,9 @@ for(let year=0;year<10;year++){
    if(transferIn<0||transferOut<0||investment<0)throw new Error(club.name+" tiene movimientos de pretemporada no clasificados en los acumulados históricos");
    const cashDelta=b.cash-a.cash;
    const classifiedDelta=awardDelta+transferIn-transferOut-investment;
-   transition.push({club:club.name,season:state.season,cashBefore:Math.round(a.cash),award:awardDelta,transferIn,transferOut,stadiumInvestment:investment,cashAfter:Math.round(b.cash),cashDelta:Math.round(cashDelta),unexplainedDelta:Math.round(cashDelta-classifiedDelta),stadiumLevelBefore:a.stadiumLevel,stadiumLevelAfter:b.stadiumLevel});
+   const unexplainedDelta=Math.round(cashDelta-classifiedDelta);
+   if(unexplainedDelta!==0)throw new Error(club.name+" tiene caja no conciliada en la transición de pretemporada "+state.season+": "+unexplainedDelta);
+   transition.push({club:club.name,season:state.season,cashBefore:Math.round(a.cash),award:awardDelta,transferIn,transferOut,stadiumInvestment:investment,cashAfter:Math.round(b.cash),cashDelta:Math.round(cashDelta),unexplainedDelta,stadiumLevelBefore:a.stadiumLevel,stadiumLevelAfter:b.stadiumLevel});
   });
  }
  ledgerBySeason.push({season:state.season,clubs:state.teams.map(club=>{
