@@ -270,7 +270,7 @@ test("Festival: el botón abre el Gamecast e inicia la simulación automática",
     await page.locator("#team-select").waitFor();
     await page.evaluate(() => {
       const state = PM_ENGINE.newState();
-      state.round = PM_CONFIG.SERIES_BEFORE_BREAK * PM_CONFIG.GAMES_PER_SERIES;
+      state.round = window.PM_CONFIG.SERIES_BEFORE_BREAK * window.PM_CONFIG.GAMES_PER_SERIES;
       PM_ENGINE.checkMidseasonBreak(state);
       if (state.midseasonBreak?.phase !== "derby") throw new Error("No se pudo preparar el Festival de prueba");
       if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar el Festival de prueba");
