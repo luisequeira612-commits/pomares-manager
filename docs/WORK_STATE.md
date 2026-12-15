@@ -6,7 +6,7 @@
 - También se corrige el acceso del Juego de Estrellas: el botón inicia el Gamecast normal, conserva el control del grupo del equipo del usuario y activa el autoplay. Se añade una prueba E2E específica para el Grupo B.
 - Las pruebas de ambos eventos bloquean los listeners `pagehide` y `visibilitychange` durante la preparación del fixture, para impedir que la recarga sobrescriba el estado de prueba con el estado inicial de la interfaz.
 - Alcance: `js/ui.js`, `tests/gamecast-browser.e2e.cjs` y este documento. No se cambian las reglas del Derby, el motor de swings, el bracket ni las estadísticas.
-- Pendiente: ejecutar CI completa y revisar el resultado antes de fusionar.
+- CI de la PR #180: `Engine tests`, `Engine tests and ratings report` y `Gamecast browser regression` completados correctamente. La suite enfocada pasó en la repetición; el fallo inicial aislado de carreras limpias no se reprodujo. PR #180 integrada en `main` mediante squash (`d41edaabdffa61b9f172596829aed698af137240`).
 
 ## Sensibilidad de demanda de estadios — resultados del diagnóstico
 
