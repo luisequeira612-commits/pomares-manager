@@ -18,6 +18,15 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("la rotación avanza desde el abridor realmente utilizado si el programado está lesionado",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0][0],home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
+ const fallbackId=home.rotation[1];
+ e.injurePlayer(home,home.rotation[0],"minor","test");
+ e.play(s,game);
+ assert.equal(home.nextStarter,2,"el siguiente turno debe seguir al abridor sustituto que realmente abrió");
+ assert.notEqual(home.rotation[home.nextStarter],fallbackId,"el abridor sustituto no debe repetir inmediatamente");
+ assert.equal(away.nextStarter,1,"la rotación normal debe avanzar un puesto");
+});
 function ratingsModule(){
  const context={window:{}};
  vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
