@@ -59,8 +59,8 @@ function runScenario(scenario){
   });
  }
  function simulateSeason(){
-  while(state.round<76){
-   if(state.round===40&&!state.midseasonBreak?.completed){
+  while(state.round<152){
+   if(state.round===76&&!state.midseasonBreak?.completed){
     finishDerby();seeded(8000+state.season,()=>e.simulateAllStarGame(state));
    }
    if(!e.simulateRound(state))throw new Error("Temporada detenida en jornada "+state.round);
@@ -76,10 +76,11 @@ function runScenario(scenario){
   gate:0,profit:0
  }]));
  for(let year=0;year<10;year++){
+  const completedSeason=state.season;
   seeded(20261215+year*1009,simulateSeason);
   state.teams.forEach(c=>{
    const row=c.finance.financialHistory.at(-1),item=clubTotals.get(c.id);
-   if(!row||row.homeGames!==38||row.awayGames!==38)throw new Error(c.name+" no completó sus 76 partidos");
+   if(!row||row.homeGames!==76||row.awayGames!==76)throw new Error(c.name+" no completó sus 152 partidos");
    item.gate+=Number(row.gate)||0;item.profit+=Number(row.profit)||0;
   });
   let upgrades=[];
@@ -104,7 +105,7 @@ function runScenario(scenario){
     }
    });
   }
-  annual.push({season:state.season,stadiumsExpanded:upgrades.length,seatsAdded:upgrades.reduce((n,x)=>n+x.addedSeats,0),clubsExpanded:upgrades.length,upgrades});
+  annual.push({season:completedSeason,stadiumsExpanded:upgrades.length,seatsAdded:upgrades.reduce((n,x)=>n+x.addedSeats,0),clubsExpanded:upgrades.length,upgrades});
  }
  state.teams.forEach(c=>{
   const item=clubTotals.get(c.id);item.finalCapacity=Number(c.stadium?.capacity)||0;

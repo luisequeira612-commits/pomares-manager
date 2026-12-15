@@ -30,8 +30,8 @@ function finishDerby(){
 }
 function finishMidseason(){finishDerby();seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
 function simulateSeason(){
- while(state.round<76){
-  if(state.round===40&&!state.midseasonBreak?.completed)finishMidseason();
+ while(state.round<152){
+  if(state.round===76&&!state.midseasonBreak?.completed)finishMidseason();
   const result=e.simulateRound(state);
   if(!result)throw new Error("La temporada se detuvo en la jornada "+state.round);
  }
@@ -39,21 +39,21 @@ function simulateSeason(){
 const output=[],ledgerBySeason=[],upkeepCounterfactual=[],counterfactualByClub=new Map();
 function cashSnapshot(){return new Map(state.teams.map(club=>{const awards=club.finance.awardHistory||[],transfers=club.finance.transferHistory||[];return [club.id,{cash:Number(club.finance.cash)||0,lifetimeRevenue:Number(club.finance.lifetimeRevenue)||0,lifetimeExpenses:Number(club.finance.lifetimeExpenses)||0,awardTotal:awards.reduce((sum,item)=>sum+(Number(item.performancePrize)||0),0),transferPurchaseTotal:transfers.filter(item=>item.type==="purchase").reduce((sum,item)=>sum+(Number(item.price)||0),0),transferSaleTotal:transfers.filter(item=>item.type==="sale").reduce((sum,item)=>sum+(Number(item.price)||0),0),awardEntries:awards.length,transferEntries:transfers.length,stadiumLevel:Number(club.stadium?.upgradeLevel)||0,academyLevel:Number(club.finance.academyLevel)||1,trainingLevel:Number(club.finance.trainingLevel)||1}];}));}
 for(let year=0;year<10;year++){
- const opening=cashSnapshot();
+ const completedSeason=state.season,opening=cashSnapshot();
  seeded(20261215+year*1009,simulateSeason);
  const afterGames=cashSnapshot();
  const clubs=state.teams.map(club=>{
   const f=club.finance,report=f.financialHistory.at(-1);
   if(!report)throw new Error(club.name+" no archivó el balance de la temporada "+state.season);
-  if(report.homeGames!==38||report.awayGames!==38)throw new Error(club.name+" no completó 38 localías y 38 visitas");
+  if(report.homeGames!==76||report.awayGames!==76)throw new Error(club.name+" no completó 76 localías y 76 visitas");
   if(report.revenue!==report.gate+report.merchandise+report.sponsorship)throw new Error(club.name+" tiene ingresos desglosados inconsistentes");
   if(report.profit!==report.revenue-report.payroll-report.upkeep)throw new Error(club.name+" tiene gastos o beneficio inconsistentes");
   const start=opening.get(club.id),gameEnd=afterGames.get(club.id);
   const stadiumCostPerGame=18000+start.stadiumLevel*9000;
   const facilityCostPerGame=Math.round((start.academyLevel*7000+start.trainingLevel*6000)*.9);
-  const modeledBaselineUpkeep=38*stadiumCostPerGame+76*facilityCostPerGame;
+  const modeledBaselineUpkeep=76*stadiumCostPerGame+152*facilityCostPerGame;
   if(modeledBaselineUpkeep!==report.upkeep)throw new Error(club.name+" tiene mantenimiento archivado distinto del modelo desglosado: "+(report.upkeep-modeledBaselineUpkeep));
-  const homeOnlyStadiumUpkeep=38*stadiumCostPerGame+76*facilityCostPerGame;
+  const homeOnlyStadiumUpkeep=76*stadiumCostPerGame+152*facilityCostPerGame;
   const upkeepSavings=report.upkeep-homeOnlyStadiumUpkeep;
   const counterfactualProfit=report.profit+upkeepSavings;
   const operatingCashDelta=gameEnd.cash-start.cash;
@@ -83,17 +83,17 @@ for(let year=0;year<10;year++){
    transition.push({club:club.name,season:state.season,cashBefore:Math.round(a.cash),award:awardDelta,transferIn,transferOut,otherExpenses,cashAfter:Math.round(b.cash),cashDelta:Math.round(cashDelta),unexplainedDelta,stadiumLevelBefore:a.stadiumLevel,stadiumLevelAfter:b.stadiumLevel});
   });
  }
- ledgerBySeason.push({season:state.season,clubs:state.teams.map(club=>{
+ ledgerBySeason.push({season:completedSeason,clubs:state.teams.map(club=>{
   const report=club.finance.financialHistory.at(-1),a=opening.get(club.id),b=afterGames.get(club.id);
   return {club:club.name,openingCash:Math.round(a.cash),operatingProfit:Math.round(report.profit),cashAfterRegular:Math.round(b.cash),closingCash:Math.round(club.finance.cash)};
  }),transition});
  const sorted=[...clubs].sort((a,b)=>a.cash-b.cash);
  upkeepCounterfactual.push({season:state.season,clubs:clubs.length,baselineNegative:clubs.filter(c=>c.profit<0).length,baselineProfitable:clubs.filter(c=>c.profit>0).length,baselineProfit:clubs.reduce((n,c)=>n+c.profit,0),homeOnlyNegative:clubs.filter(c=>c.counterfactualProfit<0).length,homeOnlyProfitable:clubs.filter(c=>c.counterfactualProfit>0).length,homeOnlyProfit:clubs.reduce((n,c)=>n+c.counterfactualProfit,0),upkeepSavings:clubs.reduce((n,c)=>n+c.upkeepSavings,0)});
- output.push({season:state.season,clubs:clubs.length,totalCash:clubs.reduce((n,c)=>n+c.cash,0),negativeCash:clubs.filter(c=>c.cash<0).length,profitableClubs:clubs.filter(c=>c.profit>0).length,averageProfit:Math.round(clubs.reduce((n,c)=>n+c.profit,0)/clubs.length),lowestCash:sorted[0].name+" ("+Math.round(sorted[0].cash)+")",highestCash:sorted.at(-1).name+" ("+Math.round(sorted.at(-1).cash)+")"});
+ output.push({season:completedSeason,clubs:clubs.length,totalCash:clubs.reduce((n,c)=>n+c.cash,0),negativeCash:clubs.filter(c=>c.cash<0).length,profitableClubs:clubs.filter(c=>c.profit>0).length,averageProfit:Math.round(clubs.reduce((n,c)=>n+c.profit,0)/clubs.length),lowestCash:sorted[0].name+" ("+Math.round(sorted[0].cash)+")",highestCash:sorted.at(-1).name+" ("+Math.round(sorted.at(-1).cash)+")"});
 }
 console.log("SIMULACIÓN DE 10 TEMPORADAS COMPLETAS · SOLO TEMPORADA REGULAR · SIN PLAYOFFS");
 console.table(output);
-console.log("CONTRAFactual MECÁNICO: MANTENIMIENTO DEL ESTADIO SOLO EN 38 LOCALÍAS; ACADEMIA Y ENTRENAMIENTO EN 76 PARTIDOS");
+console.log("CONTRAFactual MECÁNICO: MANTENIMIENTO DEL ESTADIO SOLO EN 76 LOCALÍAS; ACADEMIA Y ENTRENAMIENTO EN 152 PARTIDOS");
 console.table(upkeepCounterfactual);
 console.log("CONTRAFactual ACUMULADO POR CLUB (solo resultado operativo; no recalcula decisiones de IA ni pretemporadas)");
 console.table([...counterfactualByClub.values()].map(item=>({...item,baselineProfit:Math.round(item.baselineProfit),homeOnlyProfit:Math.round(item.homeOnlyProfit),upkeepSavings:Math.round(item.upkeepSavings)})));

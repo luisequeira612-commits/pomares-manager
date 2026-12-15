@@ -1848,3 +1848,27 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La llave superior de cada grupo conserva el lado de bracket para que A1/A4 enfrente al ganador A2/A3 (y equivalente en B); la serie final coloca al campeón A como highSeed y al campeón B como lowSeed.
 - Las partidas con una postemporada antigua en fase "Wild Card" conservan la transición anterior para permitir completar una carrera ya iniciada. Las nuevas postemporadas usan `format: "eight-team-cross-group"`.
 - Tests cubren clasificación y cruces correctos, pertenencia de los equipos a su grupo, 4/2/1 series, longitudes 5/5/7 y final A contra B.
+
+
+## Temporada regular de 152 partidos — implementación en revisión — 2026-12-15
+
+- Decisión aprobada por el usuario: 20 clubes, 19 rivales, ocho partidos contra cada rival (cuatro en casa y cuatro de visita), 152 jornadas por club.
+- El calendario conserva la primera vuelta de 19 series y añade una segunda vuelta en orden inverso. Cada serie contiene cuatro partidos; cada club disputa 76 localías y 76 visitas.
+- La pausa central ocurre después de la jornada 76. El Festival de Cuadrangulares y el Juego de Estrellas conservan sus flujos de juego/simulación; los playoffs comienzan únicamente al completar la jornada 152.
+- Nómina y patrocinios se distribuyen sobre 152 partidos sin duplicar el presupuesto anual. El archivo financiero cierra tras el juego 152.
+- Compatibilidad: los guardados antiguos de 76 jornadas se amplían a 152 conservando resultados, progreso, fechas históricas, plantillas y estado del evento. Si el evento antiguo de la jornada 40 ya terminó, se archiva en `midseasonBreakHistory` cuando se crea la nueva pausa de la jornada 76; si sigue activo, debe completarse antes de continuar.
+- La importación JSON acepta ambos tamaños de calendario y migra los antiguos antes de guardarlos.
+- Pendiente: completar la actualización de todas las pruebas de temporada, ejecutar CI (motor, Gamecast y simulaciones económicas), corregir regresiones y revisar la interfaz de calendario/progreso para que indique 152 jornadas. No fusionar hasta que los checks estén verdes.
+
+- Auditorías económicas longitudinales: los scripts de finanzas, instalaciones comerciales y ampliación de estadios también se adaptan a 152 partidos, 76 localías y 76 visitas; el mantenimiento de estadio se modela en 76 partidos locales y academia/entrenamiento en 152 juegos.
+- CI: Engine tests se habilita en pull requests y el workflow económico se activa cuando la PR toca motor, configuración, datos o scripts de simulación. Ambos siguen pendientes de ejecución/verificación en esta rama.
+
+### Validación de la temporada de 152 partidos — 2026-12-15
+
+- Suite completa `node --test tests/engine.test.cjs`: 367/367 aprobadas, 0 fallidas en la repetición completa. Una primera ejecución tuvo un fallo aleatorio aislado en una prueba de carreras limpias; la prueba pasó al ejecutarse sola y la suite completa pasó en la repetición.
+- `scripts/league-finance-simulation.cjs`: diez temporadas de temporada regular, 20 clubes por temporada; 0 clubes con caja negativa y 20/20 clubes con beneficio operativo positivo en cada temporada. La conciliación de caja no reportó errores.
+- `scripts/commercial-facility-simulation.cjs`: ejecución de validación excedió el límite del entorno aislado; resultado pendiente. La regresión E2E de Gamecast y los checks oficiales de GitHub Actions también siguen pendientes de confirmación; no fusionar todavía.
+
+- Actualización de CI: el workflow oficial de Engine tests and ratings report terminó correctamente; la suite automatizada y el informe de ratings pasaron. La regresión E2E de Gamecast también terminó correctamente. El workflow adicional de Engine tests/focused tests y el workflow económico siguen ejecutándose en el commit de validación previo a los últimos cambios de etiquetas de temporada de los scripts (sin cambios en el motor desde esa validación).
+
+- Repetición de la suite completa sobre la rama más reciente, incluyendo la migración de temporadas antiguas con playoffs ya concluidos: **368/368 pruebas aprobadas, 0 fallidas**. Se estabilizó además una prueba preexistente de carreras limpias fijando la aleatoriedad del jonrón de prueba.
