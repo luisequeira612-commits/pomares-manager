@@ -1,3 +1,12 @@
+## Sensibilidad de demanda de estadios — siguiente diagnóstico
+
+- PR #151 fusionado: el diagnóstico base mostró ocupación proyectada de 24.91% en 2027 a 20.01% en 2036; no hubo partidos cerca del lleno ni demanda proyectada superior al aforo.
+- La fórmula actual parte de 900 espectadores, suma 35 por victoria y un ajuste por diferencia de fuerza; después aplica variación determinista, precio y popularidad.
+- Siguiente paso: comparar multiplicadores hipotéticos de demanda x1.25, x1.5, x1.75 y x2 sobre exactamente los mismos partidos de la simulación de diez temporadas. No se repiten temporadas por escenario: se reutiliza la demanda base calculada en cada partido.
+- El informe debe mostrar ocupación resultante, asistencia adicional, ingresos incrementales estimados (taquilla + 8% de merchandising), llenos y demanda aún no atendida.
+- Estos escenarios son sensibilidad matemática, no pronóstico de asistencia real ni recomendación automática de cambiar la fórmula. No modifican `js/engine.js`, guardados, precios, aforos ni inversiones.
+- Al interpretar resultados, no asumir que duplicar la demanda es realista; usar la tabla para identificar el rango que evita estadios artificialmente vacíos sin crear llenos irreales.
+
 ## Actualización de elegibilidad de cambios al abrir el panel — 2026-12-13
 
 - La elegibilidad de relevo, defensor y bateador emergente se calcula al renderizar la interfaz. Durante la simulación automática el estado del partido avanza sin ejecutar el render general en cada lanzamiento.
