@@ -2154,7 +2154,8 @@ test("carreras limpias: un error con dos outs hace no ganadas las carreras poste
  assert.equal(session.halfState.unearnedAllRuns,true);
  const homerBatter=offense.players.find(p=>p.id===offense.lineup[2]);
  session.pendingAtBat={batterId:homerBatter.id,pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
- step=e.advanceGameSession(state,{pitchByPitch:true});
+ const originalRandom=Math.random;Math.random=()=>0;
+ try{step=e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=originalRandom;}
  assert.equal(step.runs,2); // jonrón con el corredor que alcanzó base por error
  assert.equal(session.lastPlay.earnedRuns,0);
  assert.equal(session.lastPlay.pitcherRunCredits.reduce((n,x)=>n+x.UER,0),2);
