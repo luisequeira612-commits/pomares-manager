@@ -4184,7 +4184,7 @@ test("Juego de Estrellas: la simulación automática y la interactiva comparten 
 });
 
 test("Juego de Estrellas: Grupo A es local y Grupo B visitante en el Gamecast",()=>{
- const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);e.simulateDerby(s);e.startAllStarGame(s);
+ const e=engine(),s=e.newState();s.round=40;e.startMidseasonBreak(s);e.simulateDerby(s);e.startAllStarGame(s);
  assert.equal(s.gameSession.homeId,"allstar-A");assert.equal(s.gameSession.awayId,"allstar-B");
  const ui=fs.readFileSync("js/ui.js","utf8");assert.ok(ui.includes("id=allstar-start"));assert.ok(ui.includes("Jugar Juego de Estrellas en Gamecast"));
 });
@@ -4673,8 +4673,7 @@ test("gamecast: las pausas clave detectan entradas decisivas, pitcher de 80 lanz
  
 test("Juego de Estrellas: se abre en Gamecast y asigna el control al grupo del club del usuario",()=>{
  const e=engine(),initial=e.newState(),groupB=initial.teams.find(team=>team.group==="B"),s=e.newState(groupB.id);
- for(let i=0;i<40;i++)e.simulateRound(s);
- e.simulateDerby(s);
+ s.round=40;e.startMidseasonBreak(s);e.simulateDerby(s);
  assert.equal(s.midseasonBreak.phase,"all-star");
  e.startAllStarGame(s);
  assert.equal(s.gamecastEvent,"all-star");
@@ -4690,8 +4689,7 @@ test("Juego de Estrellas: se abre en Gamecast y asigna el control al grupo del c
 });
 
 test("Festival de cuadrangulares: avanza automáticamente desde Gamecast sin controles manuales",()=>{
- const e=engine(),s=e.newState();
- for(let i=0;i<40;i++)e.simulateRound(s);
+ const e=engine(),s=e.newState();s.round=40;e.startMidseasonBreak(s);
  e.startDerbyGamecast(s);
  let guard=0;
  while(s.midseasonBreak.phase==="derby"&&guard++<10000)e.advanceDerbyGamecast(s);
