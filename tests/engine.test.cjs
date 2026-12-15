@@ -4183,9 +4183,10 @@ test("Juego de Estrellas: la simulación automática y la interactiva comparten 
  assert.equal(s.allStarHistory.length,1);
 });
 
-test("Juego de Estrellas: el marcador por entrada muestra Grupo A antes de Grupo B",()=>{
- const ui=fs.readFileSync("js/ui.js","utf8");
- assert.ok(ui.includes('const lines=session.linescore.map(row=>"<span>"+row.inning+": "+row.home+"–"+row.away+"</span>").join(" ");'));
+test("Juego de Estrellas: Grupo A es local y Grupo B visitante en el Gamecast",()=>{
+ const e=engine(),s=e.newState();for(let i=0;i<40;i++)e.simulateRound(s);e.simulateDerby(s);e.startAllStarGame(s);
+ assert.equal(s.gameSession.homeId,"allstar-A");assert.equal(s.gameSession.awayId,"allstar-B");
+ const ui=fs.readFileSync("js/ui.js","utf8");assert.ok(ui.includes("id=allstar-start"));assert.ok(ui.includes("Jugar Juego de Estrellas en Gamecast"));
 });
 
 test("economía: el estado financiero del club es la fuente de verdad",()=>{
@@ -4679,8 +4680,8 @@ test("Juego de Estrellas: se abre en Gamecast y asigna el control al grupo del c
  assert.equal(s.gamecastEvent,"all-star");
  assert.equal(s.gamecastUserTeamId,"allstar-B");
  assert.equal(s.gameSession,s.midseasonBreak.allStar.session);
- const controlled=s.gamecastTeams.find(team=>team.id==="allstar-B"),reliever=controlled.bullpen[0];
- if(reliever)e.changeGamePitcher(s,"allstar-B",reliever);
+ const controlled=s.gamecastTeams.find(team=>team.id==="allstar-B"),pitching=s.gameSession.pitchingState["allstar-B"],reliever=controlled.bullpen.find(id=>id!==pitching.pitcherId&&!(pitching.used||[]).includes(id));
+ if(reliever)assert.equal(e.changeGamePitcher(s,"allstar-B",reliever),true);
  let guard=0;
  while(s.midseasonBreak.phase==="all-star"&&guard++<1000)e.advanceGameSession(s,{pitchByPitch:false});
  assert.equal(s.midseasonBreak.completed,true);
