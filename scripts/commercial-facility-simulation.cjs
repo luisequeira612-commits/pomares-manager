@@ -68,8 +68,8 @@ function runScenario(scenario){
  }
  function finishMidseason(){finishDerby();seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
  function simulateSeason(){
-  while(state.round<76){
-   if(state.round===40&&!state.midseasonBreak?.completed)finishMidseason();
+  while(state.round<152){
+   if(state.round===76&&!state.midseasonBreak?.completed)finishMidseason();
    const result=e.simulateRound(state);
    if(!result)throw new Error("La temporada se detuvo en la jornada "+state.round);
   }
@@ -92,7 +92,7 @@ function runScenario(scenario){
   seeded(20261215+year*1009,simulateSeason);
   const clubs=state.teams.map(club=>{
    const report=club.finance.financialHistory.at(-1);
-   if(!report||report.homeGames!==38||report.awayGames!==38)throw new Error(club.name+" no archivó 38 localías y 38 visitas");
+   if(!report||report.homeGames!==76||report.awayGames!==76)throw new Error(club.name+" no archivó 76 localías y 76 visitas");
    if(report.revenue!==report.gate+report.merchandise+report.sponsorship)throw new Error(club.name+" tiene ingresos inconsistentes");
    if(Math.abs(report.profit-(report.revenue-report.payroll-report.upkeep))>0.01)throw new Error(club.name+" tiene beneficio inconsistente");
    for(const key of Object.keys(totals))totals[key]+=Number(report[key])||0;
@@ -146,7 +146,7 @@ function runScenario(scenario){
 }
 
 const results=SCENARIOS.map(runScenario);
-console.log("SENSIBILIDAD DE MANTENIMIENTO A/B/C/D/E/F · 10 TEMPORADAS · 20 CLUBES · 76 JUEGOS · SIN PLAYOFFS");
+console.log("SENSIBILIDAD DE MANTENIMIENTO A/B/C/D/E/F · 10 TEMPORADAS · 20 CLUBES · 152 JUEGOS · SIN PLAYOFFS");
 console.table(results.map(r=>({
  escenario:r.id,ingresos:Math.round(r.totals.gate+r.totals.merchandise+r.totals.sponsorship),
  taquilla:r.totals.gate,merchandising:r.totals.merchandise,patrocinios:r.totals.sponsorship,
