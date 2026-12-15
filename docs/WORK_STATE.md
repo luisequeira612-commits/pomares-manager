@@ -1870,3 +1870,5 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - `scripts/commercial-facility-simulation.cjs`: ejecución de validación excedió el límite del entorno aislado; resultado pendiente. La regresión E2E de Gamecast y los checks oficiales de GitHub Actions también siguen pendientes de confirmación; no fusionar todavía.
 
 - Actualización de CI: el workflow oficial de Engine tests and ratings report terminó correctamente; la suite automatizada y el informe de ratings pasaron. La regresión E2E de Gamecast también terminó correctamente. El workflow adicional de Engine tests/focused tests y el workflow económico siguen ejecutándose en el commit de validación previo a los últimos cambios de etiquetas de temporada de los scripts (sin cambios en el motor desde esa validación).
+
+- Repetición de la suite completa sobre la rama más reciente, incluyendo la migración de temporadas antiguas con playoffs ya concluidos: **368/368 pruebas aprobadas, 0 fallidas**. Se estabilizó además una prueba preexistente de carreras limpias fijando la aleatoriedad del jonrón de prueba.
