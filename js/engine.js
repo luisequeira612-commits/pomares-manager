@@ -849,6 +849,13 @@ function activePitcher(team){
  const preferred=team.rotation?.[(team.nextStarter||0)%Math.max(1,team.rotation.length)];
  return team.players?.find(p=>p.id===preferred&&playerAvailable(p))||team.players?.find(p=>p.role==="pitcher"&&p.position==="SP"&&playerAvailable(p))||team.players?.find(p=>p.role==="pitcher"&&playerAvailable(p))||null;
 }
+ function rotationIndexForPitcher(team,pitcherId){return Array.isArray(team.rotation)?team.rotation.indexOf(pitcherId):-1;}
+ function advanceStarterRotation(team,pitchingState){
+  const rotation=team.rotation||[];if(!rotation.length)return;
+  const actualIndex=pitchingState?.[team.id]?.rotationIndex;
+  const current=Number.isInteger(actualIndex)&&actualIndex>=0?actualIndex:((team.nextStarter||0)%rotation.length);
+  team.nextStarter=(current+1)%rotation.length;
+ }
 function managerBullpenFatigueThreshold(manager){const skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100);return clamp(70+(60-skill)*.22,64,76);}
 function managerDevelopmentBonus(manager){return Math.max(0,clamp((Number(manager?.skills?.playerDevelopment)||60)-60,0,40)*.00015);}
 function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
@@ -858,13 +865,6 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
   const replacement=team.players.find(p=>p.role==="pitcher"&&playerAvailable(p)&&!ps.used.includes(p.id));
   if(replacement){ps.pitcherId=replacement.id;ps.pitches=0;ps.used.push(replacement.id);current=replacement;}
   else current=null;
- }
- function rotationIndexForPitcher(team,pitcherId){return Array.isArray(team.rotation)?team.rotation.indexOf(pitcherId):-1;}
- function advanceStarterRotation(team,pitchingState){
-  const rotation=team.rotation||[];if(!rotation.length)return;
-  const actualIndex=pitchingState?.[team.id]?.rotationIndex;
-  const current=Number.isInteger(actualIndex)&&actualIndex>=0?actualIndex:((team.nextStarter||0)%rotation.length);
-  team.nextStarter=(current+1)%rotation.length;
  }
  const starter=current?.position==="SP";
  let next=null;
