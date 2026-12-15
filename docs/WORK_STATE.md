@@ -1701,14 +1701,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Calendario validado automáticamente: 20 equipos, 76 jornadas, 10 partidos por jornada, 190 parejas, cuatro juegos por pareja y reparto 2/2 de localía/visita; 38 juegos de local y 38 de visita por club.
 - CI: Engine tests, instalaciones/economía y Gamecast browser regression aprobados.
 
-## Fase 4 — Gestión deportiva y economía — en curso — 2026-12-14
-- Hallazgo: en situación de salvamento (novena entrada, ventaja de 1–3), si el cerrador está lesionado o ya fue utilizado, la rama de selección automática no recurría al relevista normal cuando el abridor seguía en el montículo.
-- Corrección en curso: seleccionar el primer RP disponible como alternativa cuando no exista CP elegible; respetar el relevo manual y la lista de pitchers ya utilizados.
-- Pruebas añadidas para cerrador ya usado y lesionado. Pendiente CI completa.
-
-
-## Fase 4 — Auditoría de mercado y finanzas — seguimiento
-- Hallazgo confirmado: al fichar desde otro club mediante el mercado del usuario, se debitaba el presupuesto comprador, pero no se acreditaba la caja/ingresos del vendedor ni se guardaban movimientos en los historiales de traspasos.
-- Corrección propuesta en rama `fix/market-transfer-finance-ledger`: acreditar el importe al club vendedor, actualizar sus ingresos acumulados y registrar compra/venta en historiales limitados a 30 movimientos; mantener sin cambio la compra de agentes libres (sin club vendedor).
-- Prueba de regresión ampliada para verificar ambos balances, ingresos acumulados y registros simétricos, además de conservar plantillas y estadísticas.
-- PR pendiente de CI antes de integrar.
+## Fase 4 — Gestión deportiva y economía — en curso — 2026-12-15
+- PR #126 integrada en `main`: alternativa de relevista (RP) cuando el cerrador (CP) está lesionado o ya fue utilizado; conserva la prioridad del cerrador disponible, los cambios manuales y la protección contra reingresos.
+- CI de PR #126: Engine tests, Gamecast browser regression y Tests and facilities simulation aprobados.
+- Hallazgo económico: al fichar desde otro club, el presupuesto comprador se debitaba pero el vendedor no recibía el importe ni se registraban los movimientos financieros.
+- PR #127 integrada en `main` (commit `1485a83bb4c67745aa3118efe81b8b70db603de1`): acredita al vendedor, actualiza ingresos acumulados y registra compra/venta en historiales limitados a 30 movimientos; mantiene el flujo de agentes libres.
+- CI de PR #127: Engine tests, Gamecast browser regression y Tests and facilities simulation aprobados.
+- La Fase 4 sigue abierta: continuar auditoría de contratos, presupuestos, ingresos/gastos, scouting, instalaciones y comportamiento económico de los otros 19 clubes antes de darla por completada.
