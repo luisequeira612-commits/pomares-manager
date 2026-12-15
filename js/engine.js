@@ -1406,9 +1406,9 @@ function applyHomeGameFinance(state,home,away,result){
    const current=e.currentPostseason;current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current.games++;current[isHome?"homeGames":"awayGames"]++;
    if(isHome&&result){result.attendance=attendance;result.stadium=club.stadium;}
   }else{
-   e.currentSeason=e.currentSeason||{season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
-   if(e.currentSeason.season!==state.season)e.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0};
-   const current=e.currentSeason;current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current[isHome?"homeGames":"awayGames"]++;
+   e.currentSeason=e.currentSeason||{season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0,attendanceTotal:0};
+   if(e.currentSeason.season!==state.season)e.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0,attendanceTotal:0};
+   const current=e.currentSeason;current.attendanceTotal=(Number(current.attendanceTotal)||0)+(isHome?attendance:0);current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current[isHome?"homeGames":"awayGames"]++;
    if(state.round===75){e.financialHistory.push({...current});e.financialHistory=e.financialHistory.slice(-20);e.currentSeason=null;}
   }
   if(club.id===state.userTeamId)userFinance={venue:isHome?"local":"visitante",postseason,attendance,gate,merchandise,sponsorship,payroll,upkeep,net,cash:e.cash};
