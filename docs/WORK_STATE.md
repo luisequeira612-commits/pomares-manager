@@ -1,11 +1,13 @@
-## Sensibilidad de demanda de estadios — siguiente diagnóstico
+## Sensibilidad de demanda de estadios — resultados del diagnóstico
 
-- PR #151 fusionado: el diagnóstico base mostró ocupación proyectada de 24.91% en 2027 a 20.01% en 2036; no hubo partidos cerca del lleno ni demanda proyectada superior al aforo.
-- La fórmula actual parte de 900 espectadores, suma 35 por victoria y un ajuste por diferencia de fuerza; después aplica variación determinista, precio y popularidad.
-- Siguiente paso: comparar multiplicadores hipotéticos de demanda x1.25, x1.5, x1.75 y x2 sobre exactamente los mismos partidos de la simulación de diez temporadas. No se repiten temporadas por escenario: se reutiliza la demanda base calculada en cada partido.
-- El informe debe mostrar ocupación resultante, asistencia adicional, ingresos incrementales estimados (taquilla + 8% de merchandising), llenos y demanda aún no atendida.
-- Estos escenarios son sensibilidad matemática, no pronóstico de asistencia real ni recomendación automática de cambiar la fórmula. No modifican `js/engine.js`, guardados, precios, aforos ni inversiones.
-- Al interpretar resultados, no asumir que duplicar la demanda es realista; usar la tabla para identificar el rango que evita estadios artificialmente vacíos sin crear llenos irreales.
+- PR #151 y PR #152 fusionados. La simulación reproducible cubrió 7,600 partidos (20 clubes, 19 estadios compartidos cuando corresponde) durante 2027–2036.
+- Demanda base: ocupación proyectada descendió de 24.91% en 2027 a 20.01% en 2036. No hubo partidos al 90% de aforo, llenos ni demanda base superior a la capacidad.
+- La fórmula vigente parte de 900 espectadores, suma 35 por victoria y un ajuste por diferencia de fuerza; luego aplica variación determinista, precio y popularidad.
+- Sensibilidad sobre los mismos partidos (sin repetir las diez temporadas por escenario): x1.25 = 27.96% de ocupación; x1.5 = 33.55%; x1.75 = 39.14% (5 llenos); x2 = 44.70% (60 llenos). La demanda proyectada no atendida fue 0, 0, 796 y 15,736 respectivamente.
+- En el escenario x1.5 se estiman 6,345,673 asistentes adicionales y C$822,399,221 incrementales en taquilla + merchandising durante diez temporadas. Es una extrapolación matemática, no ingreso real ni pronóstico.
+- Conclusión: incluso duplicar la demanda deja la ocupación media por debajo del 45%; no hay evidencia para ampliar aforos ni reducir capacidad. La prioridad es revisar la calibración de la fórmula de demanda y su relación con popularidad, victorias y precio.
+- Siguiente paso: diseñar y comparar variantes acotadas de la fórmula con los mismos calendarios/semillas, observando ocupación por club y temporada, sensibilidad a popularidad y precio, y frecuencia de llenos. No cambiar `js/engine.js` ni guardados hasta justificar una variante con resultados. Los escenarios no son recomendaciones automáticas.
+- Ingreso incremental x1.5 supone precio actual y +8% de merchandising; no resta costos ni modela cambios de precio, comportamiento de compra o efectos secundarios.
 
 ## Actualización de elegibilidad de cambios al abrir el panel — 2026-12-13
 
