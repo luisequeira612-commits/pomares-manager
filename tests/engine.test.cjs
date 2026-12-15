@@ -4962,3 +4962,23 @@ test("rivalidades históricas: aparecen en la interfaz del club antes de jugarse
  assert.equal(leon.length,2);
  assert.ok(leon.every(item=>item.historic&&item.games===0));
 });
+test("rivalidades históricas: migra partidas guardadas sin perder el historial previo",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState();
+ const rivalry=s.rivalries.find(item=>item.historicImportance===9);
+ delete rivalry.historic;delete rivalry.historicImportance;
+ rivalry.games=4;rivalry.regularGames=4;rivalry.winsA=3;rivalry.winsB=1;
+ rivalry.runsA=18;rivalry.runsB=11;
+ rivalry.meetings=[{key:"legacy-game",season:2026,round:12,stage:"regular",homeId:rivalry.teamAId,awayId:rivalry.teamBId,homeRuns:5,awayRuns:2,winnerId:rivalry.teamAId}];
+ storage.value=JSON.stringify(s);
+ const loaded=e.load(),migrated=loaded.rivalries.find(item=>item.teamAId===rivalry.teamAId&&item.teamBId===rivalry.teamBId);
+ assert.ok(migrated.historic);
+ assert.equal(migrated.historicImportance,9);
+ assert.equal(migrated.games,4);
+ assert.equal(migrated.winsA,3);
+ assert.equal(migrated.winsB,1);
+ assert.equal(migrated.runsA,18);
+ assert.equal(migrated.runsB,11);
+ assert.equal(migrated.meetings.length,1);
+ assert.equal(e.clubRivalries(loaded,rivalry.teamAId).find(item=>item.rivalId===rivalry.teamBId).historicImportance,9);
+});
