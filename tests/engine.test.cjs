@@ -141,6 +141,21 @@ test("migra guardados antiguos de 76 jornadas sin perder resultados ni eventos",
  assert.equal(s.midseasonBreakHistory.length,1);
  assert.equal(s.midseasonBreakHistory[0].afterGames,40);
 });
+test("al cargar una carrera antigua en la jornada 76 se abre la nueva pausa central",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),s=e.newState();
+ s.schedule=s.schedule.slice(0,76);s.round=76;
+ s.midseasonBreak={season:s.season,afterGames:40,completed:true,phase:"complete"};
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"valid");
+ const loaded=e.load();
+ assert.ok(loaded);
+ assert.equal(loaded.schedule.length,152);
+ assert.equal(loaded.round,76);
+ assert.equal(loaded.midseasonBreak.afterGames,76);
+ assert.equal(loaded.midseasonBreakHistory.length,1);
+ assert.equal(loaded.midseasonBreakHistory[0].afterGames,40);
+});
 test("managers: cada entrenador recibe atributos propios y persistentes",()=>{
  const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
  for(const key of ["bullpenManagement","offensiveStrategy","playerDevelopment"]){
