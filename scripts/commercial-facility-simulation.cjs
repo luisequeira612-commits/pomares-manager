@@ -7,15 +7,20 @@ const vm=require("node:vm");
 const SCENARIOS=[
  {id:"A",name:"Sin instalación",level:0,annualMaintenance:0},
  {id:"B",name:"Niveles 5–7 IA / 1 usuario · mantenimiento bajo",level:1,annualMaintenance:100000},
- {id:"C",name:"Niveles 5–7 IA / 1 usuario · sin mantenimiento",level:1,annualMaintenance:0}
+ {id:"C",name:"Niveles 5–7 IA / 1 usuario · sin mantenimiento",level:1,annualMaintenance:0},
+ {id:"D",name:"Comercial + 5% menos mantenimiento de academia/entrenamiento",level:1,annualMaintenance:0,facilityUpkeepMultiplier:.95},
+ {id:"E",name:"Comercial + 10% menos mantenimiento de academia/entrenamiento",level:1,annualMaintenance:0,facilityUpkeepMultiplier:.90},
+ {id:"F",name:"Comercial + 15% menos mantenimiento de academia/entrenamiento",level:1,annualMaintenance:0,facilityUpkeepMultiplier:.85}
 ];
 
-function patchEngine(source,annualMaintenance){
+function patchEngine(source,annualMaintenance,facilityUpkeepMultiplier=1){
  const replacements=[
   ["const base=900+wins*35+Math.max(0,strength-opponentStrength)*18,variance=",
    "const base=(900+wins*35+Math.max(0,strength-opponentStrength)*18)*(1+(Number(home?.finance?.commercialLevel)||0)*.01),variance="],
   ["const gate=attendance*e.ticketPrice,merchandise=Math.round(attendance*e.ticketPrice*.08);",
    "const commercialLevel=Number(e.commercialLevel)||0;const gate=attendance*e.ticketPrice,merchandise=Math.round(attendance*e.ticketPrice*.08*(1+commercialLevel*.02));"],
+  ["const facilityUpkeep=e.academyLevel*7000+e.trainingLevel*6000;",
+   "const facilityUpkeep=(e.academyLevel*7000+e.trainingLevel*6000)*"+String(facilityUpkeepMultiplier)+";"],
   ["const upkeep=stadiumUpkeep+facilityUpkeep;",
    "const commercialUpkeep="+(annualMaintenance?String(annualMaintenance)+"/APP_CONFIG.GAMES_PER_SEASON":"0")+";const upkeep=stadiumUpkeep+facilityUpkeep+commercialUpkeep;"],
   ["const sponsorship=Math.round((600000+(Number(club.stadium?.upgradeLevel)||0)*150000+e.academyLevel*80000+e.trainingLevel*80000+club.wins*1200)/APP_CONFIG.GAMES_PER_SEASON);",
@@ -38,7 +43,7 @@ function runScenario(scenario){
  const context={window:{},console,Math,localStorage:{getItem(){return null;},setItem(){}}};
  for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js"]){
   let source=fs.readFileSync(file,"utf8");
-  if(file==="js/engine.js")source=patchEngine(source,scenario.annualMaintenance);
+  if(file==="js/engine.js")source=patchEngine(source,scenario.annualMaintenance,scenario.facilityUpkeepMultiplier??1);
   vm.runInNewContext(source,context,{filename:file});
   if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
   if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
@@ -141,7 +146,7 @@ function runScenario(scenario){
 }
 
 const results=SCENARIOS.map(runScenario);
-console.log("COMPARACIÓN A/B/C · 10 TEMPORADAS · 20 CLUBES · 76 JUEGOS · SIN PLAYOFFS");
+console.log("SENSIBILIDAD DE MANTENIMIENTO A/B/C/D/E/F · 10 TEMPORADAS · 20 CLUBES · 76 JUEGOS · SIN PLAYOFFS");
 console.table(results.map(r=>({
  escenario:r.id,ingresos:Math.round(r.totals.gate+r.totals.merchandise+r.totals.sponsorship),
  taquilla:r.totals.gate,merchandising:r.totals.merchandise,patrocinios:r.totals.sponsorship,
@@ -163,5 +168,13 @@ console.log("EVOLUCIÓN ANUAL");
 console.table(results.flatMap(r=>r.seasonRows.map(row=>({escenario:r.id,...row}))));
 console.log("BALANCE FINAL Y DESGLOSE POR CLUB");
 console.table(results.flatMap(r=>r.finalClubs.map(c=>({escenario:r.id,...c}))));
-console.log("DIAGNÓSTICO DE CLUBES CON CAJA O BENEFICIO ACUMULADO NEGATIVO EN ESCENARIO C");
-console.table(results.find(r=>r.id==="C").finalClubs.filter(c=>c.cash<0||c.cumulativeProfit<0));
+console.log("DIAGNÓSTICO DE CLUBES CON CAJA O BENEFICIO ACUMULADO NEGATIVO POR ESCENARIO");
+console.table(results.flatMap(r=>r.finalClubs.filter(c=>c.cash<0||c.cumulativeProfit<0).map(c=>({scenario:r.id,...c})))));
+console.log("COMPARACIÓN DE AJUSTES D/E/F FRENTE AL ESCENARIO C");
+console.table(results.filter(r=>["D","E","F"].includes(r.id)).map(r=>({
+ scenario:r.id,facilityUpkeepMultiplier:SCENARIOS.find(s=>s.id===r.id).facilityUpkeepMultiplier,
+ upkeepSaved:r.results?.totals?.upkeep??(results.find(x=>x.id==="C").totals.upkeep-r.totals.upkeep),
+ profitGain:r.totals.profit-results.find(x=>x.id==="C").totals.profit,
+ endingCashGain:r.finalCash-results.find(x=>x.id==="C").finalCash,
+ negativeCashClubs:r.negativeCashClubs,negativeOperatingClubs:r.negativeCumulativeOperatingClubs
+})));
