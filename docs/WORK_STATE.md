@@ -1763,3 +1763,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Cambio exclusivamente diagnóstico: no altera reglas del motor, partidas guardadas ni economía de producción.
 
 - Ampliación deportiva del diagnóstico: promedios OVR de alineación, rotación, bullpen y banca; jugadores de 80+ en titulares/rotación; balance W-L y diferencial de carreras; lesiones y abridores disponibles; promedio de bateo, HR, ERA y WHIP. Estos indicadores permiten separar una plantilla inferior de problemas de pitcheo, ofensiva, lesiones o variación de resultados.
+
+
+### Sensibilidad del mantenimiento de academia y entrenamiento — 2026-12-15
+- Tras la simulación comercial de diez temporadas, el escenario C deja solo a Estelí con caja y beneficio operativo acumulado negativos; su mantenimiento acumulado es C$72.466.000 y su resultado operativo acumulado es -C$6.164.340.
+- Se abre una prueba de sensibilidad diagnóstica, sin tocar el motor de producción: compara el escenario C con reducciones del 5%, 10% y 15% exclusivamente en el coste de academia/entrenamiento.
+- El mantenimiento físico del estadio permanece intacto y se sigue cobrando solo en localía. No se cambian niveles de instalaciones de la IA, nóminas, premios, ingresos, precios ni guardados.
+- La finalidad es hallar el menor ajuste que estabilice caja y beneficio de todos los clubes durante diez temporadas, evitando una sobrecorrección que genere excedentes excesivos.
+- Escenarios D/E/F son contrafactuales instrumentados en el script de simulación; no representan cambios aprobados para el juego real.
