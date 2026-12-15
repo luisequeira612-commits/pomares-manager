@@ -583,7 +583,7 @@ $("midseason-event")?.addEventListener("click",e=>{
  try{
   if(id==="derby-watch-gamecast"){
    if(!state.midseasonBreak||state.midseasonBreak.phase!=="derby")throw new Error("El Festival de Cuadrangulares no está disponible");
-   state.gamecastEvent="derby";state.gamecastTeams=null;state.gamecastUserTeamId=null;state.gamecastWrapper=null;state.gamecastSeriesId=null;
+   PM_ENGINE.startDerbyGamecast(state);
    persistState();render();renderGamecast();startAutoplay();return;
   }
   if(id==="allstar-start"){PM_ENGINE.startAllStarGame(state);$("game-result").textContent="Juego de Estrellas iniciado. Avanza lanzamiento a lanzamiento.";render();return;}
