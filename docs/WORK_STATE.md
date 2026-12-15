@@ -1798,4 +1798,15 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los cambios visuales, de Gamecast, documentación y otras áreas que no afectan al modelo económico ya no esperan las simulaciones longitudinales. Los cambios de motor/datos económicos sí conservan esa validación.
 - El workflow general de pruebas del motor deja de ejecutarse en cada push de ramas de trabajo; se ejecuta en PR y al actualizar `main`, evitando duplicar el mismo conjunto de pruebas por cada commit de una rama.
 - Esta separación modifica únicamente CI y documentación; no cambia el juego, la economía ni los guardados.
-- Pendiente: validar los workflows en GitHub Actions mediante una PR de esta rama y confirmar que una PR solo visual no active el workflow económico.
+- Validación completada en PR #148: los tres checks rápidos pasaron y una PR limitada a CI/documentación no activó las simulaciones económicas. PR #148 integrada en `main` (`ac11de08c377d509bf208c43cfe3aad8e6c01e1f`).
+
+
+### Comparación del límite de ampliación automática de estadios — 2026-12-15
+- Se ejecutó correctamente `scripts/stadium-expansion-simulation.cjs`: tres escenarios de diez temporadas, misma semilla y 20 clubes; el script modifica el comportamiento solo en memoria.
+- A (máximo 1,000 plazas por decisión): 27 ampliaciones, 27,000 plazas añadidas, inversión acumulada C$56,025,000 y un club con caja negativa.
+- B (máximo 3,000 plazas por decisión): 21 ampliaciones, 43,000 plazas añadidas, inversión C$101,250,000 y un club con caja negativa.
+- C (máximo 5,000 plazas por decisión): 20 ampliaciones, 47,000 plazas añadidas, inversión C$131,625,000 y un club con caja negativa.
+- Ingresos acumulados de taquilla: A C$1,537,460,520; B y C C$1,537,668,120. Beneficio operativo acumulado: A C$215,475,825; B C$196,035,452; C C$192,402,027.
+- Estelí es el único club que termina con caja negativa en los tres escenarios. La ampliación por sí sola no resuelve su déficit.
+- Lectura: subir el límite a 3,000 o 5,000 aumenta mucho la inversión, pero apenas cambia la taquilla; 5,000 añade solo 4,000 plazas más que 3,000 a cambio de C$30,375,000 adicionales. No se debe elevar el límite de forma aislada ni fusionar un cambio de producción con esta evidencia.
+- Próximo paso: instrumentar la ocupación real por estadio (asistencia/capacidad, partidos cercanos al lleno y demanda no atendida) y probar una política de inversión condicionada a demanda, caja y recuperación estimada. Mantener por ahora el límite de producción actual de 1,000 plazas por temporada hasta tener ese contrafactual.
