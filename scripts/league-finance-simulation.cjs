@@ -64,14 +64,14 @@ for(let year=0;year<10;year++){
    const revenueDelta=b.lifetimeRevenue-a.lifetimeRevenue;
    const expenseDelta=b.lifetimeExpenses-a.lifetimeExpenses;
    const transferOut=(f.transferHistory||[]).slice(a.transfers).filter(x=>x.season===state.season&&x.type==="purchase").reduce((n,x)=>n+(Number(x.price)||0),0);
-   const investment=expenseDelta-transferOut;
+   const otherExpenses=expenseDelta-transferOut;
    const transferIn=revenueDelta-awardDelta;
-   if(transferIn<0||transferOut<0||investment<0)throw new Error(club.name+" tiene movimientos de pretemporada no clasificados en los acumulados históricos");
+   if(transferIn<0||transferOut<0||otherExpenses<0)throw new Error(club.name+" tiene movimientos de pretemporada no clasificados en los acumulados históricos");
    const cashDelta=b.cash-a.cash;
-   const classifiedDelta=awardDelta+transferIn-transferOut-investment;
+   const classifiedDelta=awardDelta+transferIn-transferOut-otherExpenses;
    const unexplainedDelta=Math.round(cashDelta-classifiedDelta);
    if(unexplainedDelta!==0)throw new Error(club.name+" tiene caja no conciliada en la transición de pretemporada "+state.season+": "+unexplainedDelta);
-   transition.push({club:club.name,season:state.season,cashBefore:Math.round(a.cash),award:awardDelta,transferIn,transferOut,stadiumInvestment:investment,cashAfter:Math.round(b.cash),cashDelta:Math.round(cashDelta),unexplainedDelta,stadiumLevelBefore:a.stadiumLevel,stadiumLevelAfter:b.stadiumLevel});
+   transition.push({club:club.name,season:state.season,cashBefore:Math.round(a.cash),award:awardDelta,transferIn,transferOut,otherExpenses,cashAfter:Math.round(b.cash),cashDelta:Math.round(cashDelta),unexplainedDelta,stadiumLevelBefore:a.stadiumLevel,stadiumLevelAfter:b.stadiumLevel});
   });
  }
  ledgerBySeason.push({season:state.season,clubs:state.teams.map(club=>{
@@ -85,7 +85,7 @@ console.log("SIMULACIÓN DE 10 TEMPORADAS COMPLETAS · SOLO TEMPORADA REGULAR ·
 console.table(output);
 console.log("CONCILIACIÓN DE CAJA POR CLUB Y TEMPORADA (antes de la pretemporada siguiente)");
 console.table(ledgerBySeason.flatMap(item=>item.clubs.map(row=>({...row,season:item.season}))));
-console.log("MOVIMIENTOS DE PRETEMPORADA: premios, traspasos e inversión en estadio");
+console.log("MOVIMIENTOS DE PRETEMPORADA: premios, ingresos por ventas, compras y otros gastos");
 console.table(ledgerBySeason.flatMap(item=>item.transition));
 console.log("BALANCE FINAL Y DESGLOSE ACUMULADO POR CLUB");
 console.table(state.teams.map(club=>{
