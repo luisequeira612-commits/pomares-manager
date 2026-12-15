@@ -1796,5 +1796,6 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Las simulaciones de instalaciones, finanzas y escenarios comerciales pasan a `.github/workflows/economy-simulations.yml`, activado en PR/push solo cuando cambian `js/engine.js`, `js/data.js` o alguno de los tres scripts de simulación. También queda disponible ejecución manual (`workflow_dispatch`).
 - El workflow económico tiene un límite de 30 minutos para evitar ejecuciones atascadas indefinidamente.
 - Los cambios visuales, de Gamecast, documentación y otras áreas que no afectan al modelo económico ya no esperan las simulaciones longitudinales. Los cambios de motor/datos económicos sí conservan esa validación.
+- El workflow general de pruebas del motor deja de ejecutarse en cada push de ramas de trabajo; se ejecuta en PR y al actualizar `main`, evitando duplicar el mismo conjunto de pruebas por cada commit de una rama.
 - Esta separación modifica únicamente CI y documentación; no cambia el juego, la economía ni los guardados.
 - Pendiente: validar los workflows en GitHub Actions mediante una PR de esta rama y confirmar que una PR solo visual no active el workflow económico.
