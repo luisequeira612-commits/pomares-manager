@@ -89,6 +89,7 @@ function runScenario(scenario){
  const seasonRows=[];
  applyCommercialLevels();
  for(let year=0;year<10;year++){
+  const completedSeason=state.season;
   seeded(20261215+year*1009,simulateSeason);
   const clubs=state.teams.map(club=>{
    const report=club.finance.financialHistory.at(-1);
@@ -101,7 +102,7 @@ function runScenario(scenario){
    return {club:club.name,profit:report.profit,cash:club.finance.cash};
   });
   seasonRows.push({
-   season:state.season,
+   season:completedSeason,
    revenue:Math.round(clubs.reduce((sum,c)=>sum+(state.teams.find(t=>t.name===c.club).finance.financialHistory.at(-1).revenue||0),0)),
    profit:Math.round(clubs.reduce((sum,c)=>sum+c.profit,0)),
    negativeOperatingClubs:clubs.filter(c=>c.profit<0).length,
