@@ -122,6 +122,23 @@ test("la migración de fechas conserva el primer martes en temporadas posteriore
  assert.equal(loaded.schedule[75][0].date,"2028-06-23");
  assert.ok(loaded.schedule.flat().every(game=>[2,3,4,5].includes(new Date(game.date+"T00:00:00Z").getUTCDay())));
 });
+test("migra guardados antiguos de 76 jornadas sin perder resultados ni eventos",()=>{
+ const e=engine(),s=e.newState(),legacy=s.schedule.slice(0,76).map(round=>round.map(game=>({...game})));
+ legacy.forEach((round,index)=>round.forEach(game=>{game.date="2027-04-20";game.startTime="18:00";}));
+ s.schedule=legacy;s.round=40;s.played={39:[{homeRuns:3,awayRuns:2}]};
+ s.midseasonBreak={season:s.season,afterGames:40,completed:true,phase:"complete"};
+ assert.equal(e.migrateSchedule(s),s);
+ assert.equal(s.schedule.length,152);
+ assert.equal(s.round,40);
+ assert.deepEqual(JSON.parse(JSON.stringify(s.played)),{39:[{homeRuns:3,awayRuns:2}]});
+ assert.equal(s.schedule[39][0].date,"2027-04-20");
+ assert.equal(s.schedule[76][0].date,"2027-06-22");
+ assert.equal(s.midseasonBreak.afterGames,40);
+ s.round=76;e.startMidseasonBreak(s);
+ assert.equal(s.midseasonBreak.afterGames,76);
+ assert.equal(s.midseasonBreakHistory.length,1);
+ assert.equal(s.midseasonBreakHistory[0].afterGames,40);
+});
 test("managers: cada entrenador recibe atributos propios y persistentes",()=>{
  const e=engine(),s=e.newState(),manager=s.teams[0].currentManager;
  for(const key of ["bullpenManagement","offensiveStrategy","playerDevelopment"]){
