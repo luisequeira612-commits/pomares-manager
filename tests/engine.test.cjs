@@ -2750,13 +2750,13 @@ test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 10
 });
 test("rivalidades históricas: se inicializan las nueve en el orden de importancia indicado",()=>{
  const e=engine(),s=e.newState();
- const expected=[["boer","dantos"],["leon","chinandega"],["granada","masaya"],["esteli","jinotega"],["caribe-norte","caribe-sur"],["leon","granada"],["matagalpa","jinotega"],["esteli","matagalpa"],["boaco","chontales"]];
+ const expected=[["club-boer","club-dantos"],["club-leon","club-chinandega"],["club-granada","club-masaya"],["club-esteli","club-jinotega"],["club-caribe-norte","club-caribe-sur"],["club-leon","club-granada"],["club-matagalpa","club-jinotega"],["club-esteli","club-matagalpa"],["club-boaco","club-chontales"]];
  const actual=s.rivalries.filter(item=>item.historic).sort((a,b)=>b.historicImportance-a.historicImportance).map(item=>[item.teamAId,item.teamBId]);
  assert.deepEqual(actual,expected.map(pair=>pair.slice().sort()));
  assert.equal(actual.length,9);
  const top=s.rivalries.find(item=>item.historicImportance===9),bottom=s.rivalries.find(item=>item.historicImportance===1);
  assert.ok(top&&bottom);
- const home=s.teams.find(team=>team.id==="boer"),away=s.teams.find(team=>team.id==="dantos");
+ const home=s.teams.find(team=>team.id==="club-boer"),away=s.teams.find(team=>team.id==="club-dantos");
  const topAttendance=e.projectedAttendance(home,away,120,s.season,1,s);
  const nonRival={...away,id:"neutral-opponent"};
  const neutralAttendance=e.projectedAttendance(home,nonRival,120,s.season,1,s);
