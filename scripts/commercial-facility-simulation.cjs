@@ -70,7 +70,16 @@ function runScenario(scenario){
   }
  }
  const totals={gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0};
- const initialProfile=new Map(state.teams.map(club=>[club.id,{strength:club.strength,initialPopularity:club.popularity,initialTicketPrice:club.finance.ticketPrice,initialCapacity:club.stadium?.capacity||0,initialStadiumLevel:club.stadium?.upgradeLevel||0,initialAcademyLevel:club.finance.academyLevel,initialTrainingLevel:club.finance.trainingLevel}]));
+ const initialProfile=new Map(state.teams.map(club=>{
+  const byIds=ids=>(ids||[]).map(id=>club.players.find(player=>player.id===id)).filter(Boolean);
+  const average=players=>players.length?players.reduce((sum,player)=>sum+(Number(player.overall)||0),0)/players.length:0;
+  const lineup=byIds(club.lineup),rotation=byIds(club.rotation),bullpen=byIds(club.bullpen),bench=byIds(club.bench);
+  return [club.id,{
+   strength:club.strength,initialPopularity:club.popularity,initialTicketPrice:club.finance.ticketPrice,initialCapacity:club.stadium?.capacity||0,initialStadiumLevel:club.stadium?.upgradeLevel||0,initialAcademyLevel:club.finance.academyLevel,initialTrainingLevel:club.finance.trainingLevel,
+   lineupAverage:Number(average(lineup).toFixed(2)),rotationAverage:Number(average(rotation).toFixed(2)),bullpenAverage:Number(average(bullpen).toFixed(2)),benchAverage:Number(average(bench).toFixed(2)),
+   lineupHigh80:lineup.filter(player=>player.overall>=80).length,rotationHigh80:rotation.filter(player=>player.overall>=80).length
+  }];
+ }));
  const perClubTotals=new Map(state.teams.map(club=>[club.id,{club:club.name,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0}]));
  const seasonRows=[];
  applyCommercialLevels();
@@ -109,7 +118,16 @@ function runScenario(scenario){
    strength:profile.strength,initialPopularity:profile.initialPopularity,finalPopularity:Math.round(Number(club.popularity)||0),
    initialTicketPrice:profile.initialTicketPrice,finalTicketPrice:club.finance.ticketPrice,
    initialStadiumLevel:profile.initialStadiumLevel,finalStadiumLevel:club.stadium?.upgradeLevel||0,
-   finalCapacity:club.stadium?.capacity||0,academyLevel:club.finance.academyLevel,trainingLevel:club.finance.trainingLevel
+   finalCapacity:club.stadium?.capacity||0,academyLevel:club.finance.academyLevel,trainingLevel:club.finance.trainingLevel,
+   lineupAverage:profile.lineupAverage,rotationAverage:profile.rotationAverage,bullpenAverage:profile.bullpenAverage,benchAverage:profile.benchAverage,
+   lineupHigh80:profile.lineupHigh80,rotationHigh80:profile.rotationHigh80,
+   wins:club.wins,losses:club.losses,runsFor:club.runsFor,runsAgainst:club.runsAgainst,runDifferential:club.runsFor-club.runsAgainst,
+   injuredPlayers:club.players.filter(player=>player.injury&&Number(player.injury.gamesRemaining)>0).length,
+   availableRotation:club.rotation.filter(id=>{const player=club.players.find(item=>item.id===id);return player&&!player.injury||player&&Number(player.injury.gamesRemaining)<=0;}).length,
+   battingAverage:(()=>{const lines=club.players.filter(player=>player.role==="position").map(player=>club.playerStats?.[player.id]||{});const ab=lines.reduce((sum,line)=>sum+(Number(line.AB)||0),0),hits=lines.reduce((sum,line)=>sum+(Number(line.H)||0),0);return ab?Number((hits/ab).toFixed(3)):0;})(),
+   homeRuns:club.players.filter(player=>player.role==="position").reduce((sum,player)=>sum+(Number(club.playerStats?.[player.id]?.HR)||0),0),
+   pitcherERA:(()=>{const lines=club.players.filter(player=>player.role==="pitcher").map(player=>club.playerStats?.[player.id]||{});const outs=lines.reduce((sum,line)=>sum+(Number(line.IPouts)||0),0),earned=lines.reduce((sum,line)=>sum+(Number(line.ER)||0),0);return outs?Number((earned*27/outs).toFixed(2)):0;})(),
+   pitcherWHIP:(()=>{const lines=club.players.filter(player=>player.role==="pitcher").map(player=>club.playerStats?.[player.id]||{});const outs=lines.reduce((sum,line)=>sum+(Number(line.IPouts)||0),0),hits=lines.reduce((sum,line)=>sum+(Number(line.HA)||0),0),walks=lines.reduce((sum,line)=>sum+(Number(line.BB_allowed)||0),0);return outs?Number(((hits+walks)*3/outs).toFixed(2)):0;})()
   };
  });
  return {
