@@ -1,0 +1,14 @@
+name: Temporary stadium expansion diagnostic
+on:
+  push:
+    branches: ["audit/run-stadium-expansion-diagnostic"]
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run 10-season stadium expansion comparison
+        run: node scripts/stadium-expansion-simulation.cjs
