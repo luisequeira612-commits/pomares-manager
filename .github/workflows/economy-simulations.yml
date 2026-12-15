@@ -30,7 +30,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: node scripts/facilities-simulation.cjs
       - name: Run 10-season league finance simulation
+        if: github.event_name == 'workflow_dispatch'
         run: node scripts/league-finance-simulation.cjs
       - name: Compare 10-season commercial facility scenarios
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         run: node scripts/commercial-facility-simulation.cjs
