@@ -3134,17 +3134,30 @@ test("el balance anual archiva 76 partidos, ingresos desglosados y gastos",()=>{
  assert.ok(report.sponsorship>0);assert.ok(report.merchandise>0);assert.ok(report.payroll>0);
  assert.equal(s.economy.currentSeason,null);
 });
-test("la economía y los contratos sobreviven tres temporadas completas",()=>{
+test("la economía y los contratos sobreviven tres temporadas completas en los veinte clubes",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId),player=club.players[0];
  e.offerContract(s,player.id,130000,4);
  const starting=s.economy.cash;
- simulateFullSeason(e,s);const first=s.economy.financialHistory.at(-1);
- e.newSeason(s);simulateFullSeason(e,s);const second=s.economy.financialHistory.at(-1);
- e.newSeason(s);simulateFullSeason(e,s);const third=s.economy.financialHistory.at(-1);
+ simulateFullSeasonWithSeed(e,s,123456789);const first=s.economy.financialHistory.at(-1);
+ e.newSeason(s);simulateFullSeasonWithSeed(e,s,223456789);const second=s.economy.financialHistory.at(-1);
+ e.newSeason(s);simulateFullSeasonWithSeed(e,s,323456789);const third=s.economy.financialHistory.at(-1);
  assert.equal(s.economy.financialHistory.length,3);
  assert.equal(first.homeGames+first.awayGames,76);assert.equal(second.homeGames+second.awayGames,76);assert.equal(third.homeGames+third.awayGames,76);
  assert.ok(Number.isFinite(s.economy.cash));assert.ok(s.economy.cash>0);assert.ok(s.economy.cash!==starting);
  assert.ok(player.contractYears<=4&&player.contractYears>=1);
+ assert.equal(s.teams.length,20);
+ s.teams.forEach(team=>{
+  const finance=team.finance,history=finance.financialHistory;
+  assert.equal(history.length,3,team.name+" debe archivar las tres temporadas");
+  history.forEach((report,index)=>{
+   assert.equal(report.homeGames,38,team.name+" temporada "+(index+1)+" debe registrar 38 localías");
+   assert.equal(report.awayGames,38,team.name+" temporada "+(index+1)+" debe registrar 38 visitas");
+   assert.equal(report.revenue,report.gate+report.merchandise+report.sponsorship,team.name+" debe cuadrar ingresos");
+   assert.equal(report.profit,report.revenue-report.payroll-report.upkeep,team.name+" debe cuadrar gastos");
+  });
+  assert.ok(Number.isFinite(finance.cash),team.name+" debe conservar saldo numérico");
+  assert.ok(Number.isFinite(finance.lifetimeRevenue)&&Number.isFinite(finance.lifetimeExpenses),team.name+" debe conservar acumulados válidos");
+ });
 });
 
 
