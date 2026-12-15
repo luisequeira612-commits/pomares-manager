@@ -90,3 +90,41 @@
 .team-profile-heading h2{margin:0}
 
 .gc-event-view{width:min(100%,960px);margin:0 auto 1rem;padding:1.25rem;min-height:65vh;overflow:auto}.gc-event-view h2{margin:.35rem 0 1rem}.gc-event-view .derby-bracket{display:grid;gap:.75rem;margin-top:1rem}.gc-event-view .bracket-round{padding:.75rem;border:1px solid rgba(255,255,255,.14);border-radius:12px}
+
+
+/* Responsive team roster: preserve readable columns and keep scouting actions horizontal. */
+.team-profile-dialog{width:min(900px,calc(100% - 24px));}
+.team-profile-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0;}
+.team-profile-summary>div{min-width:0;background:var(--sunken);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;}
+.team-profile-summary b,.team-profile-summary small{display:block;}
+.team-profile-summary b{font-size:clamp(17px,3vw,24px);white-space:nowrap;}
+.team-profile-summary small{color:var(--muted);font-size:11px;}
+.team-roster-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.team-roster-filters button{white-space:nowrap;}
+.team-roster-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+.team-roster-scroll .league-table{width:max-content;min-width:820px;table-layout:auto;}
+.team-roster-scroll .league-table th,
+.team-roster-scroll .league-table td{white-space:nowrap;vertical-align:middle;}
+.team-roster-scroll .league-table th:first-child,
+.team-roster-scroll .league-table td:first-child{min-width:145px;text-align:left;}
+.team-roster-scroll .league-table th:nth-child(2),
+.team-roster-scroll .league-table td:nth-child(2){min-width:48px;text-align:center;}
+.team-roster-scroll .league-table th:nth-child(3),
+.team-roster-scroll .league-table td:nth-child(3){min-width:48px;text-align:center;}
+.team-roster-scroll .league-table th:nth-child(4),
+.team-roster-scroll .league-table td:nth-child(4){min-width:52px;text-align:center;}
+.team-roster-scroll .league-table th:nth-child(5),
+.team-roster-scroll .league-table td:nth-child(5){min-width:100px;text-align:center;white-space:normal;}
+.team-roster-scroll .league-table th:nth-child(6),
+.team-roster-scroll .league-table td:nth-child(6){min-width:92px;text-align:left;white-space:normal;}
+.team-roster-scroll .league-table th:last-child,
+.team-roster-scroll .league-table td:last-child{min-width:150px;text-align:left;}
+.team-roster-scroll [data-scout-player]{display:inline-block;width:auto;max-width:none;white-space:nowrap;word-break:normal;overflow-wrap:normal;}
+@media(max-width:480px){
+ .team-profile-dialog{width:calc(100% - 16px);max-width:none;padding:14px;}
+ .team-profile-summary{gap:6px;}
+ .team-profile-summary>div{padding:9px 3px;}
+ .team-profile-summary small{font-size:10px;}
+ .team-roster-filters{gap:6px;}
+ .team-roster-filters button{padding:10px 12px;}
+}
