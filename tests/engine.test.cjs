@@ -3205,6 +3205,7 @@ test("la economía y los contratos sobreviven tres temporadas completas en los v
    assert.equal(report.profit,report.revenue-report.payroll-report.upkeep,team.name+" debe cuadrar gastos");
   });
   assert.ok(Number.isFinite(finance.cash),team.name+" debe conservar saldo numérico");
+  assert.ok(finance.cash>=0,team.name+" no debe terminar insolvente después de tres temporadas");
   assert.ok(Number.isFinite(finance.lifetimeRevenue)&&Number.isFinite(finance.lifetimeExpenses),team.name+" debe conservar acumulados válidos");
  });
 });
