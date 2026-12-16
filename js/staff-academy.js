@@ -151,9 +151,9 @@ function rollover(state){
 }
 function ensureSaved(state){initialize(state);return state;}
 const baseNewState=engine.newState,baseLoad=engine.load,baseSave=engine.save,baseNewSeason=engine.newSeason;
-engine.newState=function(...args){return initialize(baseNewState.apply(this,args));};
-engine.load=function(...args){const state=baseLoad.apply(this,args);return state?initialize(state):state;};
+engine.newState=function(...args){const state=initialize(baseNewState.apply(this,args));state.teams.forEach(club=>startIntake(state,club.id));return state;};
+engine.load=function(...args){const state=baseLoad.apply(this,args);if(!state)return state;initialize(state);state.teams.forEach(club=>{const academy=state.staffSystem.clubs[club.id]?.academy;if(academy&&academy.lastIntakeSeason!==state.season)startIntake(state,club.id);});return state;};
 engine.save=function(state,...args){ensureSaved(state);return baseSave.call(this,state,...args);};
-engine.newSeason=function(state,...args){const previous=Number(state?.season);const result=baseNewSeason.call(this,state,...args);if(state&&Number(state.season)!==previous)rollover(state);return result;};
+engine.newSeason=function(state,...args){const previous=Number(state?.season);const result=baseNewSeason.call(this,state,...args);if(state&&Number(state.season)!==previous){rollover(state);baseSave.call(this,state);}return result;};
 window.PM_STAFF_ACADEMY={initialize,createStaff,makeProspect,buildSchedule,startIntake,processEligibility,recommendations,setDelegation,staffOverview,rollover,staffFor,ROLE_LABELS};
 })();
