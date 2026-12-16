@@ -4454,6 +4454,22 @@ test("Gamecast ofrece pausas más largas para seguir cada jugada y consultar est
  assert.ok(ui.includes("renderGamecast();renderLiveScoreboard();"));
 });
 
+test("festival: aumenta la probabilidad de jonrón y conserva ventaja para los bateadores de poder",()=>{
+ const e=engine(); 
+ const expected=[[40,.315],[50,.34],[60,.365],[70,.39],[80,.415],[90,.44],[0,.25],[100,.465]];
+ expected.forEach(([power,chance])=>assert.ok(Math.abs(e.derbyHomeRunChance(power)-chance)<1e-12,`probabilidad incorrecta para poder ${power}`));
+ let seed=20261215;
+ const originalRandom=Math.random;
+ try{
+  Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const swings=20000,power=70,chance=e.derbyHomeRunChance(power);
+  let homeRuns=0;
+  for(let i=0;i<swings;i++)if(Math.random()<chance)homeRuns++;
+  const observed=homeRuns/swings;
+  assert.ok(observed>chance-.015&&observed<chance+.015,"La frecuencia simulada debe aproximarse a la probabilidad configurada");
+ }finally{Math.random=originalRandom;}
+});
+
 test("festival: permite simular automáticamente todas las rondas y archiva un único campeón",()=>{
  const e=engine(),s=e.newState();for(let i=0;i<76;i++)e.simulateRound(s);
  const result=e.simulateDerby(s);
