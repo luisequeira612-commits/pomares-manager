@@ -590,7 +590,7 @@ $("midseason-event")?.addEventListener("click",e=>{
   if(id==="derby-watch-gamecast"){
    if(!state.midseasonBreak||state.midseasonBreak.phase!=="derby")throw new Error("El Festival de Cuadrangulares no está disponible");
    PM_ENGINE.startDerbyGamecast(state);
-   persistState();render();renderGamecast();startAutoplay();return;
+   persistState();render();renderGamecast();setGamecastMode(true);startAutoplay();return;
   }
   if(id==="allstar-start"){PM_ENGINE.startAllStarGame(state);persistState();$("game-result").textContent="Juego de Estrellas iniciado. Controlas al Grupo "+(me()?.group||"A")+". Avanza lanzamiento a lanzamiento.";render();setGamecastMode(true);startAutoplay();return;}
   if(id==="allstar-simulate"||id==="allstar-simulate-rest"){const r=PM_ENGINE.simulateAllStarGame(state);$("game-result").textContent="Juego de Estrellas finalizado"+(r.winner==="T"?" en empate: ":" : Grupo "+r.winner+" ")+r.score.A+"–"+r.score.B+". MVP: "+r.mvp.playerName;render();return;}
