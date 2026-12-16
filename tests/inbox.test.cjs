@@ -10,7 +10,7 @@ test("migrates saves without inbox and keeps message identity",()=>{
 test("imports only relevant news and never duplicates source events",()=>{
  const s=state();s.news=[
   {id:"n1",category:"injuries",message:"Jugador lesionado",season:2027,round:2},
-  {id:"n2",category:"club",message:"Pomares U23: diez marcadores",season:2027,round:3},
+  {id:"n2",category:"league",type:"u23-result",message:"Pomares U23 · jornada doble",season:2027,round:3},
   {id:"n3",category:"club",message:"Cambio de orden al bate",season:2027,round:4}
  ];
  assert.equal(inbox.syncNews(s),2);assert.equal(inbox.syncNews(s),0);
