@@ -41,7 +41,7 @@ function initialAcademy(club,season){
 }
 function buildSchedule(teamIds,season){
  const ids=teamIds.slice(),series=[];
- if(ids.length<2) return [];
+ if(ids.length<2||ids.length%2!==0) return [];
  for(let round=0;round<ids.length-1;round++){
   const games=[];
   for(let i=0;i<ids.length/2;i++)games.push({home:ids[i],away:ids[ids.length-1-i]});
@@ -52,7 +52,7 @@ function buildSchedule(teamIds,season){
   matchups.forEach((games,seriesIndex)=>{
    for(let game=1;game<=4;game++){
     schedule.push(games.map(pair=>{
-     const reverseHome=(game%2===0);
+     const reverseHome=game%2===0;
      const home=reverseHome?pair.away:pair.home,away=reverseHome?pair.home:pair.away;
      return {home,away,round:schedule.length+1,series:leg*(teamIds.length-1)+seriesIndex+1,game,season};
     }));
