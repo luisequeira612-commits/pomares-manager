@@ -4616,7 +4616,7 @@ test("Gamecast: vuelve a evaluar la fatiga de un cerrador de emergencia",()=>{
  assert.ok(current&&emergencyCloser&&reserveStarter);
  team.players.filter(player=>player.role==="pitcher"&&player.position==="SP").forEach(player=>{player.injury={gamesRemaining:2,label:"Leve"};});
  const pitchers=team.players.filter(player=>player.role==="pitcher");
- const ps={pitcherId:current.id,manual:false,pitches:35,pitchesByPitcher:{[current.id]:35},used:pitchers.filter(player=>player.id!==current.id&&player.id!==emergencyCloser.id&&player.id!==reserveStarter.id).map(player=>player.id)};
+ const ps={pitcherId:current.id,manual:false,pitches:35,pitchesByPitcher:{[current.id]:35},used:pitchers.filter(player=>player.id!==emergencyCloser.id&&player.id!==reserveStarter.id).map(player=>player.id)};
  const pitchingState={[team.id]:ps};
  const entered=e.selectPitcher(team,8,0,pitchingState);
  assert.equal(entered.id,emergencyCloser.id,"debe entrar el cerrador cuando todos los abridores están lesionados y el resto del bullpen está agotado");
