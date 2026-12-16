@@ -284,6 +284,43 @@ test("IA ofensiva: bateadores de poco poder y buen contacto son mejores candidat
  const slugger=e.buntDecisionProfile(tactics,5,0,1,1,bases,{attributes:{power:90,contact:45}});
  assert.ok(contact.chance>slugger.chance);
 });
+test("IA ofensiva: el bateador emergente evalúa calidad, mano del pitcher y apalancamiento",()=>{
+ const e=engine();
+ const starter={id:"starter",name:"Titular",role:"position",position:"C",bats:"D",overall:55,attributes:{contact:45,power:45,speed:50,defense:75}};
+ const pinch={id:"pinch",name:"Emergente",role:"position",position:"C",bats:"Z",overall:78,attributes:{contact:82,power:80,speed:65,defense:70}};
+ const pitcher={id:"pitcher",throws:"D",attributes:{control:60,velocity:60,movement:60}};
+ const high=e.pinchHitDecisionProfile(starter,pinch,pitcher,{inning:9,outs:1,bases:[null,{id:"runner"},null],offenseRuns:2,defenseRuns:2,manager:{skills:{offensiveStrategy:90}},fieldingPosition:"C"});
+ const early=e.pinchHitDecisionProfile(starter,pinch,pitcher,{inning:2,outs:0,bases:[null,null,null],offenseRuns:0,defenseRuns:0,manager:{skills:{offensiveStrategy:60}},fieldingPosition:"C"});
+ assert.equal(high.shouldUse,true);
+ assert.ok(high.platoonUpgrade>0,"la ventaja zurdo contra lanzador derecho debe contar");
+ assert.equal(early.shouldUse,false,"la IA debe conservar al suplente en una situación temprana y de poco valor");
+});
+test("IA ofensiva: la CPU utiliza un bateador emergente una sola vez por puesto y actualiza la defensa",()=>{
+ const e=engine();
+ const starter={id:"starter",name:"Titular",role:"position",position:"C",bats:"D",overall:50,attributes:{contact:42,power:42,speed:50,defense:75}};
+ const other={id:"other",name:"Otro titular",role:"position",position:"1B",bats:"D",overall:60,attributes:{contact:60,power:60,speed:55,defense:60}};
+ const pinch={id:"pinch",name:"Emergente",role:"position",position:"C",bats:"Z",overall:80,attributes:{contact:88,power:82,speed:65,defense:72}};
+ const offense={id:"cpu",lineup:["starter","other"],battingCursor:0,players:[starter,other,pinch],fielding:{C:"starter"},bench:["pinch"],removedPlayers:[],currentManager:{skills:{offensiveStrategy:90}}};
+ const pitcher={id:"pitcher",throws:"D",attributes:{control:60,velocity:60,movement:60}};
+ const state={pinchHitSlots:[]},context={userTeamId:"human",inning:9,half:"T",outs:1,bases:[null,{id:"runner"},null],offenseRuns:2,defenseRuns:2,pinchHitState:state};
+ const change=e.maybeUseCpuPinchHitter(offense,pitcher,context);
+ assert.equal(change.incomingId,"pinch");
+ assert.equal(offense.lineup[0],"pinch");
+ assert.equal(offense.fielding.C,"pinch");
+ assert.ok(offense.removedPlayers.includes("starter"));
+ assert.ok(!e.availableGameBench(offense).includes("pinch"));
+ assert.equal(e.maybeUseCpuPinchHitter(offense,pitcher,context),null,"no debe hacer dos cambios en el mismo puesto");
+});
+test("IA ofensiva: nunca realiza sustituciones automáticas en el equipo humano",()=>{
+ const e=engine();
+ const starter={id:"starter",role:"position",position:"C",bats:"D",overall:50,attributes:{contact:40,power:40,speed:50,defense:70}};
+ const pinch={id:"pinch",role:"position",position:"C",bats:"Z",overall:85,attributes:{contact:90,power:85,speed:65,defense:70}};
+ const offense={id:"human",lineup:["starter"],battingCursor:0,players:[starter,pinch],fielding:{C:"starter"},bench:["pinch"],removedPlayers:[],currentManager:{skills:{offensiveStrategy:100}}};
+ const pitcher={id:"pitcher",throws:"D",attributes:{control:60,velocity:60,movement:60}};
+ const change=e.maybeUseCpuPinchHitter(offense,pitcher,{userTeamId:"human",inning:9,outs:1,bases:[null,{id:"runner"},null],offenseRuns:2,defenseRuns:2,pinchHitState:{pinchHitSlots:[]}});
+ assert.equal(change,null);
+ assert.equal(offense.lineup[0],"starter");
+});
 test("managers: la estrategia ofensiva influye sin reemplazar la táctica elegida",()=>{
  const e=engine(),low=e.strategyProfile("balanced",{skills:{offensiveStrategy:35}}),high=e.strategyProfile("balanced",{skills:{offensiveStrategy:95}});
  assert.ok(high.stealSuccess>low.stealSuccess);
