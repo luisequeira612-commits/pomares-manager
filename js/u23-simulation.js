@@ -83,6 +83,33 @@ function simulateRound(state){
  }
  return {round:competition.round,results,standings:clone(competition.standings),championId:competition.championId};
 }
+function publishOffDayDigest(state,roundResults,date,dayIndex){
+ const competition=state.staffSystem.competition,teams=new Map(state.teams.map(team=>[team.id,team.name]));
+ const results=roundResults.flatMap(item=>item?.results||[]);
+ const scoreLines=results.map(result=>(teams.get(result.awayId)||result.awayId)+" "+result.awayRuns+"–"+result.homeRuns+" "+(teams.get(result.homeId)||result.homeId));
+ const batting=competition.leaders?.batting?.[0],pitching=competition.leaders?.pitching?.[0];
+ const highlights=[];
+ if(batting)highlights.push("bateador destacado: "+batting.playerName+" ("+batting.clubName+", AVG "+batting.AVG.toFixed(3)+")");
+ if(pitching)highlights.push("lanzador destacado: "+pitching.playerName+" ("+pitching.clubName+", ERA "+pitching.ERA.toFixed(2)+")");
+ const message="Pomares U23 · "+date+" · jornada doble "+dayIndex+": "+scoreLines.join("; ")+". "+(highlights.length?highlights.join("; ")+".":"");
+ engine.addNews(state,message,{category:"league",type:"u23-result",round:state.round,stage:"Pomares U23 · día de descanso",teamIds:state.teams.map(team=>team.id),playerIds:[batting?.playerId,pitching?.playerId].filter(Boolean)});
+ return {date,rounds:roundResults.map(item=>item.round),results:results.length,message};
+}
+function simulateOffDays(state){
+ staff.initialize(state);
+ const competition=state.staffSystem.competition,completed=[];
+ if(competition.round>=competition.schedule.length)return completed;
+ for(let index=0;index<4&&competition.round<competition.schedule.length;index++){
+  const result=simulateRound(state);
+  if(!result)break;
+  completed.push(result);
+  if(index===1||index===3){
+   const first=completed.length-2,fixtures=competition.schedule[result.round-1]||[];
+   publishOffDayDigest(state,completed.slice(first),fixtures[0]?.date||null,index===1?1:2);
+  }
+ }
+ return completed;
+}
 function competitionOverview(state){
  staff.initialize(state);const competition=state.staffSystem.competition;
  return {name:competition.name,season:competition.season,round:competition.round,totalRounds:competition.schedule.length,championId:competition.championId,championName:competition.championName,standings:clone(competition.standings),leaders:clone(competition.leaders),nextGames:clone(competition.schedule[competition.round]||[])};
@@ -91,8 +118,9 @@ const baseSimulateMainRound=engine.simulateRound;
 engine.simulateRound=function(state,...args){
  const previousRound=Number(state?.round)||0;
  const result=baseSimulateMainRound.apply(this,[state,...args]);
- if(result&&Number(state?.round)>previousRound&&state.staffSystem?.competition?.round<state.staffSystem.competition.schedule.length)simulateRound(state);
+ const currentRound=Number(state?.round)||0;
+ if(result&&currentRound>previousRound&&currentRound%4===0&&state.staffSystem?.competition?.round<state.staffSystem.competition.schedule.length)simulateOffDays(state);
  return result;
 };
-window.PM_U23={simulateRound,competitionOverview,buildGameTeam,updateLeaders};
+window.PM_U23={simulateRound,simulateOffDays,publishOffDayDigest,competitionOverview,buildGameTeam,updateLeaders};
 })();
