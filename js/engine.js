@@ -606,7 +606,7 @@ function aiPlayerMarket(state,rankByClub={}){
   const choice=options[0];if(!choice)return;
   const {seller,old,incoming,price}=choice,sellerFinance=clubFinanceReady(seller);
   const buyerIndex=buyer.players.findIndex(p=>p.id===old.id),sellerIndex=seller.players.findIndex(p=>p.id===incoming.id);
-  if(buyerIndex<0||sellerIndex<0||sellerFinance.cash<0)return;
+  if(buyerIndex<0||sellerIndex<0)return;
   buyer.players[buyerIndex]=incoming;seller.players[sellerIndex]=old;
   buyer.playerStats=buyer.playerStats||{};seller.playerStats=seller.playerStats||{};
   buyer.playerStats[old.id]=buyer.playerStats[old.id]||{};seller.playerStats[incoming.id]=seller.playerStats[incoming.id]||{};
