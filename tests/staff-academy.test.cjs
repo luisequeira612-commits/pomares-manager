@@ -73,5 +73,6 @@ test("la academia y los empleados sobreviven al guardado y la carga",()=>{
  const engine=context.window.PM_ENGINE,state=engine.newState(),clubId=state.userTeamId;
  engine.save(state);const loaded=engine.load();
  assert.equal(loaded.staffSystem.clubs[clubId].staff.employees.length,9);
- assert.equal(loaded.staffSystem.clubs[clubId].academy.roster.length,18);
+ const academy=loaded.staffSystem.clubs[clubId].academy;
+ assert.equal(academy.roster.length,18+academy.annualIntakes.find(item=>item.season===loaded.season).signedCount,"debe conservar tanto la plantilla inicial como los reclutados de la primera camada");
 });
