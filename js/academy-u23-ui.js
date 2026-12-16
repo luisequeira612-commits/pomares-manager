@@ -9,9 +9,7 @@ if(!nav||!views||!window.PM_CURRENT_STATE||!window.PM_STAFF_ACADEMY||!window.PM_
 if(!nav.querySelector('[data-view-target="academia"]')){
  const button=document.createElement("button");button.type="button";button.dataset.viewTarget="academia";button.innerHTML='<span class="nav-symbol">♧</span>Academia y U23';nav.append(button);
 }
-if(mobile&&!mobile.querySelector('[data-view-target="academia"]')){
- const button=document.createElement("button");button.type="button";button.dataset.viewTarget="academia";button.innerHTML="<span>♧</span><small>Academia</small>";mobile.insertBefore(button,mobile.querySelector("[data-more-menu]")||null);
-}
+// En móvil, la nueva pantalla se abre desde el menú lateral para conservar la barra inferior compacta.
 let view=$('[data-view="academia"]');
 if(!view){view=document.createElement("section");view.className="app-view";view.dataset.view="academia";view.innerHTML='<div class="app-view-heading"><div><span class="app-kicker">DESARROLLO DE TALENTO</span><h1>Academia y Pomares U23</h1><p>Consulta el progreso de los prospectos y la competición juvenil administrada por el cuerpo técnico.</p></div></div><div id="academy-u23-content"></div>';views.append(view);}
 const root=$("#academy-u23-content");
