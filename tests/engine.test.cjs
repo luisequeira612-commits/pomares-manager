@@ -24,6 +24,23 @@ function ratingsModule(){
  vm.runInNewContext(fs.readFileSync("js/rosters.js","utf8"),context);
  return context.window.PM_ROSTERS;
 }
+test("gestión automática elige los mejores titulares, jardineros y lanzadores disponibles",()=>{
+ const e=engine(),players=[
+  {id:"c-low",role:"position",position:"C",overall:50,potential:60,age:25},{id:"c-best",role:"position",position:"C",overall:80,potential:85,age:27},
+  ...["1B","2B","3B","SS"].flatMap((pos,i)=>[{id:pos+"-low",role:"position",position:pos,overall:45+i,potential:55,age:25},{id:pos+"-best",role:"position",position:pos,overall:75+i,potential:80,age:26}]),
+  ...[50,70,80,60].map((overall,i)=>({id:"of-"+i,role:"position",position:"OF",overall,potential:overall+5,age:24})),
+  {id:"sp-low",role:"pitcher",position:"SP",overall:40,potential:50,age:25},
+  ...[80,75,70,65,60,55].map((overall,i)=>({id:"sp-"+i,role:"pitcher",position:"SP",overall,potential:overall+5,age:25})),
+  {id:"rp-low",role:"pitcher",position:"RP",overall:45,potential:50,age:25},{id:"rp-best",role:"pitcher",position:"RP",overall:85,potential:90,age:25}
+ ];
+ const m=e.management(players);
+ assert.equal(m.lineup[0],"c-best");
+ assert.ok(m.lineup.includes("of-2")&&m.lineup.includes("of-1")&&m.lineup.includes("of-3"));
+ assert.ok(!m.lineup.includes("of-0"),"el cuarto jardinero queda como suplente");
+ assert.deepEqual(Array.from(m.rotation),["sp-0","sp-1","sp-2","sp-3","sp-4"]);
+ assert.deepEqual(Array.from(m.bullpen),["rp-best","rp-low"]);
+ assert.ok(m.bench.includes("c-low"));
+});
 test("una nueva partida permite elegir cualquiera de los 20 equipos como club del usuario",()=>{
  const e=engine(),initial=e.newState(),chosen=initial.teams[12].id,s=e.newState(chosen);
  assert.equal(s.userTeamId,chosen);
