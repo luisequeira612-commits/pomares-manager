@@ -131,7 +131,7 @@ test("la temporada U23 mantiene 152 jornadas distribuidas en fechas profesionale
  assert.equal(schedule.length,152);
  assert.equal(schedule.flat().length,1520);
  const mainDates=new Set(state.schedule.map(round=>round[0].date));
- assert.ok(schedule.every(round=>round.every(game=>game.date&&!mainDates.has(game.date)));
+ assert.ok(schedule.every(round=>round.every(game=>game.date&&!mainDates.has(game.date))));
 });
 test("las partidas U23 existentes migran sus fechas sin perder jornadas ya jugadas",()=>{
  const {engine,staff}=setup(),state=engine.newState(),competition=state.staffSystem.competition;
