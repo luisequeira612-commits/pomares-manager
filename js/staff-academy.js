@@ -214,7 +214,7 @@ function promoteRetirementReplacements(state,retiredPlayers=[]){
   const replacementIndex=club.players.findIndex(player=>player.bornAs==="regen"&&player.role===retired.role&&player.position===retired.position&&Number(player.proDebutSeason)===Number(state.season));
   const replacement={
    ...prospect,bornAs:"academy",academyTeamId:club.id,status:"active",promotedFromAcademy:true,
-   proDebutSeason:state.season,age:Number(prospect.age)||18,careerStats:prospect.careerStats||{},
+   proDebutSeason:state.season,age:Number(prospect.age)||18,careerStats:prospect.careerStats||Object.fromEntries(["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","SF","SH","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"].map(key=>[key,0])),
    seasonHistory:Array.isArray(prospect.seasonHistory)?prospect.seasonHistory:[],seasonTeamGames:{},
    retirementAge:36+(hash(prospect.id+":retirement")%4),
    salary:Math.round(18000+(Number(prospect.overall)||30)*1250+(prospect.role==="pitcher"?4000:0)),
