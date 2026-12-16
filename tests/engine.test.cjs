@@ -4584,6 +4584,7 @@ test("Gamecast: recurre a un abridor de reserva cuando se agotan los relevistas"
  assert.ok(!entered.injury||Number(entered.injury.gamesRemaining)<=0,"el abridor de reserva debe estar sano");
  assert.ok(ps.used.includes(entered.id),"el abridor de reserva debe quedar registrado como utilizado al entrar");
  assert.equal(ps.pitchesByPitcher[entered.id],1,"el contador del abridor de reserva debe incluir únicamente el lanzamiento realizado tras entrar");
+ assert.equal(e.selectPitcher(defense,8,0,session.pitchingState).id,entered.id,"el abridor de emergencia debe permanecer en el montículo mientras siga descansado");
 });
 
 test("cambios en vivo: el motor rechaza relevistas, bateadores y defensores lesionados",()=>{
