@@ -12,10 +12,11 @@ function buildGameTeam(state,club){
  const eligible=academy.roster.filter(player=>Number(player.age)<=23&&player.status!=="released-age-limit");
  if(eligible.length<9)throw new Error("La academia de "+club.name+" no tiene nueve jugadores elegibles");
  const players=eligible.map(player=>({...clone(player),role:["SP","RP","CP"].includes(player.position)?"pitcher":"position",pitchingFatigue:Number(player.pitchingFatigue)||0,injury:player.injury||null}));
+ let pitchers=players.filter(player=>player.role==="pitcher");
+ if(!pitchers.length){const emergency=players.slice().sort((a,b)=>Number(b.overall)-Number(a.overall))[0];emergency.role="pitcher";emergency.position="RP";emergency.attributes={...(emergency.attributes||{}),velocity:Number(emergency.overall)||45,control:Number(emergency.overall)||45,movement:Number(emergency.overall)||45,stamina:Number(emergency.overall)||45};pitchers=[emergency];}
  const positionPlayers=players.filter(player=>player.role==="position").sort((a,b)=>Number(b.overall)-Number(a.overall)||Number(b.potential)-Number(a.potential));
- const pitchers=players.filter(player=>player.role==="pitcher");
- if(positionPlayers.length<9)throw new Error("La academia de "+club.name+" no tiene nueve jugadores de posición");
- const lineup=positionPlayers.slice(0,9).map(player=>player.id);
+ const battingOrder=[...positionPlayers,...pitchers].slice(0,9);
+ const lineup=battingOrder.map(player=>player.id);
  const fielding={C:lineup[0],"1B":lineup[1],"2B":lineup[2],"3B":lineup[3],SS:lineup[4],LF:lineup[5],CF:lineup[6],RF:lineup[7]};
  const rotation=pitchers.filter(player=>player.position==="SP").map(player=>player.id);
  if(!rotation.length)rotation.push(...pitchers.slice(0,Math.min(5,pitchers.length)).map(player=>player.id));
