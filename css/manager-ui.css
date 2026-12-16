@@ -628,3 +628,14 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
  .gc-base.occupied span{width:25px;height:25px;max-width:25px}
  .gc-sheet-header button{min-height:44px!important}
 }
+
+
+/* Resumen competitivo del dashboard */
+.app-competitive-summary{margin-block:1rem}
+.app-competitive-season{align-self:center;padding:.35rem .65rem;border:1px solid var(--line,#d9e0e3);border-radius:999px;color:var(--muted,#66737a);font-size:.78rem;font-weight:700}
+.app-competitive-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.app-competitive-metrics>div{display:flex;flex-direction:column;gap:.2rem;padding:.85rem;border:1px solid var(--line,#d9e0e3);border-radius:12px;min-width:0}
+.app-competitive-metrics b{font-size:1.35rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.app-competitive-metrics small,.app-competitive-progress{color:var(--muted,#66737a)}
+.app-competitive-progress{margin:.85rem 0 0;font-size:.9rem}
+@media(max-width:520px){.app-competitive-metrics{gap:.45rem}.app-competitive-metrics>div{padding:.65rem}.app-competitive-metrics b{font-size:1.12rem}.app-competitive-metrics small{font-size:.72rem}}
