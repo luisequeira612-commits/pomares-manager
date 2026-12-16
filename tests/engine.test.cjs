@@ -214,6 +214,23 @@ test("managers: cada entrenador recibe atributos propios y persistentes",()=>{
  const loaded=e.managerCareerHistory(s).find(item=>item.id===manager.id);
  assert.deepEqual(JSON.parse(JSON.stringify(loaded.skills)),JSON.parse(JSON.stringify(original)));
 });
+test("managers: la selección del bullpen pondera calidad, fatiga, marcador y habilidad del manager",()=>{
+ const e=engine(),manager={skills:{bullpenManagement:90}};
+ const rested={id:"rested",role:"pitcher",position:"RP",overall:65,pitchingFatigue:5,attributes:{control:65,velocity:65,movement:65}};
+ const tiredElite={id:"tired-elite",role:"pitcher",position:"RP",overall:90,pitchingFatigue:85,attributes:{control:90,velocity:90,movement:90}};
+ const restedProfile=e.bullpenDecisionProfile(rested,manager,7,1,2);
+ const tiredProfile=e.bullpenDecisionProfile(tiredElite,manager,7,1,2);
+ assert.ok(restedProfile.score>0&&tiredProfile.score>0);
+ assert.ok(restedProfile.fatiguePenalty<tiredProfile.fatiguePenalty);
+ const closer={id:"closer",role:"pitcher",position:"CP",overall:70,pitchingFatigue:10,attributes:{control:70,velocity:70,movement:70}};
+ const middle={id:"middle",role:"pitcher",position:"RP",overall:70,pitchingFatigue:10,attributes:{control:70,velocity:70,movement:70}};
+ assert.ok(e.bullpenDecisionProfile(closer,manager,9,2,0).score>e.bullpenDecisionProfile(middle,manager,9,2,0).score);
+ assert.equal(e.bullpenDecisionProfile(closer,manager,6,2,0).closerBonus,0);
+ assert.equal(e.bullpenDecisionProfile(closer,manager,9,2,0).closerBonus,12);
+ const elite=e.bullpenDecisionProfile(rested,{skills:{bullpenManagement:95}},7,0,0);
+ const weak=e.bullpenDecisionProfile(rested,{skills:{bullpenManagement:35}},7,0,0);
+ assert.ok(elite.fatiguePenalty<weak.fatiguePenalty);
+});
 test("managers: la gestión del bullpen cambia moderadamente el umbral de relevo",()=>{
  const e=engine();
  const elite=e.managerBullpenFatigueThreshold({skills:{bullpenManagement:95}});
