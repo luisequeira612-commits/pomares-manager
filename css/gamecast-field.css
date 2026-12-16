@@ -164,3 +164,17 @@
 @media(max-width:600px){
   .gc-diamond>.gc-play-flash{max-width:88%;padding:7px 10px;font-size:clamp(13px,4vw,19px);letter-spacing:.6px}
 }
+
+/* Transmisión del Festival de Cuadrangulares: marcador y diamante real. */
+.gc-event-view .derby-field-panel{width:100%;max-width:720px;margin:14px auto;padding:12px;background:var(--surface-2,var(--sunken));border:1px solid var(--line);border-radius:14px}
+.gc-event-view .derby-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:stretch;margin:10px 0}
+.gc-event-view .derby-batter-card,.gc-event-view .derby-stat-card{min-width:0;padding:10px;background:var(--sunken);border:1px solid var(--line);border-radius:9px}
+.gc-event-view .derby-batter-card small,.gc-event-view .derby-batter-card b,.gc-event-view .derby-batter-card span,.gc-event-view .derby-stat-card small{display:block}
+.gc-event-view .derby-batter-card small,.gc-event-view .derby-stat-card small{font-size:10px;color:var(--muted);letter-spacing:.06em}
+.gc-event-view .derby-batter-card b{font-size:clamp(14px,2.5vw,19px);overflow-wrap:anywhere}
+.gc-event-view .derby-batter-card span{font-size:11px;color:var(--muted)}
+.gc-event-view .derby-stat-card{text-align:center;min-width:82px;display:flex;flex-direction:column;justify-content:center}
+.gc-event-view .derby-stat-card b{font-size:clamp(20px,4vw,28px);font-variant-numeric:tabular-nums}
+.gc-event-view .derby-diamond{width:min(100%,440px);height:auto;aspect-ratio:380/290;margin:6px auto}
+.gc-event-view .derby-field-caption{text-align:center;color:var(--muted);font-size:11px;margin:4px 0 0}
+@media(max-width:520px){.gc-event-view .derby-scoreboard{grid-template-columns:minmax(0,1fr) auto}.gc-event-view .derby-batter-card{grid-column:1/-1}.gc-event-view .derby-stat-card{min-width:0}}

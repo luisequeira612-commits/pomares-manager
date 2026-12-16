@@ -4538,6 +4538,31 @@ test("economía: el estado financiero del club es la fuente de verdad",()=>{
  assert.equal(finance.cash,123456);
  assert.equal(s.economy,club.finance);
 });
+test("Festival de Cuadrangulares: el Gamecast dibuja el diamante y el marcador del bateador",()=>{
+ const ui=fs.readFileSync("js/ui.js","utf8");
+ assert.ok(ui.includes("derby-field-panel"));
+ assert.ok(ui.includes("gc-diamond derby-diamond"));
+ assert.ok(ui.includes("CUADRANGULARES"));
+ assert.ok(ui.includes("OUTS"));
+ const navigation=fs.readFileSync("js/manager-navigation.js","utf8");
+ assert.ok(ui.includes("window.PM_RENDER_CLUB_FINANCE=renderClubFinance"));
+ assert.ok(navigation.includes("window.PM_RENDER_CLUB_FINANCE?.()"));
+});
+test("finanzas: consolida los 152 partidos de la última jornada en un solo balance",()=>{
+ const e=engine(),s=e.newState(),season=s.season,club=s.teams.find(team=>team.id===s.userTeamId),startingCash=club.finance.cash;
+ s.round=s.schedule.length-1;
+ s.teams.forEach(team=>{
+  team.finance.currentSeason={season,revenue:100000,gate:40000,merchandise:3000,sponsorship:57000,payroll:65000,upkeep:12000,scouting:0,profit:23000,homeGames:75,awayGames:76,attendanceTotal:120000};
+ });
+ e.simulateRound(s);
+ for(const team of s.teams){
+  const reports=team.finance.financialHistory.filter(item=>item.season===season);
+  assert.equal(reports.length,1,"cada club debe tener un único balance de la temporada");
+  assert.equal(reports[0].homeGames+reports[0].awayGames,152,"el balance debe incluir los 152 partidos");
+  assert.equal(team.finance.currentSeason,null,"el balance activo debe archivarse al cerrar la temporada regular");
+ }
+ assert.notEqual(club.finance.cash,startingCash,"el presupuesto debe reflejar los ingresos y gastos de la última jornada");
+});
 test("demanda de entradas: el precio óptimo queda por debajo de C$ 250",()=>{
  const e=engine();
  assert.ok(e.ticketDemandFactor(140)*140>e.ticketDemandFactor(250)*250);
