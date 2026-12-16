@@ -25,6 +25,7 @@
       <button type="button" data-view-target="mercado"><span class="nav-symbol">⇄</span>Mercado de jugadores</button>
       <button type="button" data-view-target="liga"><span class="nav-symbol">▥</span>Liga</button>
       <button type="button" data-view-target="noticias"><span class="nav-symbol">▣</span>Noticias</button>
+      <button type="button" data-view-target="buzon"><span class="nav-symbol">✉</span>Buzón</button>
     </nav>
     <div class="app-sidebar-bottom"><span class="app-season">TEMPORADA <b id="sidebar-season">2027</b></span></div>`;
   const workspace = document.createElement("div");
@@ -60,7 +61,8 @@
     ["finanzas","Finanzas e instalaciones","GESTIÓN DEL CLUB","Controla el presupuesto, los contratos y el estadio."],
     ["mercado","Mercado de jugadores","FICHAJES","Explora jugadores disponibles y oportunidades de contratación."],
     ["liga","Liga","CAMPEONATO","Clasificación, estadísticas, premios y trayectoria histórica."],
-    ["noticias","Noticias","SALA DE PRENSA","Sigue los acontecimientos de tu franquicia y de la liga."]
+    ["noticias","Noticias","SALA DE PRENSA","Sigue los acontecimientos de tu franquicia y de la liga."],
+    ["buzon","Buzón","OFICINA DEL MÁNAGER","Ofertas, informes, resultados U23 y decisiones de tu carrera."]
   ];
   const viewMap = {};
   specs.forEach(([id,title,kicker,description]) => {
@@ -248,7 +250,7 @@
   const mobileNav = document.createElement("nav");
   mobileNav.className = "app-mobile-nav";
   mobileNav.setAttribute("aria-label","Navegación móvil");
-  mobileNav.innerHTML = '<button data-view-target="inicio" class="active"><span>⌂</span><small>Inicio</small></button><button data-view-target="plantilla"><span>♙</span><small>Plantilla</small></button><button data-view-target="liga"><span>▥</span><small>Liga</small></button><button data-view-target="noticias"><span>▣</span><small>Noticias</small></button><button type="button" data-more-menu><span>☰</span><small>Más</small></button>';
+  mobileNav.innerHTML = '<button data-view-target="inicio" class="active"><span>⌂</span><small>Inicio</small></button><button data-view-target="plantilla"><span>♙</span><small>Plantilla</small></button><button data-view-target="liga"><span>▥</span><small>Liga</small></button><button data-view-target="buzon"><span>✉</span><small>Buzón</small></button><button type="button" data-more-menu><span>☰</span><small>Más</small></button>';
   document.body.append(mobileNav);
 
   const menuToggle = $(".app-menu-toggle",originalHeader);
