@@ -26,7 +26,7 @@ test("read and archive states are independent and survive normalization",()=>{
 });
 test("permanent deletion does not alter original news and pending decisions are protected",()=>{
  const s=state();s.news=[{id:"n1",category:"management",message:"Manager report"}];inbox.syncNews(s);
- const id=s.inbox[0].id;assert.equal(inbox.remove(s,id),true);assert.equal(s.inbox.length,0);assert.equal(s.news.length,1);
+ const id=s.inbox[0].id;assert.equal(inbox.remove(s,id),true);assert.equal(s.inbox.length,0);assert.equal(s.news.length,1);assert.equal(inbox.syncNews(s),0);assert.equal(s.inbox.length,0,"el mensaje eliminado no debe reaparecer en el siguiente render");
  s.inbox.push({id:"pending",decisionPending:true,readAt:"2027-01-01T00:00:00.000Z"});
  assert.equal(inbox.remove(s,"pending"),false);assert.equal(inbox.removeRead(s),0);assert.equal(s.inbox.length,1);
 });
