@@ -3008,6 +3008,22 @@ test("el fichaje de agente libre conserva el intercambio y el historial tras gua
  assert.equal(loadedBuyer.players.length,count);
  assert.equal(loadedBuyer.finance.transferHistory.at(-1).playerId,freeAgent.id);
 });
+test("mercado manual: oculta prospectos de academia que no son agentes libres reales",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId),prospect={...club.players[0],id:"academy-not-free-test",bornAs:"academy",academyTeamId:club.id,freeAgent:false,status:"academy"};
+ const realFreeAgent={...prospect,id:"academy-real-free-test",freeAgent:true,status:"free-agent"};
+ s.freeAgents=[prospect,realFreeAgent];
+ const listings=e.marketListings(s,1000);
+ assert.equal(listings.some(item=>item.playerId===prospect.id),false,"un prospecto reservado de otro club no debe aparecer en el mercado");
+ assert.equal(listings.some(item=>item.playerId===realFreeAgent.id),true,"un prospecto liberado formalmente sí puede aparecer");
+});
+test("mercado manual: excluye IDs ya activos y elimina listados duplicados",()=>{
+ const e=engine(),s=e.newState(),active=s.teams[0].players[0],stale={...active,bornAs:"free-agent",freeAgent:true,status:"free-agent"};
+ const freeAgent={...active,id:"unique-free-agent-test",bornAs:"free-agent",freeAgent:true,status:"free-agent"};
+ s.freeAgents=[stale,{...freeAgent},{...freeAgent}];
+ const listings=e.marketListings(s,1000);
+ assert.equal(listings.some(item=>item.playerId===active.id),false,"un jugador activo no debe reaparecer como agente libre por una copia obsoleta");
+ assert.equal(listings.filter(item=>item.playerId===freeAgent.id).length,1,"un mismo agente libre solo debe generar un listado");
+});
 test("el mercado rechaza fichajes sin presupuesto y no altera los rosters",()=>{
  const e=engine(),s=e.newState(),listing=e.marketListings(s,1)[0],counts=s.teams.map(t=>t.players.length);
  s.economy.cash=0;assert.throws(()=>e.buyPlayer(s,listing.playerId),/Fondos insuficientes/);
