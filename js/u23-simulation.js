@@ -87,5 +87,12 @@ function competitionOverview(state){
  staff.initialize(state);const competition=state.staffSystem.competition;
  return {name:competition.name,season:competition.season,round:competition.round,totalRounds:competition.schedule.length,championId:competition.championId,championName:competition.championName,standings:clone(competition.standings),leaders:clone(competition.leaders),nextGames:clone(competition.schedule[competition.round]||[])};
 }
+const baseSimulateMainRound=engine.simulateRound;
+engine.simulateRound=function(state,...args){
+ const previousRound=Number(state?.round)||0;
+ const result=baseSimulateMainRound.apply(this,[state,...args]);
+ if(result&&Number(state?.round)>previousRound&&state.staffSystem?.competition?.round<state.staffSystem.competition.schedule.length)simulateRound(state);
+ return result;
+};
 window.PM_U23={simulateRound,competitionOverview,buildGameTeam,updateLeaders};
 })();

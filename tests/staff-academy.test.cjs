@@ -25,9 +25,9 @@ test("cada club recibe empleados profesionales y un cuerpo técnico U23 autónom
 test("Pomares U23 genera un calendario de ida y vuelta para los veinte clubes",()=>{
  const {engine}=setup(),state=engine.newState(),competition=state.staffSystem.competition;
  assert.equal(competition.name,"Pomares U23");
- assert.equal(competition.schedule.length,38);
+ assert.equal(competition.schedule.length,152);
  assert.ok(competition.schedule.every(round=>round.length===10));
- assert.equal(competition.schedule.flat().length,380);
+ assert.equal(competition.schedule.flat().length,1520);
 });
 test("cada camada anual presenta veinte jóvenes de 15 a 17 y el director firma a los mejores",()=>{
  const {engine,staff}=setup(),state=engine.newState(),clubId=state.userTeamId;

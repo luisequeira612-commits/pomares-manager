@@ -40,14 +40,28 @@ function initialAcademy(club,season){
  return {roster,annualIntakes:[],reports:[],released:[],promoted:[],lastIntakeSeason:null};
 }
 function buildSchedule(teamIds,season){
- const ids=teamIds.slice(),first=[];
+ const ids=teamIds.slice(),series=[];
+ if(ids.length<2||ids.length%2!==0) return [];
  for(let round=0;round<ids.length-1;round++){
   const games=[];
-  for(let i=0;i<ids.length/2;i++)games.push({home:ids[i],away:ids[ids.length-1-i],round:round+1,game:1,season});
-  first.push(games);ids.splice(1,0,ids.pop());
+  for(let i=0;i<ids.length/2;i++)games.push({home:ids[i],away:ids[ids.length-1-i]});
+  series.push(games);ids.splice(1,0,ids.pop());
  }
- const reverse=first.slice().reverse().map((games,index)=>games.map(game=>({home:game.away,away:game.home,round:first.length+index+1,game:1,season})));
- return first.concat(reverse);
+ const schedule=[];
+ const appendLeg=(matchups,leg)=>{
+  matchups.forEach((games,seriesIndex)=>{
+   for(let game=1;game<=4;game++){
+    schedule.push(games.map(pair=>{
+     const reverseHome=game%2===0;
+     const home=reverseHome?pair.away:pair.home,away=reverseHome?pair.home:pair.away;
+     return {home,away,round:schedule.length+1,series:leg*(teamIds.length-1)+seriesIndex+1,game,season};
+    }));
+   }
+  });
+ };
+ appendLeg(series,0);
+ appendLeg(series.slice().reverse(),1);
+ return schedule;
 }
 function emptyStandings(clubs){
  return clubs.map(club=>({clubId:club.id,clubName:club.name,GP:0,W:0,L:0,RS:0,RA:0,GB:0,streak:"-"}));
@@ -181,6 +195,48 @@ function developAcademy(state,clubId,season=Number(state.season)-1){
  data.academy.developmentHistory=data.academy.developmentHistory.slice(-10);
  return reports;
 }
+function promoteRetirementReplacements(state,retiredPlayers=[]){
+ const promoted=[],unfilled=[];
+ (retiredPlayers||[]).forEach(retired=>{
+  const club=state.teams.find(team=>team.id===retired.lastTeamId);
+  const data=state.staffSystem?.clubs?.[retired.lastTeamId];
+  if(!club||!data?.academy)return;
+  const candidates=data.academy.roster.filter(player=>Number(player.age)<=23&&player.role===retired.role&&player.position===retired.position);
+  candidates.sort((a,b)=>{
+   const score=player=>Number(player.overall||0)*.7+Number(player.potential||player.overall||0)*.2+Number(player.age||0)*.1;
+   return score(b)-score(a)||String(a.id).localeCompare(String(b.id));
+  });
+  const prospect=candidates[0];
+  if(!prospect){
+   const report={type:"retirement-vacancy",priority:"high",retiredPlayerId:retired.id,retiredPlayerName:retired.name,position:retired.position,season:state.season,message:"No hay un prospecto U23 elegible para cubrir la posición de "+retired.position+"."};
+   data.academy.reports.push(report);unfilled.push(report);return;
+  }
+  const replacementIndex=club.players.findIndex(player=>player.retirementReplacementFor===retired.id);
+  const replacement={
+   ...prospect,bornAs:"academy",academyTeamId:club.id,status:"active",promotedFromAcademy:true,
+   proDebutSeason:state.season,age:Number(prospect.age)||18,careerStats:prospect.careerStats||Object.fromEntries(["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","SF","SH","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"].map(key=>[key,0])),
+   seasonHistory:Array.isArray(prospect.seasonHistory)?prospect.seasonHistory:[],seasonTeamGames:{},
+   retirementAge:36+(hash(prospect.id+":retirement")%4),
+   salary:Math.round(18000+(Number(prospect.overall)||30)*1250+(prospect.role==="pitcher"?4000:0)),
+   contractYears:2
+  };
+  delete replacement.retirementReplacementFor;
+  if(replacementIndex>=0)club.players.splice(replacementIndex,1,replacement);
+  else club.players.push(replacement);
+  data.academy.roster=data.academy.roster.filter(player=>player.id!==prospect.id);
+  data.academy.promoted=Array.isArray(data.academy.promoted)?data.academy.promoted:[];
+  const record={playerId:prospect.id,playerName:prospect.name,age:prospect.age,position:prospect.position,overall:prospect.overall,potential:prospect.potential,season:state.season,reason:"Ascenso automático para cubrir el retiro de "+retired.name};
+  data.academy.promoted.push(record);data.academy.promoted=data.academy.promoted.slice(-100);
+  data.academy.reports.push({...record,type:"retirement-replacement",priority:"high",retiredPlayerId:retired.id});
+  promoted.push(record);
+ });
+ state.teams.forEach(club=>{
+  if(promoted.some(item=>state.staffSystem.clubs[club.id]?.academy.promoted?.some(entry=>entry.playerId===item.playerId))){
+   Object.assign(club,engine.management(club.players));engine.ensureJerseyNumbers(club);
+  }
+ });
+ return {promoted,unfilled};
+}
 function rollover(state){
  initialize(state);
  state.teams.forEach(club=>{
@@ -204,6 +260,6 @@ const baseNewState=engine.newState,baseLoad=engine.load,baseSave=engine.save,bas
 engine.newState=function(...args){const state=initialize(baseNewState.apply(this,args));state.teams.forEach(club=>startIntake(state,club.id));return state;};
 engine.load=function(...args){const state=baseLoad.apply(this,args);if(!state)return state;initialize(state);state.teams.forEach(club=>{const academy=state.staffSystem.clubs[club.id]?.academy;if(academy&&academy.lastIntakeSeason!==state.season)startIntake(state,club.id);});return state;};
 engine.save=function(state,...args){ensureSaved(state);return baseSave.call(this,state,...args);};
-engine.newSeason=function(state,...args){const previous=Number(state?.season);const result=baseNewSeason.call(this,state,...args);if(state&&Number(state.season)!==previous){rollover(state);baseSave.call(this,state);}return result;};
-window.PM_STAFF_ACADEMY={initialize,createStaff,makeProspect,buildSchedule,startIntake,processEligibility,recommendations,setDelegation,staffOverview,developPlayer,developAcademy,rollover,staffFor,ROLE_LABELS};
+engine.newSeason=function(state,...args){const previous=Number(state?.season);const result=baseNewSeason.call(this,state,...args);if(state&&Number(state.season)!==previous){const retired=(state.retiredPlayers||[]).filter(player=>Number(player.retiredAfterSeason)===previous);promoteRetirementReplacements(state,retired);rollover(state);baseSave.call(this,state);}return result;};
+window.PM_STAFF_ACADEMY={initialize,createStaff,makeProspect,buildSchedule,startIntake,processEligibility,recommendations,setDelegation,staffOverview,developPlayer,developAcademy,promoteRetirementReplacements,rollover,staffFor,ROLE_LABELS};
 })();
