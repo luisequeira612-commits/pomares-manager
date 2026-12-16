@@ -270,6 +270,7 @@
     if (market && financePanel && financePanel.parentElement !== marketView) marketView.append(financePanel);
     if (id === "finanzas" && financePanel && financePanel.parentElement !== financeView) financeView.append(financePanel);
     financePanel?.classList.toggle("market-mode-panel",market);
+    if (id === "finanzas" || id === "mercado") window.PM_RENDER_CLUB_FINANCE?.();
     Object.entries(viewMap).forEach(([key,view]) => view.classList.toggle("active",key===id));
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
