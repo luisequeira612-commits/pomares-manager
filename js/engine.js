@@ -1330,7 +1330,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   const basesAfter=bases.map(runner=>runner?.id||null),scoredIds=scoredRunnerIds.splice(0);
   const runnerIds=[...new Set([...basesBefore,...basesAfter,...scoredIds].filter(Boolean))];
   const runnerEvents=runnerIds.map(runnerId=>{const from=basesBefore.indexOf(runnerId),to=basesAfter.indexOf(runnerId);return {runnerId,fromBase:from<0?null:from+1,toBase:to<0?null:to+1,scored:scoredIds.includes(runnerId),status:scoredIds.includes(runnerId)?"scored":to<0?"removed":from<0?"reached":to>from?"advanced":to<from?"retreated":"held"};});
-  playEvent={batterId:batter?.id||null,pitcherId:pitcherId||null,outcome,battedBall,basesBefore,basesAfter,outsBefore,outsAfter:outs,runsScored:runs-runsBefore,earnedRuns,earnedOuts,unearnedAllRuns,pitcherRunCredits,scoredRunnerIds:scoredIds,scoringEvents:scoringEvents.splice(0),runnerEvents,runnerPathEvents:runnerPathEvents.splice(0),tagUpEvents:tagUpEvents.splice(0),outEvents:outEvents.splice(0),fieldingEvents:fieldingEvents.splice(0),defensiveActionEvents:defensiveActionEvents.splice(0),sequenceCount:playSequence};
+  playEvent={batterId:batter?.id||null,pitcherId:pitcherId||null,outcome,battedBall:battedBall||null,basesBefore,basesAfter,outsBefore,outsAfter:outs,runsScored:runs-runsBefore,earnedRuns,earnedOuts,unearnedAllRuns,pitcherRunCredits,scoredRunnerIds:scoredIds,scoringEvents:scoringEvents.splice(0),runnerEvents,runnerPathEvents:runnerPathEvents.splice(0),tagUpEvents:tagUpEvents.splice(0),outEvents:outEvents.splice(0),fieldingEvents:fieldingEvents.splice(0),defensiveActionEvents:defensiveActionEvents.splice(0),sequenceCount:playSequence};
   // Rare, isolated batter-runner miss: keep physical advancement separate from
   // the recorded base path so the defense can make a legal appeal.
   if(outcome==="1B"&&basesBefore.every(base=>base===null)&&playEvent.runnerPathEvents.length===1&&playEvent.runnerPathEvents[0].runnerId===batter?.id&&(target.forceMissedBaseAppeal||Math.random()<.0025)){
@@ -1879,10 +1879,34 @@ function updateClubPopularity(club,rankIndex,state){
  club.popularity=clamp(Math.round(before+delta),0,100);
  return {before,after:club.popularity,delta:club.popularity-before};
 }
+function orderCpuLineupForPitcher(team,pitcher,userTeamId){
+ if(!team||team.id===userTeamId||!pitcher||!Array.isArray(team.lineup)||team.lineup.length<2)return false;
+ const throws=String(pitcher.throws||"").toUpperCase();
+ const handAdvantage=player=>{
+  const bats=String(player?.bats||"").toUpperCase();
+  if(bats==="A"||bats==="S")return .5;
+  if(bats==="D"&&throws==="Z"||bats==="Z"&&throws==="D")return 1;
+  if(bats==="D"&&throws==="D"||bats==="Z"&&throws==="Z")return -1;
+  return 0;
+ };
+ const score=player=>{
+  const a=player?.attributes||{};
+  return clamp((Number(a.contact)||60)*.38+(Number(a.power)||60)*.38+(Number(a.speed)||60)*.1+(Number(player?.overall)||60)*.14,0,100)+handAdvantage(player)*3.5;
+ };
+ const originalOrder=new Map(team.lineup.map((id,index)=>[id,index]));
+ const ordered=team.lineup.slice().sort((a,b)=>{
+  const pa=team.players.find(player=>player.id===a),pb=team.players.find(player=>player.id===b);
+  return score(pb)-score(pa)||(originalOrder.get(a)||0)-(originalOrder.get(b)||0);
+ });
+ team.lineup=ordered;
+ return true;
+}
 function createGameSession(state,g){
  const home=state.teams.find(t=>t.id===g.home),away=state.teams.find(t=>t.id===g.away);
  if(!home||!away||home.id===away.id)throw new Error("Enfrentamiento inválido");
  [home,away].forEach(team=>{normalizeRosterRoles(team);ensureFielding(team);team.removedPlayers=[];availableGameBench(team);availableGameBullpen(team);});
+ orderCpuLineupForPitcher(home,activePitcher(away),state.userTeamId);
+ orderCpuLineupForPitcher(away,activePitcher(home),state.userTeamId);
  home.battingCursor=0;away.battingCursor=0;
  return {homeId:home.id,awayId:away.id,lineupSnapshots:{[home.id]:{lineup:home.lineup.slice(),fielding:{...home.fielding}},[away.id]:{lineup:away.lineup.slice(),fielding:{...away.fielding}}},roundNumber:state.round+1,date:g.date||null,startTime:g.startTime||"18:00",homeRuns:0,awayRuns:0,inning:1,half:"T",linescore:[],appeared:[],pitchingState:{
   [home.id]:{pitcherId:activePitcher(home)?.id,rotationIndex:rotationIndexForPitcher(home,activePitcher(home)?.id),pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{},runnerPitcherIds:{}},
