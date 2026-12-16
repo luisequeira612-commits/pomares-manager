@@ -279,7 +279,7 @@ test("IA ofensiva: el toque de sacrificio se adapta a outs, corredores y marcado
  assert.equal(empty.chance,0);
 });
 test("IA ofensiva: bateadores de poco poder y buen contacto son mejores candidatos al sacrificio",()=>{
- const e=engine(),tactics=e.strategyProfile("balanced",{skills:{offensiveStrategy:60}}),bases:[{id:"r1"},null,null];
+ const e=engine(),tactics=e.strategyProfile("balanced",{skills:{offensiveStrategy:60}}),bases=[{id:"r1"},null,null];
  const contact=e.buntDecisionProfile(tactics,5,0,1,1,bases,{attributes:{power:40,contact:85}});
  const slugger=e.buntDecisionProfile(tactics,5,0,1,1,bases,{attributes:{power:90,contact:45}});
  assert.ok(contact.chance>slugger.chance);
