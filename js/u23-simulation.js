@@ -1,0 +1,91 @@
+/* Simulación deportiva autónoma de Pomares U23. No contabiliza finanzas del primer equipo. */
+(() => {
+"use strict";
+const engine=window.PM_ENGINE,staff=window.PM_STAFF_ACADEMY,rosters=window.PM_ROSTERS;
+if(!engine||!staff||!rosters)throw new Error("El motor, la academia y las plantillas deben cargarse antes de U23");
+const clone=value=>JSON.parse(JSON.stringify(value));
+const STAT_KEYS=["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"];
+const emptyStats=()=>Object.fromEntries(STAT_KEYS.map(key=>[key,0]));
+const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+function buildGameTeam(state,club){
+ const data=state.staffSystem.clubs[club.id],academy=data.academy;
+ const eligible=academy.roster.filter(player=>Number(player.age)<=23&&player.status!=="released-age-limit");
+ if(eligible.length<9)throw new Error("La academia de "+club.name+" no tiene nueve jugadores elegibles");
+ const players=eligible.map(player=>({...clone(player),role:["SP","RP","CP"].includes(player.position)?"pitcher":"position",pitchingFatigue:Number(player.pitchingFatigue)||0,injury:player.injury||null}));
+ let pitchers=players.filter(player=>player.role==="pitcher");
+ if(!pitchers.length){const emergency=players.slice().sort((a,b)=>Number(b.overall)-Number(a.overall))[0];emergency.role="pitcher";emergency.position="RP";emergency.attributes={...(emergency.attributes||{}),velocity:Number(emergency.overall)||45,control:Number(emergency.overall)||45,movement:Number(emergency.overall)||45,stamina:Number(emergency.overall)||45};pitchers=[emergency];}
+ const positionPlayers=players.filter(player=>player.role==="position").sort((a,b)=>Number(b.overall)-Number(a.overall)||Number(b.potential)-Number(a.potential));
+ const battingOrder=[...positionPlayers,...pitchers].slice(0,9);
+ const lineup=battingOrder.map(player=>player.id);
+ const fielding={C:lineup[0],"1B":lineup[1],"2B":lineup[2],"3B":lineup[3],SS:lineup[4],LF:lineup[5],CF:lineup[6],RF:lineup[7]};
+ const rotation=pitchers.filter(player=>player.position==="SP").map(player=>player.id);
+ if(!rotation.length)rotation.push(...pitchers.slice(0,Math.min(5,pitchers.length)).map(player=>player.id));
+ const bullpen=pitchers.filter(player=>player.position!=="SP").map(player=>player.id);
+ const assigned=data.staff.assignments.u23.u23Manager;
+ const manager=data.staff.employees.find(person=>person.id===assigned)||null;
+ return {id:club.id,name:club.name,players,lineup,fielding,removedPlayers:[],bench:positionPlayers.slice(9).map(player=>player.id),rotation,bullpen,nextStarter:0,playerStats:Object.fromEntries(players.map(player=>[player.id,emptyStats()])),wins:0,losses:0,runsFor:0,runsAgainst:0,headToHead:{},strategy:"balanced",currentManager:manager?clone(manager):null};
+}
+function updateAcademyStats(state,gameTeams){
+ gameTeams.forEach(team=>{
+  const academy=state.staffSystem.clubs[team.id].academy;
+  team.players.forEach(player=>{
+   const original=academy.roster.find(item=>item.id===player.id);if(!original)return;
+   original.stats=original.stats||{};
+   const line=team.playerStats[player.id]||{};
+   Object.keys(line).forEach(key=>{original.stats[key]=(Number(original.stats[key])||0)+(Number(line[key])||0);});
+   original.pitchingFatigue=Number(player.pitchingFatigue)||0;
+  });
+ });
+}
+function standingsFor(competition){
+ const rows=competition.standings||[],leader=Math.max(0,...rows.map(row=>row.W));
+ rows.forEach(row=>{row.GB=((leader-row.W)+(row.L-(Math.max(0,...rows.map(item=>item.L)))))/2;});
+ return rows.slice().sort((a,b)=>b.W-a.W||a.L-b.L||((a.RS-a.RA)-(b.RS-b.RA))||a.clubName.localeCompare(b.clubName,"es"));
+}
+function updateLeaders(state,competition){
+ const batters=[],pitchers=[];
+ state.teams.forEach(club=>{
+  const academy=state.staffSystem.clubs[club.id].academy;
+  academy.roster.forEach(player=>{
+   const s=player.stats||{},ab=Number(s.AB)||0,h=Number(s.H)||0,outs=Number(s.IPouts)||0;
+   if(ab)batters.push({playerId:player.id,playerName:player.name,clubId:club.id,clubName:club.name,AVG:h/ab,H:h,HR:Number(s.HR)||0,RBI:Number(s.RBI)||0,SB:Number(s.SB)||0,OBP:(h+(Number(s.BB)||0))/(ab+(Number(s.BB)||0)+(Number(s.SF)||0))});
+   if(outs)pitchers.push({playerId:player.id,playerName:player.name,clubId:club.id,clubName:club.name,IP:outs/3,ERA:(Number(s.ER)||0)*27/outs,WHIP:((Number(s.HA)||0)+(Number(s.BB_allowed)||0))/(outs/3),K:Number(s.SO_pitch)||0,W:Number(s.W)||0,L:Number(s.L)||0,SV:Number(s.SV)||0});
+  });
+ });
+ competition.leaders={batting:batters.sort((a,b)=>b.AVG-a.AVG||b.H-a.H).slice(0,20),pitching:pitchers.sort((a,b)=>a.ERA-b.ERA||b.K-a.K).slice(0,20)};
+}
+function simulateRound(state){
+ staff.initialize(state);
+ const competition=state.staffSystem.competition;
+ if(competition.round>=competition.schedule.length)return null;
+ const fixtures=competition.schedule[competition.round],gameTeams=state.teams.map(club=>buildGameTeam(state,club));
+ const simulation={season:state.season,round:competition.round,teams:gameTeams,trackStats:true,trackRivalries:false};
+ const results=fixtures.map(fixture=>{
+  const result=engine.playSportingOnly(simulation,fixture);
+  return {...result,homeId:fixture.home,awayId:fixture.away,round:fixture.round,game:fixture.game};
+ });
+ results.forEach(result=>{
+  const home=competition.standings.find(row=>row.clubId===result.homeId),away=competition.standings.find(row=>row.clubId===result.awayId);
+  if(!home||!away)return;
+  home.GP++;away.GP++;home.RS+=result.homeRuns;home.RA+=result.awayRuns;away.RS+=result.awayRuns;away.RA+=result.homeRuns;
+  if(result.homeRuns>result.awayRuns){home.W++;away.L++;home.streak=home.streak.startsWith("W")?"W"+(Number(home.streak.slice(1))+1):"W1";away.streak=away.streak.startsWith("L")?"L"+(Number(away.streak.slice(1))+1):"L1";}
+  else{away.W++;home.L++;away.streak=away.streak.startsWith("W")?"W"+(Number(away.streak.slice(1))+1):"W1";home.streak=home.streak.startsWith("L")?"L"+(Number(home.streak.slice(1))+1):"L1";}
+ });
+ updateAcademyStats(state,gameTeams);
+ competition.round++;
+ competition.standings=standingsFor(competition);
+ updateLeaders(state,competition);
+ if(competition.round===competition.schedule.length){
+  const champion=competition.standings[0]||null;
+  competition.championId=champion?.clubId||null;competition.championName=champion?.clubName||null;
+  if(champion)competition.history.push({season:state.season,championId:champion.clubId,championName:champion.clubName,standings:clone(competition.standings)});
+  competition.history=competition.history.slice(-20);
+ }
+ return {round:competition.round,results,standings:clone(competition.standings),championId:competition.championId};
+}
+function competitionOverview(state){
+ staff.initialize(state);const competition=state.staffSystem.competition;
+ return {name:competition.name,season:competition.season,round:competition.round,totalRounds:competition.schedule.length,championId:competition.championId,championName:competition.championName,standings:clone(competition.standings),leaders:clone(competition.leaders),nextGames:clone(competition.schedule[competition.round]||[])};
+}
+window.PM_U23={simulateRound,competitionOverview,buildGameTeam,updateLeaders};
+})();
