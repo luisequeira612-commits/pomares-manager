@@ -1,0 +1,15 @@
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.PM_INBOX=api;})(typeof window!=="undefined"?window:globalThis,function(){
+"use strict";
+const relevant=new Set(["injuries","transfers","management","scouting"]),clean=v=>String(v??"").trim();
+function ensure(s){if(!s||typeof s!=="object")throw new TypeError("Estado inválido.");if(!Array.isArray(s.inbox))s.inbox=[];s.inboxSequence=Math.max(0,Number(s.inboxSequence)||0);const ids=new Set();s.inbox=s.inbox.filter(x=>x&&typeof x.id==="string"&&!ids.has(x.id)&&ids.add(x.id)).map(x=>({...x,readAt:x.readAt??null,archivedAt:x.archivedAt??null,decisionPending:!!x.decisionPending,category:clean(x.category)||"club",subject:clean(x.subject)||"Informe del club",body:clean(x.body),createdOrder:Number(x.createdOrder)||0}));return s.inbox;}
+function category(e){const c=clean(e?.category),m=clean(e?.message).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();if(relevant.has(c))return c;if(["results","club"].includes(c)&&/u23|sub-?23|filial/.test(m))return "u23";if(c==="league"&&/academia|prospecto|u23|sub-?23/.test(m))return "academy";return null;}
+function syncNews(s){const items=ensure(s),known=new Set(items.map(x=>x.sourceId).filter(Boolean)),events=[...(s.news||[]),...(s.newsArchive||[])];let added=0;for(const e of events){if(!e||typeof e!=="object"||!e.id||known.has(e.id))continue;const c=category(e),body=clean(e.message);if(!c||!body)continue;const order=++s.inboxSequence;items.unshift({id:"mail-"+order,sourceId:e.id,category:c,subject:({injuries:"Informe médico",transfers:"Movimiento de mercado",management:"Informe de dirección",scouting:"Informe de scouting",u23:"Resultados Pomares U23",academy:"Informe de academia"})[c],body,season:Number.isInteger(e.season)?e.season:null,round:Number.isInteger(e.round)?e.round:null,createdOrder:order,readAt:null,archivedAt:null,decisionPending:false,teamIds:e.teamIds||[],playerIds:e.playerIds||[]});known.add(e.id);added++;}return added;}
+function find(s,id){return ensure(s).find(x=>x.id===id)||null;}
+function setRead(s,id,read=true){const x=find(s,id);if(!x)return false;x.readAt=read?new Date().toISOString():null;return true;}
+function setArchived(s,id,archived=true){const x=find(s,id);if(!x)return false;x.archivedAt=archived?new Date().toISOString():null;return true;}
+function remove(s,id){const a=ensure(s),i=a.findIndex(x=>x.id===id);if(i<0||a[i].decisionPending)return false;a.splice(i,1);return true;}
+function removeMany(s,ids){const wanted=new Set(ids||[]);let count=0;s.inbox=ensure(s).filter(x=>{if(wanted.has(x.id)&&!x.decisionPending){count++;return false;}return true;});return count;}
+function removeRead(s){return removeMany(s,ensure(s).filter(x=>x.readAt&&!x.decisionPending).map(x=>x.id));}
+function archiveMany(s,ids,archived=true){let count=0;for(const id of ids||[])if(setArchived(s,id,archived))count++;return count;}
+return {ensure,syncNews,find,setRead,setArchived,remove,removeMany,removeRead,archiveMany};
+});
