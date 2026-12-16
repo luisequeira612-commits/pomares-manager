@@ -222,6 +222,29 @@ test("managers: la gestión del bullpen cambia moderadamente el umbral de relevo
  assert.ok(elite>=64&&weak<=76);
  assert.equal(e.managerBullpenFatigueThreshold({skills:{bullpenManagement:60}}),70);
 });
+test("la IA de corrido aumenta intentos cuando va perdiendo al final del partido",()=>{
+ const e=engine(),tactics=e.strategyProfile("balanced",{skills:{offensiveStrategy:60}});
+ const normal=e.stealDecisionProfile(tactics,3,0,5,1,78,60);
+ const comeback=e.stealDecisionProfile(tactics,9,0,2,4,78,60);
+ const protecting=e.stealDecisionProfile(tactics,9,0,4,1,78,60);
+ assert.ok(comeback.attemptChance>normal.attemptChance);
+ assert.ok(protecting.attemptChance<normal.attemptChance);
+ assert.equal(comeback.urgency,.025);
+ assert.equal(protecting.urgency,-.01);
+});
+test("la IA de corrido pondera outs, velocidad y defensa del receptor",()=>{
+ const e=engine(),tactics=e.strategyProfile("balanced",{skills:{offensiveStrategy:60}});
+ const standard=e.stealDecisionProfile(tactics,5,0,2,2,78,60);
+ const twoOuts=e.stealDecisionProfile(tactics,5,2,2,2,78,60);
+ const fast=e.stealDecisionProfile(tactics,5,0,2,2,90,60);
+ const eliteCatcher=e.stealDecisionProfile(tactics,5,0,2,2,78,90);
+ const weakCatcher=e.stealDecisionProfile(tactics,5,0,2,2,78,40);
+ assert.ok(twoOuts.attemptChance<standard.attemptChance);
+ assert.ok(fast.attemptChance>standard.attemptChance);
+ assert.ok(fast.successChance>standard.successChance);
+ assert.ok(eliteCatcher.successChance<standard.successChance);
+ assert.ok(weakCatcher.successChance>standard.successChance);
+});
 test("managers: la estrategia ofensiva influye sin reemplazar la táctica elegida",()=>{
  const e=engine(),low=e.strategyProfile("balanced",{skills:{offensiveStrategy:35}}),high=e.strategyProfile("balanced",{skills:{offensiveStrategy:95}});
  assert.ok(high.stealSuccess>low.stealSuccess);
