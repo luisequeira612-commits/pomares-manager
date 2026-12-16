@@ -36,12 +36,34 @@ test("los partidos U23 acumulan estadísticas en la academia",()=>{
  const after=academy.roster.reduce((sum,player)=>sum+Number(player.stats?.G||0),0);
  assert.ok(after>before,"los jugadores U23 deben registrar apariciones");
 });
-test("la competición U23 completa las 38 jornadas y determina un campeón",()=>{
+test("la competición U23 completa 152 fechas y cada filial disputa 152 partidos",()=>{
  const {engine,u23}=setup(),state=engine.newState();
- for(let i=0;i<38;i++)u23.simulateRound(state);
+ for(let i=0;i<152;i++)u23.simulateRound(state);
  const overview=u23.competitionOverview(state);
- assert.equal(overview.round,38);
+ assert.equal(overview.round,152);
  assert.ok(overview.championId);
- assert.equal(overview.standings.reduce((sum,row)=>sum+row.GP,0),760);
- assert.equal(overview.standings.reduce((sum,row)=>sum+row.W,0),380);
+ assert.equal(overview.standings.reduce((sum,row)=>sum+row.GP,0),3040);
+ assert.equal(overview.standings.reduce((sum,row)=>sum+row.W,0),1520);
+ assert.ok(overview.standings.every(row=>row.GP===152));
+});
+test("el calendario U23 se ejecuta automáticamente al avanzar una fecha del primer equipo",()=>{
+ const {engine,u23}=setup(),state=engine.newState();
+ const initial=state.staffSystem.competition.round;
+ const original=engine.simulateRound;
+ engine.simulateRound=function(current){current.round++;return {automatic:true};};
+ const result=engine.simulateRound(state);
+ engine.simulateRound=original;
+ assert.equal(result.automatic,true);
+ assert.equal(state.staffSystem.competition.round,initial+1);
+});
+test("un retiro se cubre con un prospecto U23 de la misma posición",()=>{
+ const {engine,staff}=setup(),state=engine.newState(),club=state.teams[0],data=state.staffSystem.clubs[club.id];
+ const retired={id:"retired-test",name:"Veterano",role:"position",position:"SS",lastTeamId:club.id};
+ const prospect=staff.makeProspect(club,state.season,999,21,"test");prospect.position="SS";prospect.role="position";prospect.overall=68;prospect.potential=84;
+ data.academy.roster.push(prospect);
+ club.players.push({id:"regen-test",bornAs:"regen",role:"position",position:"SS",proDebutSeason:state.season,overall:50,potential:60,attributes:{contact:50,power:50,speed:50,defense:50}});
+ const result=staff.promoteRetirementReplacements(state,[retired]);
+ assert.equal(result.promoted.length,1);
+ assert.ok(club.players.some(player=>player.id===prospect.id&&player.position==="SS"&&player.promotedFromAcademy));
+ assert.ok(!data.academy.roster.some(player=>player.id===prospect.id));
 });
