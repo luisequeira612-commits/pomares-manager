@@ -1,0 +1,46 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+function setup(){
+ const context={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};
+ for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js","js/u23-simulation.js"]){
+  vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
+  if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
+  if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
+  if(file==="js/stats.js")context.PM_STATS=context.window.PM_STATS;
+ }
+ return {engine:context.window.PM_ENGINE,staff:context.window.PM_STAFF_ACADEMY,u23:context.window.PM_U23};
+}
+test("U23 simula diez partidos por jornada y actualiza su clasificación",()=>{
+ const {engine,u23}=setup(),state=engine.newState(),result=u23.simulateRound(state);
+ assert.equal(result.round,1);
+ assert.equal(result.results.length,10);
+ assert.equal(state.staffSystem.competition.round,1);
+ assert.equal(state.staffSystem.competition.standings.reduce((sum,row)=>sum+row.GP,0),20);
+ assert.equal(state.staffSystem.competition.standings.reduce((sum,row)=>sum+row.W,0),10);
+});
+test("la simulación U23 no modifica las finanzas ni la plantilla del primer equipo",()=>{
+ const {engine,u23}=setup(),state=engine.newState();
+ const club=state.teams[0],finance=JSON.stringify(club.finance),roster=JSON.stringify(club.players);
+ u23.simulateRound(state);
+ assert.equal(JSON.stringify(club.finance),finance);
+ assert.equal(JSON.stringify(club.players),roster);
+});
+test("los partidos U23 acumulan estadísticas en la academia",()=>{
+ const {engine,u23}=setup(),state=engine.newState(),clubId=state.teams[0].id;
+ const academy=state.staffSystem.clubs[clubId].academy;
+ const before=academy.roster.reduce((sum,player)=>sum+Number(player.stats?.G||0),0);
+ u23.simulateRound(state);
+ const after=academy.roster.reduce((sum,player)=>sum+Number(player.stats?.G||0),0);
+ assert.ok(after>before,"los jugadores U23 deben registrar apariciones");
+});
+test("la competición U23 completa las 38 jornadas y determina un campeón",()=>{
+ const {engine,u23}=setup(),state=engine.newState();
+ for(let i=0;i<38;i++)u23.simulateRound(state);
+ const overview=u23.competitionOverview(state);
+ assert.equal(overview.round,38);
+ assert.ok(overview.championId);
+ assert.equal(overview.standings.reduce((sum,row)=>sum+row.GP,0),760);
+ assert.equal(overview.standings.reduce((sum,row)=>sum+row.W,0),380);
+});
