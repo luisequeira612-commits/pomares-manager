@@ -611,7 +611,10 @@ function aiPlayerMarket(state,rankByClub={}){
   buyer.playerStats=buyer.playerStats||{};seller.playerStats=seller.playerStats||{};
   buyer.playerStats[old.id]=buyer.playerStats[old.id]||{};seller.playerStats[incoming.id]=seller.playerStats[incoming.id]||{};
   incoming.contractYears=Math.max(1,Number(incoming.contractYears)||2);old.contractYears=Math.max(1,Number(old.contractYears)||2);
+  const buyerPlayerStats=buyer.playerStats||{},sellerPlayerStats=seller.playerStats||{};
   Object.assign(buyer,management(buyer.players));Object.assign(seller,management(seller.players));
+  buyer.playerStats={...buyerPlayerStats,[incoming.id]:buyerPlayerStats[incoming.id]||management([incoming]).playerStats[incoming.id]};
+  seller.playerStats={...sellerPlayerStats,[old.id]:sellerPlayerStats[old.id]||management([old]).playerStats[old.id]};
   finance.cash-=price;finance.lifetimeExpenses+=price;sellerFinance.cash+=price;sellerFinance.lifetimeRevenue+=price;
   [finance,sellerFinance].forEach(f=>{f.transferHistory=Array.isArray(f.transferHistory)?f.transferHistory:[];});
   finance.transferHistory.push({season:state.season,type:"purchase",playerId:incoming.id,playerName:incoming.name,price,fromClubId:seller.id,fromClub:seller.name,outgoingPlayerId:old.id,outgoingPlayerName:old.name});
