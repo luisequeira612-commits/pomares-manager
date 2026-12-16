@@ -892,6 +892,21 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
  }else if(!ps.manual&&inning>=8&&ps.pitches>=30&&current?.position==="RP"){
   next=bestAvailableReliever(team,ps.used);
  }
+ // Si el bullpen normal está agotado, utiliza un brazo sano que todavía no haya participado.
+ const emergencyArmIsFresh=ps.emergencyArmId===current?.id&&ps.pitches<85&&(Number(current?.pitchingFatigue)||0)<fatigueThreshold;
+ const currentIsEmergency=ps.emergencyArmId===current?.id;
+ const needsEmergencyArm=!ps.manual&&!next&&!emergencyArmIsFresh&&current?.role==="pitcher"&&(
+  starter&&((Number(current?.pitchingFatigue)||0)>=fatigueThreshold||inning>=7||(inning>=6&&ps.pitches>=85))
+  ||current.position==="RP"&&inning>=8&&ps.pitches>=30
+  ||currentIsEmergency&&(inning>=7||ps.pitches>=85||(Number(current?.pitchingFatigue)||0)>=fatigueThreshold)
+ );
+ if(needsEmergencyArm){
+  const eligibleEmergency=p=>p.role==="pitcher"&&p.id!==current.id&&!ps.used.includes(p.id)&&!(Number(ps.pitchesByPitcher?.[p.id])>0)&&playerAvailable(p);
+  // Agotado el bullpen, prioriza un abridor de reserva antes que un cerrador.
+  next=team.players.find(p=>eligibleEmergency(p)&&p.position==="SP")
+   ||team.players.find(p=>eligibleEmergency(p)&&p.position==="CP");
+  if(next)ps.emergencyArmId=next.id;
+ }
  if(next&&next.id!==ps.pitcherId){
   if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;
   ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);
