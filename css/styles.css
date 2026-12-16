@@ -128,3 +128,9 @@
  .team-roster-filters{gap:6px;}
  .team-roster-filters button{padding:10px 12px;}
 }
+
+
+/* Búsqueda de jugadores en el perfil de equipo */
+.team-roster-search-label{display:block;margin:.8rem 0 .35rem;font-size:.82rem;font-weight:700;color:var(--muted,#66737a)}
+.team-roster-search{display:block;width:100%;min-height:42px;padding:.65rem .8rem;border:1px solid var(--line,#d9e0e3);border-radius:10px;background:var(--surface,#fff);color:var(--text,inherit);font:inherit}
+.team-roster-search:focus-visible{outline:2px solid var(--accent,#9b2335);outline-offset:2px}
