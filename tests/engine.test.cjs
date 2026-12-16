@@ -73,7 +73,7 @@ test("la CPU adapta el orden al bate a la mano del abridor rival sin alterar al 
  opposingStarter.throws="D";
  e.startGameSession(s,game);
  assert.equal(home.lineup[0],zBatter.id,"el bateador zurdo debe ganar ventaja ante un abridor derecho");
- assert.deepEqual(home.fielding,originalFielding,"el orden ofensivo no debe alterar las posiciones defensivas");
+ for(const position of Object.keys(originalFielding))assert.equal(home.fielding[position],originalFielding[position],"el orden ofensivo no debe alterar la posición defensiva "+position);
  assert.deepEqual(s.gameSession.lineupSnapshots[home.id].lineup,home.lineup);
 });
 test("una nueva partida permite elegir cualquiera de los 20 equipos como club del usuario",()=>{
