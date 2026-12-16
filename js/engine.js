@@ -902,9 +902,9 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
    next=bestAvailableReliever(team,ps.used,"RP",{inning,lead,runnersOnBase});
   }
  }else if(!ps.manual&&(inning>=7||(inning>=6&&ps.pitches>=85))&&starter){
-  next=bestAvailableReliever(team,ps.used);
+  next=bestAvailableReliever(team,ps.used,"RP",{inning,lead,runnersOnBase});
  }else if(!ps.manual&&inning>=8&&ps.pitches>=30&&current?.position==="RP"){
-  next=bestAvailableReliever(team,ps.used);
+  next=bestAvailableReliever(team,ps.used,"RP",{inning,lead,runnersOnBase});
  }
  // Si el bullpen normal está agotado, utiliza un brazo sano que todavía no haya participado.
  const emergencyArmIsFresh=ps.emergencyArmId===current?.id&&ps.pitches<85&&(Number(current?.pitchingFatigue)||0)<fatigueThreshold;
