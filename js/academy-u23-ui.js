@@ -38,6 +38,13 @@ function render(){
  }
  root.innerHTML=header+summary+body;
 }
+document.addEventListener("click",event=>{
+ const button=event.target.closest('[data-view-target="academia"]');if(!button)return;
+ document.querySelectorAll(".app-view").forEach(item=>item.classList.toggle("active",item.dataset.view==="academia"));
+ document.querySelectorAll(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(item=>item.classList.toggle("active",item.dataset.viewTarget==="academia"));
+ document.title="Academia y Pomares U23 · Pomares Manager";
+ render();
+});
 root.addEventListener("click",event=>{const button=event.target.closest("[data-academy-tab]");if(!button)return;currentTab.value=button.dataset.academyTab;render();});
 window.addEventListener("pomares-state-rendered",render);
 render();
