@@ -81,3 +81,55 @@ test("el libro conserva récords individuales y colectivos sin degradarlos",()=>
  assert.equal(book.players.HR.value,5);
  assert.equal(book.players.HR.season,2027);
 });
+
+
+test("clasificación colectiva ordena ERA ascendente y AVG descendente",()=>{
+ const s=stats();
+ const clubs=[
+  team("a","Boaco",[{id:"a",role:"position",stats:{AB:100,H:30,IPouts:27,ER:5}}],4,2),
+  team("b","León",[{id:"b",role:"position",stats:{AB:100,H:25,IPouts:27,ER:2}}],3,3),
+  team("c","Rivas",[{id:"c",role:"position",stats:{AB:0,H:0,IPouts:0,ER:0}}],2,4)
+ ];
+ assert.deepEqual(s.teamLeaderboard(clubs,"AVG").map(row=>row.teamId),["a","b"]);
+ assert.deepEqual(s.teamLeaderboard(clubs,"ERA").map(row=>row.teamId),["b","a"]);
+});
+test("elegibilidad de lanzadores respeta outs mínimos y no confunde tercios",()=>{
+ const s=stats();
+ const clubs=[
+  team("a","Boaco",[
+   {id:"short",role:"pitcher",stats:{IPouts:8,ER:0,SO_pitch:9}},
+   {id:"qualified",role:"pitcher",stats:{IPouts:9,ER:3,SO_pitch:5}}
+  ],3,0),
+  team("b","León",[
+   {id:"long",role:"pitcher",stats:{IPouts:18,ER:4,SO_pitch:7}}
+  ],3,0)
+ ];
+ const leaders=s.leaderboard(clubs,"ERA");
+ assert.deepEqual(leaders.map(row=>row.id),["qualified","long"]);
+ assert.equal(leaders[0].value,9);
+});
+test("playerRows suma apariciones entre clubes y usa seasonTeamGames cuando existe",()=>{
+ const s=stats();
+ const player={id:"veteran",name:"Veterano",role:"position",seasonTeamGames:{a:12,b:8}};
+ const clubs=[
+  {id:"a",name:"Boaco",players:[player],wins:7,losses:5,playerStats:{veteran:{PA:30,AB:25,H:8,HR:2}}},
+  {id:"b",name:"León",players:[],wins:4,losses:4,playerStats:{veteran:{PA:20,AB:18,H:6,HR:1}}}
+ ];
+ const row=s.playerRows(clubs).find(item=>item.player.id==="veteran");
+ assert.equal(row.teamGames,20);
+ assert.equal(row.stats.PA,50);
+ assert.equal(row.stats.HR,3);
+ assert.deepEqual(row.teamSplits.map(split=>split.teamId),["a","b"]);
+});
+test("recordChanged detecta cambio de titular, temporada y marca sin falsos positivos",()=>{
+ const s=stats();
+ const first={playerId:"p1",value:12,season:2027};
+ assert.equal(s.recordChanged(null,first),true);
+ assert.equal(s.recordChanged(first,{...first}),false);
+ assert.equal(s.recordChanged(first,{...first,value:13}),true);
+ assert.equal(s.recordChanged(first,{...first,season:2028}),true);
+ assert.equal(s.recordChanged(first,{...first,playerId:"p2"}),true);
+ assert.equal(s.recordChanged(first,{teamId:"a",value:3,season:2027},"team"),false);
+ assert.equal(s.recordChanged({teamId:"a",value:3,season:2027},{teamId:"b",value:3,season:2027},"team"),true);
+ assert.equal(s.recordChanged(first,null),false);
+});
