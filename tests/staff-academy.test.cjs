@@ -4,13 +4,13 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 function setup(){
  const context={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};
- for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js"]){
+ for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js","js/u23-simulation.js"]){
   vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
   if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
   if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
   if(file==="js/stats.js")context.PM_STATS=context.window.PM_STATS;
  }
- return {engine:context.window.PM_ENGINE,staff:context.window.PM_STAFF_ACADEMY};
+ return {engine:context.window.PM_ENGINE,staff:context.window.PM_STAFF_ACADEMY,u23:context.window.PM_U23};
 }
 test("cada club recibe empleados profesionales y un cuerpo técnico U23 autónomo",()=>{
  const {engine,staff}=setup(),state=engine.newState();
@@ -106,4 +106,34 @@ test("el entrenamiento U23 queda registrado al cierre de temporada",()=>{
  assert.ok(player.age===19);
  assert.ok(player.development.history.some(item=>item.season===state.season-1));
  assert.equal(academy.developmentHistory.at(-1).season,state.season-1);
+});
+
+
+test("U23 disputa cuatro jornadas dobles en dos fechas libres tras cada serie profesional",()=>{
+ const {engine,u23}=setup(),state=engine.newState(),competition=state.staffSystem.competition;
+ const addDays=(value,days)=>{const date=new Date(value+"T00:00:00Z");date.setUTCDate(date.getUTCDate()+days);return date.toISOString().slice(0,10);};
+ const professionalDates=new Set(state.schedule.map(round=>round[0].date));
+ const firstProfessionalFinal=state.schedule[3][0].date;
+ assert.equal(competition.schedule[0].date,addDays(firstProfessionalFinal,1));
+ assert.equal(competition.schedule[1].date,addDays(firstProfessionalFinal,1));
+ assert.equal(competition.schedule[2].date,addDays(firstProfessionalFinal,2));
+ assert.equal(competition.schedule[3].date,addDays(firstProfessionalFinal,2));
+ assert.ok(competition.schedule.every(round=>round.every(game=>!professionalDates.has(game.date))),"ningún partido U23 debe coincidir con el calendario profesional");
+ const finances=JSON.stringify(state.teams.map(team=>({cash:team.finance.cash,revenue:team.finance.lifetimeRevenue,expenses:team.finance.lifetimeExpenses})));
+ engine.playSportingOnly=(simulation,fixture)=>({homeId:fixture.home,awayId:fixture.away,homeRuns:3,awayRuns:1});
+ const completed=u23.simulateOffDays(state);
+ assert.equal(completed.length,4);
+ assert.equal(competition.round,4);
+ const digests=state.news.filter(item=>item.type==="u23-result");
+ assert.equal(digests.length,2,"debe publicar un resumen por cada día libre con doble jornada");
+ assert.ok(digests.every(item=>item.message.includes("Pomares U23")));
+ assert.equal(JSON.stringify(state.teams.map(team=>({cash:team.finance.cash,revenue:team.finance.lifetimeRevenue,expenses:team.finance.lifetimeExpenses}))),finances,"U23 no debe modificar finanzas");
+});
+
+test("la temporada U23 mantiene 152 jornadas distribuidas en fechas profesionales independientes",()=>{
+ const {engine}=setup(),state=engine.newState(),schedule=state.staffSystem.competition.schedule;
+ assert.equal(schedule.length,152);
+ assert.equal(schedule.flat().length,1520);
+ const mainDates=new Set(state.schedule.map(round=>round[0].date));
+ assert.ok(schedule.every(round=>round.every(game=>game.date&&!mainDates.has(game.date))));
 });
