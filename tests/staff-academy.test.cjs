@@ -76,3 +76,34 @@ test("la academia y los empleados sobreviven al guardado y la carga",()=>{
  const academy=loaded.staffSystem.clubs[clubId].academy;
  assert.equal(academy.roster.length,18+academy.annualIntakes.find(item=>item.season===loaded.season).signedCount,"debe conservar tanto la plantilla inicial como los reclutados de la primera camada");
 });
+
+test("el desarrollo anual mejora atributos según edad, potencial y calidad técnica",()=>{
+ const {engine,staff}=setup(),state=engine.newState(),clubId=state.userTeamId;
+ const data=state.staffSystem.clubs[clubId],player=data.academy.roster[0];
+ Object.assign(player,{age:17,overall:45,potential:90,role:"position",position:"SS",attributes:{contact:40,power:45,speed:42,defense:43},seasonStats:{G:40,PA:120,AB:100,H:30}});
+ const before=player.overall,focusBefore=player.attributes.contact;
+ const report=staff.developAcademy(state,clubId).find(item=>item.playerId===player.id);
+ assert.ok(report.gain>0,"debe existir progreso anual");
+ assert.ok(player.overall>before&&player.overall<=player.potential);
+ assert.ok(player.attributes.contact>focusBefore||Object.values(player.attributes).some((value,index)=>value>[40,45,42,43][index]));
+ assert.equal(player.seasonStats.G,undefined,"las estadísticas de temporada deben reiniciarse tras la evaluación");
+ assert.equal(player.development.history.length,1);
+});
+test("el desarrollo nunca supera el potencial y no fuerza crecimiento cuando ya se alcanzó",()=>{
+ const {engine,staff}=setup(),state=engine.newState(),clubId=state.userTeamId;
+ const player=state.staffSystem.clubs[clubId].academy.roster[0];
+ Object.assign(player,{age:19,overall:80,potential:80,attributes:{contact:80,power:80,speed:80,defense:80},seasonStats:{G:25}});
+ const report=staff.developPlayer(player,state.staffSystem.clubs[clubId],state.season);
+ assert.equal(report.gain,0);
+ assert.equal(player.overall,80);
+ assert.deepEqual(Object.keys(player.seasonStats),[]);
+});
+test("el entrenamiento U23 queda registrado al cierre de temporada",()=>{
+ const {engine,staff}=setup(),state=engine.newState(),clubId=state.userTeamId;
+ const academy=state.staffSystem.clubs[clubId].academy,player=academy.roster[0];
+ Object.assign(player,{age:18,overall:50,potential:90,attributes:{contact:45,power:50,speed:48,defense:47},seasonStats:{G:35,PA:110,AB:95,H:28}});
+ staff.rollover(state);
+ assert.ok(player.age===19);
+ assert.ok(player.development.history.some(item=>item.season===state.season-1));
+ assert.equal(academy.developmentHistory.at(-1).season,state.season-1);
+});
