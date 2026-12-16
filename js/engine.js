@@ -859,6 +859,12 @@ function activePitcher(team){
  }
 function managerBullpenFatigueThreshold(manager){const skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100);return clamp(70+(60-skill)*.22,64,76);}
 function managerDevelopmentBonus(manager){return Math.max(0,clamp((Number(manager?.skills?.playerDevelopment)||60)-60,0,40)*.00015);}
+function bestAvailableReliever(team,used=[],position="RP"){
+ const ids=Array.isArray(team.bullpen)?team.bullpen:[];
+ return ids.map((id,index)=>({player:team.players.find(p=>p.id===id),index}))
+  .filter(item=>item.player?.role==="pitcher"&&item.player.position===position&&!used.includes(item.player.id)&&playerAvailable(item.player))
+  .sort((a,b)=>(Number(a.player.pitchingFatigue)||0)-(Number(b.player.pitchingFatigue)||0)||a.index-b.index)[0]?.player||null;
+}
 function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
  const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team)?.id,pitches:0,used:[],saveCandidate:null,pitchesByPitcher:{}});
  let current=team.players.find(p=>p.id===ps.pitcherId);
@@ -871,24 +877,19 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
  const starter=current?.position==="SP";
  let next=null;
  const fatigueThreshold=managerBullpenFatigueThreshold(team.currentManager);
- if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=team.players.find(p=>p.role==="pitcher"&&p.position==="RP"&&team.bullpen?.includes(p.id)&&!ps.used.includes(p.id)&&playerAvailable(p));}
+ if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=bestAvailableReliever(team,ps.used);}
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
  if(!ps.manual&&inning>=9&&lead>0&&lead<=3){
   next=team.players.find(p=>p.position==="CP"&&team.bullpen?.includes(p.id)&&!ps.used.includes(p.id)&&playerAvailable(p));
   // Si no hay cerrador elegible, no se cancela el relevo:
   // usa el primer relevista disponible cuando el abridor sigue en el montículo.
   if(!next&&starter){
-   const fallbackRP=team.bullpen?.find(id=>{
-    const candidate=team.players.find(p=>p.id===id);
-    return candidate?.role==="pitcher"&&candidate.position==="RP"&&!ps.used.includes(id)&&playerAvailable(candidate);
-   });
-   next=team.players.find(p=>p.id===fallbackRP);
+   next=bestAvailableReliever(team,ps.used);
   }
  }else if(!ps.manual&&(inning>=7||(inning>=6&&ps.pitches>=85))&&starter){
-  const firstAvailableRP=team.bullpen?.find(id=>{const candidate=team.players.find(x=>x.id===id);return candidate?.role==="pitcher"&&candidate.position==="RP"&&!ps.used.includes(id)&&playerAvailable(candidate);});
-  next=team.players.find(p=>p.id===firstAvailableRP);
+  next=bestAvailableReliever(team,ps.used);
  }else if(!ps.manual&&inning>=8&&ps.pitches>=30&&current?.position==="RP"){
-  next=team.players.find(p=>p.id===team.bullpen?.find(id=>{const candidate=team.players.find(x=>x.id===id);return candidate?.position==="RP"&&!ps.used.includes(id)&&playerAvailable(candidate);}));
+  next=bestAvailableReliever(team,ps.used);
  }
  if(next&&next.id!==ps.pitcherId){
   if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;

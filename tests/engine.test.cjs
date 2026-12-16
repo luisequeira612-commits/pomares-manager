@@ -1222,6 +1222,15 @@ test("salvamento automático: ventaja de cuatro carreras sin suficientes corredo
  assert.equal(rp.position,"RP");
  assert.equal(state[club.id].saveCandidate,null);
 });
+test("fatiga acumulada: la IA prefiere el relevista más descansado",()=>{
+ const e=engine(),club=e.newState().teams[0],starter=club.rotation[0];
+ const relievers=club.bullpen.map(id=>club.players.find(p=>p.id===id)).filter(p=>p?.position==="RP");
+ assert.ok(relievers.length>=2);
+ relievers.forEach((p,i)=>p.pitchingFatigue=i===0?95:5+i);
+ const expected=[...relievers].sort((a,b)=>a.pitchingFatigue-b.pitchingFatigue)[0];
+ const state={[club.id]:{pitcherId:starter,pitches:85,used:[],saveCandidate:null}};
+ assert.equal(e.selectPitcher(club,7,0,state).id,expected.id);
+});
 test("fatiga: el abridor se mantiene hasta el umbral de carga y luego entra un relevista",()=>{
  const e=engine(),club=e.newState().teams[0],starter=club.rotation[0];
  const state={[club.id]:{pitcherId:starter,pitches:84,used:[],saveCandidate:null}};
