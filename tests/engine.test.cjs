@@ -4589,6 +4589,43 @@ test("demanda de entradas: el precio óptimo queda por debajo de C$ 250",()=>{
  const e=engine();
  assert.ok(e.ticketDemandFactor(140)*140>e.ticketDemandFactor(250)*250);
 });
+test("Gamecast: recurre a un abridor de reserva cuando se agotan los relevistas",()=>{
+ const e=engine(),s=e.newState(),session=e.startGameSession(s,s.schedule[0][0]);
+ const defense=s.teams.find(team=>team.id===session.homeId),ps=session.pitchingState[defense.id];
+ const current=defense.players.find(player=>player.role==="pitcher"&&player.position==="RP");
+ const emergencyStarter=defense.players.find(player=>player.role==="pitcher"&&player.position==="SP"&&player.id!==current?.id&&(!player.injury||Number(player.injury.gamesRemaining)<=0));
+ assert.ok(current&&emergencyStarter);
+ ps.pitcherId=current.id;ps.manual=false;ps.pitches=35;ps.pitchesByPitcher={[current.id]:35};
+ ps.used=defense.players.filter(player=>player.role==="pitcher"&&player.position!=="SP").map(player=>player.id);
+ session.inning=8;session.half="T";session.pendingAtBat=null;
+ const original=Math.random;Math.random=()=>.99;
+ try{e.advanceGameSession(s,{pitchByPitch:true});}finally{Math.random=original;}
+ const entered=defense.players.find(player=>player.id===session.lastPitchEvent.pitcherId);
+ assert.ok(entered&&entered.position==="SP"&&entered.role==="pitcher","debe entrar un abridor de reserva");
+ assert.notEqual(entered.id,current.id,"no debe reingresar el relevista sustituido");
+ assert.ok(!entered.injury||Number(entered.injury.gamesRemaining)<=0,"el abridor de reserva debe estar sano");
+ assert.ok(ps.used.includes(entered.id),"el abridor de reserva debe quedar registrado como utilizado al entrar");
+ assert.equal(ps.pitchesByPitcher[entered.id],1,"el contador del abridor de reserva debe incluir únicamente el lanzamiento realizado tras entrar");
+ assert.equal(e.selectPitcher(defense,8,0,session.pitchingState).id,entered.id,"el abridor de emergencia debe permanecer en el montículo mientras siga descansado");
+});
+test("Gamecast: vuelve a evaluar la fatiga de un cerrador de emergencia",()=>{
+ const e=engine(),s=e.newState(),team=s.teams.find(item=>item.id===s.userTeamId);
+ const current=team.players.find(player=>player.role==="pitcher"&&player.position==="RP");
+ const emergencyCloser=team.players.find(player=>player.role==="pitcher"&&player.position==="CP");
+ const reserveStarter=team.players.find(player=>player.role==="pitcher"&&player.position==="SP");
+ assert.ok(current&&emergencyCloser&&reserveStarter);
+ team.players.filter(player=>player.role==="pitcher"&&player.position==="SP").forEach(player=>{player.injury={gamesRemaining:2,label:"Leve"};});
+ const pitchers=team.players.filter(player=>player.role==="pitcher");
+ const ps={pitcherId:current.id,manual:false,pitches:35,pitchesByPitcher:{[current.id]:35},used:pitchers.filter(player=>player.id!==emergencyCloser.id&&player.id!==reserveStarter.id).map(player=>player.id)};
+ const pitchingState={[team.id]:ps};
+ const entered=e.selectPitcher(team,8,0,pitchingState);
+ assert.equal(entered.id,emergencyCloser.id,"debe entrar el cerrador cuando todos los abridores están lesionados y el resto del bullpen está agotado");
+ assert.equal(ps.emergencyArmId,emergencyCloser.id,"el cerrador debe quedar marcado como brazo de emergencia");
+ delete reserveStarter.injury;
+ emergencyCloser.pitchingFatigue=80;
+ const next=e.selectPitcher(team,8,0,pitchingState);
+ assert.equal(next.id,reserveStarter.id,"al fatigarse el cerrador de emergencia, debe reevaluarse y entrar un abridor disponible");
+});
 test("cambios en vivo: el motor rechaza relevistas, bateadores y defensores lesionados",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  const game=s.schedule[0].find(item=>item.home===club.id||item.away===club.id);
