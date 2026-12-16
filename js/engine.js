@@ -1734,6 +1734,7 @@ function play(state,g){
  if(!h||!a||h.id===a.id)throw new Error("Enfrentamiento inválido");
  h.battingCursor=0;a.battingCursor=0;
  if(Array.isArray(state.schedule))prepareRound(state);
+ const lineupSnapshots=new Map([h,a].map(team=>[team.id,{lineup:(team.lineup||[]).slice(),fielding:{...(team.fielding||{})},removedPlayers:(team.removedPlayers||[]).slice(),bench:(team.bench||[]).slice()}]));
  const track=state.trackStats!==false,appeared=new Set(),decisionState={homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null};
  const pitchingState={
   [h.id]:{pitcherId:activePitcher(h)?.id,rotationIndex:rotationIndexForPitcher(h,activePitcher(h)?.id),pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}},
@@ -1758,6 +1759,7 @@ function play(state,g){
  if(track){advanceStarterRotation(h,pitchingState);advanceStarterRotation(a,pitchingState);}
  const result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:inning,winner:hr>ar?h.name:a.name,linescore,series:g.series,game:g.game};
  if(track)recordRivalryGame(state,h.id,a.id,hr,ar,"regular",`regular:${state.season}:${state.round}:${g.series??0}:${g.game??0}`);
+ [h,a].forEach(team=>{const snapshot=lineupSnapshots.get(team.id);if(snapshot){team.lineup=snapshot.lineup;team.fielding=snapshot.fielding;team.removedPlayers=snapshot.removedPlayers;team.bench=snapshot.bench;}});
  applyHomeGameFinance(state,h,a,result);return result;
 }
 function ensureFielding(team){
