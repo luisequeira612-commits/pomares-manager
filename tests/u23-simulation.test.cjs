@@ -19,6 +19,7 @@ test("U23 simula diez partidos por jornada y actualiza su clasificación",()=>{
  assert.equal(state.staffSystem.competition.round,1);
  assert.equal(state.staffSystem.competition.standings.reduce((sum,row)=>sum+row.GP,0),20);
  assert.equal(state.staffSystem.competition.standings.reduce((sum,row)=>sum+row.W,0),10);
+ assert.ok(state.staffSystem.competition.standings.every(row=>row.GB>=0));
 });
 test("la simulación U23 no modifica las finanzas ni la plantilla del primer equipo",()=>{
  const {engine,u23}=setup(),state=engine.newState();
