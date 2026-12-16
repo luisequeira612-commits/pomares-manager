@@ -4535,6 +4535,9 @@ test("Festival de Cuadrangulares: el Gamecast dibuja el diamante y el marcador d
  assert.ok(ui.includes("gc-diamond derby-diamond"));
  assert.ok(ui.includes("CUADRANGULARES"));
  assert.ok(ui.includes("OUTS"));
+ const navigation=fs.readFileSync("js/manager-navigation.js","utf8");
+ assert.ok(ui.includes("window.PM_RENDER_CLUB_FINANCE=renderClubFinance"));
+ assert.ok(navigation.includes("window.PM_RENDER_CLUB_FINANCE?.()"));
 });
 test("finanzas: consolida los 152 partidos de la última jornada en un solo balance",()=>{
  const e=engine(),s=e.newState(),season=s.season,club=s.teams.find(team=>team.id===s.userTeamId),startingCash=club.finance.cash;
