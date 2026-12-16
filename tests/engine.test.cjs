@@ -60,6 +60,22 @@ test("gestión automática elige los mejores titulares, jardineros y lanzadores 
  assert.deepEqual(Array.from(m.bullpen),["rp-best","rp-low"]);
  assert.ok(m.bench.includes("c-low"));
 });
+test("la CPU adapta el orden al bate a la mano del abridor rival sin alterar al equipo del usuario",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0][0],home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
+ s.userTeamId=s.teams.find(team=>team.id!==home.id&&team.id!==away.id).id;
+ const originalFielding={...home.fielding},lineup=home.lineup.slice(),zBatter=home.players.find(player=>player.id===lineup[lineup.length-1]);
+ for(const id of lineup){
+  const player=home.players.find(item=>item.id===id);
+  player.overall=70;player.attributes={contact:70,power:70,speed:70,defense:70};player.bats="D";
+ }
+ zBatter.bats="Z";
+ const opposingStarter=away.players.find(player=>player.id===away.rotation[away.nextStarter]);
+ opposingStarter.throws="D";
+ e.startGameSession(s,game);
+ assert.equal(home.lineup[0],zBatter.id,"el bateador zurdo debe ganar ventaja ante un abridor derecho");
+ assert.deepEqual(home.fielding,originalFielding,"el orden ofensivo no debe alterar las posiciones defensivas");
+ assert.deepEqual(s.gameSession.lineupSnapshots[home.id].lineup,home.lineup);
+});
 test("una nueva partida permite elegir cualquiera de los 20 equipos como club del usuario",()=>{
  const e=engine(),initial=e.newState(),chosen=initial.teams[12].id,s=e.newState(chosen);
  assert.equal(s.userTeamId,chosen);
