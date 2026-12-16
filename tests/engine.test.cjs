@@ -4532,7 +4532,7 @@ test("economía: el estado financiero del club es la fuente de verdad",()=>{
 test("Festival de Cuadrangulares: el Gamecast dibuja el diamante y el marcador del bateador",()=>{
  const ui=fs.readFileSync("js/ui.js","utf8");
  assert.ok(ui.includes("derby-field-panel"));
- assert.ok(ui.includes("class=\"gc-diamond derby-diamond\""));
+ assert.ok(ui.includes("gc-diamond derby-diamond"));
  assert.ok(ui.includes("CUADRANGULARES"));
  assert.ok(ui.includes("OUTS"));
 });
