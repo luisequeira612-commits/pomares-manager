@@ -595,6 +595,23 @@ test("lesiones: un corredor lesionado es sustituido automáticamente en las base
  assert.equal(event.bases[0].id,injury.replacementPlayerId);
  assert.ok(!offense.bench.includes(event.bases[0].id));
 });
+test("lesiones: el reemplazo pondera defensa y aporte global, no solo guante",()=>{
+ const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
+ const selected=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id,player:defense.players.find(p=>p.id===id)})).find(({position})=>{
+  const compatible=p=>p&&p.role==="position"&&e.playerAvailable(p)&&(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position);
+  return defense.bench.filter(id=>compatible(defense.players.find(p=>p.id===id))).length>=2;
+ });
+ assert.ok(selected,"Debe haber dos suplentes compatibles para comparar");
+ const reserves=defense.bench.map(id=>defense.players.find(p=>p.id===id)).filter(p=>p&&p.role==="position"&&e.playerAvailable(p)&&(selected.position==="LF"||selected.position==="CF"||selected.position==="RF"?p.position==="OF":p.position===selected.position));
+ const gloveOnly=reserves[0],balanced=reserves[1];
+ gloveOnly.overall=45;gloveOnly.attributes={...(gloveOnly.attributes||{}),defense:99,contact:35,power:30,speed:35};
+ balanced.overall=88;balanced.attributes={...(balanced.attributes||{}),defense:82,contact:85,power:78,speed:82};
+ defense.bench=[gloveOnly.id,balanced.id];
+ const event={playEvent:{fieldingEvents:[{fielderId:selected.id,cause:"error"}]}};
+ const injury=e.maybeInjureDuringPlay(s,{pitchingState:{}},offense,defense,event,0,.2);
+ assert.ok(injury);
+ assert.equal(injury.replacementPlayerId,balanced.id,"debe valorar el rendimiento global y no elegir automáticamente al mejor defensor");
+});
 test("lesiones: un defensor lesionado es sustituido por el mejor suplente compatible",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1];
  const candidates=Object.entries(defense.fielding||{}).map(([position,id])=>({position,id,player:defense.players.find(p=>p.id===id)}));
