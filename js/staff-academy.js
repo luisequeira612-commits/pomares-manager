@@ -33,7 +33,7 @@ function makeProspect(club,season,index,age,kind="intake"){
  const seed=club.id+":"+season+":"+kind+":"+index,position=pick(POSITIONS,seed+":position"),pitcher=["SP","RP"].includes(position),overall=25+Math.floor(roll(seed+":overall")*39),ceiling=Math.min(99,overall+12+Math.floor(roll(seed+":ceiling")*42)),elite=roll(seed+":elite")<.025;
  const potential=elite?Math.max(ceiling,88+Math.floor(roll(seed+":elite-potential")*10)):ceiling;
  const attributes=pitcher?{velocity:clamp(overall+Math.floor(roll(seed+":v")*19)-9,15,99),control:clamp(overall+Math.floor(roll(seed+":c")*19)-9,15,99),movement:clamp(overall+Math.floor(roll(seed+":m")*19)-9,15,99),stamina:clamp(overall+Math.floor(roll(seed+":s")*19)-9,15,99)}:{contact:clamp(overall+Math.floor(roll(seed+":contact")*19)-9,15,99),power:clamp(overall+Math.floor(roll(seed+":power")*19)-9,15,99),speed:clamp(overall+Math.floor(roll(seed+":speed")*19)-9,15,99),defense:clamp(overall+Math.floor(roll(seed+":defense")*19)-9,15,99)};
- return {id:"u23-"+club.id+"-"+season+"-"+kind+"-"+index,name:uniqueName(seed),age,position,role:pitcher?"pitcher":"position",overall,potential,attributes,bats:roll(seed+":bats")>.5?"D":"Z",throws:pitcher&&roll(seed+":throws")>.86?"Z":"D",status:"academy",signedSeason:kind==="intake"?null:season,joinedSeason:season,development:{focus:null,lastOverall:overall,history:[]},stats:{G:0,PA:0,AB:0,H:0,HR:0,RBI:0,BB:0,SO:0,SB:0,IPouts:0,ER:0,HA:0,SO_pitch:0,W:0,L:0,SV:0},isElite:elite};
+ return {id:"u23-"+club.id+"-"+season+"-"+kind+"-"+index,name:uniqueName(seed),age,position,role:pitcher?"pitcher":"position",overall,potential,attributes,bats:roll(seed+":bats")>.5?"D":"Z",throws:pitcher&&roll(seed+":throws")>.86?"Z":"D",status:"academy",signedSeason:kind==="intake"?null:season,joinedSeason:season,development:{focus:null,lastOverall:overall,history:[]},stats:{G:0,PA:0,AB:0,H:0,HR:0,RBI:0,BB:0,SO:0,SB:0,IPouts:0,ER:0,HA:0,SO_pitch:0,W:0,L:0,SV:0},seasonStats:{G:0,PA:0,AB:0,H:0,HR:0,RBI:0,BB:0,SO:0,SB:0,IPouts:0,ER:0,HA:0,SO_pitch:0,W:0,L:0,SV:0},isElite:elite};
 }
 function initialAcademy(club,season){
  const roster=Array.from({length:18},(_,i)=>makeProspect(club,season,i,15+Math.floor(roll(club.id+":initial-age:"+i)*9),"initial"));
@@ -132,10 +132,60 @@ function recommendations(state,clubId){
  reports.sort((a,b)=>(a.priority==="high"?0:1)-(b.priority==="high"?0:1)||b.potential-a.potential);
  return reports.slice(0,20);
 }
+function developmentFocus(player){
+ const keys=Object.keys(player.attributes||{});
+ if(!keys.length)return null;
+ const pitcher=player.role==="pitcher"||["SP","RP","CP"].includes(player.position);
+ const preferred=pitcher?["velocity","control","movement","stamina"]:["contact","power","speed","defense"];
+ return preferred.filter(key=>keys.includes(key)).sort((a,b)=>(Number(player.attributes[a])||0)-(Number(player.attributes[b])||0))[0]||keys[0];
+}
+function developmentStaffQuality(data,player){
+ const employees=data.staff.employees||[],assigned=data.staff.assignments?.u23||{};
+ const get=(role,skill)=>Number(employees.find(person=>person.id===assigned[role])?.skills?.[skill])||50;
+ const pitcher=player.role==="pitcher"||["SP","RP","CP"].includes(player.position);
+ const specialist=pitcher?get("u23PitchingCoach","bullpenManagement"):(player.position==="OF"?get("u23DefenseCoach","defensiveCoaching"):get("u23HittingCoach","offensiveStrategy"));
+ const director=get("academyDirector","playerDevelopment"),manager=get("u23Manager","leadership");
+ return clamp(Math.round(specialist*.4+director*.4+manager*.2),20,100);
+}
+function developPlayer(player,data,season){
+ player.development=player.development||{focus:null,lastOverall:Number(player.overall)||0,history:[]};
+ const age=Number(player.age)||0,overall=Number(player.overall)||0,potential=Number(player.potential)||overall;
+ const attributes=player.attributes||{},focus=developmentFocus(player);
+ if(!focus||age>23||overall>=potential){player.development.lastOverall=overall;player.seasonStats={};return {playerId:player.id,focus:null,gain:0,overall};}
+ const quality=developmentStaffQuality(data,player),ageFactor=age<=17?1.35:age<=20?1.15:age<=22?.8:.45;
+ const seasonStats=player.seasonStats||player.stats||{},games=Number(seasonStats.G)||0;
+ const appearances=player.role==="pitcher"?Number(seasonStats.IPouts)||0:Number(seasonStats.PA)||0;
+ const performance=appearances?clamp(player.role==="pitcher"?(Number(seasonStats.ER)||0)/(appearances/3)<4.5?1.08:.94:(Number(seasonStats.H)||0)/Math.max(1,Number(seasonStats.AB)||0)>.25?1.08:.94,0.9,1.1):.92;
+ const gap=Math.max(0,potential-overall),base=(.25+quality/100*.85)*ageFactor*performance;
+ const gain=Math.min(gap,Math.max(0,Math.round(base*10)/10));
+ const attributeGain=Math.min(3,Math.max(0,Math.round(base)));
+ const before=Number(attributes[focus])||0;
+ attributes[focus]=clamp(before+attributeGain,15,99);
+ const secondary=Object.keys(attributes).filter(key=>key!==focus).sort((a,b)=>(Number(attributes[a])||0)-(Number(attributes[b])||0))[0];
+ if(secondary&&gain>=.8&&roll(player.id+":"+season+":secondary")<.55)attributes[secondary]=clamp((Number(attributes[secondary])||0)+1,15,99);
+ player.attributes=attributes;
+ const oldOverall=overall,newOverall=Math.min(potential,overall+gain);
+ player.overall=Math.round(newOverall*10)/10;
+ player.development.focus=focus;player.development.lastOverall=player.overall;
+ player.development.history=Array.isArray(player.development.history)?player.development.history:[];
+ player.development.history.push({season,age,focus,coachQuality:quality,performanceFactor:performance,overallBefore:oldOverall,overallAfter:player.overall,gain:player.overall-oldOverall});
+ player.development.history=player.development.history.slice(-10);
+ player.seasonStats={};
+ return {playerId:player.id,focus,gain:player.overall-oldOverall,overall:player.overall,coachQuality:quality};
+}
+function developAcademy(state,clubId,season=Number(state.season)-1){
+ initialize(state);const data=state.staffSystem.clubs[clubId];if(!data)return [];
+ const reports=data.academy.roster.map(player=>developPlayer(player,data,season));
+ data.academy.developmentHistory=Array.isArray(data.academy.developmentHistory)?data.academy.developmentHistory:[];
+ data.academy.developmentHistory.push({season,players:reports.filter(item=>item.gain>0).length,averageGain:reports.length?reports.reduce((sum,item)=>sum+item.gain,0)/reports.length:0});
+ data.academy.developmentHistory=data.academy.developmentHistory.slice(-10);
+ return reports;
+}
 function rollover(state){
  initialize(state);
  state.teams.forEach(club=>{
   const data=state.staffSystem.clubs[club.id];
+  developAcademy(state,club.id,Number(state.season)-1);
   data.academy.roster.forEach(player=>{player.age=Number(player.age||0)+1;});
   processEligibility(state,club.id);
   startIntake(state,club.id);
@@ -155,5 +205,5 @@ engine.newState=function(...args){const state=initialize(baseNewState.apply(this
 engine.load=function(...args){const state=baseLoad.apply(this,args);if(!state)return state;initialize(state);state.teams.forEach(club=>{const academy=state.staffSystem.clubs[club.id]?.academy;if(academy&&academy.lastIntakeSeason!==state.season)startIntake(state,club.id);});return state;};
 engine.save=function(state,...args){ensureSaved(state);return baseSave.call(this,state,...args);};
 engine.newSeason=function(state,...args){const previous=Number(state?.season);const result=baseNewSeason.call(this,state,...args);if(state&&Number(state.season)!==previous){rollover(state);baseSave.call(this,state);}return result;};
-window.PM_STAFF_ACADEMY={initialize,createStaff,makeProspect,buildSchedule,startIntake,processEligibility,recommendations,setDelegation,staffOverview,rollover,staffFor,ROLE_LABELS};
+window.PM_STAFF_ACADEMY={initialize,createStaff,makeProspect,buildSchedule,startIntake,processEligibility,recommendations,setDelegation,staffOverview,developPlayer,developAcademy,rollover,staffFor,ROLE_LABELS};
 })();
