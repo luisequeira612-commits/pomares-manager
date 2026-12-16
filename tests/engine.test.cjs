@@ -18,6 +18,27 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("el enfrentamiento de manos modifica de forma moderada las probabilidades del turno al bate",()=>{
+ const e=engine(),offense={strength:70},defense={strength:70,players:[],fielding:{}};
+ const batter={bats:"Z",attributes:{contact:70,power:70,speed:70}},pitcher={throws:"D",attributes:{control:65,velocity:65,movement:65}};
+ const opposite=e.calculateOutcomeProbabilities(offense,defense,pitcher,batter);
+ const same=e.calculateOutcomeProbabilities(offense,defense,{...pitcher,throws:"Z"},batter);
+ assert.ok(opposite.single>same.single,"el bateador debe mejorar su probabilidad de sencillo con ventaja de mano");
+ assert.ok(opposite.double>same.double,"la ventaja de mano debe influir también en extrabases");
+ assert.ok(opposite.strike<same.strike,"la ventaja de mano debe reducir modestamente los ponches");
+ const switchHitter={...batter,bats:"A"};
+ const switchVsRight=e.calculateOutcomeProbabilities(offense,defense,pitcher,switchHitter);
+ const switchVsLeft=e.calculateOutcomeProbabilities(offense,defense,{...pitcher,throws:"Z"},switchHitter);
+ assert.equal(switchVsRight.single,switchVsLeft.single,"el ambidiestro debe batear desde el lado opuesto al lanzador");
+ assert.equal(switchVsRight.strike,switchVsLeft.strike);
+ const unknownHands=e.calculateOutcomeProbabilities(offense,defense,{attributes:pitcher.attributes},{attributes:batter.attributes});
+ const neutralHands=e.calculateOutcomeProbabilities(offense,defense,{...pitcher,throws:"?"},{...batter,bats:"?"});
+ assert.equal(unknownHands.single,neutralHands.single,"sin datos de mano no debe aplicarse una ventaja inventada");
+ for(const probabilities of [opposite,same,switchVsRight,switchVsLeft,unknownHands]){
+  for(const key of ["walk","strike","homer","triple","double","single","errorChance","singleEnd"])assert.ok(Number.isFinite(probabilities[key]),key+" debe ser finita");
+  assert.ok(probabilities.singleEnd>0&&probabilities.singleEnd<1,"la probabilidad acumulada debe mantenerse dentro de límites válidos");
+ }
+});
 test("Gamecast conserva el turno siguiente al abridor sustituto por lesión",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[0][0],home=s.teams.find(team=>team.id===game.home),fallbackId=home.rotation[1];
  e.injurePlayer(home,home.rotation[0],"minor","test");
