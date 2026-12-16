@@ -229,6 +229,17 @@ test("managers: la estrategia ofensiva influye sin reemplazar la táctica elegid
  assert.equal(low.stealAttempt,high.stealAttempt);
  assert.ok(e.strategyProfile("aggressive",{skills:{offensiveStrategy:60}}).stealAttempt>high.stealAttempt);
 });
+test("managers: la IA adapta la estrategia al perfil de su alineación",()=>{
+ const e=engine();
+ const makeTeam=(speed,power,contact,skill=60)=>({
+  lineup:Array.from({length:9},(_,index)=>"p"+index),
+  players:Array.from({length:9},(_,index)=>({id:"p"+index,role:"position",attributes:{speed,power,contact}})),
+  currentManager:{skills:{offensiveStrategy:skill}}
+ });
+ assert.equal(e.aiChooseTeamStrategy(makeTeam(78,62,65)),"aggressive","una alineación veloz debe aprovechar el corrido de bases");
+ assert.equal(e.aiChooseTeamStrategy(makeTeam(55,45,78,80)),"conservative","un equipo de contacto y poco poder debe priorizar pelota pequeña");
+ assert.equal(e.aiChooseTeamStrategy(makeTeam(60,60,60)),"balanced","un perfil sin ventajas claras debe mantener el equilibrio");
+});
 test("managers: el desarrollo de jugadores recibe una bonificación pequeña según la capacidad",()=>{
  const e=engine(),low=e.managerDevelopmentBonus({skills:{playerDevelopment:35}}),high=e.managerDevelopmentBonus({skills:{playerDevelopment:95}});
  assert.equal(low,0);
