@@ -32,7 +32,7 @@ function updateAcademyStats(state,gameTeams){
    const original=academy.roster.find(item=>item.id===player.id);if(!original)return;
    original.stats=original.stats||{};
    const line=team.playerStats[player.id]||{};
-   Object.keys(line).forEach(key=>{original.stats[key]=(Number(original.stats[key])||0)+(Number(line[key])||0);});
+   Object.keys(line).forEach(key=>{original.stats[key]=(Number(original.stats[key])||0)+(Number(line[key])||0);original.seasonStats=original.seasonStats||{};original.seasonStats[key]=(Number(original.seasonStats[key])||0)+(Number(line[key])||0);});
    original.pitchingFatigue=Number(player.pitchingFatigue)||0;
   });
  });
