@@ -173,11 +173,11 @@ function developPlayer(player,data,season){
  player.seasonStats={};
  return {playerId:player.id,focus,gain:player.overall-oldOverall,overall:player.overall,coachQuality:quality};
 }
-function developAcademy(state,clubId){
+function developAcademy(state,clubId,season=Number(state.season)-1){
  initialize(state);const data=state.staffSystem.clubs[clubId];if(!data)return [];
- const reports=data.academy.roster.map(player=>developPlayer(player,data,state.season));
+ const reports=data.academy.roster.map(player=>developPlayer(player,data,season));
  data.academy.developmentHistory=Array.isArray(data.academy.developmentHistory)?data.academy.developmentHistory:[];
- data.academy.developmentHistory.push({season:state.season,players:reports.filter(item=>item.gain>0).length,averageGain:reports.length?reports.reduce((sum,item)=>sum+item.gain,0)/reports.length:0});
+ data.academy.developmentHistory.push({season,players:reports.filter(item=>item.gain>0).length,averageGain:reports.length?reports.reduce((sum,item)=>sum+item.gain,0)/reports.length:0});
  data.academy.developmentHistory=data.academy.developmentHistory.slice(-10);
  return reports;
 }
@@ -185,7 +185,7 @@ function rollover(state){
  initialize(state);
  state.teams.forEach(club=>{
   const data=state.staffSystem.clubs[club.id];
-  developAcademy(state,club.id);
+  developAcademy(state,club.id,Number(state.season)-1);
   data.academy.roster.forEach(player=>{player.age=Number(player.age||0)+1;});
   processEligibility(state,club.id);
   startIntake(state,club.id);
