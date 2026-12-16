@@ -129,7 +129,8 @@ test("recordChanged detecta cambio de titular, temporada y marca sin falsos posi
  assert.equal(s.recordChanged(first,{...first,value:13}),true);
  assert.equal(s.recordChanged(first,{...first,season:2028}),true);
  assert.equal(s.recordChanged(first,{...first,playerId:"p2"}),true);
- assert.equal(s.recordChanged(first,{teamId:"a",value:3,season:2027},"team"),false);
- assert.equal(s.recordChanged({teamId:"a",value:3,season:2027},{teamId:"b",value:3,season:2027},"team"),true);
+ const teamRecord={teamId:"a",value:3,season:2027};
+ assert.equal(s.recordChanged(teamRecord,{...teamRecord},"team"),false);
+ assert.equal(s.recordChanged(teamRecord,{...teamRecord,teamId:"b"},"team"),true);
  assert.equal(s.recordChanged(first,null),false);
 });
