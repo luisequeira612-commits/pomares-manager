@@ -57,7 +57,7 @@ function buildSchedule(teamIds,season,mainSchedule=[]){
     schedule.push(games.map(pair=>{
      const reverseHome=game%2===0;
      const home=reverseHome?pair.away:pair.home,away=reverseHome?pair.home:pair.away;
-     return {home,away,round:schedule.length+1,series:leg*(teamIds.length-1)+seriesIndex+1,game,season,date,offDay:game<=2?1:2,doubleheaderGame:game<=2?1:2};
+     return {home,away,round:schedule.length+1,series:leg*(teamIds.length-1)+seriesIndex+1,game,season,date,offDay:game<=2?1:2,doubleheaderGame:game%2===1?1:2};
     }));
    }
   });
