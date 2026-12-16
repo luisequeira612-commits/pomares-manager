@@ -240,6 +240,29 @@ test("managers: la IA adapta la estrategia al perfil de su alineación",()=>{
  assert.equal(e.aiChooseTeamStrategy(makeTeam(55,45,78,80)),"conservative","un equipo de contacto y poco poder debe priorizar pelota pequeña");
  assert.equal(e.aiChooseTeamStrategy(makeTeam(60,60,60)),"balanced","un perfil sin ventajas claras debe mantener el equilibrio");
 });
+test("la IA de corrido aumenta los intentos cuando va perdiendo al final del partido",()=>{
+ const e=engine(),tactics=e.strategyProfile("balanced",{skills:{offensiveStrategy:60}});
+ const normal=e.stealDecisionProfile(tactics,3,0,5,1,78,60);
+ const comeback=e.stealDecisionProfile(tactics,9,0,2,4,78,60);
+ const protecting=e.stealDecisionProfile(tactics,9,0,4,1,78,60);
+ assert.ok(comeback.attemptChance>normal.attemptChance);
+ assert.ok(protecting.attemptChance<normal.attemptChance);
+ assert.equal(comeback.urgency,.025);
+ assert.equal(protecting.urgency,-.01);
+});
+test("la IA de corrido pondera outs, velocidad y brazo defensivo del receptor",()=>{
+ const e=engine(),tactics=e.strategyProfile("balanced",{skills:{offensiveStrategy:60}});
+ const standard=e.stealDecisionProfile(tactics,5,0,2,2,78,60);
+ const twoOuts=e.stealDecisionProfile(tactics,5,2,2,2,78,60);
+ const fast=e.stealDecisionProfile(tactics,5,0,2,2,90,60);
+ const eliteCatcher=e.stealDecisionProfile(tactics,5,0,2,2,78,90);
+ const weakCatcher=e.stealDecisionProfile(tactics,5,0,2,2,78,40);
+ assert.ok(twoOuts.attemptChance<standard.attemptChance);
+ assert.ok(fast.attemptChance>standard.attemptChance);
+ assert.ok(fast.successChance>standard.successChance);
+ assert.ok(eliteCatcher.successChance<standard.successChance);
+ assert.ok(weakCatcher.successChance>standard.successChance);
+});
 test("managers: el desarrollo de jugadores recibe una bonificación pequeña según la capacidad",()=>{
  const e=engine(),low=e.managerDevelopmentBonus({skills:{playerDevelopment:35}}),high=e.managerDevelopmentBonus({skills:{playerDevelopment:95}});
  assert.equal(low,0);
