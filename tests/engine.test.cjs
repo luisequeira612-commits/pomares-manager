@@ -4538,6 +4538,12 @@ test("economía: el estado financiero del club es la fuente de verdad",()=>{
  assert.equal(finance.cash,123456);
  assert.equal(s.economy,club.finance);
 });
+test("Festival: abrir Gamecast activa el modo inmersivo como el Juego de Estrellas",()=>{
+ const ui=fs.readFileSync("js/ui.js","utf8");
+ const handler=ui.slice(ui.indexOf('if(id==="derby-watch-gamecast")'),ui.indexOf('if(id==="allstar-start")'));
+ assert.ok(handler.includes("renderGamecast();setGamecastMode(true);startAutoplay();"),"el botón del Festival debe abrir la pantalla inmersiva");
+});
+
 test("Festival de Cuadrangulares: el Gamecast dibuja el diamante y el marcador del bateador",()=>{
  const ui=fs.readFileSync("js/ui.js","utf8");
  assert.ok(ui.includes("derby-field-panel"));
