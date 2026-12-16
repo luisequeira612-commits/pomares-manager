@@ -45,7 +45,7 @@ function ratingsModule(){
 }
 test("gestión automática elige los mejores titulares, jardineros y lanzadores disponibles",()=>{
  const e=engine(),players=[
-  {id:"c-low",role:"position",position:"C",overall:50,potential:60,age:25},{id:"c-best",role:"position",position:"C",overall:80,potential:85,age:27},
+  {id:"c-low",role:"position",position:"C",overall:50,potential:60,age:25},{id:"c-best",role:"position",position:"C",overall:80,potential:85,age:27,attributes:{contact:70,power:70,defense:90,speed:40}},{id:"c-bat",role:"position",position:"C",overall:72,potential:78,age:26,attributes:{contact:94,power:88,defense:72,speed:65}},
   ...["1B","2B","3B","SS"].flatMap((pos,i)=>[{id:pos+"-low",role:"position",position:pos,overall:45+i,potential:55,age:25},{id:pos+"-best",role:"position",position:pos,overall:75+i,potential:80,age:26}]),
   ...[50,70,80,60].map((overall,i)=>({id:"of-"+i,role:"position",position:"OF",overall,potential:overall+5,age:24})),
   {id:"sp-low",role:"pitcher",position:"SP",overall:40,potential:50,age:25},
@@ -53,7 +53,7 @@ test("gestión automática elige los mejores titulares, jardineros y lanzadores 
   {id:"rp-low",role:"pitcher",position:"RP",overall:45,potential:50,age:25},{id:"rp-best",role:"pitcher",position:"RP",overall:85,potential:90,age:25}
  ];
  const m=e.management(players);
- assert.equal(m.lineup[0],"c-best");
+ assert.equal(m.lineup[0],"c-bat","la selección debe ponderar el perfil ofensivo y no solo overall");
  assert.ok(m.lineup.includes("of-2")&&m.lineup.includes("of-1")&&m.lineup.includes("of-3"));
  assert.ok(!m.lineup.includes("of-0"),"el cuarto jardinero queda como suplente");
  assert.deepEqual(Array.from(m.rotation),["sp-0","sp-1","sp-2","sp-3","sp-4"]);
