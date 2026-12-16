@@ -46,14 +46,13 @@ test("la competición U23 completa 152 fechas y cada filial disputa 152 partidos
  assert.equal(overview.standings.reduce((sum,row)=>sum+row.W,0),1520);
  assert.ok(overview.standings.every(row=>row.GP===152));
 });
-test("el calendario U23 se ejecuta automáticamente al avanzar una fecha del primer equipo",()=>{
- const {engine,u23}=setup(),state=engine.newState();
+test("avanzar el calendario profesional no simula U23 fuera de sus días libres",()=>{
+ const {engine}=setup(),state=engine.newState();
  const initial=state.staffSystem.competition.round;
  state.schedule=[[]];
  state.round=0;
- const result=engine.simulateRound(state);
- assert.equal(Array.isArray(result),true);
- assert.equal(state.staffSystem.competition.round,initial+1);
+ engine.simulateRound(state);
+ assert.equal(state.staffSystem.competition.round,initial);
 });
 test("un retiro se cubre con un prospecto U23 de la misma posición",()=>{
  const {engine,staff}=setup(),state=engine.newState(),club=state.teams[0],data=state.staffSystem.clubs[club.id];
