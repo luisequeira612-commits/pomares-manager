@@ -90,6 +90,10 @@ function initialize(state){
  const competition=state.staffSystem.competition;
  if(!competition||competition.season!==state.season){
   state.staffSystem.competition={name:"Pomares U23",season:state.season,schedule:buildSchedule(ids,state.season,state.schedule),round:0,standings:emptyStandings(state.teams),history:Array.isArray(competition?.history)?competition.history:[],championId:null,championName:null,leaders:{batting:[],pitching:[]}};
+ }else if(!Array.isArray(competition.schedule)||competition.schedule.length!==152||competition.schedule.some(round=>!Array.isArray(round)||round.some(game=>!game?.date))){
+  const completedRounds=Math.max(0,Number(competition.round)||0);
+  competition.schedule=buildSchedule(ids,state.season,state.schedule);
+  competition.round=Math.min(completedRounds,competition.schedule.length);
  }
  return state;
 }
