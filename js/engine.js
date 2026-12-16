@@ -57,13 +57,21 @@ function schedule(teams,season=PM_DATA.season){
 function management(players){
  const quality=(a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)||(Number(b.potential)||0)-(Number(a.potential)||0)||(Number(a.age)||0)-(Number(b.age)||0)||String(a.id).localeCompare(String(b.id));
  const positionPlayers=players.filter(p=>p.role==="position");
+ const fitScore=(player,position)=>{
+  const attrs=player.attributes||{},rating=key=>clamp(Number(attrs[key])||0,0,100);
+  const premium=["C","SS","CF"].includes(position),outfield=["LF","CF","RF","OF"].includes(position);
+  const defenseWeight=premium?.28:outfield?.18:.20,speedWeight=outfield?.16:.08;
+  const offenseWeight=1-defenseWeight-speedWeight-.18;
+  return (Number(player.overall)||0)*.18+rating("contact")*offenseWeight*.62+rating("power")*offenseWeight*.38+rating("defense")*defenseWeight+rating("speed")*speedWeight;
+ };
+ const byFit=(position)=>(a,b)=>fitScore(b,position)-fitScore(a,position)||quality(a,b);
  const starters=[];
  for(const pos of ["C","1B","2B","3B","SS"]){
-  const p=positionPlayers.filter(x=>x.position===pos).sort(quality)[0];
+  const p=positionPlayers.filter(x=>x.position===pos).sort(byFit(pos))[0];
   if(p)starters.push(p);
  }
- positionPlayers.filter(x=>x.position==="OF").sort(quality).slice(0,3).forEach(p=>starters.push(p));
- const dh=positionPlayers.filter(p=>!starters.includes(p)&&!["OF","C"].includes(p.position)).sort(quality)[0]||positionPlayers.filter(p=>!starters.includes(p)&&p.position!=="OF").sort(quality)[0]||positionPlayers.filter(p=>!starters.includes(p)).sort(quality)[0];
+ positionPlayers.filter(x=>x.position==="OF").sort(byFit("OF")).slice(0,3).forEach(p=>starters.push(p));
+ const dh=positionPlayers.filter(p=>!starters.includes(p)&&!["OF","C"].includes(p.position)).sort(byFit("DH"))[0]||positionPlayers.filter(p=>!starters.includes(p)&&p.position!=="OF").sort(byFit("DH"))[0]||positionPlayers.filter(p=>!starters.includes(p)).sort(byFit("DH"))[0];
  if(dh)starters.push(dh);
  const pitchers=players.filter(p=>p.role==="pitcher");
  const rotation=pitchers.filter(p=>p.position==="SP").sort(quality).slice(0,5);
