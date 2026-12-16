@@ -262,6 +262,28 @@ test("la IA de corrido pondera outs, velocidad y defensa del receptor",()=>{
  assert.ok(eliteCatcher.successChance<standard.successChance);
  assert.ok(weakCatcher.successChance>standard.successChance);
 });
+test("IA ofensiva: el toque de sacrificio se adapta a outs, corredores y marcador",()=>{
+ const e=engine(),tactics=e.strategyProfile("balanced",{skills:{offensiveStrategy:60}});
+ const first=e.buntDecisionProfile(tactics,4,0,2,2,[{id:"r1"},null,null],{attributes:{power:45,contact:75}});
+ const scoring=e.buntDecisionProfile(tactics,7,0,2,2,[null,{id:"r2"},null],{attributes:{power:45,contact:75}});
+ const comeback=e.buntDecisionProfile(tactics,9,0,2,3,[{id:"r1"},{id:"r2"},null],{attributes:{power:45,contact:75}});
+ const protecting=e.buntDecisionProfile(tactics,9,0,4,1,[{id:"r1"},null,null],{attributes:{power:45,contact:75}});
+ const twoOuts=e.buntDecisionProfile(tactics,7,2,2,2,[{id:"r1"},null,null],{attributes:{power:45,contact:75}});
+ const empty=e.buntDecisionProfile(tactics,7,0,2,2,[null,null,null],{attributes:{power:45,contact:75}});
+ assert.ok(first.chance>tactics.buntChance);
+ assert.ok(scoring.chance>first.chance);
+ assert.ok(comeback.chance>first.chance);
+ assert.ok(protecting.chance<first.chance);
+ assert.equal(twoOuts.chance,0);
+ assert.equal(twoOuts.eligible,false);
+ assert.equal(empty.chance,0);
+});
+test("IA ofensiva: bateadores de poco poder y buen contacto son mejores candidatos al sacrificio",()=>{
+ const e=engine(),tactics=e.strategyProfile("balanced",{skills:{offensiveStrategy:60}}),bases=[{id:"r1"},null,null];
+ const contact=e.buntDecisionProfile(tactics,5,0,1,1,bases,{attributes:{power:40,contact:85}});
+ const slugger=e.buntDecisionProfile(tactics,5,0,1,1,bases,{attributes:{power:90,contact:45}});
+ assert.ok(contact.chance>slugger.chance);
+});
 test("managers: la estrategia ofensiva influye sin reemplazar la táctica elegida",()=>{
  const e=engine(),low=e.strategyProfile("balanced",{skills:{offensiveStrategy:35}}),high=e.strategyProfile("balanced",{skills:{offensiveStrategy:95}});
  assert.ok(high.stealSuccess>low.stealSuccess);
