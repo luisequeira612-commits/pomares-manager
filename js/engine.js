@@ -1647,6 +1647,13 @@ function injurePlayer(team,playerId,severity="minor",reason="game"){
  player.injury={severity:selected,label:INJURY_LEVELS[selected].label,gamesRemaining:duration,reason:String(reason||"game"),startedAt:previous?.startedAt||null};
  return {...player.injury,playerId:player.id,playerName:player.name};
 }
+function defensiveReplacementScore(player,position){
+ const attrs=player?.attributes||{},rating=key=>clamp(Number(attrs[key])||0,0,100);
+ const defenseWeight=["C","SS","CF"].includes(position)?.62:.54;
+ const speedWeight=["LF","CF","RF"].includes(position)?.12:.06;
+ const offenseWeight=1-defenseWeight-speedWeight-.18;
+ return rating("defense")*defenseWeight+(Number(player?.overall)||0)*.18+rating("contact")*offenseWeight*.65+rating("power")*offenseWeight*.35+rating("speed")*speedWeight;
+}
 function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.random(),severityRoll=Math.random()){
  const play=event?.playEvent;if(!play)return null;
  let candidate=null,reason="",chance=0;
@@ -1676,7 +1683,8 @@ function maybeInjureDuringPlay(state,session,offense,defense,event,roll=Math.ran
    const [position]=fieldingEntry;
    const compatible=p=>p&&p.role==="position"&&playerAvailable(p)&&(position==="LF"||position==="CF"||position==="RF"?p.position==="OF":p.position===position);
    const reserves=(owner.bench||[]).map(id=>owner.players.find(p=>p.id===id)).filter(p=>p&&p.role==="position"&&playerAvailable(p));
-   const replacement=reserves.filter(compatible).sort((a,b)=>(b.attributes?.defense||0)-(a.attributes?.defense||0))[0]||reserves.sort((a,b)=>(b.attributes?.defense||0)-(a.attributes?.defense||0))[0];
+   const byReplacementFit=(a,b)=>defensiveReplacementScore(b,position)-defensiveReplacementScore(a,position)||(Number(b.overall)||0)-(Number(a.overall)||0)||String(a.id).localeCompare(String(b.id));
+   const replacement=reserves.filter(compatible).sort(byReplacementFit)[0]||reserves.sort(byReplacementFit)[0];
    if(replacement){
     owner.fielding[position]=replacement.id;
     const slot=owner.lineup.indexOf(candidate.id);
