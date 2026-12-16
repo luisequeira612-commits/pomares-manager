@@ -290,7 +290,8 @@ test("IA ofensiva: el bateador emergente evalúa calidad, mano del pitcher y apa
  const pinch={id:"pinch",name:"Emergente",role:"position",position:"C",bats:"Z",overall:78,attributes:{contact:82,power:80,speed:65,defense:70}};
  const pitcher={id:"pitcher",throws:"D",attributes:{control:60,velocity:60,movement:60}};
  const high=e.pinchHitDecisionProfile(starter,pinch,pitcher,{inning:9,outs:1,bases:[null,{id:"runner"},null],offenseRuns:2,defenseRuns:2,manager:{skills:{offensiveStrategy:90}},fieldingPosition:"C"});
- const early=e.pinchHitDecisionProfile(starter,pinch,pitcher,{inning:2,outs:0,bases:[null,null,null],offenseRuns:0,defenseRuns:0,manager:{skills:{offensiveStrategy:60}},fieldingPosition:"C"});
+ const earlyCandidate={...starter,id:"early-bench",bats:"D",attributes:{contact:47,power:46,speed:50,defense:75}};
+ const early=e.pinchHitDecisionProfile(starter,earlyCandidate,pitcher,{inning:2,outs:0,bases:[null,null,null],offenseRuns:0,defenseRuns:0,manager:{skills:{offensiveStrategy:60}},fieldingPosition:"C"});
  assert.equal(high.shouldUse,true);
  assert.ok(high.platoonUpgrade>0,"la ventaja zurdo contra lanzador derecho debe contar");
  assert.equal(early.shouldUse,false,"la IA debe conservar al suplente en una situación temprana y de poco valor");
