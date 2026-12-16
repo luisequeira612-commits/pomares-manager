@@ -39,7 +39,7 @@ function updateAcademyStats(state,gameTeams){
 }
 function standingsFor(competition){
  const rows=competition.standings||[],leader=Math.max(0,...rows.map(row=>row.W));
- rows.forEach(row=>{row.GB=((leader-row.W)+(row.L-(Math.max(0,...rows.map(item=>item.L)))))/2;});
+ rows.forEach(row=>{row.GB=((leader-row.W)+(row.L-(rows.length?Math.min(...rows.map(item=>item.L)):0)))/2;});
  return rows.slice().sort((a,b)=>b.W-a.W||a.L-b.L||((a.RS-a.RA)-(b.RS-b.RA))||a.clubName.localeCompare(b.clubName,"es"));
 }
 function updateLeaders(state,competition){
