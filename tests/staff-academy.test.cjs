@@ -1,0 +1,77 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+function setup(){
+ const context={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};
+ for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js"]){
+  vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
+  if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
+  if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
+  if(file==="js/stats.js")context.PM_STATS=context.window.PM_STATS;
+ }
+ return {engine:context.window.PM_ENGINE,staff:context.window.PM_STAFF_ACADEMY};
+}
+test("cada club recibe empleados profesionales y un cuerpo técnico U23 autónomo",()=>{
+ const {engine,staff}=setup(),state=engine.newState();
+ const overview=staff.staffOverview(state,state.userTeamId);
+ assert.equal(overview.employees.length,9);
+ assert.ok(overview.employees.some(person=>person.role==="sportingDirector"));
+ assert.ok(overview.employees.some(person=>person.role==="academyDirector"));
+ assert.ok(overview.employees.every(person=>person.annualSalary>0&&person.contractYears>=1));
+ assert.ok(Object.values(overview.delegation.u23).every(Boolean),"U23 debe quedar delegado por defecto");
+ assert.ok(Object.values(overview.delegation.firstTeam).every(value=>value===null),"el primer equipo conserva el control manual por defecto");
+});
+test("Pomares U23 genera un calendario de ida y vuelta para los veinte clubes",()=>{
+ const {engine}=setup(),state=engine.newState(),competition=state.staffSystem.competition;
+ assert.equal(competition.name,"Pomares U23");
+ assert.equal(competition.schedule.length,38);
+ assert.ok(competition.schedule.every(round=>round.length===10));
+ assert.equal(competition.schedule.flat().length,380);
+});
+test("cada camada anual presenta veinte jóvenes de 15 a 17 y el director firma a los mejores",()=>{
+ const {engine,staff}=setup(),state=engine.newState(),clubId=state.userTeamId;
+ const intake=staff.startIntake(state,clubId);
+ assert.equal(intake.candidates.length,20);
+ assert.ok(intake.candidates.every(player=>player.age>=15&&player.age<=17));
+ assert.ok(intake.signedCount>=3&&intake.signedCount<=8);
+ assert.ok(intake.signedIds.every(id=>state.staffSystem.clubs[clubId].academy.roster.some(player=>player.id===id)));
+ assert.equal(staff.startIntake(state,clubId).signedCount,intake.signedCount,"no debe duplicar la camada en la misma temporada");
+});
+test("la academia conserva a los jugadores hasta los 23 y libera a los 24",()=>{
+ const {engine,staff}=setup(),state=engine.newState(),clubId=state.userTeamId;
+ const academy=state.staffSystem.clubs[clubId].academy;
+ const player=academy.roster[0];player.age=23;
+ let result=staff.processEligibility(state,clubId);
+ assert.ok(academy.roster.some(item=>item.id===player.id),"23 años sigue siendo elegible");
+ player.age=24;result=staff.processEligibility(state,clubId);
+ assert.ok(!academy.roster.some(item=>item.id===player.id));
+ assert.ok(result.released.some(item=>item.id===player.id));
+});
+test("los prospectos excepcionales de 18 y 19 años generan recomendaciones de ascenso",()=>{
+ const {engine,staff}=setup(),state=engine.newState(),clubId=state.userTeamId,academy=state.staffSystem.clubs[clubId].academy;
+ const player=academy.roster[0];Object.assign(player,{age:18,isElite:true,overall:72,potential:95});
+ const reports=staff.recommendations(state,clubId);
+ assert.ok(reports.some(report=>report.type==="promotion"&&report.playerId===player.id));
+});
+test("la delegación del primer equipo es opcional y valida empleados",()=>{
+ const {engine,staff}=setup(),state=engine.newState(),clubId=state.userTeamId,overview=staff.staffOverview(state,clubId);
+ const director=overview.employees.find(person=>person.role==="sportingDirector");
+ assert.equal(staff.setDelegation(state,clubId,"firstTeam","sales",director.id),director.id);
+ assert.equal(staff.setDelegation(state,clubId,"firstTeam","sales",null),null);
+ assert.throws(()=>staff.setDelegation(state,clubId,"firstTeam","sales","missing"),/Empleado no encontrado/);
+});
+test("la academia y los empleados sobreviven al guardado y la carga",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const context={window:{},PM_DATA:null,localStorage:storage,console,Math};
+ for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js"]){
+  vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
+  if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
+  if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
+  if(file==="js/stats.js")context.PM_STATS=context.window.PM_STATS;
+ }
+ const engine=context.window.PM_ENGINE,state=engine.newState(),clubId=state.userTeamId;
+ engine.save(state);const loaded=engine.load();
+ assert.equal(loaded.staffSystem.clubs[clubId].staff.employees.length,9);
+ assert.equal(loaded.staffSystem.clubs[clubId].academy.roster.length,18);
+});
