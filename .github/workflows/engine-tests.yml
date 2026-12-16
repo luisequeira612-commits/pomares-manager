@@ -19,6 +19,7 @@ jobs:
           node --check js/engine.js
           node --check js/staff-academy.js
           node --check js/u23-simulation.js
+          node --check js/academy-u23-ui.js
       - name: Validate PWA manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
       - name: Check manager navigation syntax
