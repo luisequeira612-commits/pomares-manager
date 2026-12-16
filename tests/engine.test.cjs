@@ -4574,7 +4574,7 @@ test("Gamecast: recurre a un abridor de reserva cuando se agotan los relevistas"
  const emergencyStarter=defense.players.find(player=>player.role==="pitcher"&&player.position==="SP"&&player.id!==current?.id&&(!player.injury||Number(player.injury.gamesRemaining)<=0));
  assert.ok(current&&emergencyStarter);
  ps.pitcherId=current.id;ps.manual=false;ps.pitches=35;ps.pitchesByPitcher={[current.id]:35};
- ps.used=defense.players.filter(player=>player.role==="pitcher"&&player.position!=="SP"&&player.id!==current.id).map(player=>player.id);
+ ps.used=defense.players.filter(player=>player.role==="pitcher"&&player.position!=="SP").map(player=>player.id);
  session.inning=8;session.half="T";session.pendingAtBat=null;
  const original=Math.random;Math.random=()=>.99;
  try{e.advanceGameSession(s,{pitchByPitch:true});}finally{Math.random=original;}
