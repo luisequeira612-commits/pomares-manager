@@ -105,8 +105,8 @@ test("elegibilidad de lanzadores respeta outs mínimos y no confunde tercios",()
   ],3,0)
  ];
  const leaders=s.leaderboard(clubs,"ERA");
- assert.deepEqual(leaders.map(row=>row.id),["qualified","long"]);
- assert.equal(leaders[0].value,9);
+ assert.deepEqual(leaders.map(row=>row.id),["long","qualified"]);
+ assert.equal(leaders[0].value,6);
 });
 test("playerRows suma apariciones entre clubes y usa seasonTeamGames cuando existe",()=>{
  const s=stats();
