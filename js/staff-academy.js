@@ -211,7 +211,7 @@ function promoteRetirementReplacements(state,retiredPlayers=[]){
    const report={type:"retirement-vacancy",priority:"high",retiredPlayerId:retired.id,retiredPlayerName:retired.name,position:retired.position,season:state.season,message:"No hay un prospecto U23 elegible para cubrir la posición de "+retired.position+"."};
    data.academy.reports.push(report);unfilled.push(report);return;
   }
-  const replacementIndex=club.players.findIndex(player=>player.role===retired.role&&player.position===retired.position&&Number(player.proDebutSeason)===Number(state.season));
+  const replacementIndex=club.players.findIndex(player=>player.retirementReplacementFor===retired.id);
   const replacement={
    ...prospect,bornAs:"academy",academyTeamId:club.id,status:"active",promotedFromAcademy:true,
    proDebutSeason:state.season,age:Number(prospect.age)||18,careerStats:prospect.careerStats||Object.fromEntries(["G","PA","AB","H","2B","3B","HR","R","RBI","SB","CS","BB","SO","TB","SF","SH","E","PO","A","IPouts","ER","UER","HA","HR_allowed","BB_allowed","SO_pitch","W","L","SV","GS"].map(key=>[key,0])),
@@ -220,6 +220,7 @@ function promoteRetirementReplacements(state,retiredPlayers=[]){
    salary:Math.round(18000+(Number(prospect.overall)||30)*1250+(prospect.role==="pitcher"?4000:0)),
    contractYears:2
   };
+  delete replacement.retirementReplacementFor;
   if(replacementIndex>=0)club.players.splice(replacementIndex,1,replacement);
   else club.players.push(replacement);
   data.academy.roster=data.academy.roster.filter(player=>player.id!==prospect.id);
