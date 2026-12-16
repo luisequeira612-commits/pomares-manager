@@ -50,7 +50,7 @@ function buildSchedule(teamIds,season,mainSchedule=[]){
  const schedule=[];
  const appendLeg=(matchups,leg)=>{
   matchups.forEach((games,seriesIndex)=>{
-   const professionalFinalDate=mainSchedule?.[seriesIndex*4+3]?.[0]?.date||null;
+   const professionalSeriesIndex=leg*(teamIds.length-1)+seriesIndex,professionalFinalDate=mainSchedule?.[professionalSeriesIndex*4+3]?.[0]?.date||null;
    const offDate=(offset)=>{if(!professionalFinalDate)return null;const date=new Date(professionalFinalDate+"T00:00:00Z");date.setUTCDate(date.getUTCDate()+offset);return date.toISOString().slice(0,10);};
    for(let game=1;game<=4;game++){
     const date=offDate(game<=2?1:2);
