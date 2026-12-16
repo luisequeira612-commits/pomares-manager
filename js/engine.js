@@ -656,7 +656,8 @@ function newSeason(state){
  if(state.gameSession&&!state.gameSession.result||state.roundSessions?.some(session=>!session.result))throw new Error("Termina todos los partidos de la jornada antes de iniciar otra temporada");
  if(state.lastArchivedSeason===state.season)throw new Error("Esta temporada ya fue archivada");
  if(state.round===APP_CONFIG.GAMES_PER_SEASON||(state.legacySeasonLength===76&&state.round===76&&state.postseason?.champion)){
- const previousRecords=JSON.parse(JSON.stringify(state.records||{players:{},teams:{}}));
+ finalizeRegularSeasonFinance(state);
+  const previousRecords=JSON.parse(JSON.stringify(state.records||{players:{},teams:{}}));
  state.records=PM_STATS.updateRecords(state.records||{players:{},teams:{}},state.teams,state.season);
  Object.entries(state.records.players||{}).forEach(([metric,record])=>{
   const old=previousRecords.players?.[metric];
@@ -1424,11 +1425,28 @@ function applyHomeGameFinance(state,home,away,result){
    e.currentSeason=e.currentSeason||{season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0,attendanceTotal:0};
    if(e.currentSeason.season!==state.season)e.currentSeason={season:state.season,revenue:0,gate:0,merchandise:0,sponsorship:0,payroll:0,upkeep:0,profit:0,homeGames:0,awayGames:0,attendanceTotal:0};
    const current=e.currentSeason;current.attendanceTotal=(Number(current.attendanceTotal)||0)+(isHome?attendance:0);current.revenue+=revenue;current.gate+=gate;current.merchandise+=merchandise;current.sponsorship+=sponsorship;current.payroll+=payroll;current.upkeep+=upkeep;current.profit+=net;current[isHome?"homeGames":"awayGames"]++;
-   if(state.round===APP_CONFIG.GAMES_PER_SEASON-1){e.financialHistory.push({...current});e.financialHistory=e.financialHistory.slice(-20);e.currentSeason=null;}
+
   }
   if(club.id===state.userTeamId)userFinance={venue:isHome?"local":"visitante",postseason,attendance,gate,merchandise,sponsorship,payroll,upkeep,net,cash:e.cash};
  });
  if(userFinance)result.finance=userFinance;return userFinance;
+}
+
+function finalizeRegularSeasonFinance(state){
+ if(!state||!Array.isArray(state.teams))return false;
+ state.teams.forEach(club=>{
+  const finance=clubFinanceReady(club),season=Number(state.season);
+  const archived=(finance.financialHistory||[]).filter(item=>Number(item?.season)===season);
+  const current=finance.currentSeason&&Number(finance.currentSeason.season)===season?finance.currentSeason:null;
+  if(!archived.length&&!current)return;
+  const entries=[...archived,...(current?[current]:[])],keys=new Set(entries.flatMap(item=>Object.keys(item||{})));
+  const report={season};
+  keys.forEach(key=>{if(key==="season")return;const values=entries.map(item=>Number(item?.[key])).filter(Number.isFinite);if(values.length)report[key]=values.reduce((sum,value)=>sum+value,0);});
+  finance.financialHistory=(finance.financialHistory||[]).filter(item=>Number(item?.season)!==season);
+  finance.financialHistory.push(report);finance.financialHistory.sort((a,b)=>(Number(a.season)||0)-(Number(b.season)||0));finance.financialHistory=finance.financialHistory.slice(-20);
+  if(current)finance.currentSeason=null;
+ });
+ return true;
 }
 const INJURY_LEVELS={minor:{games:2,label:"Leve"},moderate:{games:6,label:"Moderada"},severe:{games:14,label:"Grave"}};
 function playerAvailable(player){return !player?.injury||Number(player.injury.gamesRemaining)<=0;}
@@ -1974,6 +1992,7 @@ function advanceGameSession(state,options={}){
  if(roundCompleted){
   const ordered=games.map(g=>sessions.find(session=>session.homeId===g.home&&session.awayId===g.away)?.result).filter(Boolean);
   state.played[state.round]=ordered;
+  if(state.round===APP_CONFIG.GAMES_PER_SEASON-1)finalizeRegularSeasonFinance(state);
   state.round++;
   state.roundPrepared=false;
   checkMidseasonBreak(state);
@@ -2209,7 +2228,8 @@ function simulateRound(s){
   prepareRound(s);
   const games=s.schedule[s.round],results=games.map(g=>play(s,g));
   s.played[s.round]=results;s.roundSessions=games.map((g,i)=>({homeId:g.home,awayId:g.away,homeRuns:results[i].homeRuns,awayRuns:results[i].awayRuns,inning:results[i].innings,game:g,result:results[i]}));
-  s.round++;s.roundPrepared=false;evaluateManagerChanges(s,"midseason");if(s.round===APP_CONFIG.SERIES_BEFORE_BREAK*APP_CONFIG.GAMES_PER_SERIES)startMidseasonBreak(s);
+  if(s.round===APP_CONFIG.GAMES_PER_SEASON-1)finalizeRegularSeasonFinance(s);
+   s.round++;s.roundPrepared=false;evaluateManagerChanges(s,"midseason");if(s.round===APP_CONFIG.SERIES_BEFORE_BREAK*APP_CONFIG.GAMES_PER_SERIES)startMidseasonBreak(s);
   addNews(s,"Jornada "+s.round+" completada: los diez partidos finalizaron.",{category:"results",round:s.round,stage:"temporada regular"});return results;
 }
 
