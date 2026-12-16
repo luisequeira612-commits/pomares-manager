@@ -151,7 +151,7 @@ function developPlayer(player,data,season){
  player.development=player.development||{focus:null,lastOverall:Number(player.overall)||0,history:[]};
  const age=Number(player.age)||0,overall=Number(player.overall)||0,potential=Number(player.potential)||overall;
  const attributes=player.attributes||{},focus=developmentFocus(player);
- if(!focus||age>23||overall>=potential){player.development.lastOverall=overall;return {playerId:player.id,focus:null,gain:0,overall};}
+ if(!focus||age>23||overall>=potential){player.development.lastOverall=overall;player.seasonStats={};return {playerId:player.id,focus:null,gain:0,overall};}
  const quality=developmentStaffQuality(data,player),ageFactor=age<=17?1.35:age<=20?1.15:age<=22?.8:.45;
  const seasonStats=player.seasonStats||player.stats||{},games=Number(seasonStats.G)||0;
  const appearances=player.role==="pitcher"?Number(seasonStats.IPouts)||0:Number(seasonStats.PA)||0;
