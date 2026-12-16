@@ -17,4 +17,5 @@ document.addEventListener("change",e=>{const el=root();if(!el||!el.contains(e.ta
 document.addEventListener("input",e=>{const el=root();if(el&&el.contains(e.target)&&e.target.matches("[data-search]")){query=e.target.value.trim().toLowerCase();render();const next=$("[data-search]",root());if(next){next.focus();next.setSelectionRange(query.length,query.length);}}});
 document.addEventListener("click",e=>{if(e.target.closest('[data-view-target="buzon"]'))setTimeout(render,0);});
 window.PM_INBOX_UI={render};
+render();
 })();
