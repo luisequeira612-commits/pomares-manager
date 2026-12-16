@@ -4259,6 +4259,22 @@ test("Gamecast: renderiza la vista clásica y se integra al ciclo render sin alt
  assert.match(source,/ballsThrown/);
 });
 
+test("Gamecast: usa un jugador de posición como lanzador de emergencia si todo el bullpen está lesionado",()=>{
+ const e=engine(),s=e.newState(),session=e.startGameSession(s,s.schedule[0][0]);
+ const defense=s.teams.find(team=>team.id===session.homeId);
+ const emergency=defense.players.find(player=>player.role==="position");
+ assert.ok(emergency);
+ defense.players.filter(player=>player.role==="pitcher").forEach(player=>e.injurePlayer(defense,player.id,"severe"));
+ const original=Math.random;Math.random=()=>.99;
+ try{
+  const step=e.advanceGameSession(s,{pitchByPitch:true});
+  assert.equal(step.completed,false);
+ }finally{Math.random=original;}
+ assert.equal(session.lastPitchEvent.pitcherId,emergency.id);
+ assert.equal(e.playerAvailable(emergency),true);
+ assert.equal(session.pitchingState[defense.id].pitcherId,emergency.id);
+});
+
 test("Gamecast: un suplente de emergencia ocupa el puesto del bateador lesionado y sale de la banca",()=>{
  const e=engine(),s=e.newState(),session=e.startGameSession(s,s.schedule[0][0]);
  const offense=s.teams.find(team=>team.id===session.awayId);
