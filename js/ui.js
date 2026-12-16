@@ -1,5 +1,5 @@
 (() => {
-const $=id=>document.getElementById(id);const initialSaveStatus=PM_ENGINE.saveStatus();const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();let careerStarted=!!loadedState;let saveBlocked=!loadedState&&initialSaveStatus.status!=="empty";const persistState=()=>saveBlocked?false:PM_ENGINE.save(state);
+const $=id=>document.getElementById(id);const initialSaveStatus=PM_ENGINE.saveStatus();const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();Object.defineProperty(window,"PM_CURRENT_STATE",{get:()=>state});let careerStarted=!!loadedState;let saveBlocked=!loadedState&&initialSaveStatus.status!=="empty";const persistState=()=>saveBlocked?false:PM_ENGINE.save(state);
 const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal",changesWasRunning=false,manualAdvanceRunning=false,keyPauseEnabled=false;const keyPauseSeen=new Set();const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
 const team=id=>state.teams.find(t=>t.id===id)||state.gamecastTeams?.find(t=>t.id===id),gamecastTeam=id=>state.gamecastTeams?.find(t=>t.id===id)||state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const crestMarkup=(club,size=32)=>{
@@ -419,6 +419,7 @@ function render(){
  renderGamecast();
  renderFinalGamePanel();
  updateAutoplayButton();
+ window.dispatchEvent(new Event("pomares-state-rendered"));
  const changeCount=["game-pitcher-select","game-batter-select","game-defense-player"].reduce((n,id)=>n+Array.from($(id)?.options||[]).filter(o=>!o.disabled).length,0);if($("changes-count"))$("changes-count").textContent=String(changeCount);
 }
 const GC_ICON_PAUSE='<svg viewBox="0 0 24 24" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
