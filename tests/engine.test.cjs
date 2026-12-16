@@ -4626,7 +4626,7 @@ test("Gamecast: vuelve a evaluar la fatiga de un cerrador de emergencia",()=>{
  const next=e.selectPitcher(team,8,0,pitchingState);
  assert.equal(next.id,reserveStarter.id,"al fatigarse el cerrador de emergencia, debe reevaluarse y entrar un abridor disponible");
 });
- el motor rechaza relevistas, bateadores y defensores lesionados",()=>{
+test("cambios en vivo: el motor rechaza relevistas, bateadores y defensores lesionados",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
  const game=s.schedule[0].find(item=>item.home===club.id||item.away===club.id);
  e.startGameSession(s,game);
