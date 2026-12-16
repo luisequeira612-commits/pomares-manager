@@ -1027,7 +1027,7 @@ function pinchHitDecisionProfile(current,candidate,pitcher,context={}){
  const runnersOn=bases.filter(Boolean).length,scoringPosition=!!(bases[1]||bases[2]);
  const leverage=(inning>=8?1.5:inning>=7?1:inning>=6?.5:-2.5)
   +(late?(margin<=0?2.5:margin<=2?1:margin>=5?-2.5:0):0)
-  +(scoringPosition?1.5:runnersOn?.4:0)
+  +(scoringPosition?1.5:(runnersOn?0.4:0))
   +(outs===2?.6:0);
  const position=String(context.fieldingPosition||"DH").toUpperCase();
  const expected=["LF","CF","RF"].includes(position)?"OF":position;
