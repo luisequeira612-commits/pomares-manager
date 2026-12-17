@@ -43,6 +43,6 @@ test("las ofertas salientes son idempotentes por jornada y limitadas por tempora
  const {market,state}=setup(),club=state.teams.find(t=>t.id===state.userTeamId),staff=state.staffSystem.clubs[club.id].staff,director=staff.employees.find(p=>p.role==="sportingDirector");
  staff.delegation.firstTeam.sales=director.id;state.round=12;
  const first=market.process(state),second=market.process(state);
- assert.equal(first.outgoing.created<=1,true);assert.equal(second.outgoing,undefined);
+ assert.equal(first.outgoing.created<=1,true);assert.equal(second.outgoing.created,0);
  assert.ok(Array.isArray(state.staffOutgoingMarket.processed));
 });
