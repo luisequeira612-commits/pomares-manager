@@ -54,7 +54,8 @@
     <div class="gc-speed-control" role="group" aria-label="Velocidad de simulación"><button type="button" data-speed="slow">Lenta</button><button type="button" data-speed="normal" class="is-active">Normal</button><button type="button" data-speed="fast">Rápida</button><button type="button" data-speed="ultra">Ultra-rápida</button></div>
     <button id="key-pause-toggle" class="gc-key-pause-toggle" type="button" aria-pressed="false">Pausar en momentos clave: Desactivado</button>
     <select id="simulation-speed" class="sr-only" aria-label="Velocidad de simulación"><option value="slow">Lenta · 1,8 s</option><option value="normal" selected>Normal · 0,9 s</option><option value="fast">Rápida · 0,35 s</option><option value="ultra">Ultra-rápida · 0,05 s</option></select>
-   </div>   <div class="gc-venue" id="gc-venue">Estadio</div>
+   </div>
+   <section class="gc-live-meta" aria-label="Estadio y asistencia"><div class="gc-live-meta-card"><span>ESTADIO · ASISTENCIA</span><p id="game-attendance">Los datos del estadio aparecerán durante el partido.</p></div></section>
   </section>
   
  </div>
@@ -68,7 +69,7 @@
     <p id="changes-hint" class="muted"></p>
     <section id="substitution-controls" class="gc-change-section substitution-controls"><h3>Bateador emergente</h3><label for="game-batter-select">Bateador de la banca</label><select id="game-batter-select"></select><button id="substitute-batter" class="secondary" type="button" disabled>Hacer cambio de bateador</button></section>
     <section id="defense-controls" class="gc-change-section defense-controls"><h3>Defensa</h3><label for="game-defense-position">Posición que vas a sustituir</label><select id="game-defense-position"></select><label for="game-defense-player">Jugador de la banca</label><select id="game-defense-player"></select><button id="substitute-defender" class="secondary" type="button" disabled>Sustituir jugador defensivo</button></section>
-    <p id="game-attendance" class="muted">La asistencia del estadio anfitrión aparecerá durante el partido.</p><p id="game-live-stats" class="muted">AVG, actuación del bateador y ERA del lanzador aparecerán durante el partido.</p>
+    
    </div>
   </dialog>
  </div>
