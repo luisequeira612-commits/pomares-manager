@@ -1775,3 +1775,22 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
  .gc-live-meta{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:8px}
  .gc-venue{margin-top:2px}
 }
+
+/* Phase 11 follow-up — compact single stadium/attendance strip. */
+.gc-live-meta{
+ display:block;
+ margin-top:6px;
+}
+.gc-live-meta-card{
+ padding:7px 10px;
+}
+.gc-live-meta-card>span{
+ margin-bottom:2px;
+}
+.gc-live-meta-card p{
+ line-height:1.35;
+}
+@media(max-width:600px){
+ .gc-live-meta{margin-top:5px;gap:0}
+ .gc-live-meta-card{padding:7px 9px}
+}
