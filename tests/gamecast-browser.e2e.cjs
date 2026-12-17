@@ -400,7 +400,7 @@ test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus s
     await page.locator("#profile-close").click();
     await page.locator('[data-u23-tab="stats"]').click();
     await page.getByRole("heading",{name:"Estadísticas de la liga U23"}).waitFor();
-    await page.getByText("Top 10 · Promedio").waitFor();
+    await page.getByText("Top 10 · Promedio",{exact:true}).waitFor();
     await page.getByRole("button",{name:"Jonrones"}).click();
     await page.getByText("Top 10 · Jonrones").waitFor();
     assert.equal(await page.getByRole("heading",{name:"Estadísticas individuales U23"}).count(),0);
