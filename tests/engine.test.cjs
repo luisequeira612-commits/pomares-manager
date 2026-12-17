@@ -645,6 +645,27 @@ test("IA defensiva: la CPU introduce un suplente superior para proteger una vent
  assert.ok(team.removedPlayers.includes("starter-0"));
  assert.equal(e.maybeUseCpuDefensiveReplacement(state,team,9,2,session),null,"no debe repetir cambios en el mismo puesto");
 });
+test("IA de corrido: la CPU usa un corredor emergente más rápido en una situación cerrada",()=>{
+ const e=engine(),starter={id:"slow",name:"Corredor lento",role:"position",position:"OF",overall:65,attributes:{speed:45,defense:60,contact:60,power:55}},reserve={id:"fast",name:"Corredor veloz",role:"position",position:"OF",overall:62,attributes:{speed:85,defense:58,contact:55,power:45}};
+ const other=Array.from({length:8},(_,i)=>({id:"p"+i,name:"Jugador "+i,role:"position",position:["C","1B","2B","3B","SS","OF","OF","OF"][i],overall:60,attributes:{speed:55,defense:55,contact:55,power:55}}));
+ const team={id:"cpu",players:[starter,...other,reserve],lineup:[starter.id,...other.map(p=>p.id)],bench:[reserve.id],fielding:{LF:starter.id}};
+ const half={outs:1,bases:[starter,null,null]},session={};
+ const change=e.maybeUseCpuPinchRunner({userTeamId:"human"},team,8,1,half,session);
+ assert.equal(change.incomingId,reserve.id);
+ assert.equal(half.bases[0].id,reserve.id);
+ assert.equal(team.lineup[0],reserve.id);
+ assert.equal(team.fielding.LF,reserve.id);
+ assert.ok(team.removedPlayers.includes(starter.id));
+ assert.equal(e.maybeUseCpuPinchRunner({userTeamId:"human"},team,8,1,half,session),null);
+});
+test("IA de corrido: no sustituye al equipo humano ni en entradas tempranas o ventajas amplias",()=>{
+ const e=engine(),runner={id:"slow",role:"position",position:"OF",overall:60,attributes:{speed:40}},reserve={id:"fast",role:"position",position:"OF",overall:60,attributes:{speed:90}};
+ const makeTeam=id=>({id,players:[runner,reserve],lineup:["slow"],bench:["fast"],fielding:{LF:"slow"}});
+ const half=()=>({outs:0,bases:[{...runner},null,null]});
+ assert.equal(e.maybeUseCpuPinchRunner({userTeamId:"human"},makeTeam("human"),8,1,half(),{}),null);
+ assert.equal(e.maybeUseCpuPinchRunner({userTeamId:"human"},makeTeam("cpu"),6,1,half(),{}),null);
+ assert.equal(e.maybeUseCpuPinchRunner({userTeamId:"human"},makeTeam("cpu"),8,4,half(),{}),null);
+});
 test("IA defensiva: respeta al equipo humano y no sustituye antes de tiempo ni con ventaja amplia",()=>{
  const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF"];
  const players=positions.map((position,index)=>({id:"starter-"+index,role:"position",position,overall:45,attributes:{defense:35,contact:55,power:50,speed:50}}));
