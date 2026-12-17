@@ -5704,11 +5704,11 @@ test("IA de mercado: una reconstrucción puede negociar veteranos costosos y pro
  assert.equal(e.aiPlayerSaleTerms(club,veteran,"rebuild").protected,false);
  assert.equal(e.aiPlayerSaleTerms(club,prospect,"rebuild").protected,true);
 });
-test("IA diaria: el simulador reconstruye alineaciones CPU y conserva la alineación del usuario",()=>{
+test("IA diaria: prepara alineaciones CPU al crear la jornada y conserva la alineación del usuario",()=>{
  const e=engine(),s=e.newState(),user=s.teams.find(team=>team.id===s.userTeamId),game=s.schedule[0].find(item=>item.home===user.id||item.away===user.id);
  const cpu=s.teams.find(team=>team.id===(game.home===user.id?game.away:game.home)),userLineup=user.lineup.slice();
- const result=e.play(s,game,{finance:false});
- assert.ok(result.winner);
+ const session=e.startGameSession(s,game);
+ assert.ok(session);
  assert.deepEqual(user.lineup,userLineup);
  assert.equal(cpu.lineup.length,9);
  assert.equal(new Set(cpu.lineup).size,9);
