@@ -10,8 +10,10 @@ function sync(state){
  if(state.playerOfferRounds.includes(key))return 0;
  state.playerOfferRounds.push(key);state.playerOfferRounds=state.playerOfferRounds.slice(-400);
  offers.forEach(o=>{if(o.status==="pending"&&o.deadlineRound<state.round){o.status="expired";const mail=(state.inbox||[]).find(m=>m.offerId===o.id);if(mail){mail.decisionPending=false;mail.body+=" La oferta ha caducado.";}}});
+ if(state.round%6!==0||offers.filter(o=>o.status==="pending").length>=3)return 0;
+ const pendingPlayers=new Set(offers.filter(o=>o.status==="pending").map(o=>o.playerId));
  const lineup=new Set([...(user.lineup||[]),...(user.rotation||[]),...(user.bullpen||[])]);
- const candidates=(user.bench||[]).map(id=>user.players.find(p=>p.id===id)).filter(p=>p&&!lineup.has(p.id)&&!p.injured&&p.status!=="injured"&&(Number(p.overall)||0)<85);
+ const candidates=(user.bench||[]).map(id=>user.players.find(p=>p.id===id)).filter(p=>p&&p.role==="position"&&!pendingPlayers.has(p.id)&&!lineup.has(p.id)&&!p.injured&&p.status!=="injured"&&(Number(p.overall)||0)<85);
  if(!candidates.length)return 0;
  let created=0;
  for(const buyer of state.teams.filter(t=>t.id!==state.userTeamId)){
@@ -19,7 +21,7 @@ function sync(state){
   const finance=buyer.finance;if(!finance||Number(finance.cash)<100000)continue;
   const options=[];
   for(const player of candidates){
-   const outgoing=(buyer.bench||[]).map(id=>buyer.players.find(p=>p.id===id)).find(p=>p&&p.role===player.role&&p.position===player.position&&!p.injured&&(Number(p.overall)||0)<85);
+   const outgoing=(buyer.bench||[]).map(id=>buyer.players.find(p=>p.id===id)).find(p=>p&&p.role==="position"&&p.role===player.role&&p.position===player.position&&!p.injured&&(Number(p.overall)||0)<85);
    if(!outgoing)continue;
    const terms=engine.aiPlayerSaleTerms(user,player),decision=engine.aiPlayerOfferDecision(user,player,terms.askingPrice);
    if(terms.protected)continue;
@@ -37,7 +39,7 @@ function sync(state){
   const order=++state.inboxSequence;
   state.inbox=Array.isArray(state.inbox)?state.inbox:[];
   state.inbox.unshift({id:"mail-"+order,category:"transfers",subject:"Oferta recibida por "+player.name,body:buyer.name+" ofrece a "+outgoing.name+" y "+choice.price.toLocaleString("es-NI")+" C$ por "+player.name+".",season:state.season,round:state.round,createdOrder:order,readAt:null,archivedAt:null,decisionPending:true,decisionType:"player-offer",offerId:id,teamIds:[buyer.id,user.id],playerIds:[player.id,outgoing.id]});
-  created++;
+  created++;break;
  }
  return created;
 }
@@ -53,7 +55,7 @@ function decide(state,id,action,counterPrice){
  }
  if(action!=="accept"&&action!=="counter")return {ok:false,error:"Acción no válida."};
  const buyer=state.teams.find(t=>t.id===offer.buyerTeamId),seller=state.teams.find(t=>t.id===offer.sellerTeamId),player=seller?.players.find(p=>p.id===offer.playerId),replacement=buyer?.players.find(p=>p.id===offer.outgoingPlayerId);
- if(!buyer||!seller||!player||!replacement||player.role!==replacement.role||player.position!==replacement.position)return {ok:false,error:"La plantilla cambió y el intercambio ya no es válido."};
+ if(!buyer||!seller||!player||!replacement||!(seller.bench||[]).includes(player.id)||!(buyer.bench||[]).includes(replacement.id)||player.role!==replacement.role||player.position!==replacement.position)return {ok:false,error:"La plantilla cambió y el intercambio ya no es válido."};
  const buyerFinance=buyer.finance,sellerFinance=seller.finance;
  if(!buyerFinance||!sellerFinance||Number(buyerFinance.cash)<offer.price)return {ok:false,error:"El club comprador ya no dispone de fondos suficientes."};
  const protectedNow=engine.aiPlayerSaleTerms(seller,player).protected;
