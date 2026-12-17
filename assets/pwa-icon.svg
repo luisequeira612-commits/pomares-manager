@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <rect width="512" height="512" rx="112" fill="#0c1317"/>
+ <path d="M256 54 426 152v208L256 458 86 360V152z" fill="#17262d" stroke="#d8b66a" stroke-width="18"/>
+ <path d="M256 115 371 181v150l-115 66-115-66V181z" fill="#0c1317" stroke="#d8b66a" stroke-width="12"/>
+ <text x="256" y="292" text-anchor="middle" font-family="Arial,sans-serif" font-size="126" font-weight="800" fill="#f2e4bd">PM</text>
+ <path d="M174 344q82 54 164 0" fill="none" stroke="#d8b66a" stroke-width="12" stroke-linecap="round"/>
+</svg>

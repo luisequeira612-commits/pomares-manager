@@ -1,0 +1,31 @@
+name: Economy and facilities simulations
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "js/engine.js"
+      - "js/config.js"
+      - "js/data.js"
+      - "scripts/facilities-simulation.cjs"
+      - "scripts/league-finance-simulation.cjs"
+      - "scripts/commercial-facility-simulation.cjs"
+      - "scripts/stadium-expansion-simulation.cjs"
+  workflow_dispatch:
+jobs:
+  economy:
+    # Run expensive season simulations only when the PR is explicitly marked as economy-impacting.
+    # Manual workflow_dispatch runs remain available for deliberate validation.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'economy-impact')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run 10-season facilities comparison
+        run: node scripts/facilities-simulation.cjs
+      - name: Run 10-season league finance simulation
+        run: node scripts/league-finance-simulation.cjs
+      - name: Compare 10-season commercial facility scenarios
+        run: node scripts/commercial-facility-simulation.cjs
