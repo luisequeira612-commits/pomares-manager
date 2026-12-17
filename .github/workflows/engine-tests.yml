@@ -1,0 +1,46 @@
+name: Engine tests
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: ["main"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check PWA and engine JavaScript syntax
+        run: |
+          node --check sw.js
+          node --check js/config.js
+          node --check js/engine.js
+          node --check js/staff-academy.js
+          node --check js/staff-delegation.js
+          node --check js/u23-simulation.js
+          node --check js/academy-u23-ui.js
+          node --check js/inbox.js
+          node --check js/player-offers.js
+          node --check js/staff-market.js
+          node --check js/manager-jobs.js
+          node --check js/staff-market-outgoing.js
+          node --check js/inbox-ui.js
+      - name: Validate PWA manifest JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
+      - name: Check manager navigation syntax
+        run: node --check js/manager-navigation.js
+      - name: Check UI syntax
+        run: node --check js/ui.js
+      - name: Run delegated staff tests
+        run: node --test tests/staff-delegation.test.cjs
+      - name: Run sporting director market tests
+        run: node --test tests/staff-market.test.cjs tests/manager-jobs.test.cjs tests/staff-market-outgoing.test.cjs
+      - name: Run focused tests on pull requests
+        if: github.event_name == 'pull_request'
+        run: node --test --test-name-pattern="^(?!.*(?:potencial legendario no garantiza|potencial se respeta durante varias temporadas)).*"
+
+      - name: Run full test suite on main or manual dispatch
+        if: github.event_name != 'pull_request'
+        run: node --test
