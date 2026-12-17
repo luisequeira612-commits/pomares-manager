@@ -831,6 +831,7 @@ test("lesiones: la lesión y el turno pendiente sobreviven guardar y reanudar",(
  const e=engine(storage),s=e.newState(),game=s.schedule[s.round][0];
  e.startGameSession(s,game);
  const session=s.gameSession,defense=s.teams.find(t=>t.id===session.homeId),ps=session.pitchingState[defense.id];
+ session.dynamicPitching=false; // secuencia manual heredada
  const pitcher=defense.players.find(p=>p.id===ps.pitcherId);
  e.injurePlayer(defense,pitcher.id,"moderate","game");
  session.half="T";
@@ -2420,6 +2421,7 @@ test("carreras limpias: un error con dos outs hace no ganadas las carreras poste
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),defense=state.teams.find(t=>t.id===g.home);
+ session.dynamicPitching=false; // resultados impuestos por el test
  const runner=offense.players.find(p=>p.id===offense.lineup[0]);
  session.halfState={outs:2,bases:[null,null,runner],unearnedRunners:[]};
  session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"ERR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
