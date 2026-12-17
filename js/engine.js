@@ -2131,7 +2131,7 @@ function ensurePitchRepertoire(pitcher){
  const catalog=[["fastball","Recta",0],["slider","Slider",-4],["curveball","Curva",-8],["changeup","Cambio",-7],["cutter","Cortada",-3],["sinker","Sinker",-2]];
  const seed=String(pitcher.id||pitcher.name||"pitcher");
  const hash=text=>{let h=2166136261;for(const char of String(text)){h^=char.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
- pitcher.pitchRepertoire=catalog.filter((item,index)=>index===0||hash(seed+":"+item[0])>(index===1?.16:.43)).slice(0,5).map(([id,label,velocityOffset])=>({id,label,velocityOffset,control:clamp(control+Math.round((hash(seed+":"+id+":control")-.5)*22),30,99),movement:clamp(movement+Math.round((hash(seed+":"+id+":movement")-.5)*28),25,99),mastery:clamp(Math.round((control+movement)/2+(hash(seed+":"+id+":mastery")-.5)*20),30,99)}));
+ pitcher.pitchRepertoire=catalog.filter((item,index)=>index===0||index===1||index===3||hash(seed+":"+item[0])>.72).slice(0,5).map(([id,label,velocityOffset])=>({id,label,velocityOffset,control:clamp(control+Math.round((hash(seed+":"+id+":control")-.5)*22),30,99),movement:clamp(movement+Math.round((hash(seed+":"+id+":movement")-.5)*28),25,99),mastery:clamp(Math.round((control+movement)/2+(hash(seed+":"+id+":mastery")-.5)*20),30,99)}));
  return pitcher.pitchRepertoire;
 }
 function pitchVelocityMph(pitcher,pitchType){
