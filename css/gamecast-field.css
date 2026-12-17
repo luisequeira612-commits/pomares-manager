@@ -191,3 +191,11 @@
 @keyframes gc-pitch-ball{0%{transform:translate(0,0) scale(.72);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translate(0,68px) scale(1);opacity:0}}
 @media(max-width:600px){.gc-field-panel .gc-diamond{width:min(100%,370px,max(160px,calc((100dvh - 625px) * 1.31)))!important}.gc-pitch-detail{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.gc-diamond.is-pitching .gc-pitch-flight,.gc-diamond.is-pitching .gc-pitch-ball{animation:none;opacity:1;stroke-dashoffset:0}}
+
+
+/* Trayectoria del batazo: coordenadas generadas por el motor, no por la interfaz. */
+.gc-batted-flight{pointer-events:none}
+.gc-batted-flight-trail{fill:none;stroke:#ffd166;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 3px #111);animation:gc-batted-flight-draw 1.05s ease-out forwards}
+.gc-batted-flight-ball{fill:#fff;stroke:#d59b25;stroke-width:1.5;filter:drop-shadow(0 0 3px #111)}
+@keyframes gc-batted-flight-draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.gc-batted-flight-trail{animation:none;stroke-dashoffset:0}}
