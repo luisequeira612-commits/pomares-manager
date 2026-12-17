@@ -9,7 +9,7 @@ function sync(state){
  const key=String(state.season)+":"+String(state.round);
  if(state.playerOfferRounds.includes(key))return 0;
  state.playerOfferRounds.push(key);state.playerOfferRounds=state.playerOfferRounds.slice(-400);
- offers.forEach(o=>{if(o.status==="pending"&&o.deadlineRound<state.round){o.status="expired";}});
+ offers.forEach(o=>{if(o.status==="pending"&&o.deadlineRound<state.round){o.status="expired";const mail=(state.inbox||[]).find(m=>m.offerId===o.id);if(mail){mail.decisionPending=false;mail.body+=" La oferta ha caducado.";}}});
  const lineup=new Set([...(user.lineup||[]),...(user.rotation||[]),...(user.bullpen||[])]);
  const candidates=(user.bench||[]).map(id=>user.players.find(p=>p.id===id)).filter(p=>p&&!lineup.has(p.id)&&!p.injured&&p.status!=="injured"&&(Number(p.overall)||0)<85);
  if(!candidates.length)return 0;
@@ -44,12 +44,14 @@ function sync(state){
 function find(state,id){return ensure(state).find(o=>o.id===id)||null;}
 function decide(state,id,action,counterPrice){
  const offer=find(state,id),engine=root.PM_ENGINE;if(!offer||offer.status!=="pending")return {ok:false,error:"La oferta ya no está disponible."};
- if(action==="reject"){offer.status="rejected";offer.resolvedRound=state.round;return {ok:true,status:offer.status};}
+ if(action==="reject"){offer.status="rejected";offer.resolvedRound=state.round;const mail=(state.inbox||[]).find(m=>m.offerId===offer.id);if(mail){mail.decisionPending=false;mail.body+=" Oferta rechazada."; }return {ok:true,status:offer.status};}
  if(action==="counter"){
   const amount=Math.round(Number(counterPrice)||0);if(amount<=offer.price)return {ok:false,error:"La contraoferta debe superar la cantidad ofrecida."};
-  offer.counterPrice=amount;offer.status="countered";offer.resolvedRound=state.round;return {ok:true,status:offer.status,counterPrice:amount};
+  const seller=state.teams.find(t=>t.id===offer.sellerTeamId),player=seller?.players.find(p=>p.id===offer.playerId),response=player?engine.aiPlayerOfferDecision(seller,player,amount):{accepted:false};
+  if(!response.accepted){offer.status="rejected";offer.counterPrice=amount;offer.resolvedRound=state.round;const mail=(state.inbox||[]).find(m=>m.offerId===offer.id);if(mail){mail.decisionPending=false;mail.body+=" El club rechazó la contraoferta de "+amount.toLocaleString("es-NI")+" C$.";}return {ok:true,status:offer.status,counterAccepted:false};}
+  offer.price=amount;offer.counterPrice=amount;
  }
- if(action!=="accept")return {ok:false,error:"Acción no válida."};
+ if(action!=="accept"&&action!=="counter")return {ok:false,error:"Acción no válida."};
  const buyer=state.teams.find(t=>t.id===offer.buyerTeamId),seller=state.teams.find(t=>t.id===offer.sellerTeamId),player=seller?.players.find(p=>p.id===offer.playerId),replacement=buyer?.players.find(p=>p.id===offer.outgoingPlayerId);
  if(!buyer||!seller||!player||!replacement||player.role!==replacement.role||player.position!==replacement.position)return {ok:false,error:"La plantilla cambió y el intercambio ya no es válido."};
  const buyerFinance=buyer.finance,sellerFinance=seller.finance;
@@ -69,7 +71,7 @@ function decide(state,id,action,counterPrice){
  [buyerFinance,sellerFinance].forEach(f=>{f.transferHistory=Array.isArray(f.transferHistory)?f.transferHistory:[];});
  buyerFinance.transferHistory.push({season:state.season,type:"purchase",playerId:player.id,playerName:player.name,price:offer.price,fromClubId:seller.id,fromClub:seller.name,outgoingPlayerId:replacement.id,outgoingPlayerName:replacement.name});
  sellerFinance.transferHistory.push({season:state.season,type:"sale",playerId:player.id,playerName:player.name,price:offer.price,toClubId:buyer.id,toClub:buyer.name,replacementPlayerId:replacement.id,replacementPlayerName:replacement.name});
- offer.status="accepted";offer.resolvedRound=state.round;offer.acceptedPlayerId=player.id;offer.replacementPlayerId=replacement.id;
+ offer.status="accepted";offer.resolvedRound=state.round;offer.acceptedPlayerId=player.id;offer.replacementPlayerId=replacement.id;const mail=(state.inbox||[]).find(m=>m.offerId===offer.id);if(mail){mail.decisionPending=false;mail.body+=" Oferta aceptada: intercambio completado."; }
  engine.addNews(state,seller.name+" aceptó la oferta de "+buyer.name+" por "+player.name+". El intercambio incluye a "+replacement.name+" y "+offer.price.toLocaleString("es-NI")+" C$.",{category:"transfers",type:"transfer",season:state.season,round:state.round,teamIds:[buyer.id,seller.id],playerIds:[player.id,replacement.id]});
  return {ok:true,status:offer.status};
 }
