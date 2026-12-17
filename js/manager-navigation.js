@@ -3,6 +3,14 @@
   "use strict";
   const $ = (selector, root=document) => root.querySelector(selector);
   const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+  const HOME_ICON = '<span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>';
+  const ROSTER_ICON = '<span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20z"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.2M17 14.2a4.5 4.5 0 0 1 4 4.5V20h-3"/></svg></span>';
+  const STAFF_ICON = '<span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></svg></span>';
+  const FINANCE_ICON = '<span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15v-3M12 15V8M17 15v-5"/></svg></span>';
+  const MARKET_ICON = '<span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 7h13l-3-3M17 17H4l3 3"/><path d="M20 7v5M4 17v-5"/></svg></span>';
+  const LEAGUE_ICON = '<span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg></span>';
+  const NEWS_ICON = '<span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg></span>';
+  const INBOX_ICON = '<span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6M3 14h5l2 2h4l2-2h5"/></svg></span>';
   const originalMain = $("body > main");
   const originalHeader = $("body > header");
   if (!originalMain || !originalHeader || $(".app-shell")) return;
@@ -19,14 +27,14 @@
     </a>
     <div class="app-club-picker"><label for="team-select">MI FRANQUICIA</label></div>
     <nav class="app-nav">
-      <button type="button" data-view-target="inicio" class="active"><span class="nav-symbol">⌂</span>Inicio</button>
-      <button type="button" data-view-target="plantilla"><span class="nav-symbol">♙</span>Plantilla y alineación</button>
-      <button type="button" data-view-target="empleados"><span class="nav-symbol">♟</span>Empleados</button>
-      <button type="button" data-view-target="finanzas"><span class="nav-symbol">▤</span>Finanzas e instalaciones</button>
-      <button type="button" data-view-target="mercado"><span class="nav-symbol">⇄</span>Mercado de jugadores</button>
-      <button type="button" data-view-target="liga"><span class="nav-symbol">▥</span>Liga</button>
-      <button type="button" data-view-target="noticias"><span class="nav-symbol">▣</span>Noticias</button>
-      <button type="button" data-view-target="buzon"><span class="nav-symbol">✉</span>Buzón</button>
+      <button type="button" data-view-target="inicio" class="active">${HOME_ICON}Inicio</button>
+      <button type="button" data-view-target="plantilla">${ROSTER_ICON}Plantilla y alineación</button>
+      <button type="button" data-view-target="empleados">${STAFF_ICON}Empleados</button>
+      <button type="button" data-view-target="finanzas">${FINANCE_ICON}Finanzas e instalaciones</button>
+      <button type="button" data-view-target="mercado">${MARKET_ICON}Mercado de jugadores</button>
+      <button type="button" data-view-target="liga">${LEAGUE_ICON}Liga</button>
+      <button type="button" data-view-target="noticias">${NEWS_ICON}Noticias</button>
+      <button type="button" data-view-target="buzon">${INBOX_ICON}Buzón</button>
     </nav>
     <div class="app-sidebar-bottom"><span class="app-season">TEMPORADA <b id="sidebar-season">2027</b></span></div>`;
   const workspace = document.createElement("div");
@@ -252,7 +260,7 @@
   const mobileNav = document.createElement("nav");
   mobileNav.className = "app-mobile-nav";
   mobileNav.setAttribute("aria-label","Navegación móvil");
-  mobileNav.innerHTML = '<button data-view-target="inicio" class="active"><span>⌂</span><small>Inicio</small></button><button data-view-target="plantilla"><span>♙</span><small>Plantilla</small></button><button data-view-target="empleados"><span>♟</span><small>Staff</small></button><button data-view-target="liga"><span>▥</span><small>Liga</small></button><button data-view-target="buzon"><span>✉</span><small>Buzón</small></button>';
+  mobileNav.innerHTML = '<button data-view-target="inicio" class="active"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span><small>Inicio</small></button><button data-view-target="plantilla"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20z"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.2M17 14.2a4.5 4.5 0 0 1 4 4.5V20h-3"/></svg></span><small>Plantilla</small></button><button data-view-target="empleados"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></svg></span><small>Staff</small></button><button data-view-target="liga"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg></span><small>Liga</small></button><button data-view-target="buzon"><span class="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6M3 14h5l2 2h4l2-2h5"/></svg></span><small>Buzón</small></button>';
   document.body.append(mobileNav);
 
   const menuToggle = $(".app-menu-toggle",originalHeader);
