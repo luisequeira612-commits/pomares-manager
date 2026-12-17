@@ -38,6 +38,7 @@ test("aceptar cambia de club, archiva la salida y conserva la carrera del mánag
  assert.equal(state.teams[2].currentManager.id,old.id);
  assert.equal(state.teams[2].currentManager.status,"active");
  assert.ok(state.managerArchive.some(manager=>manager.id===old.id&&manager.status==="departed"));
+ assert.deepEqual(state.teams[2].currentManager.clubHistory.map(item=>item.clubId),["team-0","team-2"]);
  assert.equal(state.inbox[0].decisionPending,false);
  assert.equal(state.managerOffers[0].status,"accepted");
 });
