@@ -118,7 +118,7 @@
    state.managerArchive.push({...oldTargetManager,career:{...(oldTargetManager.career||{})},objective:{...(oldTargetManager.objective||{})}});
   }
   target.managerSequence=Math.max(1,Number(target.managerSequence)||1)+1;
-  const hired={...oldManager,status:"active",clubId:target.id,clubName:target.name,appointedSeason:state.season,objective:{targetRank:offer.objective.targetRank,competition:"group",season:state.season},annualSalary:offer.salary,contractYears:offer.years};
+  const clubHistory=Array.isArray(oldManager.clubHistory)?oldManager.clubHistory.slice():[];clubHistory.push({clubId:user.id,clubName:user.name,appointedSeason:Number(oldManager.appointedSeason)||state.season,departedSeason:state.season,departureReason:"Aceptó una oferta de otro club"});clubHistory.push({clubId:target.id,clubName:target.name,appointedSeason:state.season,departedSeason:null,departureReason:null});const hired={...oldManager,status:"active",clubId:target.id,clubName:target.name,clubHistory,appointedSeason:state.season,objective:{targetRank:offer.objective.targetRank,competition:"group",season:state.season},annualSalary:offer.salary,contractYears:offer.years};
   target.currentManager=hired;target.managerChangeSeason=state.season;
   state.userTeamId=target.id;
   if(target.finance)state.economy=target.finance;
