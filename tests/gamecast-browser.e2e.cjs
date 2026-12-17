@@ -390,7 +390,6 @@ test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus s
     assert.match(standingsHeaders,/JJ\s+JG\s+JP\s+PCT/i);
     assert.doesNotMatch(standingsHeaders,/CA|CP|Dif/);
     assert.ok(await page.locator(".u23-team-identity .team-crest").count()>0,"la clasificación debe mostrar escudos");
-    const rivalTeam = page.locator("[data-u23-team]").filter({hasNot:page.locator('[data-u23-team="'+(await page.locator("[data-u23-team]").first().getAttribute("data-u23-team"))+'"]')}).first();
     await page.locator("[data-u23-team]").first().click();
     await page.getByRole("heading",{name:"Jugadores del equipo"}).waitFor();
     const rivalPlayer = page.locator("#profile-content [data-u23-player]").first();
