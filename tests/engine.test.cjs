@@ -5466,3 +5466,30 @@ test("retiro simultáneo: todos los clubes reemplazan a sus veteranos sin compar
   assert.deepEqual(counts(club.players),counts(previous.players),"cada club debe conservar sus roles y posiciones");
  });
 });
+
+test("managers: los candidatos llegan con trayectoria previa determinista y coherente",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],first=e.selectManagerCandidate(club,s.season,77),again=e.selectManagerCandidate(club,s.season,77);
+ assert.ok(first.career.games>=152);
+ assert.equal(first.career.games,first.career.wins+first.career.losses);
+ assert.ok(first.career.seasonsManaged.length>=1);
+ assert.ok(first.career.seasonsManaged.every((year,index,years)=>index===0||year>years[index-1]));
+ assert.ok(first.career.championships>=0&&first.career.championships<=3);assert.equal(first.career.championshipSeasons.length,first.career.championships);
+ assert.deepEqual(JSON.parse(JSON.stringify(first.career)),JSON.parse(JSON.stringify(again.career)));
+});
+test("managers: la contratación pondera ajuste táctico y trayectoria profesional",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const experienced={skills:{bullpenManagement:70,offensiveStrategy:70,playerDevelopment:70},career:{games:1200,wins:780,losses:420,championships:3,seasonsManaged:[1,2,3,4,5,6,7,8]}};
+ const novice={skills:{bullpenManagement:70,offensiveStrategy:70,playerDevelopment:70},career:{games:152,wins:76,losses:76,championships:0,seasonsManaged:[8]}};
+ assert.ok(e.managerCandidateScore(club,experienced)>e.managerCandidateScore(club,novice));
+ assert.ok(e.managerCandidateScore(club,novice)>=e.managerCandidateFit(club,novice)*.72+20*.2+50*.08);
+});
+
+test("managers: los objetivos de directiva influyen en la reputación de candidatos",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0];
+ const base={skills:{bullpenManagement:70,offensiveStrategy:70,playerDevelopment:70},career:{games:760,wins:418,losses:342,championships:1,seasonsManaged:[1,2,3,4,5]}};
+ const achiever={...base,career:{...base.career,boardObjectives:[1,2,3,4,5].map(season=>({season,met:true}))}};
+ const underperformer={...base,career:{...base.career,boardObjectives:[1,2,3,4,5].map(season=>({season,met:false}))}};
+ assert.ok(e.managerCandidateScore(club,achiever)>e.managerCandidateScore(club,underperformer));
+ const noHistory={...base,career:{...base.career,boardObjectives:[]}};
+ assert.ok(e.managerCandidateScore(club,noHistory)>e.managerCandidateScore(club,underperformer));
+});
