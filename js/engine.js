@@ -2036,7 +2036,7 @@ function changeGamePitcher(state,teamId,playerId){
  if(!playerAvailable(candidate))throw new Error("No puedes utilizar un lanzador lesionado");
  if(ps.used.includes(playerId)||ps.pitcherId===playerId)throw new Error("Ese relevista ya participó o está en el montículo");
  ps.pitcherId=playerId;ps.pitches=0;ps.used.push(playerId);ps.manual=true;
- if(teamId===defending&&s.pendingAtBat){const batting=gamecastTeam(state,(s.half==="T"?s.awayId:s.homeId));s.pendingAtBat.pitcherId=playerId;s.pendingAtBat.outcome=chooseSessionOutcome(batting,club,candidate,s.pendingAtBat.batterId);s.pendingAtBat.pitches=createPitchSequence(s.pendingAtBat.outcome,s.pendingAtBat.balls,s.pendingAtBat.strikes);s.pendingAtBat.pitchIndex=0;}
+ if(teamId===defending&&s.pendingAtBat){const batting=gamecastTeam(state,(s.half==="T"?s.awayId:s.homeId));s.pendingAtBat.pitcherId=playerId;s.pendingAtBat.dynamicPitching=true;s.pendingAtBat.outcome=null;s.pendingAtBat.pitches=[];s.pendingAtBat.pitchIndex=0;}
  ps.outsByPitcher=ps.outsByPitcher||{};ps.outsByPitcher[playerId]=ps.outsByPitcher[playerId]||0;
  const lead=teamId===s.homeId?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
  const runnersOnBase=(s.halfState?.bases||[]).filter(Boolean).length;
@@ -2058,7 +2058,7 @@ function changeGameBatter(state,teamId,playerId){
  if(position!=="DH"&&Object.entries(club.fielding||{}).some(([pos,id])=>pos!==position&&id===playerId))throw new Error("El jugador ya ocupa otra posición defensiva");
  club.lineup[slot]=playerId;if(position!=="DH")club.fielding[position]=playerId;
  club.bench=club.bench.filter(id=>id!==playerId);club.removedPlayers=club.removedPlayers||[];club.removedPlayers.push(outgoingId);
- if(s.pendingAtBat){const defense=gamecastTeam(state,(s.half==="T"?s.homeId:s.awayId)),pitcher=defense.players.find(p=>p.id===s.pendingAtBat.pitcherId);s.pendingAtBat.batterId=playerId;s.pendingAtBat.outcome=chooseSessionOutcome(club,defense,pitcher,playerId);s.pendingAtBat.pitches=createPitchSequence(s.pendingAtBat.outcome,s.pendingAtBat.balls,s.pendingAtBat.strikes);s.pendingAtBat.pitchIndex=0;}
+ if(s.pendingAtBat){const defense=gamecastTeam(state,(s.half==="T"?s.homeId:s.awayId)),pitcher=defense.players.find(p=>p.id===s.pendingAtBat.pitcherId);s.pendingAtBat.batterId=playerId;s.pendingAtBat.dynamicPitching=true;s.pendingAtBat.outcome=null;s.pendingAtBat.pitches=[];s.pendingAtBat.pitchIndex=0;}
  return {incoming:incoming.name,outgoing:outgoing.name,slot:slot+1,position};
 }
 function changeGameDefender(state,teamId,position,playerId){
@@ -2077,7 +2077,7 @@ function changeGameDefender(state,teamId,position,playerId){
  if(battingSlot<0)throw new Error("No se encontró el puesto al bate del jugador sustituido");
  club.fielding[position]=playerId;club.lineup[battingSlot]=playerId;club.bench=club.bench.filter(id=>id!==playerId);
  club.removedPlayers=club.removedPlayers||[];club.removedPlayers.push(outgoingId);
- if(s.pendingAtBat?.batterId===outgoingId){const batting=gamecastTeam(state,(s.half==="T"?s.awayId:s.homeId)),defense=gamecastTeam(state,(s.half==="T"?s.homeId:s.awayId)),pitcher=defense.players.find(p=>p.id===s.pendingAtBat.pitcherId);s.pendingAtBat.batterId=playerId;s.pendingAtBat.outcome=chooseSessionOutcome(batting,defense,pitcher,playerId);s.pendingAtBat.pitches=createPitchSequence(s.pendingAtBat.outcome,s.pendingAtBat.balls,s.pendingAtBat.strikes);s.pendingAtBat.pitchIndex=0;}
+ if(s.pendingAtBat?.batterId===outgoingId){const batting=gamecastTeam(state,(s.half==="T"?s.awayId:s.homeId)),defense=gamecastTeam(state,(s.half==="T"?s.homeId:s.awayId)),pitcher=defense.players.find(p=>p.id===s.pendingAtBat.pitcherId);s.pendingAtBat.batterId=playerId;s.pendingAtBat.dynamicPitching=true;s.pendingAtBat.outcome=null;s.pendingAtBat.pitches=[];s.pendingAtBat.pitchIndex=0;}
  return {position,incoming:incoming.name,outgoing:outgoing.name,battingSlot};
 }
 function restoreSessionLineups(s,teams){
