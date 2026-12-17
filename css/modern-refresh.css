@@ -1171,3 +1171,226 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 @media(prefers-reduced-motion:reduce){
   .app-view .league-tab-panel{animation:none}
 }
+
+
+/* Phase 8 — newsroom, inbox, awards and club history */
+.app-view[data-view="noticias"] .press-room{
+  position:relative;isolation:isolate;
+  background:
+    radial-gradient(ellipse at 94% 0%,rgba(131,224,181,.08),transparent 34%),
+    linear-gradient(155deg,rgba(18,37,45,.98),rgba(9,22,29,.99));
+}
+.app-view[data-view="noticias"] .press-room>h2{font-size:clamp(24px,3vw,31px);letter-spacing:-.9px}
+.app-view[data-view="noticias"] .press-room>.muted{max-width:680px;line-height:1.65}
+.app-view[data-view="noticias"] .news-tools{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;gap:10px;margin:17px 0;padding:15px;
+  border:1px solid rgba(151,205,190,.14);border-radius:15px;
+  background:linear-gradient(145deg,rgba(7,19,25,.75),rgba(15,31,38,.76));
+}
+.app-view[data-view="noticias"] .news-tools label{
+  display:block;margin:0 0 -5px;color:#a8c0bd;
+  font-size:9px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;
+}
+.app-view[data-view="noticias"] .news-tools input,
+.app-view[data-view="noticias"] .news-tools select{
+  width:100%;min-width:0;min-height:42px;padding:10px 12px;
+  border:1px solid rgba(151,205,190,.17);border-radius:10px;
+  background:rgba(3,14,19,.65);color:#e4f1eb;font-size:11px;
+}
+.app-view[data-view="noticias"] .news-tools input:focus,
+.app-view[data-view="noticias"] .news-tools select:focus{
+  border-color:rgba(131,224,181,.55);outline:2px solid rgba(131,224,181,.12);
+}
+.app-view .press-headlines{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0;
+}
+.app-view .press-headline{
+  display:grid;align-content:start;gap:7px;min-width:0;padding:15px;
+  border:1px solid rgba(131,224,181,.17);border-radius:14px;
+  background:linear-gradient(145deg,rgba(24,54,53,.66),rgba(8,23,29,.78));
+}
+.app-view .press-headline>span{
+  color:#8edeb7;font-size:9px;font-weight:950;letter-spacing:1px;
+}
+.app-view .press-headline>b{color:#eff8f2;font-size:14px;letter-spacing:-.2px;overflow-wrap:anywhere}
+.app-view .press-headline>strong{color:#b9f4d3;font-size:clamp(19px,3vw,25px);font-weight:950;font-variant-numeric:tabular-nums}
+.app-view .press-headline>small{color:#9bb4b3;font-size:10px;line-height:1.5}
+.app-view .press-feed{display:grid;gap:9px;margin:13px 0;padding:0;list-style:none}
+.app-view .press-feed>li{
+  position:relative;display:grid;gap:7px;margin:0;padding:14px 15px 14px 18px;
+  border:1px solid rgba(151,205,190,.13);border-radius:13px;
+  background:linear-gradient(110deg,rgba(20,40,47,.86),rgba(8,22,28,.8));
+  color:#dcebe4;font-size:11px;line-height:1.65;
+}
+.app-view .press-feed>li:before{
+  content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;
+  border-radius:0 4px 4px 0;background:rgba(131,224,181,.55);
+}
+.app-view .press-feed>li::marker{content:""}
+.app-view .press-feed>li small,.app-view .press-feed>li time{color:#91aaa8;font-size:9px}
+.app-view[data-view="noticias"] #news-count{
+  padding:9px 12px;border-radius:9px;background:rgba(5,17,23,.35);
+  color:#9eb8b4;font-size:10px;
+}
+.app-view .award-season{
+  margin:13px 0;padding:14px;border:1px solid rgba(151,205,190,.13);
+  border-radius:15px;background:linear-gradient(145deg,rgba(8,22,28,.62),rgba(17,36,43,.68));
+}
+.app-view .award-season>h4{
+  display:flex;align-items:center;gap:9px;margin:0 0 12px;
+  color:#a8f2cf;font-size:12px;font-weight:950;letter-spacing:.45px;
+}
+.app-view .award-season>h4:before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:#8de8bb;box-shadow:0 0 10px rgba(131,224,181,.4);
+}
+.app-view .award-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.app-view .award-card{
+  display:grid;align-content:start;gap:8px;min-width:0;padding:13px;
+  border:1px solid rgba(151,205,190,.13);border-radius:12px;
+  background:linear-gradient(145deg,rgba(25,47,55,.82),rgba(8,22,28,.85));
+}
+.app-view .award-card>b{
+  color:#8edeb7;font-size:9px;font-weight:950;letter-spacing:.65px;text-transform:uppercase;
+}
+.app-view .award-card .player-link{
+  width:fit-content;max-width:100%;padding:0;border:0;background:transparent;
+  color:#eff8f2;font-size:12px;font-weight:850;text-align:left;box-shadow:none;
+  overflow-wrap:anywhere;
+}
+.app-view .award-card .player-link:hover{color:#a8f2cf}
+.app-view .award-card>small{color:#9bb4b3;font-size:9px}
+.app-view .league-empty-state{
+  padding:17px;border:1px dashed rgba(131,224,181,.24);border-radius:13px;
+  background:rgba(7,20,26,.45);color:#c6d9d0;
+}
+.app-view .league-empty-state>b{color:#a8f2cf;font-size:12px}
+.app-view .league-empty-state>p{margin:7px 0 0;color:#9bb4b3;font-size:10px;line-height:1.65}
+.app-view .palmares-summary{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0;
+}
+.app-view .palmares-summary>div{
+  display:grid;gap:5px;padding:15px;border:1px solid rgba(131,224,181,.17);
+  border-radius:13px;background:linear-gradient(145deg,rgba(24,57,49,.5),rgba(8,22,28,.7));
+}
+.app-view .palmares-summary b{color:#b9f4d3;font-size:25px;font-weight:950;font-variant-numeric:tabular-nums}
+.app-view .palmares-summary small{color:#9bb4b3;font-size:9px;font-weight:800;letter-spacing:.45px}
+.app-view .palmares-ranking{display:grid;gap:7px;margin:10px 0;padding:0;list-style:none;counter-reset:palmares}
+.app-view .palmares-ranking li{
+  counter-increment:palmares;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 12px;border:1px solid rgba(151,205,190,.12);border-radius:10px;
+  background:rgba(6,19,25,.42);color:#dcebe4;font-size:11px;
+}
+.app-view .palmares-ranking li:before{
+  content:counter(palmares,decimal-leading-zero);color:#8edeb7;
+  font-size:9px;font-weight:950;letter-spacing:.4px;
+}
+.app-view .palmares-ranking li span{flex:1;min-width:0}
+.app-view .palmares-ranking li b{color:#b9f4d3;font-size:10px;white-space:nowrap}
+.app-view #league-palmares .scroll{border:1px solid rgba(151,205,190,.13);border-radius:12px}
+.app-view #league-palmares table{min-width:500px}
+.app-view .award-list{display:grid;gap:7px;padding:0;list-style:none;color:#dcebe4}
+.app-view .award-list>li{
+  padding:10px 12px;border:1px solid rgba(151,205,190,.11);
+  border-radius:10px;background:rgba(5,17,23,.35);
+  font-size:10px;line-height:1.65;
+}
+.app-view .award-list>li small{display:block;margin-top:4px;color:#91aaa8;font-size:9px}
+.app-view .award-list .player-link{padding:0;border:0;background:transparent;color:#b8f5d4;box-shadow:none}
+.app-view #club-museum .stats{gap:8px}
+.app-view #club-museum .stats>div{
+  padding:11px;border:1px solid rgba(151,205,190,.12);
+  border-radius:11px;background:rgba(5,17,23,.4);
+}
+.app-view #club-museum .stats b{color:#b8f5d4;font-size:20px;font-weight:950}
+.app-view #club-museum h3{margin:17px 0 8px;color:#a8f2cf;font-size:12px;font-weight:900}
+.inbox-overview{gap:9px;margin:14px 0 17px}
+.inbox-overview article{
+  min-width:0;padding:13px;border:1px solid rgba(151,205,190,.14);
+  border-radius:13px;background:linear-gradient(145deg,rgba(22,43,51,.94),rgba(8,22,28,.96));
+  box-shadow:inset 0 1px rgba(255,255,255,.025);
+}
+.inbox-overview article span{color:#9bb4b3;font-size:9px;font-weight:850;letter-spacing:.7px}
+.inbox-overview article b{color:#b8f5d4;font-size:22px;font-weight:950;font-variant-numeric:tabular-nums}
+.inbox-panel{
+  padding:clamp(13px,2vw,20px);border:1px solid rgba(151,205,190,.14);
+  border-radius:17px;background:linear-gradient(155deg,rgba(18,38,46,.98),rgba(8,21,27,.99));
+}
+.inbox-heading{align-items:center;padding-bottom:13px;border-bottom:1px solid rgba(151,205,190,.12)}
+.inbox-folders{gap:6px;padding:5px;border:1px solid rgba(151,205,190,.12);border-radius:12px;background:rgba(4,15,20,.5)}
+.inbox-folders button,.inbox-actions button,.inbox-bulk button{
+  min-height:35px;padding:8px 11px;border:1px solid rgba(151,205,190,.14);
+  border-radius:9px;background:rgba(17,36,43,.75);color:#b9cbc4;
+  font-size:10px;font-weight:800;box-shadow:none;
+}
+.inbox-folders button.active{
+  border-color:rgba(131,224,181,.32);background:rgba(69,151,115,.18);color:#a8f2cf;
+}
+.inbox-toolbar{gap:10px;margin:14px 0}
+.inbox-toolbar label{color:#a9bfbd;font-size:10px;font-weight:800}
+.inbox-toolbar input,.inbox-toolbar select{
+  border:1px solid rgba(151,205,190,.16);border-radius:9px;
+  background:rgba(4,15,20,.7);color:#e4f1eb;font-size:10px;
+}
+.inbox-bulk{gap:7px;padding:11px 0;border-color:rgba(151,205,190,.12);color:#a9bfbd}
+.inbox-bulk span{color:#9bb4b3;font-size:10px}
+.inbox-list{gap:8px;margin-top:12px}
+.inbox-message{
+  grid-template-columns:20px minmax(0,1fr);gap:10px;padding:13px;
+  border:1px solid rgba(151,205,190,.13);border-radius:12px;
+  background:linear-gradient(115deg,rgba(20,40,47,.8),rgba(7,21,27,.88));
+  color:#dcebe4;
+}
+.inbox-message.unread{
+  border-color:rgba(131,224,181,.24);border-left:3px solid #83e0b5;
+  background:linear-gradient(110deg,rgba(35,74,59,.34),rgba(8,23,29,.92));
+}
+.inbox-message-meta{color:#8fa9a7;font-size:8px;font-weight:850;letter-spacing:.55px}
+.inbox-message h3{margin:5px 0 6px;color:#eff8f2;font-size:12px;font-weight:900}
+.inbox-message p{color:#b4c9c0;font-size:10px;line-height:1.65}
+.inbox-actions{gap:6px}
+.inbox-actions button{min-height:32px;padding:7px 9px;font-size:9px}
+.inbox-empty{padding:36px 12px;color:#9bb4b3;font-size:11px}
+.inbox-nav-count{
+  border:1px solid rgba(255,255,255,.18);background:#b54a58;
+  color:#fff;font-variant-numeric:tabular-nums;
+}
+.inbox-preview-count{color:#9bb4b3;font-size:9px}
+.inbox-preview-list article{padding:11px 0;border-color:rgba(151,205,190,.12)}
+.inbox-preview-list article b{color:#e8f4ee;font-size:10px}
+.inbox-preview-list p{color:#9bb4b3;font-size:9px;line-height:1.55}
+.inbox-offer-actions button{
+  min-height:36px;padding:8px 11px;border:1px solid rgba(131,224,181,.24);
+  border-radius:9px;background:rgba(69,151,115,.17);color:#b8f5d4;
+  font-size:10px;font-weight:850;box-shadow:none;
+}
+.inbox-offer-actions button:last-child{border-color:rgba(151,205,190,.15);background:rgba(5,17,23,.35);color:#b9cbc4}
+@media(max-width:760px){
+  .app-view .award-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  .app-view[data-view="noticias"] .news-tools{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px}
+  .app-view .press-headlines{grid-template-columns:minmax(0,1fr)}
+  .app-view .press-headline{padding:13px}
+  .app-view .award-season{padding:11px}
+  .app-view .award-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app-view .award-card{padding:10px}
+  .app-view .award-card .player-link{font-size:11px}
+  .app-view .palmares-summary{gap:7px}
+  .app-view .palmares-summary>div{padding:12px}
+  .app-view .palmares-summary b{font-size:22px}
+  .inbox-overview{gap:7px}
+  .inbox-overview article{padding:11px}
+  .inbox-overview article b{font-size:19px}
+  .inbox-panel{padding:12px}
+  .inbox-folders{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .inbox-folders button{flex:0 0 auto}
+  .inbox-toolbar label{gap:7px}
+  .inbox-toolbar input,.inbox-toolbar select{max-width:62%;min-width:0}
+  .inbox-message{padding:10px}
+  .inbox-actions button{min-height:34px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-view .press-feed>li,.app-view .award-card,.inbox-message{transition:none;animation:none}
+}
