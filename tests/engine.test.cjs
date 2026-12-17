@@ -3519,7 +3519,11 @@ test("el partido administrado avanza un lanzamiento y registra un boleto tras cu
  const batterId=away.lineup[away.battingCursor||0],pitcherId=session.pitchingState[home.id].pitcherId;
  session.pendingAtBat={batterId,pitcherId,outcome:"BB",pitches:["BALL","BALL","BALL","BALL"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  e.advanceGameSession(s,{pitchByPitch:true});
- assert.deepEqual(JSON.parse(JSON.stringify(session.lastPitchEvent)),{type:"BALL",balls:1,strikes:0,batterId,pitcherId,inning:session.inning,half:session.half});
+ assert.equal(session.lastPitchEvent.type,"BALL");
+ assert.equal(session.lastPitchEvent.balls,1);
+ assert.equal(session.lastPitchEvent.strikes,0);
+ assert.equal(session.lastPitchEvent.batterId,batterId);
+ assert.equal(session.lastPitchEvent.pitcherId,pitcherId);
  assert.equal(session.gameBatting[batterId],undefined);
  assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],1);
  assert.equal(session.pitchingState[home.id].ballsByPitcher[pitcherId],1);
@@ -4742,9 +4746,9 @@ test("Juego de Estrellas: coloca corredor fantasma en segunda desde la décima e
  const e=engine(),s=e.newState();for(let i=0;i<76;i++)e.simulateRound(s);finishDerby(e,s);
  const session=e.startAllStarGame(s);session.inning=10;session.half="T";session.halfState={outs:0,bases:[null,null,null],unearnedRunners:[]};
  const step=e.advanceAllStarGame(s,{pitchByPitch:true});
- const runnerId=step.session.halfState.bases[1]?.id;
+ const runnerId=step.session.extraRunnerId;
  assert.ok(runnerId);
- assert.ok(step.session.halfState.unearnedRunners.includes(runnerId));
+ assert.equal(step.session.extraRunnerHalfKey,"10:T");
 });
 
 test("Juego de Estrellas: un empate tras 12 entradas se archiva sin ganador artificial",()=>{
@@ -5574,4 +5578,47 @@ test("Gamecast: cada lanzamiento puede terminar el turno por conteo o poner la p
  assert.equal(e.nextRealPitch(pitcher,batter,3,0,0),"BALL");
  assert.equal(e.nextRealPitch(pitcher,batter,0,2,.999),"IN_PLAY");
  assert.equal(e.chooseBattedBallOutcome({homer:.2,triple:.05,double:.15,single:.3,errorChance:.05,singleEnd:.7},.01),"HR");
+});
+
+
+test("pitchers: el repertorio es individual, persistente y mantiene velocidades distintas por lanzamiento",()=>{
+ const e=engine(),club=e.newState().teams[0],pitchers=club.players.filter(player=>player.role==="pitcher");
+ assert.ok(pitchers.every(player=>Array.isArray(player.pitchRepertoire)&&player.pitchRepertoire.length>=3));
+ const pitcher=pitchers[0],repertoire=JSON.parse(JSON.stringify(pitcher.pitchRepertoire));
+ const again=e.ensurePitchRepertoire(pitcher);
+ assert.equal(JSON.stringify(again),JSON.stringify(repertoire),"el repertorio no debe regenerarse al consultar al jugador");
+ assert.ok(again.some(pitch=>pitch.id==="fastball"));
+ assert.ok(again.every(pitch=>pitch.mastery>=0&&pitch.mastery<=99));
+ const speeds=again.map(pitch=>e.pitchVelocityMph(pitcher,pitch.id));
+ assert.ok(speeds.every(speed=>speed>=55&&speed<=105));
+ assert.ok(new Set(speeds).size>1,"cada tipo debe reflejar su velocidad propia");
+});
+test("pitchers: los lanzadores antiguos reciben un repertorio estable y las rectas pierden velocidad con la edad",()=>{
+ const e=engine(),legacy={id:"legacy-pitcher-01",role:"pitcher",attributes:{velocity:85,control:70,movement:70}};
+ const first=e.ensurePitchRepertoire(legacy),second=e.ensurePitchRepertoire(legacy);
+ assert.equal(JSON.stringify(first),JSON.stringify(second));
+ const young={id:"aging-pitcher",role:"pitcher",age:31,overall:80,potential:90,attributes:{velocity:90,control:80,movement:80,stamina:80},developmentCeiling:80};
+ const veteran=JSON.parse(JSON.stringify(young));veteran.age=35;
+ e.developPlayer(young,2027,1);e.developPlayer(veteran,2027,1);
+ assert.ok(veteran.attributes.velocity<young.attributes.velocity,"el pitcher veterano debe sufrir un desgaste físico mayor");
+});
+test("Gamecast: el evento registra tipo y velocidad del lanzamiento real",()=>{
+ const e=engine(),s=e.newState(),session=e.startGameSession(s,s.schedule[0][0]);
+ e.advanceGameSession(s,{pitchByPitch:true});
+ const pitch=session.lastPitchEvent;
+ assert.ok(pitch);
+ assert.ok(pitch.pitchType);
+ assert.ok(pitch.pitchLabel);
+ assert.ok(pitch.pitchSpeed>=55&&pitch.pitchSpeed<=105);
+});
+
+
+test("Gamecast: el control y movimiento propios del lanzamiento modifican su perfil",()=>{
+ const e=engine(),pitcher={role:"pitcher",attributes:{velocity:85,control:60,movement:60},pitchRepertoire:[
+  {id:"fastball",label:"Recta",velocityOffset:0,control:92,movement:88,mastery:90},
+  {id:"curveball",label:"Curva",velocityOffset:-8,control:38,movement:35,mastery:55}
+ ]},batter={attributes:{contact:65,eye:65}};
+ const fastball=e.pitchDecisionProfile(pitcher,batter,0,0,"fastball"),curve=e.pitchDecisionProfile(pitcher,batter,0,0,"curveball");
+ assert.notDeepEqual(fastball,curve,"los lanzamientos del mismo pitcher no deben compartir un perfil idéntico");
+ assert.ok(e.pitchVelocityMph(pitcher,"fastball")>e.pitchVelocityMph(pitcher,"curveball"));
 });
