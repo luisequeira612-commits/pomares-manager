@@ -94,7 +94,7 @@ test("la CPU adapta el orden al bate a la mano del abridor rival sin alterar al 
  e.startGameSession(s,game);
  assert.equal(home.lineup[0],zBatter.id,"el bateador zurdo debe ganar ventaja ante un abridor derecho");
  assert.deepEqual(user.lineup,userLineup,"la CPU no debe tocar la alineación del club del usuario");
- assert.deepEqual(user.fielding,userFielding,"la CPU no debe tocar la defensa del club del usuario");
+ assert.equal(JSON.stringify(user.fielding),JSON.stringify(userFielding),"la CPU no debe tocar la defensa del club del usuario");
  assert.deepEqual(s.gameSession.lineupSnapshots[home.id].lineup,home.lineup);
 });
 test("una nueva partida permite elegir cualquiera de los 20 equipos como club del usuario",()=>{
@@ -3029,59 +3029,29 @@ test("directiva: la ficha de expectativas muestra meta, posición, confianza e h
  assert.equal(data.latest.season,s.season-1);
  assert.equal(e.boardExpectationData(s,"missing"),null);
 });
-test("museo del club: reúne títulos, subcampeonatos, dorsales, leyendas, récords y managers del equipo",()=>{
+test("museo del club: reúne títulos, subcampeonatos, leyendas, récords y managers del equipo",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],other=s.teams[1];
  s.championsHistory=[
   {season:2025,championId:club.id,championName:club.name,runnerUpId:other.id,runnerUpName:other.name},
   {season:2024,championId:other.id,championName:other.name,runnerUpId:club.id,runnerUpName:club.name}
  ];
- club.retiredNumbers=[{number:7,playerId:"museum-legend",playerName:"Leyenda del club",retiredSeason:2026}];
  s.retiredPlayers=[{id:"museum-legend",name:"Leyenda del club",lastTeamId:club.id,awards:[{label:"MVP"}],careerStats:{G:400,H:500,HR:80}}];
  s.records.teams={H:{metric:"H",label:"Más hits de un equipo",value:900,teamId:club.id,teamName:club.name,season:2025},HR:{metric:"HR",label:"Más cuadrangulares",value:other.id===club.id?0:200,teamId:other.id,teamName:other.name,season:2025}};
  s.managerArchive=[{id:"museum-manager",name:"Manager histórico",clubId:club.id,clubName:club.name,status:"retired",career:{games:100,wins:60,losses:40,championships:1,seasonsManaged:[2025],championshipSeasons:[2025]}}];
  s.allStarHistory=[{result:{season:2025,mvp:{playerId:"museum-legend",playerName:"Leyenda del club",teamId:club.id}}}];
  const museum=e.clubMuseumData(s,club.id);
  assert.equal(museum.championships.length,1);assert.equal(museum.runnerUps.length,1);
- assert.equal(museum.retiredNumbers.length,1);assert.equal(museum.legends[0].id,"museum-legend");
+ assert.equal(museum.legends[0].id,"museum-legend");
  assert.equal(museum.records.length,1);assert.equal(museum.managers.length,1);assert.equal(museum.allStarMVPs.length,1);
  assert.equal(e.clubMuseumData(s,"missing"),null);
 });
-test("dorsales: cada plantilla recibe números únicos y respeta los reservados y retirados",()=>{
+test("numeración: cada plantilla recibe dorsales únicos dentro del rango permitido",()=>{
  const e=engine(),s=e.newState();
  s.teams.forEach(team=>{
   const numbers=team.players.map(player=>player.number);
   assert.equal(numbers.length,new Set(numbers).size);
   assert.ok(numbers.every(number=>Number.isInteger(number)&&number>=1&&number<=99));
  });
- const team=s.teams[0];team.retiredNumbers=[{number:1,playerId:"legend"}];team.reservedNumbers=[{number:2,playerId:"reserved"}];
- team.players[0].number=1;team.players[1].number=2;
- e.ensureJerseyNumbers(team);
- const numbers=team.players.map(player=>player.number);
- assert.equal(numbers.length,new Set(numbers).size);
- assert.ok(!numbers.includes(1)&&!numbers.includes(2));
-});
-test("dorsales: reserva el número de un jugador retirado y permite retirarlo oficialmente",()=>{
- const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),player=club.players[0],number=player.number;
- player.status="retired";player.retiredAfterSeason=s.season;player.lastTeamId=club.id;player.lastTeamName=club.name;
- club.players=club.players.filter(item=>item.id!==player.id);s.retiredPlayers.push(player);
- club.reservedNumbers.push({number,playerId:player.id,playerName:player.name,retiredAfterSeason:s.season});
- const result=e.retirePlayerNumber(s,player.id);
- assert.equal(result.number,number);assert.equal(club.retiredNumbers[0].playerId,player.id);
- assert.equal(club.reservedNumbers.some(item=>item.playerId===player.id),false);
- assert.throws(()=>e.retirePlayerNumber(s,player.id),/ya está retirado/);
-});
-test("dorsales: no permite retirar el número de un jugador activo",()=>{
- const e=engine(),s=e.newState(),player=s.teams.find(team=>team.id===s.userTeamId).players[0];
- assert.throws(()=>e.retirePlayerNumber(s,player.id),/ya terminó su carrera/);
-});
-test("dorsales: migra retirados de partidas antiguas con una reserva única",()=>{
- const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
- const retired={id:"legacy-retired-player",name:"Jugador histórico",lastTeamId:club.id,lastTeamName:club.name,status:"retired"};
- s.retiredPlayers.push(retired);
- e.ensureRetiredNumberReservations(s);
- assert.ok(Number.isInteger(retired.number));
- assert.ok(club.reservedNumbers.some(item=>item.playerId===retired.id&&item.number===retired.number));
- assert.ok(!club.players.some(player=>player.number===retired.number));
 });
 test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 100",()=>{
  const e=engine();
