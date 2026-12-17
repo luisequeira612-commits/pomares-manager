@@ -701,3 +701,60 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 @media(prefers-reduced-motion:reduce){
   .app-view .hero,.profile-dialog #profile-content>.profile-grid>div{transition:none}
 }
+
+
+/* Navigation icon system — unified sidebar and mobile dock */
+.app-nav button{
+  display:flex;align-items:center;gap:12px;
+  min-height:49px;padding:9px 13px;
+  color:#a9bdba;font-weight:720;
+}
+.app-nav .nav-symbol{
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;
+  border:1px solid rgba(151,205,190,.12);border-radius:10px;
+  background:linear-gradient(145deg,rgba(35,62,68,.72),rgba(15,32,39,.78));
+  color:#a9c9bd;opacity:1;
+  transition:background .18s,border-color .18s,color .18s,transform .18s,box-shadow .18s;
+}
+.app-nav .nav-symbol svg,.app-mobile-nav .nav-symbol svg{
+  display:block;width:18px;height:18px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.app-nav button:hover .nav-symbol{
+  color:#d8f8e7;border-color:rgba(141,232,187,.28);
+  transform:translateY(-1px);
+}
+.app-nav button.active{
+  color:#e5f8ed;border-color:rgba(131,224,181,.19);
+  background:linear-gradient(100deg,rgba(89,195,145,.16),rgba(89,195,145,.035));
+  box-shadow:inset 3px 0 #83e0b5,0 7px 20px rgba(0,0,0,.12);
+}
+.app-nav button.active .nav-symbol{
+  color:#a8f2cf;border-color:rgba(141,232,187,.32);
+  background:linear-gradient(145deg,rgba(95,201,150,.22),rgba(34,88,67,.22));
+  box-shadow:0 0 18px rgba(93,204,151,.09),inset 0 1px rgba(255,255,255,.05);
+}
+.app-mobile-nav button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;min-width:0;padding:6px 3px;
+}
+.app-mobile-nav button .nav-symbol{
+  display:grid;place-items:center;width:31px;height:29px;
+  border:1px solid transparent;border-radius:9px;
+  color:#91aaa5;opacity:1;transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+.app-mobile-nav button .nav-symbol svg{width:19px;height:19px}
+.app-mobile-nav button small{font-size:9px;line-height:1.1;font-weight:800;white-space:nowrap}
+.app-mobile-nav button.active .nav-symbol{
+  color:#a8f2cf;border-color:rgba(141,232,187,.2);
+  background:linear-gradient(145deg,rgba(95,201,150,.2),rgba(34,88,67,.14));
+  box-shadow:0 4px 13px rgba(0,0,0,.16);
+}
+.app-mobile-nav button:active .nav-symbol{transform:scale(.92)}
+@media(max-width:600px){
+  .app-nav button{min-height:47px;gap:10px}
+  .app-mobile-nav button{min-height:52px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-nav .nav-symbol,.app-mobile-nav button .nav-symbol{transition:none}
+}
