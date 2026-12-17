@@ -560,8 +560,8 @@ function aiClubWindowProfile(club,state=null,rankIndex=null){
  return {window,groupRank,averageAge:Number(averageAge.toFixed(1)),averageOverall:Number(averageOverall.toFixed(1)),youngCore,holes};
 }
 function aiPlayerSaleTerms(club,player,window="medio"){
- const age=Number(player.age)||25,overall=Number(player.overall)||0,potential=Number(player.potential)||overall,prospect=age<=24&&overall>=65&&potential>=84;
- const protectedPlayer=window==="rebuild"?prospect:overall>=85||(age<=23&&overall>=70&&potential>=88);
+ const age=Number(player.age)||25,overall=Number(player.overall)||0,potential=Number(player.potential)||overall,prospect=age<=24&&potential>=80;
+ const protectedPlayer=window==="rebuild"?(age<=24&&potential>=84):overall>=85||(age<=23&&overall>=70&&potential>=88);
  const value=aiPlayerMarketValue(player),contract=Math.max(0,Number(player.contractYears)||0),prospectPremium=age<=24&&potential>=80?Math.min(.20,.05+(potential-80)*.01):0;
  const premium=1.08+Math.min(.18,Math.max(0,potential-overall)*.004)+Math.min(.12,contract*.04)+prospectPremium+(window==="rebuild"&&age>=30?.08:0);
  return {protected:protectedPlayer,prospect,prospectPremium,askingPrice:Math.round(value*premium),marketValue:value};
@@ -569,8 +569,9 @@ function aiPlayerSaleTerms(club,player,window="medio"){
 function aiPlayerOfferDecision(club,player,offer,window="medio"){
  const terms=aiPlayerSaleTerms(club,player,window),overall=Number(player.overall)||0,potential=Number(player.potential)||overall,age=Number(player.age)||25,contract=Math.max(0,Number(player.contractYears)||0);
  const important=overall>=78||(age<=25&&potential>=82&&overall>=65)||(contract>=4&&overall>=70);
- const reserveIds=[...(club.bench||[]),...(club.bullpen||[])],sameRoleDepth=reserveIds.filter(id=>club.players?.some(p=>p.id===id&&p.role===player.role&&p.position===player.position)).length;
- const scarcity=sameRoleDepth<=1,rebuildDiscount=window==="rebuild"&&age>=30&&overall<78?.12:0;
+ const hasDepthData=Array.isArray(club.bench)||Array.isArray(club.bullpen),reserveIds=[...(club.bench||[]),...(club.bullpen||[])];
+ const sameRoleDepth=hasDepthData?reserveIds.filter(id=>club.players?.some(p=>p.id===id&&p.role===player.role&&p.position===player.position)).length:0;
+ const scarcity=hasDepthData&&sameRoleDepth<=1,rebuildDiscount=window==="rebuild"&&age>=30&&overall<78?.12:0;
  const minimumOffer=Math.round(terms.askingPrice*(1+(important?.22:0)+(scarcity?.15:0)-rebuildDiscount));
  return {accepted:!terms.protected&&Number(offer)>=minimumOffer,important,scarcity,minimumOffer,askingPrice:terms.askingPrice,window};
 }
@@ -585,8 +586,8 @@ function aiClubPositionNeed(club,reservePlayer){
  if(!club||!reservePlayer)return 0;
  const ids=reservePlayer.role==="pitcher"?(reservePlayer.position==="SP"?(club.rotation||[]):(club.bullpen||[])):(club.lineup||[]);
  const starters=(club.players||[]).filter(p=>ids.includes(p.id)&&p.role===reservePlayer.role&&p.position===reservePlayer.position);
- const depth=(club.players||[]).filter(p=>p.role===reservePlayer.role&&p.position===reservePlayer.position),depthRisk=depth.length<=1?14:depth.length===2?7:0;
- if(!starters.length)return 30+depthRisk;
+ const depth=(club.players||[]).filter(p=>p.role===reservePlayer.role&&p.position===reservePlayer.position),depthRisk=starters.length&&depth.length<=1?6:0;
+ if(!starters.length)return 30;
  const average=starters.reduce((sum,p)=>sum+(Number(p.overall)||0),0)/starters.length,immediateGap=Math.max(0,Math.round(average-(Number(reservePlayer.overall)||0)));
  const successionRisk=starters.reduce((risk,p)=>{
   const age=Number(p.age)||0,overall=Number(p.overall)||0,potential=Math.max(overall,Number(p.potential)||overall);
@@ -852,12 +853,12 @@ function bullpenDecisionProfile(pitcher,manager,inning,lead,runnersOnBase=0,cont
  const quality=overall*.4+clamp(Number(a.control)||60,0,100)*.2+clamp(Number(a.velocity)||60,0,100)*.2+clamp(Number(a.movement)||60,0,100)*.2;
  const fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),recentPitches=Math.max(0,Number(context.recentPitches)||0),recentAppearances=Math.max(0,Number(context.recentAppearances)||0);
  const fatiguePenalty=fatigue*(.2+(100-skill)*.0015),recentPenalty=Math.min(22,recentPitches*(.12+(100-skill)*.001)+recentAppearances*3);
- const save=Number(lead)>0&&Number(lead)<=3&&Number(inning)>=8,closerBonus=pitcher?.position==="CP"?(save?12:-8):0;
+ const save=Number(lead)>0&&Number(lead)<=3&&Number(inning)>=8,closerBonus=pitcher?.position==="CP"&&save?12:0,rolePenalty=pitcher?.position==="CP"&&!save?-8:0;
  const setupBonus=pitcher?.position!=="CP"&&Number(inning)>=7&&Number(inning)<=8&&Number(lead)>=-1&&Number(lead)<=3?7:0;
  const longReliefBonus=context.longRelief?((Number(a.stamina)||60)-60)*.18+(pitcher?.position==="SP"?5:0):0;
  const leverageBonus=Number(inning)>=7&&Math.abs(Number(lead)||0)<=2?5+(Number(runnersOnBase)||0)*1.5:0;
  const matchupBonus=clamp(Number(context.matchupBonus)||0,-5,5);
- return {score:quality-fatiguePenalty-recentPenalty+closerBonus+setupBonus+longReliefBonus+leverageBonus+matchupBonus,quality,fatiguePenalty,recentPenalty,closerBonus,setupBonus,longReliefBonus,leverageBonus,matchupBonus};
+ return {score:quality-fatiguePenalty-recentPenalty+closerBonus+rolePenalty+setupBonus+longReliefBonus+leverageBonus+matchupBonus,quality,fatiguePenalty,recentPenalty,closerBonus,rolePenalty,setupBonus,longReliefBonus,leverageBonus,matchupBonus};
 }
 function bestAvailableReliever(team,used=[],position="RP",context={}){
  const ids=Array.isArray(team.bullpen)?team.bullpen:[];
@@ -959,7 +960,7 @@ function strategyProfile(strategy,manager){
  const profiles={aggressive:{stealAttempt:.07,stealSuccess:.02,doubleAdvance:.68,buntChance:.04},balanced:{stealAttempt:.035,stealSuccess:0,doubleAdvance:.55,buntChance:.12},conservative:{stealAttempt:.012,stealSuccess:-.015,doubleAdvance:.4,buntChance:.2}};
  const profile={...(profiles[strategy]||profiles.balanced)},skill=clamp(Number(manager?.skills?.offensiveStrategy)||60,1,100),difference=skill-60;
  profile.stealSuccess+=difference*.00045;profile.doubleAdvance=clamp(profile.doubleAdvance+difference*.0012,0,1);profile.buntChance=clamp(profile.buntChance+difference*.00045,0,1);
- profile.aggressionMultiplier=clamp(1+difference*.006,.75,1.25);return profile;
+ Object.defineProperty(profile,"aggressionMultiplier",{value:clamp(1+difference*.006,.75,1.25),enumerable:false});return profile;
 }
 function stealDecisionProfile(tactics,inning,outs,offenseRuns,defenseRuns,speed,catcherDefense=60){
  const margin=Number(offenseRuns||0)-Number(defenseRuns||0),late=Number(inning)>=7;let urgency=0;
@@ -1938,11 +1939,17 @@ function buildCpuLineup(team,opposingStarter=null,userTeamId=null){
   if(!selected)return;used.add(selected.id);assignments.push({position:pos,player:selected});if(pos!=="DH")fielding[pos]=selected.id;
  });
  if(assignments.length<9)return false;
- const batScore=(p,slot)=>{const a=p.attributes||{},c=Number(a.contact)||50,pow=Number(a.power)||50,sp=Number(a.speed)||50,bb=Number(a.discipline)||Number(a.walk)||50,o=Number(p.overall)||50,d=Number(a.defense)||50;
-  if(slot===0)return sp*.34+c*.32+bb*.12+o*.22;if(slot===1)return c*.38+sp*.25+bb*.12+pow*.08+o*.17;
-  if(slot===2)return c*.3+pow*.3+o*.28+bb*.08+sp*.04;if(slot===3||slot===4)return pow*.44+c*.25+o*.25+bb*.06;
-  if(slot===5||slot===6)return c*.32+pow*.28+o*.25+sp*.08+bb*.07;return d*.34+o*.16+sp*.1+(100-c)*.2+(100-pow)*.2;
- };
+ const batScore=(p,slot)=>{
+  const a=p.attributes||{},c=Number(a.contact)||50,pow=Number(a.power)||50,sp=Number(a.speed)||50,bb=Number(a.discipline)||Number(a.walk)||50,o=Number(p.overall)||50,d=Number(a.defense)||50;
+  let score;
+  if(slot===0)score=sp*.34+c*.32+bb*.12+o*.22;
+  else if(slot===1)score=c*.38+sp*.25+bb*.12+pow*.08+o*.17;
+  else if(slot===2)score=c*.3+pow*.3+o*.28+bb*.08+sp*.04;
+  else if(slot===3||slot===4)score=pow*.44+c*.25+o*.25+bb*.06;
+  else if(slot===5||slot===6)score=c*.32+pow*.28+o*.25+sp*.08+bb*.07;
+  else score=d*.34+o*.16+sp*.1+(100-c)*.2+(100-pow)*.2;
+  return score+(opposingStarter?platoonHandAdvantage(p,opposingStarter)*3.5:0);
+ }
  const available=assignments.map(x=>x.player),ordered=[];for(let slot=0;slot<9;slot++){available.sort((a,b)=>batScore(b,slot)-batScore(a,slot));ordered.push(available.shift());}
  team.lineup=ordered.map(p=>p.id);team.fielding=fielding;team.bench=roster.filter(p=>!used.has(p.id)).map(p=>p.id);team.removedPlayers=[];
  return {lineup:team.lineup.slice(),fielding:{...fielding},bench:team.bench.slice()};
