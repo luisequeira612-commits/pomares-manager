@@ -5647,3 +5647,13 @@ test("batted-ball visualization does not consume simulation randomness",()=>{
   assert.deepEqual(first,second,"the same play must always produce the same visual flight");
  }finally{Math.random=original;}
 });
+
+
+test("batted-ball flights vary by play sequence without using simulation randomness",()=>{
+ const e=engine(),batter={id:"batter-1",bats:"D"};
+ const first=e.createBattedBallFlight(batter,"HR","fly",null,1);
+ const second=e.createBattedBallFlight(batter,"HR","fly",null,2);
+ const repeated=e.createBattedBallFlight(batter,"HR","fly",null,1);
+ assert.deepEqual(first,repeated,"la misma jugada debe conservar su trayectoria");
+ assert.notDeepEqual(first,second,"dos contactos del mismo bateador deben poder tener trayectorias distintas");
+});
