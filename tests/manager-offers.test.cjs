@@ -41,6 +41,9 @@ test("aceptar cambia de club, archiva la salida y conserva la carrera del mánag
  assert.deepEqual(state.teams[2].currentManager.clubHistory.map(item=>item.clubId),["team-0","team-2"]);
  assert.equal(state.inbox[0].decisionPending,false);
  assert.equal(state.managerOffers[0].status,"accepted");
+ assert.equal(state.economy,state.teams[2].finance);
+ assert.equal(state.teams[0].finance.cash,1000000);
+ assert.equal(state.teams[2].finance.cash,1000000);
 });
 test("una oferta caducada deja de requerir decisión",()=>{
  const {state}=setup();offers.sync(state);const offer=state.managerOffers[0];
