@@ -58,7 +58,7 @@
   const key=String(state.season)+":"+String(state.round);
   if(state.managerOfferRounds.includes(key))return changed;
   state.managerOfferRounds.push(key);state.managerOfferRounds=state.managerOfferRounds.slice(-400);
-  if(state.round%12!==0||offers.some(offer=>offer.status==="pending"))return changed;
+  if(state.round%12!==0||offers.some(offer=>offer.status==="pending")||state.inbox.some(message=>message.decisionPending))return changed;
   const managerRep=reputation(manager),managerFit=club=>Number(engine.managerCandidateFit?.(club,manager))||0;
   const candidates=state.teams.filter(club=>club.id!==user.id&&club.currentManager?.id!==manager.id).map(club=>{
    const rank=groupRank(state,club),targetRank=clamp(Number(club.currentManager?.objective?.targetRank)||5,1,10);
