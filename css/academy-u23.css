@@ -7,3 +7,6 @@
 .u23-employee-card{margin:0;min-width:0}
 .u23-assignment{display:block;margin-top:.6rem;color:var(--muted)}
 @media(max-width:640px){.u23-employee-grid{grid-template-columns:1fr}.u23-section-tabs button{font-size:.76rem;padding:.6rem .7rem}}
+
+/* Tablas U23: nombres completos y escudos alineados sin cortes de texto. */
+.u23-player-name{min-width:180px;white-space:normal}.u23-player-name .player-link{white-space:normal;text-align:left;line-height:1.25;overflow-wrap:normal;word-break:normal}.u23-standings-team{min-width:190px}.u23-team-identity{display:flex;align-items:center;gap:.55rem;min-width:0;white-space:nowrap}.u23-team-identity b{font-weight:700;white-space:normal;overflow-wrap:normal;word-break:normal}.u23-team-identity .team-crest{flex:0 0 auto}.u23-leader-groups,.u23-leader-metrics{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0}.u23-leader-groups button,.u23-leader-metrics button{border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text);padding:.6rem .8rem;font-size:.82rem;font-weight:700}.u23-leader-groups button.is-active,.u23-leader-metrics button.is-active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-strong)}
