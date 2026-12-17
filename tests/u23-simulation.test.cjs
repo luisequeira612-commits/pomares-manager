@@ -17,6 +17,8 @@ test("U23 simula diez partidos por jornada y actualiza su clasificación",()=>{
  assert.equal(result.round,1);
  assert.equal(result.results.length,10);
  assert.equal(state.staffSystem.competition.round,1);
+ assert.equal(state.staffSystem.competition.results.length,10);
+ assert.equal(u23.competitionOverview(state).recentResults.length,10);
  assert.equal(state.staffSystem.competition.standings.reduce((sum,row)=>sum+row.GP,0),20);
  assert.equal(state.staffSystem.competition.standings.reduce((sum,row)=>sum+row.W,0),10);
  assert.ok(state.staffSystem.competition.standings.every(row=>row.GB>=0));
@@ -41,6 +43,7 @@ test("la competición U23 completa 152 fechas y cada filial disputa 152 partidos
  for(let i=0;i<152;i++)u23.simulateRound(state);
  const overview=u23.competitionOverview(state);
  assert.equal(overview.round,152);
+ assert.equal(overview.recentResults.length,1520);
  assert.ok(overview.championId);
  assert.equal(overview.standings.reduce((sum,row)=>sum+row.GP,0),3040);
  assert.equal(overview.standings.reduce((sum,row)=>sum+row.W,0),1520);

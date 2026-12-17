@@ -62,8 +62,10 @@ function simulateRound(state){
  const simulation={season:state.season,round:competition.round,teams:gameTeams,trackStats:true,trackRivalries:false};
  const results=fixtures.map(fixture=>{
   const result=engine.playSportingOnly(simulation,fixture);
-  return {...result,homeId:fixture.home,awayId:fixture.away,round:fixture.round,game:fixture.game};
+  return {...result,homeId:fixture.home,awayId:fixture.away,round:fixture.round,game:fixture.game,date:fixture.date||null};
  });
+ competition.results=Array.isArray(competition.results)?competition.results:[];
+ competition.results.push(...clone(results));
  results.forEach(result=>{
   const home=competition.standings.find(row=>row.clubId===result.homeId),away=competition.standings.find(row=>row.clubId===result.awayId);
   if(!home||!away)return;
@@ -112,7 +114,7 @@ function simulateOffDays(state){
 }
 function competitionOverview(state){
  staff.initialize(state);const competition=state.staffSystem.competition;
- return {name:competition.name,season:competition.season,round:competition.round,totalRounds:competition.schedule.length,championId:competition.championId,championName:competition.championName,standings:clone(competition.standings),leaders:clone(competition.leaders),nextGames:clone(competition.schedule[competition.round]||[])};
+ return {name:competition.name,season:competition.season,round:competition.round,totalRounds:competition.schedule.length,championId:competition.championId,championName:competition.championName,standings:clone(competition.standings),leaders:clone(competition.leaders),nextGames:clone(competition.schedule[competition.round]||[]),recentResults:clone(competition.results||[])};
 }
 const baseSimulateMainRound=engine.simulateRound;
 engine.simulateRound=function(state,...args){

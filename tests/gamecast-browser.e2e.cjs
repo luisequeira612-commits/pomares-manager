@@ -373,8 +373,11 @@ test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus s
     await page.locator('.app-nav [data-view-target="equipo-u23"]').click();
     await page.locator('[data-u23-tab="employees"]').waitFor();
     const tabs = await page.locator("[data-u23-tab]").allTextContents();
-    assert.deepEqual(tabs,["Plantilla U23","Empleados","Clasificación liga U23","Estadísticas liga U23","Informes"]);
+    assert.deepEqual(tabs,["Plantilla U23","Empleados","Calendario y resultados","Clasificación liga U23","Estadísticas liga U23","Informes"]);
     assert.equal(await page.locator('.app-view[data-view="equipo-u23"]').evaluate(el=>el.classList.contains("active")),true);
+    await page.locator('[data-u23-tab="calendar"]').click();
+    await page.getByRole("heading",{name:"Próxima jornada U23"}).waitFor();
+    await page.getByRole("heading",{name:"Resultados recientes U23"}).waitFor();
     await page.locator('[data-u23-tab="standings"]').click();
     await page.getByRole("heading",{name:"Clasificación de la liga"}).waitFor();
     await page.locator('[data-u23-tab="stats"]').click();
