@@ -81,7 +81,7 @@
    objective,salary,years,maxSalary:roundMoney(salary*1.3),createdOrder:state.managerOfferSequence
   };
   offers.push(offer);offers.splice(0,Math.max(0,offers.length-50));createMail(state,offer);
-  engine.addNews?.(state,"La directiva de "+target.name+" presentó una oferta para contratar a "+manager.name+".",{category:"management",type:"manager-offer",season:state.season,round:state.round,teamIds:[user.id,target.id],playerIds:[]});
+  engine.addNews?.(state,"La directiva de "+target.name+" presentó una oferta para contratar a "+manager.name+".",{category:"club",type:"manager-offer",season:state.season,round:state.round,teamIds:[user.id,target.id],playerIds:[]});
   return changed+1;
  }
  function find(state,id){return ensure(state).find(offer=>offer.id===id)||null;}
@@ -124,7 +124,7 @@
   if(target.finance)state.economy=target.finance;
   offer.status="accepted";offer.resolvedRound=state.round;offer.acceptedTeamId=target.id;
   resolveMail(state,offer,"Has aceptado dirigir a "+target.name+". Tu antiguo club ha nombrado a "+user.currentManager.name+".");
-  engine?.addNews?.(state,oldManager.name+" deja "+user.name+" y asume la dirección de "+target.name+".",{category:"management",type:"manager-change",season:state.season,round:state.round,teamIds:[user.id,target.id],playerIds:[]});
+  engine?.addNews?.(state,oldManager.name+" deja "+user.name+" y asume la dirección de "+target.name+".",{category:"club",type:"manager-change",season:state.season,round:state.round,teamIds:[user.id,target.id],playerIds:[]});
   engine?.save?.(state);
   return {ok:true,status:offer.status,newTeamId:target.id,previousTeamId:user.id,newManager:user.currentManager.name};
  }
