@@ -5151,7 +5151,10 @@ test("carreras limpias: el corredor automático de entradas extras es UER sin su
  session.halfState={outs:0,bases:[null,automaticRunner,null],unearnedRunners:[automaticRunner.id],earnedOuts:0,unearnedAllRuns:false};
  const activePitcher=e.selectPitcher(defense,10,0,session.pitchingState,1);
  session.pendingAtBat={batterId:batter.id,pitcherId:activePitcher.id,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0,dynamicPitching:false};
- const step=e.advanceGameSession(state,{pitchByPitch:true});
+ const originalRandom=Math.random;let randomCalls=0;
+ Math.random=()=>randomCalls++===0?0.999999:0;
+ let step;
+ try{step=e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=originalRandom;}
  assert.equal(step.runs,2);
  assert.equal(session.lastPlay.earnedRuns,1);
  assert.equal(session.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.UER,0),1);
