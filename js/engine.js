@@ -214,7 +214,13 @@ function managerCandidateScore(club,candidate){
  const career=candidate?.career||{},games=Math.max(0,Number(career.games)||0),wins=Math.max(0,Number(career.wins)||0),titles=Math.max(0,Number(career.championships)||0),seasons=Array.isArray(career.seasonsManaged)?career.seasonsManaged.length:0,winPct=games?wins/games:.5;
  const trackRecord=Math.max(20,Math.min(100,45+(winPct-.5)*100+Math.min(titles,3)*5+Math.min(seasons,10)*.7));
  const objectives=Array.isArray(career.boardObjectives)?career.boardObjectives.slice(-5):[],objectiveScore=objectives.length?objectives.reduce((sum,item,index)=>sum+(item?.met?100:0)*(index+1),0)/objectives.reduce((sum,_,index)=>sum+index+1,0):50;
- return managerCandidateFit(club,candidate)*.72+trackRecord*.2+objectiveScore*.08;
+ const strength=clamp(Number(club?.strength)||50,0,100),needs=managerNeeds(club),developmentNeed=needs.development>=needs.offensive&&needs.development>=needs.bullpen,contender=strength>=75,rebuild=strength<=48;
+ const age=clamp(Number(candidate?.age)||45,30,75),experience=games?Math.min(1,games/600):0;
+ const strategicFit=contender?(trackRecord*.55+titles*7+experience*18):(rebuild?(Number(candidate?.skills?.playerDevelopment)||0)*.58+(100-age)*.42:(managerCandidateFit(club,candidate)*.65+trackRecord*.35));
+ const objectiveWeight=objectives.length?objectiveScore:50;
+ const developmentBonus=developmentNeed?(Number(candidate?.skills?.playerDevelopment)||0)*.08:0;
+ const strategyScore=clamp(strategicFit+developmentBonus,0,110);
+ return managerCandidateFit(club,candidate)*.48+trackRecord*.17+objectiveWeight*.08+strategyScore*.27;
 }
 function selectManagerCandidate(club,season,sequence=1){
  const candidates=Array.from({length:9},(_,index)=>createManager(club,season,sequence,index,true));
