@@ -1891,3 +1891,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El mercado y las renovaciones distinguen contendientes, clubes medios y reconstrucciones; la reconstrucción prioriza prospectos y desarrollo, mientras los contendientes protegen piezas clave. La inversión automática de estadio se reserva para contendientes y la academia/entrenamiento se asigna por ventana deportiva.
 - No se añade selector ni niveles de dificultad, no se cambia el motor de resultados de swings y no se modifica el esquema de guardado.
 - Prueba manual: simular varias jornadas contra distintos rivales y comprobar alineaciones/abridores; revisar relevos en ventajas cortas y marcadores adversos; completar una transición de temporada y revisar renovaciones, mercado e instalaciones.
+
+
+### Validación de IA de CPU — seguimiento
+- La primera suite completa sobre la rama de IA ejecutó 486 pruebas: 480 aprobadas y 6 fallidas. Una correspondía a la nueva prueba de platoon que comparaba objetos de distinto contexto JavaScript; se ajustó la comparación sin cambiar el comportamiento del juego.
+- Cinco fallos restantes eran pruebas obsoletas de dorsales retirados y campos del museo que ya no forman parte de la funcionalidad vigente. Se actualizaron las pruebas para conservar la cobertura de numeración única y del museo sin reintroducir dorsales retirados.
+- La prueba E2E de Gamecast también fallaba en main por intentar pulsar «Nueva partida» cuando el control quedaba fuera del viewport en el layout compacto. Se estabilizó el clic de la prueba sin modificar la interfaz ni el motor.
+- La suite y los workflows deben volver a ejecutarse sobre el commit actualizado antes de considerar la PR lista para fusionar. No se declara CI verde hasta confirmar esos resultados.
