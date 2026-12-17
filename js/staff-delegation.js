@@ -7,7 +7,7 @@ const $=selector=>document.querySelector(selector),clamp=(n,min,max)=>Math.max(m
 const hash=value=>{let h=2166136261;for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 const quality=(person,key)=>clamp(Number(person?.skills?.[key])||50,1,100);
 function staffFor(state,club){return staffApi.staffFor(state,club.id);}
-function delegatedPerson(data,scope,task){const id=data?.staff?.delegation?.[scope]?.[task];return id?(data.staff.employees||[]).find(person=>person.id===id)||null:null;}
+function delegatedPerson(staff,scope,task){const id=staff?.delegation?.[scope]?.[task];return id?(staff.employees||[]).find(person=>person.id===id)||null:null;}
 function available(player){return typeof engine.playerAvailable==="function"?engine.playerAvailable(player):!(player?.injury&&player.injury.gamesRemaining>0);}
 function buildLineup(club,seed){
  const proposed=engine.management(club.players||[]),players=club.players||[],byId=new Map(players.map(player=>[player.id,player]));
