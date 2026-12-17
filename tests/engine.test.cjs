@@ -817,7 +817,9 @@ test("lesiones: un lanzador lesionado durante un turno es reemplazado sin atribu
  e.injurePlayer(defense,oldPitcherId,"moderate","game");
  session.half="T";
  session.pendingAtBat={batterId:s.teams.find(t=>t.id===session.awayId).lineup[0],pitcherId:oldPitcherId,outcome:"BB",pitches:["BALL","BALL","BALL"],pitchIndex:0,balls:1,strikes:1,pitchCount:1};
- e.advanceGameSession(s,{pitchByPitch:true});
+ const originalRandom=Math.random;
+ Math.random=()=>0;
+ try{e.advanceGameSession(s,{pitchByPitch:true});}finally{Math.random=originalRandom;}
  assert.notEqual(session.pendingAtBat?.pitcherId,oldPitcherId);
  assert.ok(e.playerAvailable(defense.players.find(p=>p.id===session.pendingAtBat?.pitcherId)));
  assert.equal(ps.pitchesByPitcher[oldPitcherId]||0,0);
