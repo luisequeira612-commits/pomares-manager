@@ -45,7 +45,7 @@ function applyPitching(club,coach,seed){
  delete club.manualStarterId;
  return true;
 }
-function applyTrainingPlan(club,director,season){
+function applyTrainingPlan(club,director,season,state){
  const skill=quality(director,"playerDevelopment"),decisions=[];
  (club.players||[]).forEach(player=>{
   if(!player.attributes||Number(player.age)>=35||Number(player.potential)<=Number(player.overall))return;
@@ -64,7 +64,7 @@ function applyTrainingPlan(club,director,season){
   director.career.decisions=(Number(director.career.decisions)||0)+1;
   if(!madeError&&focus===ranked[0])director.career.successfulDecisions=(Number(director.career.successfulDecisions)||0)+1;
  });
- const data=club&&window.PM_CURRENT_STATE?.staffSystem?.clubs?.[club.id];
+ const data=state?.staffSystem?.clubs?.[club.id];
  if(data?.staff){data.staff.history=Array.isArray(data.staff.history)?data.staff.history:[];data.staff.history.push({season,employeeId:director.id,employeeName:director.name,type:"training-plan",decisions:decisions.length,successful:decisions.filter(item=>!item.madeError).length,players:decisions});data.staff.history=data.staff.history.slice(-30);}
  return decisions;
 }
@@ -88,7 +88,7 @@ if(typeof engine.newSeason==="function"&&!engine.newSeason.__staffTrainingWrappe
  const originalNewSeason=engine.newSeason;
  const wrappedNewSeason=function(state,...args){
   const club=state?.teams?.find(team=>team.id===state.userTeamId),data=club?staffFor(state,club):null,director=data?delegatedPerson(data,"firstTeam","training"):null;
-  if(club&&director?.role==="developmentDirector"&&Number(state.round)===Number(state.schedule?.length))applyTrainingPlan(club,director,Number(state.season)+1);
+  if(club&&director?.role==="developmentDirector"&&Number(state.round)===Number(state.schedule?.length))applyTrainingPlan(club,director,Number(state.season)+1,state);
   return originalNewSeason.call(this,state,...args);
  };
  wrappedNewSeason.__staffTrainingWrapped=true;engine.newSeason=wrappedNewSeason;
