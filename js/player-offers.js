@@ -2,7 +2,7 @@
 "use strict";
 const hash=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 const roll=value=>hash(value)/4294967296;
-function ensure(state){state.playerOffers=Array.isArray(state.playerOffers)?state.playerOffers:[];state.playerOfferSequence=Math.max(0,Number(state.playerOfferSequence)||0);state.playerOfferRounds=Array.isArray(state.playerOfferRounds)?state.playerOfferRounds:[];return state.playerOffers;}
+function ensure(state){state.inbox=Array.isArray(state.inbox)?state.inbox:[];state.inboxSequence=Math.max(0,Number(state.inboxSequence)||0);state.playerOffers=Array.isArray(state.playerOffers)?state.playerOffers:[];state.playerOfferSequence=Math.max(0,Number(state.playerOfferSequence)||0);state.playerOfferRounds=Array.isArray(state.playerOfferRounds)?state.playerOfferRounds:[];return state.playerOffers;}
 function sync(state){
  const offers=ensure(state),engine=root.PM_ENGINE,user=(state.teams||[]).find(t=>t.id===state.userTeamId);
  if(!user||!engine||!Number.isInteger(state.round)||state.round<1)return 0;
