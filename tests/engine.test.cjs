@@ -3325,7 +3325,7 @@ test("las instalaciones funcionan del nivel 1 al 10 y tienen costos configurable
  const e=engine(),s=e.newState();s.economy.cash=1e9;assert.equal(s.economy.academyLevel,1);assert.equal(s.economy.trainingLevel,1);
  for(let level=2;level<=10;level++)assert.equal(e.facilityUpgrade(s,"academy").level,level);
  assert.throws(()=>e.facilityUpgrade(s,"academy"),/nivel máximo/);
- assert.ok(s.teams.filter(t=>t.id!==s.userTeamId).every(t=>t.finance.academyLevel>=5&&t.finance.academyLevel<=7&&t.finance.trainingLevel>=5&&t.finance.trainingLevel<=7));
+ assert.ok(s.teams.filter(t=>t.id!==s.userTeamId).every(t=>t.finance.academyLevel>=4&&t.finance.academyLevel<=5&&t.finance.trainingLevel>=4&&t.finance.trainingLevel<=5));
 });
 test("la academia asciende al mejor prospecto compatible para cubrir un retiro",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
@@ -5139,7 +5139,8 @@ test("carreras limpias: earnedOuts y UER sobreviven guardar y reanudar Gamecast"
  const loaded=e.load(),resumed=loaded.gameSession,loadedDefense=loaded.teams.find(team=>team.id===defense.id),loadedOffense=loaded.teams.find(team=>team.id===offense.id);
  assert.equal(resumed.halfState.earnedOuts,2);
  assert.equal(resumed.halfState.unearnedAllRuns,false);
- const homer=loadedOffense.players.find(player=>player.id===loadedOffense.lineup[2]);
+ const onBaseIds=new Set(resumed.halfState.bases.filter(Boolean).map(player=>player.id));
+ const homer=loadedOffense.players.find(player=>player.role==="position"&&!onBaseIds.has(player.id));
  resumed.pendingAtBat={batterId:homer.id,pitcherId:resumed.pitchingState[loadedDefense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  step=e.advanceGameSession(loaded,{pitchByPitch:true});
  assert.equal(step.runs,2);
@@ -5442,16 +5443,22 @@ test("academia: si solo hay dos prospectos compatibles para cuatro retiros, comp
  }finally{Math.random=original;}
 });
 
-test("estadios IA: invierte en una franquicia con presupuesto y respeta los recintos compartidos",()=>{
+test("estadios IA: un contendiente con demanda y presupuesto invierte y respeta los recintos compartidos",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
- const ranked=e.standings(s),candidate=ranked.find((club,index)=>{
-  if(club.id===s.userTeamId||s.teams.some(team=>team.id===s.userTeamId&&team.stadiumId===club.stadiumId))return false;
-  const capacity=Number(club.stadium.capacity)||5000,success=(20-index)/19,capacityNeed=1-capacity/50000,priority=Math.max(0,Math.min(.32,.12+success*.18+capacityNeed*.08));
-  return roll(s.season+":"+club.id+":stadium-priority")<priority;
- });
- assert.ok(candidate,"debe existir al menos un club de IA seleccionado para invertir");
+ let candidate=null;
+ for(const club of s.teams){
+  if(club.id===s.userTeamId||s.teams.some(team=>team.id===s.userTeamId&&team.stadiumId===club.stadiumId))continue;
+  s.teams.filter(team=>team.group===club.group).forEach(team=>{
+   team.wins=team.id===club.id?100:0;team.losses=team.id===club.id?0:100;team.popularity=80;
+   team.players.forEach(player=>{player.age=25;player.overall=80;player.potential=Math.max(80,Number(player.potential)||80);player.retirementAge=99;});
+  });
+  const window=e.aiClubWindowProfile(club,s),capacity=Number(club.stadium.capacity)||5000,capacityNeed=1-capacity/50000;
+  const priority=Math.max(0,Math.min(.28,.04+(window.groupRank<=2?.14:.04)+.08+capacityNeed*.04));
+  if(window.window==="contend"&&roll(s.season+":"+club.id+":stadium-priority")<priority){candidate=club;break;}
+ }
+ assert.ok(candidate,"debe existir un contendiente de IA seleccionado para invertir");
  s.teams.forEach(club=>{club.finance.cash=100000000;club.players.forEach(player=>{player.retirementAge=99;});});
- const stadium=candidate.stadium,shared=s.teams.filter(club=>club.stadiumId===candidate.stadiumId),beforeLevel=stadium.upgradeLevel||0,beforeCapacity=stadium.capacity,beforeCash=candidate.finance.cash;
+ const stadium=candidate.stadium,shared=s.teams.filter(club=>club.stadiumId===candidate.stadiumId),beforeLevel=stadium.upgradeLevel||0,beforeCash=candidate.finance.cash;
  e.newSeason(s);
  assert.equal(stadium.upgradeLevel,beforeLevel+1);
  assert.equal(stadium.capacity,Math.min(50000,(stadium.baseCapacity||5000)+(beforeLevel+1)*1000));
