@@ -18,6 +18,8 @@ jobs:
           node --check js/config.js
           node --check js/engine.js
           node --check js/staff-academy.js
+          node --check js/staff-delegation.js
+          node --check js/staff-ui.js
           node --check js/u23-simulation.js
           node --check js/academy-u23-ui.js
           node --check js/inbox.js
