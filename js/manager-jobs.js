@@ -35,5 +35,5 @@ if(typeof document!=="undefined"&&document.addEventListener){
  if(typeof MutationObserver!=="undefined"&&document.body){const observer=new MutationObserver(installInboxActions);observer.observe(document.body,{childList:true,subtree:true});}
  document.addEventListener("pomares-state-rendered",installInboxActions);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installInboxActions);else installInboxActions();
 }
-window.PM_MANAGER_JOBS={ensure,generate,advance,resolve,choices,careerReputation,recordBoardObjective,installInboxActions};
+window.PM_MANAGER_JOBS={ensure,generate,advance,resolve,choices,careerReputation,recordBoardObjective,managerDismissalAssessment,installCareerAwareDismissals,installInboxActions};
 })();
