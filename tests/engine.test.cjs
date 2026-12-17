@@ -4507,7 +4507,7 @@ test("Gamecast: un suplente de emergencia ocupa el puesto del bateador lesionado
  const unavailable=[...offense.lineup],replacementId=offense.bench.find(id=>offense.players.find(player=>player.id===id)?.role==="position");
  assert.ok(replacementId);
  for(const playerId of unavailable)e.injurePlayer(offense,playerId,"severe");
- const original=Math.random;Math.random=()=>.99;
+ const original=Math.random;Math.random=()=>0;
  try{e.advanceGameSession(s,{pitchByPitch:true});}finally{Math.random=original;}
  assert.equal(session.pendingAtBat?.batterId,replacementId);
  assert.ok(offense.lineup.includes(replacementId));
@@ -4706,10 +4706,11 @@ test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y re
  const session=e.startAllStarGame(s);
  assert.equal(session.exhibition,true);
  assert.equal(session.track,false);
- const step=e.advanceAllStarGame(s,{pitchByPitch:true});
+ const original=Math.random;Math.random=()=>0;
+ let step;try{step=e.advanceAllStarGame(s,{pitchByPitch:true});}finally{Math.random=original;}
  assert.ok(step.session.lastPitchEvent);
  const pitcherId=session.pendingAtBat.pitcherId,batterId=session.pendingAtBat.batterId;
- session.pendingAtBat.outcome="SO";session.pendingAtBat.pitches=["STRIKE","STRIKE","IN_PLAY"];session.pendingAtBat.pitchIndex=0;session.pendingAtBat.balls=0;session.pendingAtBat.strikes=0;
+ session.pendingAtBat.outcome="SO";session.pendingAtBat.pitches=["STRIKE","STRIKE","IN_PLAY"];session.pendingAtBat.pitchIndex=0;session.pendingAtBat.balls=0;session.pendingAtBat.strikes=0;session.pendingAtBat.dynamicPitching=false;
  for(let i=0;i<3;i++)e.advanceAllStarGame(s,{pitchByPitch:true});
  assert.equal(session.gamePitching[pitcherId].K,1);
  assert.equal(session.gamePitching[pitcherId].IPouts,1);
@@ -5143,7 +5144,8 @@ test("carreras limpias: el corredor automático de entradas extras es UER sin su
  const batter=offense.players.find(player=>player.id===offense.lineup[1]);
  session.inning=10;session.half="T";
  session.halfState={outs:0,bases:[null,automaticRunner,null],unearnedRunners:[automaticRunner.id],earnedOuts:0,unearnedAllRuns:false};
- session.pendingAtBat={batterId:batter.id,pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ const activePitcher=e.selectPitcher(defense,10,0,session.pitchingState,1);
+ session.pendingAtBat={batterId:batter.id,pitcherId:activePitcher.id,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0,dynamicPitching:false};
  const step=e.advanceGameSession(state,{pitchByPitch:true});
  assert.equal(step.runs,2);
  assert.equal(session.lastPlay.earnedRuns,1);
