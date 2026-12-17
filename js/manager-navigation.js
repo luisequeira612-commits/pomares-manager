@@ -20,7 +20,8 @@
     <div class="app-club-picker"><label for="team-select">MI FRANQUICIA</label></div>
     <nav class="app-nav">
       <button type="button" data-view-target="inicio" class="active"><span class="nav-symbol">⌂</span>Inicio</button>
-      <button type="button" data-view-target="plantilla"><span class="nav-symbol">♙</span>Plantilla y alineación</button>\n      <button type="button" data-view-target="empleados"><span class="nav-symbol">♟</span>Empleados</button>
+      <button type="button" data-view-target="plantilla"><span class="nav-symbol">♙</span>Plantilla y alineación</button>
+      <button type="button" data-view-target="empleados"><span class="nav-symbol">♟</span>Empleados</button>
       <button type="button" data-view-target="finanzas"><span class="nav-symbol">▤</span>Finanzas e instalaciones</button>
       <button type="button" data-view-target="mercado"><span class="nav-symbol">⇄</span>Mercado de jugadores</button>
       <button type="button" data-view-target="liga"><span class="nav-symbol">▥</span>Liga</button>
@@ -57,7 +58,8 @@
   viewsRoot.className = "app-views";
   const specs = [
     ["inicio","Inicio","CENTRO DE GESTIÓN",""],
-    ["plantilla","Plantilla y alineación","GESTIÓN DEPORTIVA","Prepara titulares, banca, rotación y estrategia."],\n    ["empleados","Empleados","RECURSOS HUMANOS","Gestiona el cuerpo técnico y decide qué responsabilidades delegar."],
+    ["plantilla","Plantilla y alineación","GESTIÓN DEPORTIVA","Prepara titulares, banca, rotación y estrategia."],
+    ["empleados","Empleados","RECURSOS HUMANOS","Gestiona el cuerpo técnico y decide qué responsabilidades delegar."],
     ["finanzas","Finanzas e instalaciones","GESTIÓN DEL CLUB","Controla el presupuesto, los contratos y el estadio."],
     ["mercado","Mercado de jugadores","FICHAJES","Explora jugadores disponibles y oportunidades de contratación."],
     ["liga","Liga","CAMPEONATO","Clasificación, estadísticas, premios y trayectoria histórica."],
