@@ -5647,3 +5647,49 @@ test("batted-ball visualization does not consume simulation randomness",()=>{
   assert.deepEqual(first,second,"the same play must always produce the same visual flight");
  }finally{Math.random=original;}
 });
+
+test("IA de alineación: construye nueve titulares y prioriza velocidad y contacto en los dos primeros puestos",()=>{
+ const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF","DH"];
+ const players=positions.map((position,index)=>({id:"h"+index,role:"position",position,overall:65,attributes:{contact:55,power:55,speed:52,defense:60}}));
+ players[5].attributes={contact:94,power:55,speed:96,defense:72};players[5].overall=82;
+ players[6].attributes={contact:90,power:58,speed:91,defense:70};players[6].overall=80;
+ const team={id:"cpu",players,lineup:[],fielding:{},bench:[]};
+ const built=e.buildCpuLineup(team,{throws:"D"},"human");
+ assert.equal(built.lineup.length,9);assert.equal(new Set(team.lineup).size,9);
+ const firstTwo=team.lineup.slice(0,2).map(id=>players.find(p=>p.id===id));
+ const avg=key=>players.reduce((sum,p)=>sum+p.attributes[key],0)/players.length;
+ assert.ok(firstTwo.reduce((sum,p)=>sum+p.attributes.speed,0)/2>avg("speed"));
+ assert.ok(firstTwo.reduce((sum,p)=>sum+p.attributes.contact,0)/2>avg("contact"));
+ assert.equal(Object.keys(team.fielding).length,8);
+});
+test("IA de alineación: aplica ventaja de platoon sin sacrificar más de siete puntos de overall",()=>{
+ const e=engine(),base=["1B","2B","3B","SS","OF","OF","OF","DH"].map((position,i)=>({id:"base"+i,role:"position",position,bats:"D",overall:65,attributes:{contact:60,power:60,speed:60,defense:65}}));
+ const right={id:"catcher-r",role:"position",position:"C",bats:"D",overall:78,attributes:{contact:70,power:65,speed:50,defense:78}};
+ const left={id:"catcher-l",role:"position",position:"C",bats:"Z",overall:73,attributes:{contact:70,power:65,speed:50,defense:78}};
+ const team={id:"cpu",players:[right,left,...base],lineup:[],fielding:{},bench:[]};
+ e.buildCpuLineup(team,{throws:"D"},"human");
+ assert.equal(team.fielding.C,left.id);
+ const other={id:"cpu2",players:[right,left,...base].map(p=>({...p,attributes:{...p.attributes}})),lineup:[],fielding:{},bench:[]};
+ e.buildCpuLineup(other,{throws:"Z"},"human");
+ assert.equal(other.fielding.C,right.id);
+});
+test("IA de bullpen: usa un closer fresco en salvamento y reserva el cerrador si va perdiendo temprano",()=>{
+ const e=engine(),sp={id:"sp",role:"pitcher",position:"SP",overall:75,pitchingFatigue:80,attributes:{control:70,velocity:70,movement:70,stamina:70}};
+ const cp={id:"cp",role:"pitcher",position:"CP",overall:70,pitchingFatigue:5,attributes:{control:70,velocity:70,movement:70,stamina:55}};
+ const rp={id:"rp",role:"pitcher",position:"RP",overall:72,pitchingFatigue:8,attributes:{control:72,velocity:72,movement:72,stamina:90}};
+ const team={id:"cpu",players:[sp,cp,rp],bullpen:["cp","rp"],rotation:["sp"],currentManager:{skills:{bullpenManagement:85}}};
+ const saveState={cpu:{pitcherId:"sp",pitches:20,used:[],pitchesByPitcher:{},outsByPitcher:{}}};
+ assert.equal(e.selectPitcher(team,9,2,saveState,0).id,"cp");
+ const earlyState={cpu:{pitcherId:"sp",pitches:20,used:[],pitchesByPitcher:{},outsByPitcher:{}}};
+ assert.equal(e.selectPitcher(team,3,-4,earlyState,0).id,"rp");
+ const recent=e.bullpenDecisionProfile(rp,team.currentManager,7,0,0,{recentPitches:55,recentAppearances:2});
+ const rested=e.bullpenDecisionProfile(rp,team.currentManager,7,0,0,{recentPitches:0,recentAppearances:0});
+ assert.ok(recent.score<rested.score);
+});
+test("IA de mercado: clasifica contendientes y reconstrucciones según posición, edad y fuerza",()=>{
+ const e=engine(),teams=Array.from({length:10},(_,i)=>({id:"club"+i,group:"A",wins:10-i,losses:i, runsFor:100,runsAgainst:80,players:Array.from({length:25},(_,j)=>({id:"p"+i+"-"+j,age:i===9?32:25,overall:i===9?58:75,potential:i===9?65:82,role:"position"}))}));
+ const state={teams};
+ const contender=e.aiClubWindowProfile(teams[0],state),rebuild=e.aiClubWindowProfile(teams[9],state);
+ assert.equal(contender.window,"contend");assert.equal(rebuild.window,"rebuild");
+ assert.ok(rebuild.groupRank>contender.groupRank);
+});
