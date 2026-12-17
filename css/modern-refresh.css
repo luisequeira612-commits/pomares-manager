@@ -598,3 +598,106 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 @media(prefers-reduced-motion:reduce){
  .app-view .league-tab,.app-view .press-feed>li{transition:none;animation:none}
 }
+
+
+/* Phase 4 — franchise identity and athlete-card presentation */
+.app-view .hero{
+  position:relative;isolation:isolate;overflow:hidden;min-height:245px;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(25px,4vw,44px)!important;
+  border:1px solid rgba(151,235,197,.28);
+  background:
+    radial-gradient(ellipse at 83% 28%,rgba(126,231,180,.19),transparent 34%),
+    radial-gradient(ellipse at 100% 100%,rgba(47,132,105,.18),transparent 42%),
+    linear-gradient(112deg,#102d2c 0%,#142d37 52%,#0b1b24 100%);
+  box-shadow:0 22px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06);
+}
+.app-view .hero:before{
+  content:"";position:absolute;z-index:-1;right:-72px;top:-116px;width:320px;height:320px;
+  border:1px solid rgba(169,244,207,.15);border-radius:50%;
+  box-shadow:0 0 0 24px rgba(169,244,207,.025),0 0 0 54px rgba(169,244,207,.02),0 0 0 88px rgba(169,244,207,.014);
+}
+.app-view .hero:after{
+  content:"";position:absolute;z-index:-1;right:8%;bottom:-90px;width:190px;height:190px;
+  border:1px solid rgba(169,244,207,.13);border-radius:50%;
+  background:radial-gradient(circle,rgba(131,224,181,.07),transparent 68%);
+}
+.app-view .hero .eyebrow{
+  display:flex;align-items:center;gap:9px;margin:0 0 13px;
+  color:#a8f2cf;font-size:9px;font-weight:950;letter-spacing:2px;
+}
+.app-view .hero .eyebrow:before{content:"";width:22px;height:2px;border-radius:4px;background:#8de8bb;box-shadow:0 0 12px #8de8bb66}
+.app-view .hero h1{
+  position:relative;max-width:620px;margin:0;
+  color:#f3fbf6;font-size:clamp(36px,6vw,58px)!important;
+  line-height:.99;letter-spacing:-2.4px;font-weight:950;
+  text-shadow:0 8px 28px rgba(0,0,0,.22);
+}
+.app-view .hero h1 em{
+  color:#a8f2cf;font-style:normal;
+  background:linear-gradient(100deg,#c1ffdc,#73dba9 72%,#a5f0ca);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.app-view .hero>p:last-child{max-width:440px;margin:17px 0 0;color:#b1c8c2;font-size:13px;line-height:1.65}
+.app-view .toolbar{
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+  padding:13px 15px!important;border-color:rgba(151,205,190,.15);
+  background:linear-gradient(145deg,rgba(20,40,48,.98),rgba(11,24,31,.98));
+}
+.app-view .toolbar>label{margin-right:2px;color:#a8c2bc;font-size:10px;font-weight:900;letter-spacing:.9px;text-transform:uppercase}
+.app-view .toolbar select{min-width:145px;min-height:42px;flex:1 1 145px}
+.app-view .toolbar button{min-height:42px}
+.profile-dialog #profile-content>p:first-child{
+  display:inline-flex;align-items:center;gap:8px;margin:3px 0 8px;
+  padding:6px 9px;border:1px solid rgba(141,232,187,.2);border-radius:7px;
+  background:rgba(91,177,135,.1);color:#a8f2cf;
+  font-size:9px;font-weight:950;letter-spacing:1.25px;
+}
+.profile-dialog #profile-content>h2{
+  margin:3px 0 8px;font-size:clamp(25px,5vw,34px);line-height:1.05;
+  font-weight:950;letter-spacing:-1.15px;color:#f3faf6;
+}
+.profile-dialog #profile-content>p.muted:first-of-type{
+  margin:0 0 18px;padding:12px 13px;border:1px solid rgba(153,207,189,.14);
+  border-radius:12px;background:linear-gradient(110deg,rgba(36,76,65,.32),rgba(9,25,32,.55));
+  color:#b7cbc4;font-size:11px;line-height:1.65;
+}
+.profile-dialog #profile-content>h3{
+  display:flex;align-items:center;gap:9px;margin:22px 0 11px;
+  color:#dff2e8;font-size:11px;font-weight:950;letter-spacing:1px;text-transform:uppercase;
+}
+.profile-dialog #profile-content>h3:before{
+  content:"";width:3px;height:14px;border-radius:3px;background:#8de8bb;
+  box-shadow:0 0 10px rgba(141,232,187,.35);
+}
+.profile-dialog #profile-content>.profile-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.profile-dialog #profile-content>.profile-grid>div{
+  position:relative;min-height:76px;padding:12px 13px 11px 15px;
+  border-color:rgba(153,207,189,.15);
+  background:linear-gradient(145deg,rgba(31,60,64,.88),rgba(12,29,37,.96));
+}
+.profile-dialog #profile-content>.profile-grid>div>b{font-size:21px;letter-spacing:-.55px}
+.profile-dialog #profile-content>.profile-grid>div>small{font-size:9px;letter-spacing:.7px}
+.profile-dialog #profile-content>.scroll{
+  overflow:auto;border:1px solid rgba(153,207,189,.13);border-radius:12px;
+}
+.profile-dialog #profile-content>.scroll table{min-width:510px}
+.profile-dialog .profile-close{
+  position:sticky;top:0;z-index:2;margin:0 0 9px 0;float:right;
+  min-height:36px;padding:8px 13px;
+}
+@media(max-width:560px){
+  .app-view .hero{min-height:220px;padding:24px 19px!important;border-radius:17px}
+  .app-view .hero h1{font-size:clamp(36px,10vw,45px)!important;letter-spacing:-1.8px}
+  .app-view .hero:before{right:-170px;top:-105px;width:290px;height:290px}
+  .app-view .toolbar{gap:8px}
+  .app-view .toolbar>label{width:100%}
+  .app-view .toolbar select{flex-basis:100%}
+  .app-view .toolbar button{flex:1 1 auto}
+  .profile-dialog #profile-content>.profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-view .hero,.profile-dialog #profile-content>.profile-grid>div{transition:none}
+}
