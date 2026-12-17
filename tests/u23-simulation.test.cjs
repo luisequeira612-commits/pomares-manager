@@ -12,6 +12,21 @@ function setup(){
  }
  return {engine:context.window.PM_ENGINE,staff:context.window.PM_STAFF_ACADEMY,u23:context.window.PM_U23};
 }
+test("los lideratos U23 conservan todas las métricas necesarias para los top 10",()=>{
+ const {engine,u23}=setup(),state=engine.newState(),club=state.teams[0],roster=state.staffSystem.clubs[club.id].academy.roster;
+ roster[0].seasonStats={AB:10,H:4,HR:3,"2B":1,"3B":2,RBI:5,R:6,SB:2,BB:3,SO:4};
+ roster[1].seasonStats={AB:20,H:8,HR:5,"2B":2,"3B":1,RBI:7,R:9,SB:4,BB:5,SO:6};
+ roster[2].seasonStats={IPouts:30,ER:2,HA:5,BB_allowed:1,SO_pitch:7,W:2,L:1,SV:1};
+ u23.updateLeaders(state,state.staffSystem.competition);
+ const leaders=state.staffSystem.competition.leaders;
+ assert.equal(leaders.batting.length,2);
+ assert.equal(leaders.batting.find(player=>player.playerId===roster[1].id).HR,5);
+ assert.equal(leaders.batting.find(player=>player.playerId===roster[0].id)["3B"],2);
+ assert.equal(leaders.pitching.length,1);
+ assert.equal(leaders.pitching[0].SO_pitch,7);
+ assert.equal(leaders.pitching[0].W,2);
+ assert.equal(leaders.pitching[0].L,1);
+});
 test("U23 simula diez partidos por jornada y actualiza su clasificación",()=>{
  const {engine,u23}=setup(),state=engine.newState(),result=u23.simulateRound(state);
  assert.equal(result.round,1);
