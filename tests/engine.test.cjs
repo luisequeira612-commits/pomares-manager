@@ -5121,7 +5121,9 @@ test("carreras limpias: earnedOuts y UER sobreviven guardar y reanudar Gamecast"
  const e=engine(storage),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
  state.userTeamId=game.home;
  e.startGameSession(state,game);
- const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away),defense=state.teams.find(team=>team.id===game.home);
+ const session=state.gameSession;
+ session.dynamicPitching=false;
+ const offense=state.teams.find(team=>team.id===game.away),defense=state.teams.find(team=>team.id===game.home);
  const runner=offense.players.find(player=>player.id===offense.lineup[0]);
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
  session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"ERR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
