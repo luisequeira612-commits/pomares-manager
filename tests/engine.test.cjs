@@ -5680,6 +5680,8 @@ test("IA de bullpen: usa un closer fresco en salvamento y reserva el cerrador si
  const team={id:"cpu",players:[sp,cp,rp],bullpen:["cp","rp"],rotation:["sp"],currentManager:{skills:{bullpenManagement:85}}};
  const saveState={cpu:{pitcherId:"sp",pitches:20,used:[],pitchesByPitcher:{},outsByPitcher:{}}};
  assert.equal(e.selectPitcher(team,9,2,saveState,0).id,"cp");
+ const eighthState={cpu:{pitcherId:"sp",pitches:20,used:[],pitchesByPitcher:{},outsByPitcher:{}}};
+ assert.equal(e.selectPitcher(team,8,2,eighthState,0).id,"cp");
  const earlyState={cpu:{pitcherId:"sp",pitches:20,used:[],pitchesByPitcher:{},outsByPitcher:{}}};
  assert.equal(e.selectPitcher(team,3,-4,earlyState,0).id,"rp");
  const recent=e.bullpenDecisionProfile(rp,team.currentManager,7,0,0,{recentPitches:55,recentAppearances:2});
