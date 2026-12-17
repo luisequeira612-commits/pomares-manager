@@ -726,7 +726,7 @@ async function autoAdvance(){
   if(timing.reasons.some(reason=>reason.startsWith("Visita al montículo")))commentary.push("Visita al montículo: el manager y el receptor conversan con el lanzador.");
   if(primary?.lastPitchEvent){
    const pitch=primary.lastPitchEvent,batterTeam=team((pitch.half||before?.half||primary.half)==="T"?primary.awayId:primary.homeId),batter=batterTeam.players.find(p=>p.id===pitch.batterId),pitchLabels={BALL:"Bola",STRIKE:"Strike",FOUL:"Foul",IN_PLAY:"Contacto"};
-   commentary.push((batter?.name||"Bateador")+": "+(pitchLabels[pitch.type]||pitch.type)+" · Cuenta "+pitch.balls+"-"+pitch.strikes+".");
+   commentary.push((pitch.pitchLabel?pitch.pitchLabel+(Number(pitch.pitchSpeed)>0?" "+pitch.pitchSpeed+" MPH":"")+" · ":"")+(pitchLabels[pitch.type]||pitch.type)+" · "+pitch.balls+"-"+pitch.strikes+".");
   }
   if(primary?.lastPlay){
    const stamp=primary.playSequence+"-"+primary.lastPlay.inning+"-"+primary.lastPlay.half;
