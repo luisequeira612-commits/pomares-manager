@@ -551,7 +551,7 @@ function aiPlayerMarketValue(player){
 }
 function aiClubWindowProfile(club,state=null,rankIndex=null){
  const peers=state?.teams?.filter(item=>item.group===club?.group)||[],ordered=peers.length?standings(state,club.group):[];
- const groupRank=Number.isFinite(Number(rankIndex))?Number(rankIndex)+1:ordered.length?ordered.findIndex(item=>item.id===club.id)+1:0;
+ const groupRank=rankIndex!==null&&rankIndex!==undefined&&Number.isFinite(Number(rankIndex))?Number(rankIndex)+1:ordered.length?ordered.findIndex(item=>item.id===club.id)+1:0;
  const players=Array.isArray(club?.players)?club.players:[],averageAge=players.length?players.reduce((sum,p)=>sum+(Number(p.age)||25),0)/players.length:25;
  const averageOverall=players.length?players.reduce((sum,p)=>sum+(Number(p.overall)||50),0)/players.length:50;
  const youngCore=players.filter(p=>(Number(p.age)||25)<=25&&(Number(p.potential)||Number(p.overall)||0)>=75).length,holes=Math.max(0,25-players.length);
