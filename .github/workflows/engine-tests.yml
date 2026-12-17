@@ -21,6 +21,7 @@ jobs:
           node --check js/u23-simulation.js
           node --check js/academy-u23-ui.js
           node --check js/inbox.js
+          node --check js/player-offers.js
           node --check js/inbox-ui.js
       - name: Validate PWA manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
