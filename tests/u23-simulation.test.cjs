@@ -59,6 +59,7 @@ test("la competición U23 completa 152 fechas y cada filial disputa 152 partidos
  assert.ok(Array.isArray(archive.leaders.pitching));
  assert.ok(archive.playerStats.length>0);
  assert.ok(archive.playerStats.every(player=>player.clubId&&player.stats));
+ assert.ok(archive.playerStats.some(player=>Number(player.stats.G)>0));
 });
 test("el archivo de temporada parcial conserva resultados y evita duplicados",()=>{
  const {engine,u23}=setup(),state=engine.newState();
