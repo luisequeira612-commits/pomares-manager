@@ -24,6 +24,7 @@ jobs:
           node --check js/inbox.js
           node --check js/player-offers.js
           node --check js/staff-market.js
+          node --check js/staff-market-outgoing.js
           node --check js/inbox-ui.js
       - name: Validate PWA manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
@@ -34,7 +35,7 @@ jobs:
       - name: Run delegated staff tests
         run: node --test tests/staff-delegation.test.cjs
       - name: Run sporting director market tests
-        run: node --test tests/staff-market.test.cjs
+        run: node --test tests/staff-market.test.cjs tests/staff-market-outgoing.test.cjs
       - name: Run focused tests on pull requests
         if: github.event_name == 'pull_request'
         run: node --test --test-name-pattern="^(?!.*(?:potencial legendario no garantiza|potencial se respeta durante varias temporadas)).*"
