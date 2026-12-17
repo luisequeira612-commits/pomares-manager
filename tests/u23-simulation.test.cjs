@@ -48,6 +48,28 @@ test("la competición U23 completa 152 fechas y cada filial disputa 152 partidos
  assert.equal(overview.standings.reduce((sum,row)=>sum+row.GP,0),3040);
  assert.equal(overview.standings.reduce((sum,row)=>sum+row.W,0),1520);
  assert.ok(overview.standings.every(row=>row.GP===152));
+ const archive=overview.history.find(item=>item.season===state.season);
+ assert.ok(archive,"la temporada debe archivarse al finalizar");
+ assert.equal(archive.completed,true);
+ assert.equal(archive.gamesPlayed,1520);
+ assert.equal(archive.results.length,1520);
+ assert.equal(archive.standings.length,20);
+ assert.ok(archive.championName);
+ assert.ok(Array.isArray(archive.leaders.batting));
+ assert.ok(Array.isArray(archive.leaders.pitching));
+ assert.ok(archive.playerStats.length>0);
+ assert.ok(archive.playerStats.every(player=>player.clubId&&player.stats));
+ assert.ok(archive.playerStats.some(player=>Number(player.stats.G)>0));
+});
+test("el archivo de temporada parcial conserva resultados y evita duplicados",()=>{
+ const {engine,u23}=setup(),state=engine.newState();
+ u23.simulateRound(state);
+ const first=u23.archiveSeason(state);
+ const second=u23.archiveSeason(state);
+ assert.equal(first.gamesPlayed,10);
+ assert.equal(second.gamesPlayed,10);
+ assert.equal(state.staffSystem.competition.history.filter(item=>item.season===state.season).length,1);
+ assert.equal(state.staffSystem.competition.history[0].completed,false);
 });
 test("avanzar el calendario profesional no simula U23 fuera de sus días libres",()=>{
  const {engine}=setup(),state=engine.newState();
