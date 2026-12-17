@@ -885,15 +885,15 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
  const bullpenContext={inning,lead,runnersOnBase,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&inning<=5&&lead<=-2};
   if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
- if(!ps.manual&&inning>=9&&lead>0&&lead<=3){
-  next=bestAvailableReliever(team,ps.used,"CP",{inning,lead,runnersOnBase});
+ if(!ps.manual&&inning>=8&&lead>0&&lead<=3){
+  next=bestAvailableReliever(team,ps.used,"CP",bullpenContext);
   // Si no hay cerrador elegible, no se cancela el relevo:
   // usa el primer relevista disponible cuando el abridor sigue en el montículo.
   if(!next&&starter){
    next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);
   }
  }else if(!ps.manual&&(inning>=7||(inning>=6&&ps.pitches>=85))&&starter){
-  next=bestAvailableReliever(team,ps.used,"RP",{inning,lead,runnersOnBase});
+  next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);
  }else if(!ps.manual&&inning>=8&&ps.pitches>=30&&current?.position==="RP"){
   next=bestAvailableReliever(team,ps.used,"RP",{inning,lead,runnersOnBase});
  }
