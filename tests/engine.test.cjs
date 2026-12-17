@@ -5622,3 +5622,20 @@ test("Gamecast: el control y movimiento propios del lanzamiento modifican su per
  assert.notDeepEqual(fastball,curve,"los lanzamientos del mismo pitcher no deben compartir un perfil idéntico");
  assert.ok(e.pitchVelocityMph(pitcher,"fastball")>e.pitchVelocityMph(pitcher,"curveball"));
 });
+
+
+test("Gamecast receives engine-generated batted-ball flight coordinates",()=>{
+ const context={console,Math,Date,JSON,Set,Map,Intl,performance:{now:()=>0},localStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync(require.resolve("../js/engine.js"),"utf8"),context);
+ const e=context.PM_ENGINE;
+ const right=e.createBattedBallFlight({bats:"D"},"HR",null,.1);
+ const left=e.createBattedBallFlight({bats:"Z"},"HR",null,.1);
+ const single=e.createBattedBallFlight({bats:"D"},"1B",null,.1);
+ assert.equal(right.direction,"left","un bateador derecho debe poder halar hacia el jardín izquierdo");
+ assert.equal(left.direction,"right","un bateador zurdo debe poder halar hacia el jardín derecho");
+ assert.ok(right.y<90,"un jonrón debe terminar en la zona profunda");
+ assert.ok(single.y>=119&&single.y<=145,"un sencillo debe terminar en zona menos profunda");
+ assert.ok(right.x>=42&&right.x<=338&&right.y>=42&&right.y<=190);
+ assert.equal(e.createBattedBallFlight({bats:"D"},"BB",null,.1),null);
+});
