@@ -5546,3 +5546,18 @@ test("managers: los objetivos de directiva influyen en la reputación de candida
  const noHistory={...base,career:{...base.career,boardObjectives:[]}};
  assert.ok(e.managerCandidateScore(club,noHistory)>e.managerCandidateScore(club,underperformer));
 });
+
+
+test("Gamecast: el control y el conteo modifican la distribución de cada lanzamiento",()=>{
+ const e=engine(),batter={attributes:{contact:70,eye:70}},accurate={attributes:{control:90,velocity:70,movement:75}},wild={attributes:{control:35,velocity:70,movement:75}};
+ const neutral=e.pitchDecisionProfile(accurate,batter,0,0),behind=e.pitchDecisionProfile(accurate,batter,3,0),wildProfile=e.pitchDecisionProfile(wild,batter,0,0),twoStrikes=e.pitchDecisionProfile(accurate,batter,0,2);
+ assert.ok(wildProfile.ball>neutral.ball,"un control bajo debe aumentar la proporción de bolas");
+ assert.ok(behind.strike>neutral.strike,"con tres bolas el lanzador debe atacar más la zona");
+ assert.ok(twoStrikes.strike>neutral.strike,"con dos strikes debe aumentar la presión de strike");
+});
+test("Gamecast: cada lanzamiento puede terminar el turno por conteo o poner la pelota en juego",()=>{
+ const e=engine(),pitcher={attributes:{control:65,velocity:65,movement:65}},batter={attributes:{contact:65,power:65}};
+ assert.equal(e.nextRealPitch(pitcher,batter,3,0,0),"BALL");
+ assert.equal(e.nextRealPitch(pitcher,batter,0,2,.999),"IN_PLAY");
+ assert.equal(e.chooseBattedBallOutcome({homer:.2,triple:.05,double:.15,single:.3,errorChance:.05,singleEnd:.7},.01),"HR");
+});
