@@ -397,6 +397,7 @@ test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus s
     await rivalPlayer.click();
     await page.getByRole("heading",{name:/./}).filter({hasText:/./}).last().waitFor();
     assert.match(await page.locator("#profile-content").innerText(),/OVR|Habilidades|Estadísticas de temporada/);
+    await page.locator("#profile-close").click();
     await page.locator('[data-u23-tab="stats"]').click();
     await page.getByRole("heading",{name:"Estadísticas de la liga U23"}).waitFor();
     await page.getByText("Top 10 · Promedio").waitFor();
