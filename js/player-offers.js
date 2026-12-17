@@ -75,7 +75,7 @@ function decide(state,id,action,counterPrice){
  sellerFinance.transferHistory.push({season:state.season,type:"sale",playerId:player.id,playerName:player.name,price:offer.price,toClubId:buyer.id,toClub:buyer.name,replacementPlayerId:replacement.id,replacementPlayerName:replacement.name});
  offer.status="accepted";offer.resolvedRound=state.round;offer.acceptedPlayerId=player.id;offer.replacementPlayerId=replacement.id;const mail=(state.inbox||[]).find(m=>m.offerId===offer.id);if(mail){mail.decisionPending=false;mail.body+=" Oferta aceptada: intercambio completado."; }
  engine.addNews(state,seller.name+" aceptó la oferta de "+buyer.name+" por "+player.name+". El intercambio incluye a "+replacement.name+" y "+offer.price.toLocaleString("es-NI")+" C$.",{category:"transfers",type:"transfer",season:state.season,round:state.round,teamIds:[buyer.id,seller.id],playerIds:[player.id,replacement.id]});
- return {ok:true,status:offer.status};
+ return {ok:true,status:offer.status,counterAccepted:action==="counter"};
 }
 root.PM_PLAYER_OFFERS={ensure,sync,find,decide};
 })(typeof window!=="undefined"?window:globalThis);
