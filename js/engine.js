@@ -2127,9 +2127,9 @@ function pitchDecisionProfile(pitcher,batter,balls=0,strikes=0){
  const ps=pitcher?.attributes||{},bs=batter?.attributes||{},fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100)/100;
  const control=clamp((Number(ps.control)||60)-fatigue*12,0,100),velocity=clamp((Number(ps.velocity)||60)-fatigue*8,0,100),movement=clamp((Number(ps.movement)||60)-fatigue*10,0,100);
  const eye=clamp(Number(bs.eye??bs.discipline??bs.contact)||60,0,100);
- const countPressure=balls*0.025-strikes*0.018;
+ const countPressure=strikes*0.025-balls*0.018;
  const ball=clamp(.34+(65-control)*.0025+(65-movement)*.0007+countPressure,.18,.55);
- const calledStrike=clamp(.18+(control-65)*.001+(velocity-65)*.0006+(strikes>=2?.055:0)-(balls>=3?.055:0),.09,.30);
+ const calledStrike=clamp(.18+(control-65)*.001+(velocity-65)*.0006+(strikes>=2?.055:0)+(balls>=3?.055:0),.09,.30);
  const foul=clamp(.22+(strikes>=2?.12:0)+(velocity-65)*.0004,.12,.43);
  const inPlay=Math.max(.05,1-ball-calledStrike-foul);
  const total=ball+calledStrike+foul+inPlay;
