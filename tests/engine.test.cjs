@@ -5636,3 +5636,14 @@ test("Gamecast receives engine-generated batted-ball flight coordinates",()=>{
  assert.ok(right.x>=42&&right.x<=338&&right.y>=42&&right.y<=190);
  assert.equal(e.createBattedBallFlight({bats:"D"},"BB",null,.1),null);
 });
+
+
+test("batted-ball visualization does not consume simulation randomness",()=>{
+ const e=engine(),original=Math.random;
+ try{
+  Math.random=()=>{throw new Error("visualization must not consume Math.random");};
+  const first=e.createBattedBallFlight({id:"batter-1",bats:"D"},"HR","fly");
+  const second=e.createBattedBallFlight({id:"batter-1",bats:"D"},"HR","fly");
+  assert.deepEqual(first,second,"the same play must always produce the same visual flight");
+ }finally{Math.random=original;}
+});
