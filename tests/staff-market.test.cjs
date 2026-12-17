@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
 function setup(){
- const context={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math,document:{readyState:"loading",addEventListener(){},querySelector(){return null;}}};
+ const context={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math,document:{readyState:"loading",addEventListener(){},querySelector(){return null;},getElementById(){return null;}}};
  for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js"]){
   vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
   if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
