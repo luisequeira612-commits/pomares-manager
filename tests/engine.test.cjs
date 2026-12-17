@@ -84,17 +84,17 @@ test("gestión automática elige los mejores titulares, jardineros y lanzadores 
 test("la CPU adapta el orden al bate a la mano del abridor rival sin alterar al equipo del usuario",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[0][0],home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
  s.userTeamId=s.teams.find(team=>team.id!==home.id&&team.id!==away.id).id;
- const originalFielding={...home.fielding},lineup=home.lineup.slice(),zBatter=home.players.find(player=>player.id===lineup[lineup.length-1]);
- for(const id of lineup){
-  const player=home.players.find(item=>item.id===id);
+ const user=s.teams.find(team=>team.id===s.userTeamId),userLineup=user.lineup.slice(),userFielding={...user.fielding};
+ const lineup=home.lineup.slice(),zBatter=home.players.find(player=>player.id===lineup[lineup.length-1]);
+ for(const player of home.players.filter(item=>item.role==="position")){
   player.overall=70;player.attributes={contact:70,power:70,speed:70,defense:70};player.bats="D";
  }
  zBatter.bats="Z";
- const opposingStarter=away.players.find(player=>player.id===away.rotation[away.nextStarter]);
- opposingStarter.throws="D";
+ const opposingStarter=away.players.find(player=>player.id===away.rotation[away.nextStarter]);opposingStarter.throws="D";
  e.startGameSession(s,game);
  assert.equal(home.lineup[0],zBatter.id,"el bateador zurdo debe ganar ventaja ante un abridor derecho");
- for(const position of Object.keys(originalFielding))assert.equal(home.fielding[position],originalFielding[position],"el orden ofensivo no debe alterar la posición defensiva "+position);
+ assert.deepEqual(user.lineup,userLineup,"la CPU no debe tocar la alineación del club del usuario");
+ assert.deepEqual(user.fielding,userFielding,"la CPU no debe tocar la defensa del club del usuario");
  assert.deepEqual(s.gameSession.lineupSnapshots[home.id].lineup,home.lineup);
 });
 test("una nueva partida permite elegir cualquiera de los 20 equipos como club del usuario",()=>{
