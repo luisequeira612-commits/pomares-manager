@@ -57,7 +57,7 @@ document.addEventListener("click",event=>{
  const hireButton=event.target.closest("[data-hire]");if(hireButton){hire(hireButton.dataset.hire);return;}
  const fire=event.target.closest("[data-dismiss]");if(fire){if(confirm("¿Despedir a este empleado? Las responsabilidades delegadas volverán al control manual."))dismiss(fire.dataset.dismiss);return;}
  if(event.target.closest("[data-clear-candidates]")){candidates=[];render();return;}
- if(event.target.closest("[data-delegate-all]")){document.querySelectorAll("#staff-management-content select[data-delegate-scope]").forEach(select=>{const options=[...select.options].filter(option=>option.value);if(options.length)select.value=options[0].value;select.dispatchEvent(new Event("change",{bubbles:true}));});}
+ if(event.target.closest("[data-delegate-all]")){const s=staff(),c=club();if(!s||!c)return;const defaults={firstTeam:{lineup:"fieldManager",bullpen:"pitchingCoach",training:"developmentDirector",scouting:"sportingDirector",contracts:"sportingDirector",renewals:"sportingDirector",sales:"sportingDirector",signings:"sportingDirector"},u23:{lineup:"u23Manager",bullpen:"u23PitchingCoach",training:"u23HittingCoach",recruitment:"academyDirector",development:"academyDirector"}};for(const [scope,tasks] of Object.entries(defaults))for(const [task,role] of Object.entries(tasks)){const person=s.employees.find(p=>p.role===role);window.PM_STAFF_ACADEMY.setDelegation(state(),c.id,scope,task,person?.id||null);}window.PM_ENGINE.save(state());render();}
 });
 document.addEventListener("change",event=>{
  const select=event.target.closest("select[data-delegate-scope]");if(!select)return;
