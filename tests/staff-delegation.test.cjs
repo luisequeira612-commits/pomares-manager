@@ -44,3 +44,15 @@ test("la calidad del staff influye en la selección del pitcheo y se respetan lo
  assert.ok(!club.rotation.includes(injured.id),"un abridor lesionado no puede ser seleccionado");
  assert.ok(club.rotation.length<=5);
 });
+
+test("el director de desarrollo asigna el atributo de entrenamiento y registra sus decisiones",()=>{
+ const {delegation,state}=setup(),club=state.teams.find(team=>team.id===state.userTeamId),staff=state.staffSystem.clubs[club.id].staff;
+ const director=staff.employees.find(person=>person.role==="developmentDirector");director.skills.playerDevelopment=100;
+ const player=club.players.find(item=>item.role==="position");player.overall=50;player.potential=90;player.attributes={contact:45,power:52,speed:60,defense:48};
+ const decisions=delegation.applyTrainingPlan(club,director,state.season+1,state);
+ assert.equal(decisions.find(item=>item.playerId===player.id).focus,"contact");
+ assert.equal(player.developmentFocus,"contact");
+ assert.equal(staff.history.at(-1).type,"training-plan");
+ assert.ok(director.career.decisions>=1);
+ assert.ok(director.career.successfulDecisions>=1);
+});
