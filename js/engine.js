@@ -458,6 +458,12 @@ function developPlayer(player,season,trainingLevel=1,managerBonus=0){
   keys.forEach(key=>{if(key!==stagnantKey){const variation=1.2+stableRoll(player.id+":"+season+":"+key+":skill")*.25;attrs[key]=clamp((Number(attrs[key])||20)+increment*variation,0,99);}});
   if(focus)attrs[focus]=clamp((Number(attrs[focus])||20)+increment*.4,0,99);
  }
+ if(player.role==="pitcher"){
+  ensurePitchRepertoire(player).forEach(pitch=>{
+   const growth=age<=30?.25+stableRoll(player.id+":"+season+":pitch-mastery:"+pitch.id)*.65:age>=36?-.15:0;
+   pitch.mastery=clamp((Number(pitch.mastery)||50)+growth,25,99);
+  });
+ }
  player.overall=Math.min(potential,Math.round(keys.reduce((n,k)=>n+(Number(attrs[k])||0),0)/keys.length));
 }
 function calculateSeasonAwards(state){
@@ -2148,9 +2154,10 @@ function selectPitchType(pitcher,balls=0,strikes=0,random=Math.random()){
  for(let i=0;i<repertoire.length;i++){roll-=weights[i];if(roll<0)return repertoire[i].id;}
  return repertoire[0].id;
 }
-function pitchDecisionProfile(pitcher,batter,balls=0,strikes=0){
+function pitchDecisionProfile(pitcher,batter,balls=0,strikes=0,pitchType=null){
  const ps=pitcher?.attributes||{},bs=batter?.attributes||{},fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100)/100;
- const control=clamp((Number(ps.control)||60)-fatigue*12,0,100),velocity=clamp((Number(ps.velocity)||60)-fatigue*8,0,100),movement=clamp((Number(ps.movement)||60)-fatigue*10,0,100);
+ const repertoire=ensurePitchRepertoire(pitcher),selected=repertoire.find(item=>item.id===pitchType);
+ const control=clamp((Number(selected?.control)||Number(ps.control)||60)-fatigue*12,0,100),velocity=clamp((Number(ps.velocity)||60)-fatigue*8+(Number(selected?.velocityOffset)||0)*.35,0,100),movement=clamp((Number(selected?.movement)||Number(ps.movement)||60)-fatigue*10,0,100);
  const eye=clamp(Number(bs.eye??bs.discipline??bs.contact)||60,0,100);
  const countPressure=strikes*0.025-balls*0.018;
  const ball=clamp(.34+(65-control)*.0025+(65-movement)*.0007+countPressure,.18,.55);
@@ -2168,8 +2175,8 @@ function chooseBattedBallOutcome(probabilities,random=Math.random()){
  for(let i=0;i<keys.length;i++){roll-=Math.max(0,weights[i]);if(roll<0)return keys[i];}
  return "OUT";
 }
-function nextRealPitch(pitcher,batter,balls,strikes,random=Math.random()){
- const profile=pitchDecisionProfile(pitcher,batter,balls,strikes),roll=clamp(random,0,.999999);
+function nextRealPitch(pitcher,batter,balls,strikes,random=Math.random(),pitchType=null){
+ const profile=pitchDecisionProfile(pitcher,batter,balls,strikes,pitchType),roll=clamp(random,0,.999999);
  if(roll<profile.ball)return "BALL";
  if(roll<profile.ball+profile.strike)return "STRIKE";
  if(roll<profile.ball+profile.strike+profile.foul)return "FOUL";
@@ -2232,13 +2239,12 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
    s.pendingAtBat.dynamicPitching=true;s.pendingAtBat.outcome=null;s.pendingAtBat.pitches=[];
    s.pendingAtBat.pitchIndex=0;
   }
-  const pending=s.pendingAtBat,batter=offense.players.find(player=>player.id===pending.batterId),pitch=pending.dynamicPitching?nextRealPitch(pitcher,batter,pending.balls,pending.strikes):pending.pitches[pending.pitchIndex++];
+  const pending=s.pendingAtBat,batter=offense.players.find(player=>player.id===pending.batterId),pitchType=pending.dynamicPitching?selectPitchType(pitcher,pending.balls,pending.strikes):null,pitch=pending.dynamicPitching?nextRealPitch(pitcher,batter,pending.balls,pending.strikes,Math.random(),pitchType):pending.pitches[pending.pitchIndex++];
   pending.pitchCount++;
   if(pitch==="BALL"){pending.balls++;ps.ballsByPitcher=ps.ballsByPitcher||{};ps.ballsByPitcher[pending.pitcherId]=(ps.ballsByPitcher[pending.pitcherId]||0)+1;}
   else if(pitch==="STRIKE")pending.strikes++;
   else if(pitch==="FOUL")pending.strikes=Math.min(2,pending.strikes+1);
   ps.pitches=(ps.pitches||0)+1;ps.pitchesByPitcher=ps.pitchesByPitcher||{};ps.pitchesByPitcher[pending.pitcherId]=(ps.pitchesByPitcher[pending.pitcherId]||0)+1;
-  const pitchType=pending.dynamicPitching?selectPitchType(pitcher,pending.balls,pending.strikes):null;
   s.lastPitchEvent={type:pitch,pitchType,pitchLabel:pitchType?ensurePitchRepertoire(pitcher).find(item=>item.id===pitchType)?.label||"Recta":null,pitchSpeed:pitchType?pitchVelocityMph(pitcher,pitchType):null,balls:pending.balls,strikes:pending.strikes,batterId:pending.batterId,pitcherId:pending.pitcherId,inning:s.inning,half:s.half};
   const terminal=pitch==="IN_PLAY"||pitch==="BALL"&&pending.balls===4||pitch==="STRIKE"&&pending.strikes===3;
   if(pending.dynamicPitching&&terminal){if(pitch==="BALL")pending.outcome="BB";else if(pitch==="STRIKE")pending.outcome="SO";else pending.outcome=chooseBattedBallOutcome(calculateOutcomeProbabilities(offense,defense,pitcher,batter));}
