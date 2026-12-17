@@ -1794,3 +1794,203 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
  .gc-live-meta{margin-top:5px;gap:0}
  .gc-live-meta-card{padding:7px 9px}
 }
+
+/* Phase 12 — final interface polish: navigation, controls, surfaces and mobile rhythm. */
+.app-nav button,
+.app-mobile-nav button{
+  -webkit-tap-highlight-color:transparent;
+  outline-offset:3px;
+}
+.app-nav button{
+  min-height:48px;
+  gap:11px;
+  padding:10px 12px;
+  font-weight:720;
+}
+.app-nav .nav-symbol{
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 24px;
+  width:24px;
+  height:24px;
+  border-radius:8px;
+  color:#9bb9b1;
+  background:rgba(151,195,184,.055);
+}
+.app-nav .nav-symbol svg,
+.app-mobile-nav .nav-symbol svg{
+  display:block;
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.app-nav button.active .nav-symbol{
+  color:#a8f2cf;
+  background:rgba(131,224,181,.12);
+}
+.app-mobile-nav button{
+  min-width:0;
+  gap:4px;
+  padding:5px 2px;
+  border:1px solid transparent;
+  border-radius:12px;
+}
+.app-mobile-nav button .nav-symbol{
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:29px;
+  border-radius:10px;
+  color:#9bb9b1;
+  background:transparent;
+}
+.app-mobile-nav button.active .nav-symbol{
+  color:#a8f2cf;
+  background:rgba(131,224,181,.13);
+}
+.app-mobile-nav button small{
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.app-view button:focus-visible,
+.app-view a:focus-visible,
+.app-nav button:focus-visible,
+.app-mobile-nav button:focus-visible,
+.app-menu-toggle:focus-visible{
+  outline:2px solid #9af0c7;
+  outline-offset:3px;
+  box-shadow:0 0 0 4px rgba(131,224,181,.12);
+}
+.app-view button:disabled{
+  cursor:not-allowed;
+  opacity:.48;
+  transform:none!important;
+  box-shadow:none!important;
+}
+.app-view .panel{
+  border-color:rgba(151,195,184,.15);
+  box-shadow:0 10px 28px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.025);
+}
+.app-view .panel h2{
+  line-height:1.25;
+}
+.app-view .section-heading,
+.app-view .league-section-heading{
+  gap:12px;
+  align-items:center;
+}
+.app-view input,
+.app-view select,
+.app-view textarea{
+  min-width:0;
+  max-width:100%;
+}
+.app-view button,
+.app-view select,
+.app-view summary,
+.app-nav button,
+.app-mobile-nav button{
+  touch-action:manipulation;
+}
+.app-view .muted{
+  line-height:1.55;
+}
+.app-view .scroll{
+  scrollbar-width:thin;
+  scrollbar-color:#42645e transparent;
+}
+.app-view .scroll::-webkit-scrollbar{height:6px}
+.app-view .scroll::-webkit-scrollbar-thumb{background:#42645e;border-radius:8px}
+@media(hover:hover) and (pointer:fine){
+  .app-view .panel:hover{
+    border-color:rgba(131,224,181,.22);
+  }
+  .app-nav button:hover .nav-symbol{
+    color:#a8f2cf;
+    background:rgba(131,224,181,.1);
+  }
+}
+@media(max-width:560px){
+  .app-workspace>main{
+    padding-left:11px;
+    padding-right:11px;
+  }
+  .app-view-heading h1{
+    line-height:1.08;
+    overflow-wrap:anywhere;
+  }
+  .app-view .panel{
+    padding:15px;
+    border-radius:14px;
+  }
+  .app-dashboard-grid{
+    gap:11px;
+  }
+  .app-mobile-nav{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:3px;
+    left:7px;
+    right:7px;
+    bottom:6px;
+    border:1px solid rgba(131,224,181,.16);
+    border-bottom:0;
+    border-radius:16px 16px 0 0;
+  }
+  .app-mobile-nav button small{
+    font-size:8px;
+    letter-spacing:0;
+  }
+}
+@media(max-width:360px){
+  .app-mobile-nav button small{font-size:7px}
+  .app-view .panel{padding:13px}
+  .app-view-heading h1{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-nav button,
+  .app-mobile-nav button,
+  .app-view button,
+  .app-view .panel{
+    transition:none!important;
+    animation:none!important;
+    scroll-behavior:auto!important;
+  }
+}
+
+/* Dashboard organization metrics — keep labels and values on one line. */
+.app-dashboard-summary .app-org-card .stats>div{
+ display:flex;
+ flex-direction:row;
+ align-items:baseline;
+ justify-content:flex-start;
+ flex-wrap:wrap;
+ gap:5px 8px;
+ min-width:0;
+}
+.app-dashboard-summary .app-org-card .stats small{
+ display:inline;
+ order:-1;
+ margin:0;
+ font-size:10px;
+ line-height:1.25;
+ letter-spacing:.8px;
+}
+.app-dashboard-summary .app-org-card .stats b{
+ display:inline;
+ min-width:0;
+ font-size:clamp(18px,2.5vw,23px);
+ line-height:1.2;
+ overflow-wrap:anywhere;
+}
+@media(max-width:560px){
+ .app-dashboard-summary .app-org-card .stats>div{
+  padding:10px 11px;
+  gap:4px 7px;
+ }
+ .app-dashboard-summary .app-org-card .stats small{font-size:9px}
+}
