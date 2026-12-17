@@ -5622,3 +5622,28 @@ test("Gamecast: el control y movimiento propios del lanzamiento modifican su per
  assert.notDeepEqual(fastball,curve,"los lanzamientos del mismo pitcher no deben compartir un perfil idéntico");
  assert.ok(e.pitchVelocityMph(pitcher,"fastball")>e.pitchVelocityMph(pitcher,"curveball"));
 });
+
+
+test("Gamecast receives engine-generated batted-ball flight coordinates",()=>{
+ const e=engine();
+ const right=e.createBattedBallFlight({bats:"D"},"HR",null,.1);
+ const left=e.createBattedBallFlight({bats:"Z"},"HR",null,.1);
+ const single=e.createBattedBallFlight({bats:"D"},"1B",null,.1);
+ assert.equal(right.direction,"left","un bateador derecho debe poder halar hacia el jardín izquierdo");
+ assert.equal(left.direction,"right","un bateador zurdo debe poder halar hacia el jardín derecho");
+ assert.ok(right.y<90,"un jonrón debe terminar en la zona profunda");
+ assert.ok(single.y>=119&&single.y<=145,"un sencillo debe terminar en zona menos profunda");
+ assert.ok(right.x>=42&&right.x<=338&&right.y>=42&&right.y<=190);
+ assert.equal(e.createBattedBallFlight({bats:"D"},"BB",null,.1),null);
+});
+
+
+test("batted-ball visualization does not consume simulation randomness",()=>{
+ const e=engine(),original=Math.random;
+ try{
+  Math.random=()=>{throw new Error("visualization must not consume Math.random");};
+  const first=e.createBattedBallFlight({id:"batter-1",bats:"D"},"HR","fly");
+  const second=e.createBattedBallFlight({id:"batter-1",bats:"D"},"HR","fly");
+  assert.deepEqual(first,second,"the same play must always produce the same visual flight");
+ }finally{Math.random=original;}
+});

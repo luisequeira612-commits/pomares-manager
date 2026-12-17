@@ -17,6 +17,6 @@ jobs:
         run: |
           npm init -y
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Run Gamecast browser regression
         run: node tests/gamecast-browser.e2e.cjs
