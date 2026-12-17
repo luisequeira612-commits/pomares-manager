@@ -45,6 +45,29 @@ function applyPitching(club,coach,seed){
  delete club.manualStarterId;
  return true;
 }
+function applyTrainingPlan(club,director,season){
+ const skill=quality(director,"playerDevelopment"),decisions=[];
+ (club.players||[]).forEach(player=>{
+  if(!player.attributes||Number(player.age)>=35||Number(player.potential)<=Number(player.overall))return;
+  const pitcher=player.role==="pitcher"||["SP","RP","CP"].includes(player.position);
+  const preferred=pitcher?["velocity","control","movement","stamina"]:["contact","power","speed","defense"];
+  const keys=preferred.filter(key=>Object.prototype.hasOwnProperty.call(player.attributes,key));
+  if(!keys.length)return;
+  const ranked=keys.slice().sort((a,b)=>(Number(player.attributes[a])||0)-(Number(player.attributes[b])||0)||a.localeCompare(b));
+  const roll=(hash(club.id+":"+season+":training:"+player.id)%1000)/1000;
+  const madeError=roll>(skill/100);
+  const focus=madeError?ranked[Math.min(ranked.length-1,1+(hash(player.id+":"+season+":staff-error")%(ranked.length-1||1)))]:ranked[0];
+  const previous=player.developmentFocus||null;
+  player.developmentFocus=focus;
+  decisions.push({playerId:player.id,playerName:player.name,position:player.position,focus,previous,skill,madeError,weakestAttribute:ranked[0]});
+  director.career=director.career||{seasons:0,decisions:0,successfulDecisions:0};
+  director.career.decisions=(Number(director.career.decisions)||0)+1;
+  if(!madeError&&focus===ranked[0])director.career.successfulDecisions=(Number(director.career.successfulDecisions)||0)+1;
+ });
+ const data=club&&window.PM_CURRENT_STATE?.staffSystem?.clubs?.[club.id];
+ if(data?.staff){data.staff.history=Array.isArray(data.staff.history)?data.staff.history:[];data.staff.history.push({season,employeeId:director.id,employeeName:director.name,type:"training-plan",decisions:decisions.length,successful:decisions.filter(item=>!item.madeError).length,players:decisions});data.staff.history=data.staff.history.slice(-30);}
+ return decisions;
+}
 function applyDelegations(state){
  if(!state||!state.userTeamId)return;
  const club=state.teams?.find(team=>team.id===state.userTeamId);if(!club)return;
@@ -61,6 +84,15 @@ function bindEngineMethod(name){
  wrapped.__staffDelegationWrapped=true;engine[name]=wrapped;
 }
 ["simulateRound","startGameSession","startPostseasonGameSession"].forEach(bindEngineMethod);
+if(typeof engine.newSeason==="function"&&!engine.newSeason.__staffTrainingWrapped){
+ const originalNewSeason=engine.newSeason;
+ const wrappedNewSeason=function(state,...args){
+  const club=state?.teams?.find(team=>team.id===state.userTeamId),data=club?staffFor(state,club):null,director=data?delegatedPerson(data,"firstTeam","training"):null;
+  if(club&&director?.role==="developmentDirector"&&Number(state.round)===Number(state.schedule?.length))applyTrainingPlan(club,director,Number(state.season)+1);
+  return originalNewSeason.call(this,state,...args);
+ };
+ wrappedNewSeason.__staffTrainingWrapped=true;engine.newSeason=wrappedNewSeason;
+}
 function previewLineup(){
  const state=window.PM_CURRENT_STATE,club=state?.teams?.find(team=>team.id===state.userTeamId);if(!club)return;
  const proposal=buildLineup(club,club.id+":"+state.season+":"+state.round);if(!proposal){alert("No hay nueve jugadores de posición disponibles para formar una alineación completa.");return;}
@@ -82,5 +114,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 document.addEventListener("click",event=>{if(event.target.closest('[data-view-target="plantilla"]'))installButton();});
 const observer=typeof MutationObserver!=="undefined"?new MutationObserver(installButton):null;
 if(observer&&document.body)observer.observe(document.body,{childList:true,subtree:true});
-window.PM_STAFF_DELEGATION={applyDelegations,buildLineup,applyPitching,previewLineup};
+window.PM_STAFF_DELEGATION={applyDelegations,buildLineup,applyPitching,applyTrainingPlan,previewLineup};
 })();
