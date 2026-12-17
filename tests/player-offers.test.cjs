@@ -2,9 +2,10 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
+function hash(value){let h=2166136261;for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 function fixture(){
  const user={id:"user",name:"Mi equipo",lineup:["starter"],rotation:[],bullpen:[],bench:["target"],players:[{id:"starter",name:"Titular",role:"position",position:"SS",overall:80,potential:85},{id:"target",name:"Jugador transferible",role:"position",position:"SS",overall:70,potential:75,age:28}],finance:{cash:1000000,lifetimeRevenue:0,lifetimeExpenses:0,transferHistory:[]}};
- let buyerId="cpu-0";
+ let buyerId="cpu-0";for(let i=0;i<1000;i++){const candidate="cpu-"+i;if(hash("6:"+candidate+":offer")/4294967296<=.12){buyerId=candidate;break;}}
  const buyer={id:buyerId,name:"Club interesado",lineup:["cpu-starter"],rotation:[],bullpen:[],bench:["replacement"],players:[{id:"cpu-starter",name:"Titular CPU",role:"position",position:"SS",overall:82,potential:85},{id:"replacement",name:"Reserva CPU",role:"position",position:"SS",overall:65,potential:70}],finance:{cash:5000000,lifetimeRevenue:0,lifetimeExpenses:0,transferHistory:[]}};
  const context={window:{PM_ENGINE:{aiPlayerSaleTerms:()=>({protected:false,askingPrice:100000,marketValue:90000}),aiPlayerOfferDecision:()=>({minimumOffer:120000,accepted:true}),aiMarketBudgetTerms:(_rank,price,cash)=>({canAfford:cash>=price}),addNews:(s,message,meta)=>{s.news=s.news||[];s.news.unshift({id:"n-"+s.news.length,message,...meta});}}}};
  vm.runInNewContext(fs.readFileSync("js/player-offers.js","utf8"),context);
