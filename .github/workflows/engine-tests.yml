@@ -19,6 +19,7 @@ jobs:
           node --check js/engine.js
           node --check js/staff-academy.js
           node --check js/staff-delegation.js
+          node --check js/staff-market.js
           node --check js/u23-simulation.js
           node --check js/academy-u23-ui.js
           node --check js/inbox.js
@@ -32,6 +33,8 @@ jobs:
         run: node --check js/ui.js
       - name: Run delegated staff tests
         run: node --test tests/staff-delegation.test.cjs
+      - name: Run sporting director market tests
+        run: node --test tests/staff-market.test.cjs
       - name: Run focused tests on pull requests
         if: github.event_name == 'pull_request'
         run: node --test --test-name-pattern="^(?!.*(?:potencial legendario no garantiza|potencial se respeta durante varias temporadas)).*"
