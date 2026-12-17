@@ -584,18 +584,17 @@ function aiClubPositionNeed(club,reservePlayer){
  if(!club||!reservePlayer)return 0;
  const ids=reservePlayer.role==="pitcher"?(reservePlayer.position==="SP"?(club.rotation||[]):(club.bullpen||[])):(club.lineup||[]);
  const starters=(club.players||[]).filter(p=>ids.includes(p.id)&&p.role===reservePlayer.role&&p.position===reservePlayer.position);
- if(!starters.length)return 30;
- const average=starters.reduce((sum,p)=>sum+(Number(p.overall)||0),0)/starters.length;
- const immediateGap=Math.max(0,Math.round(average-(Number(reservePlayer.overall)||0)));
+ const depth=(club.players||[]).filter(p=>p.role===reservePlayer.role&&p.position===reservePlayer.position),depthRisk=depth.length<=1?14:depth.length===2?7:0;
+ if(!starters.length)return 30+depthRisk;
+ const average=starters.reduce((sum,p)=>sum+(Number(p.overall)||0),0)/starters.length,immediateGap=Math.max(0,Math.round(average-(Number(reservePlayer.overall)||0)));
  const successionRisk=starters.reduce((risk,p)=>{
   const age=Number(p.age)||0,overall=Number(p.overall)||0,potential=Math.max(overall,Number(p.potential)||overall);
   if(age<31)return risk;
-  const agePressure=Math.max(0,age-30)*2;
-  const limitedUpside=Math.max(0,12-(potential-overall))*.5;
-  return Math.max(risk,Math.min(18,Math.round(agePressure+limitedUpside)));
+  return Math.max(risk,Math.min(18,Math.round(Math.max(0,age-30)*2+Math.max(0,12-(potential-overall))*.5)));
  },0);
- return immediateGap+successionRisk;
+ return immediateGap+successionRisk+depthRisk;
 }
+
 function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set(),clubs=state.teams.filter(club=>club.id!==state.userTeamId);
  clubs.forEach(buyer=>{
@@ -1783,6 +1782,8 @@ function play(state,g,options={}){
  if(!h||!a||h.id===a.id)throw new Error("Enfrentamiento inválido");
  h.battingCursor=0;a.battingCursor=0;
  if(Array.isArray(state.schedule))prepareRound(state);
+ [h,a].forEach(team=>{normalizeRosterRoles(team);ensureFielding(team);});
+ buildCpuLineup(h,activePitcher(a),state.userTeamId);buildCpuLineup(a,activePitcher(h),state.userTeamId);
  const lineupSnapshots=new Map([h,a].map(team=>[team.id,{lineup:(team.lineup||[]).slice(),fielding:{...(team.fielding||{})},removedPlayers:(team.removedPlayers||[]).slice(),bench:(team.bench||[]).slice()}]));
  const track=state.trackStats!==false,appeared=new Set(),decisionState={homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null};
  const pitchingState={
