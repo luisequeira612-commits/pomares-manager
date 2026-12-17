@@ -1940,7 +1940,7 @@ function buildCpuLineup(team,opposingStarter=null,userTeamId=null){
  const batScore=(p,slot)=>{const a=p.attributes||{},c=Number(a.contact)||50,pow=Number(a.power)||50,sp=Number(a.speed)||50,bb=Number(a.discipline)||Number(a.walk)||50,o=Number(p.overall)||50,d=Number(a.defense)||50;
   if(slot===0)return sp*.34+c*.32+bb*.12+o*.22;if(slot===1)return c*.38+sp*.25+bb*.12+pow*.08+o*.17;
   if(slot===2)return c*.3+pow*.3+o*.28+bb*.08+sp*.04;if(slot===3||slot===4)return pow*.44+c*.25+o*.25+bb*.06;
-  if(slot===5||slot===6)return c*.32+pow*.28+o*.25+sp*.08+bb*.07;return d*.28+o*.24+c*.2+pow*.16+sp*.12;
+  if(slot===5||slot===6)return c*.32+pow*.28+o*.25+sp*.08+bb*.07;return d*.34+o*.16+sp*.1+(100-c)*.2+(100-pow)*.2;
  };
  const available=assignments.map(x=>x.player),ordered=[];for(let slot=0;slot<9;slot++){available.sort((a,b)=>batScore(b,slot)-batScore(a,slot));ordered.push(available.shift());}
  team.lineup=ordered.map(p=>p.id);team.fielding=fielding;team.bench=roster.filter(p=>!used.has(p.id)).map(p=>p.id);team.removedPlayers=[];
