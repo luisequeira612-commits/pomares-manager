@@ -500,8 +500,9 @@ function aiStadiumInvestment(state){
   if(!stadium||(Number(stadium.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY)>=50000||stadium.lastUpgradeSeason===state.season)return;
   const window=aiClubWindowProfile(club,state),cost=stadiumUpgradeCost(stadium.upgradeLevel||0);
   if(window.window!=="contend"||f.cash<cost*1.8)return;
-  const capacity=Number(stadium.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY,occupancy=capacity?Math.min(1,(Number(club.lastSeasonAttendance)||0)/capacity):0;
-  const priority=clamp(.05+(window.groupRank<=2?.16:.05)+(occupancy>=.72?.1:occupancy>=.5?.04:0),0,.3);
+  const capacity=Number(stadium.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY,popularity=clubPopularityScore(club),capacityNeed=1-capacity/50000;
+  const demandSignal=popularity>=70?.08:popularity>=55?.03:0;
+  const priority=clamp(.04+(window.groupRank<=2?.14:.04)+demandSignal+capacityNeed*.04,0,.28);
   if(stableRoll(state.season+":"+club.id+":stadium-priority")>=priority)return;
   f.cash-=cost;f.lifetimeExpenses+=cost;stadium.upgradeLevel=(Number(stadium.upgradeLevel)||0)+1;
   stadium.capacity=Math.min(50000,(Number(stadium.baseCapacity)||APP_CONFIG.BASE_STADIUM_CAPACITY)+stadium.upgradeLevel*1000);stadium.lastUpgradeSeason=state.season;
