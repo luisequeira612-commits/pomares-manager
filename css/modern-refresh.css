@@ -427,3 +427,174 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
  .profile-dialog .profile-grid>div{min-height:65px;padding:10px}
  .profile-dialog .team-profile-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Phase 3 — league hub, newsroom and live broadcast polish */
+.app-view .league-hub{
+ padding:clamp(15px,2.2vw,24px);
+ border-color:rgba(131,224,181,.16);
+ background:linear-gradient(155deg,rgba(19,38,46,.98),rgba(10,23,30,.99));
+}
+.app-view .league-hub-heading{padding:2px 2px 13px}
+.app-view .league-hub-heading h2{font-size:clamp(22px,3vw,29px);font-weight:900;letter-spacing:-.8px}
+.app-view .league-tabs{
+ gap:7px;padding:6px;border-radius:14px;
+ background:rgba(5,15,20,.55);border-color:rgba(151,205,190,.13);
+}
+.app-view .league-tab{
+ min-height:42px;padding:10px 16px;border-radius:10px;
+ color:#9bb2b4;font-size:11px;font-weight:850;letter-spacing:.02em;
+ transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+.app-view .league-tab:hover{transform:translateY(-1px);background:#1b333b}
+.app-view .league-tab.is-active{
+ color:#a8f2cf;border-color:rgba(131,224,181,.28);
+ background:linear-gradient(180deg,rgba(131,224,181,.18),rgba(72,153,119,.09));
+ box-shadow:inset 0 1px rgba(255,255,255,.06),0 5px 16px rgba(0,0,0,.16);
+}
+.app-view .league-inner-card{
+ padding:clamp(13px,2vw,19px);border-radius:16px;
+ border-color:rgba(151,205,190,.12);
+ background:linear-gradient(145deg,rgba(23,43,51,.95),rgba(14,28,35,.97));
+}
+.app-view .league-inner-card h3{font-size:16px;font-weight:850;letter-spacing:-.3px}
+.app-view .league-group{padding:12px;border:1px solid rgba(151,205,190,.12);border-radius:13px;background:rgba(5,16,21,.25)}
+.app-view .league-group>h4{margin:0 0 10px;color:#a8f2cf;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.app-view .league-table-scroll{border-color:rgba(151,205,190,.12);border-radius:11px}
+.app-view .league-table th{color:#9db5b8;background:rgba(5,16,21,.58);font-size:9px;letter-spacing:.85px}
+.app-view .league-table td{font-variant-numeric:tabular-nums}
+.app-view .league-table tr.is-user-team{background:rgba(131,224,181,.095)}
+.app-view .league-table tr.is-user-team td{border-top-color:rgba(131,224,181,.55);border-bottom-color:rgba(131,224,181,.35)}
+.app-view .league-you-tag{padding:3px 6px;border-radius:5px;background:#8de8bb;color:#082218}
+.app-view .league-details{border-color:rgba(151,205,190,.13);border-radius:13px;background:rgba(7,19,25,.48)}
+.app-view .league-details>summary{padding:15px 2px;color:#dcece6}
+.app-view .league-empty-state{border-color:rgba(131,224,181,.24);border-radius:13px;background:rgba(9,25,30,.6)}
+.app-view[data-view="noticias"] .press-room{overflow:hidden}
+.app-view[data-view="noticias"] .news-tools{
+ gap:9px;padding:15px;border-radius:15px;
+ border-color:rgba(151,205,190,.14);
+ background:linear-gradient(145deg,rgba(7,19,25,.7),rgba(15,31,38,.72));
+}
+.app-view[data-view="noticias"] .news-tools label{
+ color:#a8c0bd;font-size:10px;font-weight:850;letter-spacing:.55px;
+}
+.app-view[data-view="noticias"] .news-tools input,
+.app-view[data-view="noticias"] .news-tools select{width:100%;min-width:0}
+.app-view .press-headlines,.app-view .press-feed{min-width:0}
+.app-view .press-feed{padding-left:22px}
+.app-view .press-feed>li{padding:12px 13px;margin:0 0 8px;border:1px solid rgba(151,205,190,.1);border-radius:12px;background:rgba(6,17,22,.35)}
+.app-view .press-feed>li::marker{color:#8de8bb;font-weight:900}
+.gamecast-screen{
+ background:radial-gradient(ellipse at 50% -15%,rgba(68,143,116,.19),transparent 48%),linear-gradient(145deg,#071117,#0b171e 55%,#081218);
+ color:#eef7f2;
+}
+.gc-screen-topbar{
+ background:rgba(8,19,25,.88);border-bottom:1px solid rgba(131,224,181,.17);
+ box-shadow:0 8px 28px rgba(0,0,0,.2);backdrop-filter:blur(18px);
+}
+.gc-screen-topbar>div{display:flex;align-items:center;gap:10px}
+.gc-screen-topbar b{font-size:12px;letter-spacing:1.2px}
+.gc-screen-topbar small{color:#8fa9aa;font-size:9px;letter-spacing:1.4px}
+.gc-exit-button{
+ border:1px solid rgba(151,205,190,.2);border-radius:10px;
+ background:linear-gradient(180deg,#203944,#142a33);color:#e2f0e9;
+}
+.gc-scoreboard{
+ overflow:hidden;border:1px solid rgba(131,224,181,.2);border-radius:15px;
+ background:linear-gradient(145deg,#142b34,#0b1a21);
+ box-shadow:0 12px 28px rgba(0,0,0,.22);
+}
+.gc-score-heading{
+ padding:10px 14px;background:rgba(5,15,20,.45);
+ border-bottom:1px solid rgba(131,224,181,.13);
+ color:#9fb9b6;font-size:9px;letter-spacing:1.1px;
+}
+.gc-score-heading b{color:#a8f2cf}
+.gc-linescore{color:#eaf5ef;font-variant-numeric:tabular-nums}
+.gc-linescore th{color:#91aaa9;font-size:9px;letter-spacing:.8px}
+.gc-linescore td{font-weight:800}
+.gc-player-card,.gc-count-card{
+ border:1px solid rgba(151,205,190,.14);
+ background:linear-gradient(145deg,rgba(24,46,55,.96),rgba(12,26,33,.98));
+ box-shadow:0 9px 24px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.04);
+}
+.gc-player-card{border-radius:14px}
+.gc-avatar{
+ border:1px solid rgba(131,224,181,.28);
+ border-radius:11px;background:linear-gradient(145deg,#285746,#142e34);
+ color:#a8f2cf;font-weight:900;
+}
+.gc-player-info>small{color:#8de8bb;font-size:9px;font-weight:900;letter-spacing:1.1px}
+.gc-player-info>b{color:#f0f7f3;font-size:13px;font-weight:850}
+.gc-player-stats{color:#a9c0bd;font-variant-numeric:tabular-nums}
+.gc-count-card{border-radius:13px}
+.gc-count-summary b{color:#a8f2cf;font-size:23px;font-weight:900;font-variant-numeric:tabular-nums}
+.gc-field-panel{
+ border:1px solid rgba(131,224,181,.19);border-radius:17px;
+ background:radial-gradient(ellipse at 50% 0%,rgba(131,224,181,.12),transparent 55%),linear-gradient(145deg,#142e2d,#10252b)!important;
+ box-shadow:0 14px 34px rgba(0,0,0,.2);
+}
+.gc-field-title{color:#e8f5ee;font-weight:850;letter-spacing:.7px}
+.gc-field-title span{color:#a8f2cf}
+.gc-transport{
+ padding:11px;border:1px solid rgba(151,205,190,.13);border-radius:14px;
+ background:rgba(5,16,21,.68);
+}
+.gc-transport-button,.gc-speed-control button,.gc-key-pause-toggle{
+ border:1px solid rgba(151,205,190,.18);border-radius:10px;
+ background:linear-gradient(180deg,#203b43,#142a32);color:#e4f1eb;
+}
+.gc-transport-button{min-height:44px}
+.gc-speed-control button{min-height:36px;padding:7px 10px;font-size:10px;font-weight:800}
+.gc-speed-control button.is-active{
+ border-color:rgba(131,224,181,.48);background:rgba(131,224,181,.16);color:#a8f2cf;
+}
+.gc-key-pause-toggle{color:#b9ceca}
+.gc-key-pause-toggle.is-active{border-color:#e9c66e;background:#453916;color:#ffe49a}
+.gc-venue{color:#9bb5b1;font-size:10px;letter-spacing:.5px}
+.gc-final-panel{
+ border:1px solid rgba(131,224,181,.28);border-left:4px solid #8de8bb;border-radius:15px;
+ background:radial-gradient(ellipse at 90% 0%,rgba(131,224,181,.14),transparent 50%),linear-gradient(120deg,#173a37,#10242c);
+ box-shadow:0 14px 32px rgba(0,0,0,.24);
+}
+.gc-final-panel small{color:#a8f2cf}
+.gc-final-panel h2{font-weight:950;letter-spacing:-.8px}
+.gc-manager-dock{
+ border:1px solid rgba(131,224,181,.2);border-radius:13px;
+ background:rgba(9,21,27,.92);box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+.gc-changes-sheet{
+ border:1px solid rgba(131,224,181,.22);border-radius:19px;
+ background:linear-gradient(150deg,#172f38,#0b1b22);color:#edf7f2;
+ box-shadow:0 25px 90px rgba(0,0,0,.55);
+}
+.gc-changes-sheet::backdrop{background:rgba(2,8,11,.78);backdrop-filter:blur(7px)}
+.gc-sheet-header{border-bottom:1px solid rgba(151,205,190,.14)}
+.gc-sheet-header h2{color:#f0f8f3;font-size:17px;font-weight:900}
+.gc-change-section{
+ padding:13px;border:1px solid rgba(151,205,190,.12);border-radius:13px;
+ background:rgba(5,17,22,.34);
+}
+.gc-change-section h3{color:#a8f2cf;font-size:12px;font-weight:900}
+.gc-change-section label{color:#a8bfbb;font-size:10px;font-weight:800}
+.gc-change-section select{min-height:42px;border:1px solid #35535b;border-radius:10px;background:#0b1a21;color:#edf7f2}
+@media(max-width:600px){
+ .app-view .league-hub{padding:13px}
+ .app-view .league-tabs{margin-inline:-2px}
+ .app-view .league-tab{min-width:88px;padding:9px 12px;font-size:10px}
+ .app-view .league-inner-card{padding:12px}
+ .app-view[data-view="noticias"] .news-tools{padding:12px}
+ .gc-screen-topbar{min-height:54px}
+ .gc-scoreboard{border-radius:11px}
+ .gc-player-card{border-radius:11px}
+ .gc-field-panel{border-radius:14px;padding:9px!important}
+ .gc-transport{padding:8px;border-radius:12px}
+ .gc-live-actions{gap:6px}
+ .gc-transport-button{min-height:42px;padding:8px}
+ .gc-speed-control{gap:5px}
+ .gc-speed-control button{padding:7px 8px}
+ .gc-changes-sheet{width:calc(100vw - 14px);max-width:none;max-height:88dvh;border-radius:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-view .league-tab,.app-view .press-feed>li{transition:none;animation:none}
+}
