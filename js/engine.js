@@ -599,7 +599,7 @@ function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set(),clubs=state.teams.filter(club=>club.id!==state.userTeamId);
  clubs.forEach(buyer=>{
   if(usedClubs.has(buyer.id))return;
-  const finance=clubFinanceReady(buyer),window=aiClubWindowProfile(buyer,state),rank=Number(rankByClub[buyer.id]??19),activity=window.window==="contend"?.19:window.window==="rebuild"?.07:.12;
+  const finance=clubFinanceReady(buyer),window=aiClubWindowProfile(buyer,state),rank=Number(rankByClub[buyer.id]??19),success=(19-rank)/19,activity=.07+success*.13;
   if(stableRoll(state.season+":"+buyer.id+":ai-market")>=activity)return;
   const reserve=[...(buyer.bench||[]),...(buyer.bullpen||[])],outgoing=buyer.players.filter(p=>reserve.includes(p.id)).sort((x,y)=>x.overall-y.overall||x.potential-y.potential),options=[];
   outgoing.forEach(old=>{
@@ -637,7 +637,7 @@ function aiPlayerMarket(state,rankByClub={}){
  const freeAgents=Array.isArray(state.freeAgents)?state.freeAgents:[];
  clubs.forEach(buyer=>{
   if(usedClubs.has(buyer.id)||(buyer.players||[]).length>=35)return;
-  const window=aiClubWindowProfile(buyer,state),rank=Number(rankByClub[buyer.id]??19),activity=window.window==="rebuild"?.1:window.window==="contend"?.1:.07;
+  const window=aiClubWindowProfile(buyer,state),rank=Number(rankByClub[buyer.id]??19),success=(19-rank)/19,activity=.04+success*.08;
   if(stableRoll(state.season+":"+buyer.id+":ai-free-agent-market")>=activity)return;
   const finance=clubFinanceReady(buyer),options=[];
   freeAgents.filter(p=>p?.freeAgent===true&&p.status==="free-agent"&&(Number(p.age)||18)<=(window.window==="rebuild"?27:32)&&(Number(p.overall)||0)>=45&&!state.teams.some(c=>(c.players||[]).some(existing=>existing.id===p.id))).forEach(player=>{
