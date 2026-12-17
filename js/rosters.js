@@ -139,7 +139,9 @@ function build(team,teamIndex){
   const attributes=isPitcher?{velocity:rating(1),control:rating(2),movement:rating(3),stamina:rating(4)}:{contact:rating(1),power:rating(2),speed:rating(3),defense:rating(4)};
   const age=18+Math.floor(hash(teamIndex*31+i*13+5)*19);
   const potential=potentialFor(teamIndex,i,age,overall);
-  return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age,potential,overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes};
+  const repertoireTypes=[{id:"fastball",label:"Recta",offset:0},{id:"slider",label:"Slider",offset:-4},{id:"curveball",label:"Curva",offset:-8},{id:"changeup",label:"Cambio",offset:-7},{id:"cutter",label:"Cortada",offset:-3},{id:"sinker",label:"Sinker",offset:-2}];
+  const repertoire=isPitcher?repertoireTypes.filter((pitch,index)=>index===0||hash(teamIndex*991+i*71+index*13)>(index===1?.16:.43)).slice(0,5).map((pitch,index)=>({id:pitch.id,label:pitch.label,velocityOffset:pitch.offset,control:Math.max(35,Math.min(95,attributes.control+Math.round((hash(teamIndex*31+i*17+index*7)-.5)*22))),movement:Math.max(30,Math.min(98,attributes.movement+Math.round((hash(teamIndex*43+i*19+index*11)-.5)*28))),mastery:Math.max(35,Math.min(95,Math.round((attributes.control+attributes.movement)/2+(hash(teamIndex*59+i*23+index*17)-.5)*20)))})):undefined;
+  return {id:team.id+"-p"+String(i+1).padStart(2,"0"),name,position:isPitcher?pitchers[slot]:fieldPositions[slot],role:isPitcher?"pitcher":"position",age,potential,overall,bats:hash(teamIndex*19+i*3+2)>.5?"D":"Z",throws:isPitcher&&hash(teamIndex*13+i*5+9)>.88?"Z":"D",attributes,...(repertoire?{pitchRepertoire:repertoire}:{})};
  });
 }
 window.PM_ROSTERS={build,validateRatings:validateRatings,distribution:ratingDistribution,printRatingsSummary:printRatingsSummary};
