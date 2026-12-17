@@ -5447,7 +5447,7 @@ test("estadios IA: un contendiente con demanda y presupuesto invierte y respeta 
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
  let candidate=null;
  for(const club of s.teams){
-  if(club.id===s.userTeamId||s.teams.some(team=>team.id===s.userTeamId&&team.stadiumId===club.stadiumId))continue;
+  if(club.id===s.userTeamId||s.teams.some(team=>team.id===s.userTeamId&&team.stadiumId===club.stadiumId)||s.teams.filter(team=>team.stadiumId===club.stadiumId).length!==1)continue;
   s.teams.filter(team=>team.group===club.group).forEach(team=>{
    team.wins=team.id===club.id?100:0;team.losses=team.id===club.id?0:100;team.popularity=80;
    team.players.forEach(player=>{player.age=25;player.overall=80;player.potential=Math.max(80,Number(player.potential)||80);player.retirementAge=99;});
