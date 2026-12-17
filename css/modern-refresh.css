@@ -198,3 +198,124 @@ body{background:var(--bg);color:var(--text)}
   html{scroll-behavior:auto}
   .app-view .panel,.app-nav button,.app-mobile-nav button{transition:none}
 }
+
+
+/* Modern Edition v2 — component craftsmanship */
+:root{
+ --pm-ink:#07120f;--pm-mint:#9af0c7;--pm-mint-2:#65d7a5;
+ --pm-glass:rgba(17,34,42,.82);--pm-edge:rgba(169,205,202,.12);
+ --pm-shadow:0 18px 42px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);
+}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.012em}
+.app-view .panel{
+ background:linear-gradient(155deg,rgba(24,45,54,.96),rgba(13,27,34,.98));
+ border:1px solid var(--pm-edge);border-radius:19px;
+ box-shadow:var(--pm-shadow),inset 0 1px 0 rgba(255,255,255,.045);
+ padding:22px;
+}
+.app-view .panel:has(>h2),.app-view .panel:has(>.eyebrow){
+ background:linear-gradient(150deg,rgba(24,46,55,.96),rgba(13,27,34,.98));
+}
+.app-view .panel>h2{
+ display:flex;align-items:center;gap:10px;margin:0 0 17px;padding-bottom:13px;
+ border-bottom:1px solid rgba(160,197,193,.11);
+}
+.app-view .panel>h2:before{
+ content:"";width:3px;height:17px;border-radius:4px;
+ background:linear-gradient(180deg,#a4f4d0,#4dbd8e);
+ box-shadow:0 0 13px rgba(131,224,181,.28);
+}
+.app-view .panel h3{font-weight:760;letter-spacing:-.3px}
+.app-view button,.app-view .button,.app-view a.button{
+ min-height:39px;padding:10px 15px;border-radius:11px;
+ border:1px solid rgba(166,235,205,.18);
+ background:linear-gradient(180deg,#a2f0cb 0%,#72d9aa 100%);
+ color:#092319;font-size:12px;font-weight:820;letter-spacing:.01em;
+ box-shadow:0 5px 0 #286b4e,0 9px 20px rgba(44,174,119,.13),inset 0 1px 0 rgba(255,255,255,.55);
+ text-shadow:0 1px rgba(255,255,255,.22);
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.app-view button:hover:not(:disabled),.app-view .button:hover{
+ filter:brightness(1.07);transform:translateY(-1px);
+ box-shadow:0 6px 0 #286b4e,0 13px 25px rgba(44,174,119,.2),inset 0 1px 0 rgba(255,255,255,.6);
+}
+.app-view button:active:not(:disabled),.app-view .button:active{
+ transform:translateY(3px);
+ box-shadow:0 2px 0 #286b4e,0 4px 10px rgba(0,0,0,.18),inset 0 1px 2px rgba(0,0,0,.12);
+}
+.app-view button:disabled{filter:saturate(.45);box-shadow:none}
+.app-view button.secondary,.app-view button.quiet,.app-view button.text-action,
+.app-view button.player-link,.app-view .player-link{
+ background:linear-gradient(180deg,#203944,#172c35);color:#dcebe6;
+ border:1px solid #35515b;text-shadow:none;
+ box-shadow:0 3px 0 #0a171d,0 7px 15px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.055);
+}
+.app-view button.secondary:hover,.app-view button.quiet:hover{
+ background:linear-gradient(180deg,#294954,#1b3540);border-color:#52716f;
+}
+.app-view button.danger,.app-view button.delete,.app-view button.remove{
+ background:linear-gradient(180deg,#ffaaa0,#ef786f);color:#35100e;
+ border-color:rgba(255,180,170,.3);box-shadow:0 4px 0 #913c38,0 8px 18px rgba(239,100,94,.12);
+}
+.app-view button:focus-visible,.app-view a:focus-visible{
+ outline:2px solid #a8f2cf;outline-offset:3px;
+}
+.app-view input,.app-view select,.app-view textarea{
+ min-height:42px;padding:10px 13px;border-radius:11px;
+ background:linear-gradient(180deg,#09161c,#0d1c23);
+ border:1px solid #2c4650;box-shadow:inset 0 2px 5px rgba(0,0,0,.22);
+}
+.app-view input:hover,.app-view select:hover,.app-view textarea:hover{border-color:#45636a}
+.app-view input:focus,.app-view select:focus,.app-view textarea:focus{
+ border-color:#83e0b5;box-shadow:0 0 0 3px rgba(131,224,181,.13),inset 0 1px 3px rgba(0,0,0,.2);
+}
+.app-view table{border-spacing:0 3px}
+.app-view table thead th{padding:12px 10px;background:transparent;border-bottom:1px solid rgba(131,224,181,.22)}
+.app-view table tbody tr{background:rgba(5,15,20,.24)}
+.app-view table tbody td{padding:12px 10px;border-bottom:1px solid rgba(140,180,180,.07)}
+.app-view table tbody tr:first-child{color:inherit}
+.app-view table tbody tr:hover{background:rgba(131,224,181,.075)}
+.app-dashboard-summary{
+ border-radius:22px;padding:25px 27px;
+ background:radial-gradient(ellipse at 92% 10%,rgba(131,224,181,.2),transparent 38%),linear-gradient(120deg,#1c4840 0%,#15332f 43%,#10242b 100%);
+ border:1px solid rgba(151,238,198,.25);
+ box-shadow:0 20px 45px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.app-next-game{
+ border-radius:20px!important;
+ background:radial-gradient(ellipse at 50% 0%,rgba(131,224,181,.13),transparent 60%),linear-gradient(150deg,#1b3540,#10212a)!important;
+}
+.app-next-game .matchup{font-weight:850;letter-spacing:-.8px}
+.app-next-game .matchup>span:nth-child(2){display:grid;place-items:center;width:42px;height:42px;margin:auto;border-radius:50%;background:rgba(131,224,181,.1);border:1px solid rgba(131,224,181,.2);color:#a8f2cf;font-size:11px}
+.app-dashboard-news .press-item{
+ border:1px solid rgba(154,196,192,.12);border-radius:13px;
+ background:linear-gradient(110deg,rgba(7,19,25,.68),rgba(15,31,38,.7));
+ padding:14px 15px;transition:transform .16s,border-color .16s;
+}
+.app-dashboard-news .press-item:hover{transform:translateX(3px);border-color:rgba(131,224,181,.3)}
+.app-view .app-lineup-intro,.app-view .app-finance-details,.app-view .app-filter-details{
+ border-radius:15px;box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.app-mobile-nav{
+ left:10px;right:10px;bottom:8px;
+ border:1px solid rgba(151,213,195,.18);border-radius:18px;
+ background:rgba(10,23,29,.94);
+ box-shadow:0 12px 40px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.05);
+ padding:7px 7px calc(7px + env(safe-area-inset-bottom));
+}
+.app-mobile-nav button{border-radius:12px;transition:background .16s,color .16s}
+.app-mobile-nav button.active{background:linear-gradient(180deg,rgba(131,224,181,.15),rgba(131,224,181,.045));color:#a8f2cf}
+.app-sidebar{background:linear-gradient(180deg,#0d1b22,#09141a);border-right-color:rgba(131,224,181,.12)}
+.app-nav button{border-radius:12px;min-height:47px}
+.app-nav button.active{background:linear-gradient(100deg,rgba(131,224,181,.16),rgba(131,224,181,.035));box-shadow:inset 3px 0 #8ce8bb,0 5px 18px rgba(0,0,0,.12)}
+.app-club-picker{border-radius:17px;background:linear-gradient(145deg,#172f38,#10232b)}
+.app-view .profile-dialog{border-radius:22px;box-shadow:0 28px 90px rgba(0,0,0,.55)}
+@media(max-width:560px){
+ .app-view .panel{padding:17px;border-radius:16px}
+ .app-dashboard-summary{padding:19px;border-radius:19px}
+ .app-view button,.app-view .button{min-height:42px;padding:10px 13px}
+ .app-mobile-nav{left:8px;right:8px;bottom:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-view button,.app-view .button,.app-dashboard-news .press-item,.app-mobile-nav button{transition:none}
+}
