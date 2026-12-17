@@ -632,6 +632,30 @@ test("lesiones: un corredor lesionado es sustituido automáticamente en las base
  assert.equal(event.bases[0].id,injury.replacementPlayerId);
  assert.ok(!offense.bench.includes(event.bases[0].id));
 });
+test("IA defensiva: la CPU introduce un suplente superior para proteger una ventaja corta en entradas finales",()=>{
+ const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF"];
+ const players=positions.map((position,index)=>({id:"starter-"+index,name:"Titular "+index,role:"position",position,overall:55,attributes:{defense:42,contact:60,power:55,speed:55}}));
+ const replacement={id:"reserve-c",name:"Receptor defensivo",role:"position",position:"C",overall:88,attributes:{defense:98,contact:65,power:60,speed:55}};
+ const team={id:"cpu",lineup:players.map(player=>player.id),players:[...players,replacement],fielding:{C:"starter-0","1B":"starter-1","2B":"starter-2","3B":"starter-3",SS:"starter-4",LF:"starter-5",CF:"starter-6",RF:"starter-7"},bench:[replacement.id],removedPlayers:[]};
+ const state={userTeamId:"human"},session={cpuDefensiveChanges:[]};
+ const change=e.maybeUseCpuDefensiveReplacement(state,team,8,2,session);
+ assert.equal(change.incomingId,replacement.id);
+ assert.equal(team.fielding.C,replacement.id);
+ assert.equal(team.lineup[0],replacement.id);
+ assert.ok(team.removedPlayers.includes("starter-0"));
+ assert.equal(e.maybeUseCpuDefensiveReplacement(state,team,9,2,session),null,"no debe repetir cambios en el mismo puesto");
+});
+test("IA defensiva: respeta al equipo humano y no sustituye antes de tiempo ni con ventaja amplia",()=>{
+ const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF"];
+ const players=positions.map((position,index)=>({id:"starter-"+index,role:"position",position,overall:45,attributes:{defense:35,contact:55,power:50,speed:50}}));
+ const reserve={id:"reserve-c",role:"position",position:"C",overall:95,attributes:{defense:99,contact:80,power:80,speed:70}};
+ const makeTeam=id=>({id,lineup:players.map(player=>player.id),players:[...players.map(player=>({...player})),{...reserve}],fielding:{C:"starter-0","1B":"starter-1","2B":"starter-2","3B":"starter-3",SS:"starter-4",LF:"starter-5",CF:"starter-6",RF:"starter-7"},bench:[reserve.id],removedPlayers:[]});
+ const human=makeTeam("human"),session={};
+ assert.equal(e.maybeUseCpuDefensiveReplacement({userTeamId:"human"},human,9,1,session),null);
+ const cpu=makeTeam("cpu");
+ assert.equal(e.maybeUseCpuDefensiveReplacement({userTeamId:"human"},cpu,7,1,session),null);
+ assert.equal(e.maybeUseCpuDefensiveReplacement({userTeamId:"human"},cpu,9,4,session),null);
+});
 test("lesiones: el reemplazo pondera defensa y aporte global, no solo guante",()=>{
  const e=engine(),s=e.newState(),offense=s.teams[0],defense=s.teams[1],position="C";
  const selected=defense.players.find(p=>p.id===defense.fielding?.[position]);
