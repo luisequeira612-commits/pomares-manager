@@ -15,7 +15,7 @@ function setup(){
  return {engine:context.window.PM_ENGINE,market:context.window.PM_STAFF_MARKET,state:context.window.PM_ENGINE.newState(),window:context.window};
 }
 test("las operaciones del director deportivo solo se ejecutan cuando cada tarea está delegada",()=>{
- const {market,state}=setup(),club=state.teams.find(team=>team.id===state.userTeamId),staff=state.staffSystem.clubs[club.id].staff;
+ const {market,state,window}=setup(),club=state.teams.find(team=>team.id===state.userTeamId),staff=state.staffSystem.clubs[club.id].staff;
  const director=staff.employees.find(p=>p.role==="sportingDirector");
  const before=JSON.stringify({finance:club.finance,offers:state.playerOffers});
  state.round=0;const result=market.process(state);
@@ -45,7 +45,7 @@ test("la dirección deportiva nunca vende titulares ni jugadores protegidos",()=
 });
 test("las renovaciones solo afectan contratos próximos a expirar y registran la decisión del director",()=>{
  const {market,state}=setup(),club=state.teams.find(team=>team.id===state.userTeamId),staff=state.staffSystem.clubs[club.id].staff;
- const director=staff.employees.find(p=>p.role==="sportingDirector"),player=club.players[0];player.contractYears=1;player.salary=100000;
+ const director=staff.employees.find(p=>p.role==="sportingDirector"),player=club.players.find(p=>Number(p.age||25)<38);player.contractYears=1;player.salary=100000;
  const result=market.runRenewal(state,club,director);
  assert.ok(result);
  assert.ok(player.contractYears>=1);
@@ -66,7 +66,7 @@ test("las ventas delegadas evalúan ofertas antes de su vencimiento y solo acept
 });
 test("el director deportivo puede negociar contratos sin confundirlos con renovaciones",()=>{
  const {market,state}=setup(),club=state.teams.find(team=>team.id===state.userTeamId),staff=state.staffSystem.clubs[club.id].staff,director=staff.employees.find(p=>p.role==="sportingDirector");
- const player=club.players[0];player.contractYears=0;player.salary=100000;
+ const player=club.players.find(p=>Number(p.age||25)<38);player.contractYears=0;player.salary=100000;
  const result=market.runRenewal(state,club,director,"contracts");
  assert.ok(result);
  assert.equal(staff.history.at(-1).type,"contract");
