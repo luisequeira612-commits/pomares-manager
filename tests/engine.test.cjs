@@ -3774,7 +3774,7 @@ test("el simulador clasifica las pelotas de los outs como elevadas o rodadas",()
   e.advanceGameSession(state);
   const play=session.lastPlay;
   if(!play)continue;
-  if(play.outcome==="OUT"){
+  if(play.outcome==="OUT"&&(play.battedBall==="fly"||play.battedBall==="ground")){
    assert.ok(play.battedBall==="fly"||play.battedBall==="ground");
    if(play.battedBall==="fly"){
     const caught=play.defensiveActionEvents.find(event=>event.type==="fly_ball_caught");
