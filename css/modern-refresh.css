@@ -758,3 +758,119 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 @media(prefers-reduced-motion:reduce){
   .app-nav .nav-symbol,.app-mobile-nav button .nav-symbol{transition:none}
 }
+
+
+/* Phase 5 — roster and lineup: clearer baseball operations workspace */
+.app-view .app-lineup-intro{
+ position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;
+ padding:17px 18px;margin:4px 0 16px;border:1px solid rgba(151,235,197,.2);
+ border-radius:16px;background:
+  radial-gradient(ellipse at 95% 0%,rgba(131,224,181,.14),transparent 48%),
+  linear-gradient(120deg,rgba(26,61,55,.72),rgba(13,29,37,.92));
+}
+.app-view .app-lineup-intro h3{margin:5px 0 4px;font-size:18px;font-weight:900;letter-spacing:-.55px}
+.app-view .app-lineup-intro p{margin:0;color:#a6bfba;font-size:11px;line-height:1.5}
+.app-view .app-lineup-count{
+ flex:0 0 auto;padding:8px 10px;border:1px solid rgba(151,235,197,.2);
+ border-radius:10px;background:rgba(131,224,181,.08);color:#a8f2cf;
+ font-size:9px;font-weight:950;letter-spacing:1px;
+}
+.app-view .app-lineup-table{
+ border-collapse:separate!important;border-spacing:0 6px!important;
+ overflow:visible!important;min-width:420px;
+}
+.app-view .app-lineup-table thead{display:none}
+.app-view .app-lineup-table tbody tr{
+ background:linear-gradient(100deg,rgba(25,48,56,.96),rgba(13,28,36,.96));
+ border:1px solid rgba(151,205,190,.1);border-radius:12px;
+ box-shadow:0 4px 12px rgba(0,0,0,.1);
+}
+.app-view .app-lineup-table tbody td{
+ padding:11px 12px;border:0!important;vertical-align:middle;
+}
+.app-view .app-lineup-table tbody td:first-child{
+ width:42px;text-align:center;border-radius:11px 0 0 11px;
+ color:#a8f2cf;background:linear-gradient(180deg,rgba(131,224,181,.16),rgba(131,224,181,.07));
+ font-size:13px;font-weight:950;
+}
+.app-view .app-lineup-table tbody td:nth-child(2){min-width:150px;color:#eff8f2;font-weight:800}
+.app-view .app-lineup-table tbody td:nth-child(3){
+ color:#a8c4bc;font-size:10px;font-weight:850;letter-spacing:.6px;
+}
+.app-view .app-lineup-table tbody td:last-child{
+ border-radius:0 11px 11px 0;color:#a8f2cf;font-weight:900;
+}
+.app-view .app-strategy-label{
+ display:grid;gap:7px;margin:0 0 8px;color:#c1d8ce;
+ font-size:10px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;
+}
+.app-view .app-strategy-label select{width:100%;max-width:360px;text-transform:none;letter-spacing:0}
+.app-view .app-bench-summary{
+ margin:13px 0;padding:12px 14px;border:1px solid rgba(151,205,190,.12);
+ border-radius:12px;background:rgba(5,17,22,.32);color:#b3c9c1;font-size:11px;line-height:1.7;
+}
+.app-view .app-rotation-list,.app-view .app-bullpen-list{
+ display:grid;gap:7px;margin:10px 0 17px;padding:0;list-style:none;counter-reset:rotation;
+}
+.app-view .app-rotation-list li,.app-view .app-bullpen-list li{
+ display:flex;align-items:center;gap:10px;min-height:42px;padding:9px 12px;
+ border:1px solid rgba(151,205,190,.1);border-radius:11px;
+ background:linear-gradient(100deg,rgba(24,47,55,.85),rgba(11,25,32,.85));
+ color:#dcebe4;font-size:11px;
+}
+.app-view .app-rotation-list li{counter-increment:rotation}
+.app-view .app-rotation-list li:before{
+ content:counter(rotation,decimal-leading-zero);color:#a8f2cf;font-size:10px;font-weight:950;
+}
+.app-view #starter-select{width:100%;max-width:420px;margin:5px 0 9px}
+.app-view #set-starter{margin:4px 0 13px}
+.app-view #roster-summary{
+ display:inline-flex;align-items:center;min-height:30px;margin:0 0 12px;padding:6px 10px;
+ border:1px solid rgba(131,224,181,.17);border-radius:9px;
+ background:rgba(131,224,181,.07);color:#a8f2cf;font-size:10px;font-weight:850;
+}
+.app-view #roster-summary+ p{max-width:720px;line-height:1.6}
+.app-view #roster{
+ border-collapse:separate!important;border-spacing:0 5px!important;
+ min-width:720px;overflow:visible!important;
+}
+.app-view #roster tr{background:rgba(6,18,24,.35)}
+.app-view #roster td{
+ padding:10px 9px;border-top:1px solid rgba(151,205,190,.07);
+ border-bottom:1px solid rgba(151,205,190,.07);vertical-align:middle;
+}
+.app-view #roster td:first-child{
+ border-left:1px solid rgba(151,205,190,.07);border-radius:10px 0 0 10px;
+ color:#a8f2cf;font-size:10px;font-weight:900;text-align:center;
+}
+.app-view #roster td:nth-child(2){min-width:145px;color:#eef7f2;font-weight:800}
+.app-view #roster td:nth-child(5){
+ color:#a8f2cf;font-size:14px;font-weight:950;
+}
+.app-view #roster td:last-child{border-right:1px solid rgba(151,205,190,.07);border-radius:0 10px 10px 0}
+.app-view #roster select{min-width:115px;min-height:36px;padding:7px 9px;font-size:10px}
+.app-view #roster .player-link{padding:5px 0;border:0;background:none;box-shadow:none;color:#e8f6ee;text-align:left}
+.app-view #roster .player-link:hover{color:#a8f2cf;text-decoration:underline}
+.profile-dialog .team-roster-scroll{background:rgba(5,17,22,.3)}
+.profile-dialog #team-roster-rows tr{background:rgba(19,39,47,.72)}
+.profile-dialog #team-roster-rows td{padding:11px 9px;vertical-align:middle}
+.profile-dialog #team-roster-rows td:nth-child(4){color:#a8f2cf;font-weight:950}
+.profile-dialog #team-roster-rows .player-link{
+ padding:5px 0;background:none;border:0;box-shadow:none;color:#e8f6ee;text-align:left;
+}
+.profile-dialog #team-roster-rows .player-link:hover{color:#a8f2cf}
+@media(max-width:560px){
+ .app-view .app-lineup-intro{align-items:flex-start;padding:14px;gap:9px}
+ .app-view .app-lineup-intro h3{font-size:16px}
+ .app-view .app-lineup-count{font-size:8px;padding:7px}
+ .app-view .app-lineup-table{min-width:390px}
+ .app-view .app-lineup-table tbody td{padding:10px 8px}
+ .app-view .app-lineup-table tbody td:nth-child(2){min-width:130px}
+ .app-view #roster{min-width:700px}
+ .app-view #roster td{padding:9px 8px}
+ .app-view #roster select{min-width:105px}
+ .profile-dialog .team-roster-scroll{max-width:100%;overscroll-behavior-x:contain}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-view .app-lineup-table tbody tr,.app-view #roster tbody tr{transition:none}
+}
