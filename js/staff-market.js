@@ -103,15 +103,17 @@ function runSales(state,club,person){
 function process(state){
  if(!state||!state.userTeamId||!Number.isInteger(state.round))return {processed:false};
  const club=state.teams?.find(team=>team.id===state.userTeamId);if(!club)return {processed:false};
- const nextRound=state.round+1;if(nextRound%6!==0)return {processed:false};
+ const nextRound=state.round+1;
+ const scout=delegated(state,club,"scouting"),sign=delegated(state,club,"signings"),renew=delegated(state,club,"renewals"),sell=delegated(state,club,"sales");
+ if(nextRound%6!==0&&!sell)return {processed:false};
  const market=ensure(state),key=String(state.season)+":"+String(nextRound);
  if(market.processed.includes(key))return {processed:false,duplicate:true};
  market.processed.push(key);market.processed=market.processed.slice(-400);
+ const count=type=>market.history.filter(item=>item.season===state.season&&item.type===type).length;
  const result={scouting:null,signing:null,renewal:null,sales:0};
- const scout=delegated(state,club,"scouting"),sign=delegated(state,club,"signings"),renew=delegated(state,club,"renewals"),sell=delegated(state,club,"sales");
- if(scout)result.scouting=runScouting(state,club,scout,nextRound);
- if(sign&&nextRound%24===0)result.signing=runSigning(state,club,sign);
- if(renew&&nextRound%12===0)result.renewal=runRenewal(state,club,renew);
+ if(scout&&nextRound%12===0&&count("scouting")<8)result.scouting=runScouting(state,club,scout,nextRound);
+ if(sign&&nextRound%24===0&&count("signing")<3)result.signing=runSigning(state,club,sign);
+ if(renew&&nextRound%12===0&&count("renewal")<6)result.renewal=runRenewal(state,club,renew);
  if(sell)result.sales=runSales(state,club,sell);
  if(Object.values(result).some(value=>value!==null&&value!==0&&value!==false))engine.save(state);
  return {processed:true,result};
