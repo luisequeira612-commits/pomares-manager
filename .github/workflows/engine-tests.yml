@@ -30,6 +30,8 @@ jobs:
         run: node --check js/manager-navigation.js
       - name: Check UI syntax
         run: node --check js/ui.js
+      - name: Run manager offer tests
+        run: node --test tests/manager-offers.test.cjs
       - name: Run focused tests on pull requests
         if: github.event_name == 'pull_request'
         run: node --test --test-name-pattern="^(?!.*(?:potencial legendario no garantiza|potencial se respeta durante varias temporadas)).*"
