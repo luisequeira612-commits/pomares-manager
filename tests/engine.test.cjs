@@ -5607,3 +5607,14 @@ test("Gamecast: el evento registra tipo y velocidad del lanzamiento real",()=>{
  assert.ok(pitch.pitchLabel);
  assert.ok(pitch.pitchSpeed>=55&&pitch.pitchSpeed<=105);
 });
+
+
+test("Gamecast: el control y movimiento propios del lanzamiento modifican su perfil",()=>{
+ const e=engine(),pitcher={role:"pitcher",attributes:{velocity:85,control:60,movement:60},pitchRepertoire:[
+  {id:"fastball",label:"Recta",velocityOffset:0,control:92,movement:88,mastery:90},
+  {id:"curveball",label:"Curva",velocityOffset:-8,control:38,movement:35,mastery:55}
+ ]},batter={attributes:{contact:65,eye:65}};
+ const fastball=e.pitchDecisionProfile(pitcher,batter,0,0,"fastball"),curve=e.pitchDecisionProfile(pitcher,batter,0,0,"curveball");
+ assert.notDeepEqual(fastball,curve,"los lanzamientos del mismo pitcher no deben compartir un perfil idéntico");
+ assert.ok(e.pitchVelocityMph(pitcher,"fastball")>e.pitchVelocityMph(pitcher,"curveball"));
+});
