@@ -65,7 +65,7 @@ document.addEventListener("change",event=>{
 });
 const close=$("#staff-profile-close");close?.addEventListener("click",()=>$("#staff-profile")?.close());
 function install(){
- const view=$("#staff-management-view"),views=$(".app-views");if(!views)return false;
+ const view=$('.app-view[data-view="empleados"]'),views=$(".app-views");if(!views||!view)return false;\n view.id="staff-management-view";
  if(view&&!$("#staff-management-content")){const root=document.createElement("div");root.id="staff-management-content";view.append(root);}
  if(!$("#staff-profile")){const dialog=document.createElement("dialog");dialog.id="staff-profile";dialog.className="profile-dialog";dialog.innerHTML='<button id="staff-profile-close" class="secondary profile-close" type="button">Cerrar</button><div id="staff-profile-content"></div>';document.body.append(dialog);}
  return !!view;
