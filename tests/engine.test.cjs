@@ -862,7 +862,8 @@ test("lesiones: una baja en uno de los diez partidos no afecta las otras sesione
  assert.equal(loaded.roundSessions.length,10);
  assert.notEqual(loaded.gameSession.homeId,loadedTarget.homeId);
  assert.ok(loaded.teams.find(t=>t.id===defense.id).players.find(p=>p.id===injuredId).injury);
- e.advanceGameSession(loaded,{pitchByPitch:true});
+ const originalPitch=Math.random;Math.random=()=>0;
+ try{e.advanceGameSession(loaded,{pitchByPitch:true});}finally{Math.random=originalPitch;}
  assert.notEqual(loadedTarget.pendingAtBat?.pitcherId,injuredId);
  assert.equal(loadedTarget.lastPitchEvent.pitcherId,loadedTarget.pendingAtBat.pitcherId);
  assert.equal(loaded.roundSessions.length,10);
@@ -1589,7 +1590,8 @@ test("sustitución en turno pendiente: el bateador emergente hereda la aparició
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
  s.userTeamId=g.away;
  const session=e.startGameSession(s,g),club=s.teams.find(t=>t.id===g.away);
- e.advanceGameSession(s,{pitchByPitch:true});
+ const originalFirstPitch=Math.random;Math.random=()=>0;
+ try{e.advanceGameSession(s,{pitchByPitch:true});}finally{Math.random=originalFirstPitch;}
  assert.ok(session.pendingAtBat);
  const originalId=session.pendingAtBat.batterId,slot=club.lineup.indexOf(originalId),cursor=club.battingCursor;
  assert.equal(slot,0);
