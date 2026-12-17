@@ -10,7 +10,7 @@ function setup(){
   if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
   if(file==="js/stats.js")context.PM_STATS=context.window.PM_STATS;
  }
- context.window.PM_PLAYER_OFFERS={decide(){return {ok:true};}};
+ context.window.offerDecisions=[];context.window.PM_PLAYER_OFFERS={decide(state,id,action){context.window.offerDecisions.push({id,action});return {ok:true};}};
  vm.runInNewContext(fs.readFileSync("js/staff-market.js","utf8"),context,{filename:"js/staff-market.js"});
  return {engine:context.window.PM_ENGINE,market:context.window.PM_STAFF_MARKET,state:context.window.PM_ENGINE.newState(),window:context.window};
 }
@@ -43,4 +43,25 @@ test("las renovaciones solo afectan contratos próximos a expirar y registran la
  assert.ok(player.contractYears>=1);
  assert.ok(club.finance.cash>=0);
  assert.equal(staff.history.at(-1).type,"renewal");
+});
+
+test("las ventas delegadas evalúan ofertas antes de su vencimiento y solo aceptan condiciones favorables",()=>{
+ const {market,state,window}=setup(),club=state.teams.find(team=>team.id===state.userTeamId),staff=state.staffSystem.clubs[club.id].staff,director=staff.employees.find(p=>p.role==="sportingDirector");
+ const player=club.players.find(p=>(club.bench||[]).includes(p.id)&&p.role==="position"&&Number(p.overall)<85);
+ const buyer=state.teams.find(team=>team.id!==club.id),replacement=buyer.players.find(p=>(buyer.bench||[]).includes(p.id)&&p.role===player?.role&&p.position===player?.position);
+ if(!player||!replacement)return;
+ Object.assign(player,{overall:60,potential:65});Object.assign(replacement,{overall:58,potential:62});
+ state.playerOffers=[{id:"sale-test",status:"pending",sellerTeamId:club.id,buyerTeamId:buyer.id,playerId:player.id,outgoingPlayerId:replacement.id,price:99999999}];
+ staff.delegation.firstTeam.sales=director.id;state.round=0;
+ const result=market.process(state);
+ assert.equal(result.processed,true);
+ assert.deepEqual(window.offerDecisions,[{id:"sale-test",action:"accept"}]);
+});
+test("el director deportivo puede negociar contratos sin confundirlos con renovaciones",()=>{
+ const {market,state}=setup(),club=state.teams.find(team=>team.id===state.userTeamId),staff=state.staffSystem.clubs[club.id].staff,director=staff.employees.find(p=>p.role==="sportingDirector");
+ const player=club.players[0];player.contractYears=0;player.salary=100000;
+ const result=market.runRenewal(state,club,director,"contracts");
+ assert.ok(result);
+ assert.equal(staff.history.at(-1).type,"contract");
+ assert.ok(player.contractYears>=1);
 });
