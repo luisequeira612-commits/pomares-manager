@@ -95,7 +95,7 @@ function initialize(state){
   competition.schedule=buildSchedule(ids,state.season,state.schedule);
   competition.round=Math.min(completedRounds,competition.schedule.length);
  }
- competition.results=Array.isArray(competition.results)?competition.results:[];
+ state.staffSystem.competition.results=Array.isArray(state.staffSystem.competition.results)?state.staffSystem.competition.results:[];
  return state;
 }
 function staffFor(state,clubId){initialize(state);return state.staffSystem.clubs[clubId]?.staff||null;}
