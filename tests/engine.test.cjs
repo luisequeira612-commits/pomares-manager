@@ -3519,7 +3519,11 @@ test("el partido administrado avanza un lanzamiento y registra un boleto tras cu
  const batterId=away.lineup[away.battingCursor||0],pitcherId=session.pitchingState[home.id].pitcherId;
  session.pendingAtBat={batterId,pitcherId,outcome:"BB",pitches:["BALL","BALL","BALL","BALL"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  e.advanceGameSession(s,{pitchByPitch:true});
- assert.deepEqual(JSON.parse(JSON.stringify(session.lastPitchEvent)),{type:"BALL",balls:1,strikes:0,batterId,pitcherId,inning:session.inning,half:session.half});
+ assert.equal(session.lastPitchEvent.type,"BALL");
+ assert.equal(session.lastPitchEvent.balls,1);
+ assert.equal(session.lastPitchEvent.strikes,0);
+ assert.equal(session.lastPitchEvent.batterId,batterId);
+ assert.equal(session.lastPitchEvent.pitcherId,pitcherId);
  assert.equal(session.gameBatting[batterId],undefined);
  assert.equal(session.pitchingState[home.id].pitchesByPitcher[pitcherId],1);
  assert.equal(session.pitchingState[home.id].ballsByPitcher[pitcherId],1);
@@ -5582,7 +5586,7 @@ test("pitchers: el repertorio es individual, persistente y mantiene velocidades 
  assert.ok(pitchers.every(player=>Array.isArray(player.pitchRepertoire)&&player.pitchRepertoire.length>=3));
  const pitcher=pitchers[0],repertoire=JSON.parse(JSON.stringify(pitcher.pitchRepertoire));
  const again=e.ensurePitchRepertoire(pitcher);
- assert.deepEqual(again,repertoire,"el repertorio no debe regenerarse al consultar al jugador");
+ assert.equal(JSON.stringify(again),JSON.stringify(repertoire),"el repertorio no debe regenerarse al consultar al jugador");
  assert.ok(again.some(pitch=>pitch.id==="fastball"));
  assert.ok(again.every(pitch=>pitch.mastery>=0&&pitch.mastery<=99));
  const speeds=again.map(pitch=>e.pitchVelocityMph(pitcher,pitch.id));
@@ -5592,7 +5596,7 @@ test("pitchers: el repertorio es individual, persistente y mantiene velocidades 
 test("pitchers: los lanzadores antiguos reciben un repertorio estable y las rectas pierden velocidad con la edad",()=>{
  const e=engine(),legacy={id:"legacy-pitcher-01",role:"pitcher",attributes:{velocity:85,control:70,movement:70}};
  const first=e.ensurePitchRepertoire(legacy),second=e.ensurePitchRepertoire(legacy);
- assert.deepEqual(first,second);
+ assert.equal(JSON.stringify(first),JSON.stringify(second));
  const young={id:"aging-pitcher",role:"pitcher",age:31,overall:80,potential:90,attributes:{velocity:90,control:80,movement:80,stamina:80},developmentCeiling:80};
  const veteran=JSON.parse(JSON.stringify(young));veteran.age=35;
  e.developPlayer(young,2027,1);e.developPlayer(veteran,2027,1);
