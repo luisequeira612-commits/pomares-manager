@@ -378,7 +378,7 @@ test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus s
     await page.locator('[data-u23-tab="roster"]').click();
     await page.locator(".academy-u23-summary").waitFor();
     const rosterHeaders = await page.locator("#u23-hub-content .league-table thead").first().innerText();
-    assert.match(rosterHeaders,/Jugador.*Edad.*POS.*OVR.*POT/);
+    assert.match(rosterHeaders,/JUGADOR\\s+EDAD\\s+POS\\s+OVR\\s+POT/i);
     assert.doesNotMatch(rosterHeaders,/Estado|Desarrollo/);
     await page.locator('[data-u23-tab="calendar"]').click();
     await page.getByRole("heading",{name:"Próxima jornada U23"}).waitFor();
@@ -387,7 +387,7 @@ test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus s
     await page.locator('[data-u23-tab="standings"]').click();
     await page.getByRole("heading",{name:"Clasificación de la liga"}).waitFor();
     const standingsHeaders = await page.locator("#u23-hub-content .league-table thead").first().innerText();
-    assert.match(standingsHeaders,/JJ.*JG.*JP.*PCT/);
+    assert.match(standingsHeaders,/JJ\\s+JG\\s+JP\\s+PCT/i);
     assert.doesNotMatch(standingsHeaders,/CA|CP|Dif/);
     assert.ok(await page.locator(".u23-team-identity .team-crest").count()>0,"la clasificación debe mostrar escudos");
     await page.locator('[data-u23-tab="stats"]').click();
