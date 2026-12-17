@@ -817,7 +817,9 @@ test("lesiones: un lanzador lesionado durante un turno es reemplazado sin atribu
  e.injurePlayer(defense,oldPitcherId,"moderate","game");
  session.half="T";
  session.pendingAtBat={batterId:s.teams.find(t=>t.id===session.awayId).lineup[0],pitcherId:oldPitcherId,outcome:"BB",pitches:["BALL","BALL","BALL"],pitchIndex:0,balls:1,strikes:1,pitchCount:1};
- e.advanceGameSession(s,{pitchByPitch:true});
+ const originalRandom=Math.random;
+ Math.random=()=>0;
+ try{e.advanceGameSession(s,{pitchByPitch:true});}finally{Math.random=originalRandom;}
  assert.notEqual(session.pendingAtBat?.pitcherId,oldPitcherId);
  assert.ok(e.playerAvailable(defense.players.find(p=>p.id===session.pendingAtBat?.pitcherId)));
  assert.equal(ps.pitchesByPitcher[oldPitcherId]||0,0);
@@ -831,6 +833,7 @@ test("lesiones: la lesión y el turno pendiente sobreviven guardar y reanudar",(
  const e=engine(storage),s=e.newState(),game=s.schedule[s.round][0];
  e.startGameSession(s,game);
  const session=s.gameSession,defense=s.teams.find(t=>t.id===session.homeId),ps=session.pitchingState[defense.id];
+ session.dynamicPitching=false; // secuencia manual heredada
  const pitcher=defense.players.find(p=>p.id===ps.pitcherId);
  e.injurePlayer(defense,pitcher.id,"moderate","game");
  session.half="T";
@@ -840,7 +843,8 @@ test("lesiones: la lesión y el turno pendiente sobreviven guardar y reanudar",(
  assert.ok(loadedDefense.players.find(p=>p.id===pitcher.id).injury);
  assert.equal(resumed,loaded.roundSessions.find(item=>item.homeId===game.home&&item.awayId===game.away));
  assert.equal(resumed.pendingAtBat.pitcherId,pitcher.id);
- e.advanceGameSession(loaded,{pitchByPitch:true});
+ const originalPitch=Math.random;Math.random=()=>0;
+ try{e.advanceGameSession(loaded,{pitchByPitch:true});}finally{Math.random=originalPitch;}
  assert.notEqual(resumed.pendingAtBat?.pitcherId,pitcher.id);
  assert.equal(resumed.lastPitchEvent.pitcherId,resumed.pendingAtBat.pitcherId);
  assert.equal(resumed.pendingAtBat.balls+resumed.pendingAtBat.strikes,3);
@@ -862,7 +866,8 @@ test("lesiones: una baja en uno de los diez partidos no afecta las otras sesione
  assert.equal(loaded.roundSessions.length,10);
  assert.notEqual(loaded.gameSession.homeId,loadedTarget.homeId);
  assert.ok(loaded.teams.find(t=>t.id===defense.id).players.find(p=>p.id===injuredId).injury);
- e.advanceGameSession(loaded,{pitchByPitch:true});
+ const originalPitch=Math.random;Math.random=()=>0;
+ try{e.advanceGameSession(loaded,{pitchByPitch:true});}finally{Math.random=originalPitch;}
  assert.notEqual(loadedTarget.pendingAtBat?.pitcherId,injuredId);
  assert.equal(loadedTarget.lastPitchEvent.pitcherId,loadedTarget.pendingAtBat.pitcherId);
  assert.equal(loaded.roundSessions.length,10);
@@ -1589,7 +1594,8 @@ test("sustitución en turno pendiente: el bateador emergente hereda la aparició
  const e=engine(),s=e.newState(),g=s.schedule[0].find(x=>x.home===s.userTeamId||x.away===s.userTeamId);
  s.userTeamId=g.away;
  const session=e.startGameSession(s,g),club=s.teams.find(t=>t.id===g.away);
- e.advanceGameSession(s,{pitchByPitch:true});
+ const originalFirstPitch=Math.random;Math.random=()=>0;
+ try{e.advanceGameSession(s,{pitchByPitch:true});}finally{Math.random=originalFirstPitch;}
  assert.ok(session.pendingAtBat);
  const originalId=session.pendingAtBat.batterId,slot=club.lineup.indexOf(originalId),cursor=club.battingCursor;
  assert.equal(slot,0);
@@ -2418,6 +2424,7 @@ test("carreras limpias: un error con dos outs hace no ganadas las carreras poste
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away),defense=state.teams.find(t=>t.id===g.home);
+ session.dynamicPitching=false; // resultados impuestos por el test
  const runner=offense.players.find(p=>p.id===offense.lineup[0]);
  session.halfState={outs:2,bases:[null,null,runner],unearnedRunners:[]};
  session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"ERR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
@@ -4507,7 +4514,7 @@ test("Gamecast: un suplente de emergencia ocupa el puesto del bateador lesionado
  const unavailable=[...offense.lineup],replacementId=offense.bench.find(id=>offense.players.find(player=>player.id===id)?.role==="position");
  assert.ok(replacementId);
  for(const playerId of unavailable)e.injurePlayer(offense,playerId,"severe");
- const original=Math.random;Math.random=()=>.99;
+ const original=Math.random;Math.random=()=>0;
  try{e.advanceGameSession(s,{pitchByPitch:true});}finally{Math.random=original;}
  assert.equal(session.pendingAtBat?.batterId,replacementId);
  assert.ok(offense.lineup.includes(replacementId));
@@ -4706,10 +4713,11 @@ test("Juego de Estrellas: se puede jugar lanzamiento a lanzamiento, guardar y re
  const session=e.startAllStarGame(s);
  assert.equal(session.exhibition,true);
  assert.equal(session.track,false);
- const step=e.advanceAllStarGame(s,{pitchByPitch:true});
+ const original=Math.random;Math.random=()=>0;
+ let step;try{step=e.advanceAllStarGame(s,{pitchByPitch:true});}finally{Math.random=original;}
  assert.ok(step.session.lastPitchEvent);
  const pitcherId=session.pendingAtBat.pitcherId,batterId=session.pendingAtBat.batterId;
- session.pendingAtBat.outcome="SO";session.pendingAtBat.pitches=["STRIKE","STRIKE","IN_PLAY"];session.pendingAtBat.pitchIndex=0;session.pendingAtBat.balls=0;session.pendingAtBat.strikes=0;
+ session.pendingAtBat.outcome="SO";session.pendingAtBat.pitches=["STRIKE","STRIKE","IN_PLAY"];session.pendingAtBat.pitchIndex=0;session.pendingAtBat.balls=0;session.pendingAtBat.strikes=0;session.pendingAtBat.dynamicPitching=false;
  for(let i=0;i<3;i++)e.advanceAllStarGame(s,{pitchByPitch:true});
  assert.equal(session.gamePitching[pitcherId].K,1);
  assert.equal(session.gamePitching[pitcherId].IPouts,1);
@@ -5113,7 +5121,9 @@ test("carreras limpias: earnedOuts y UER sobreviven guardar y reanudar Gamecast"
  const e=engine(storage),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
  state.userTeamId=game.home;
  e.startGameSession(state,game);
- const session=state.gameSession,offense=state.teams.find(team=>team.id===game.away),defense=state.teams.find(team=>team.id===game.home);
+ const session=state.gameSession;
+ session.dynamicPitching=false;
+ const offense=state.teams.find(team=>team.id===game.away),defense=state.teams.find(team=>team.id===game.home);
  const runner=offense.players.find(player=>player.id===offense.lineup[0]);
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
  session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"ERR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
@@ -5143,8 +5153,12 @@ test("carreras limpias: el corredor automático de entradas extras es UER sin su
  const batter=offense.players.find(player=>player.id===offense.lineup[1]);
  session.inning=10;session.half="T";
  session.halfState={outs:0,bases:[null,automaticRunner,null],unearnedRunners:[automaticRunner.id],earnedOuts:0,unearnedAllRuns:false};
- session.pendingAtBat={batterId:batter.id,pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
- const step=e.advanceGameSession(state,{pitchByPitch:true});
+ const activePitcher=e.selectPitcher(defense,10,0,session.pitchingState,1);
+ session.pendingAtBat={batterId:batter.id,pitcherId:activePitcher.id,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0,dynamicPitching:false};
+ const originalRandom=Math.random;let randomCalls=0;
+ Math.random=()=>randomCalls++===0?0.999999:0;
+ let step;
+ try{step=e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=originalRandom;}
  assert.equal(step.runs,2);
  assert.equal(session.lastPlay.earnedRuns,1);
  assert.equal(session.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.UER,0),1);
@@ -5545,4 +5559,19 @@ test("managers: los objetivos de directiva influyen en la reputación de candida
  assert.ok(e.managerCandidateScore(club,achiever)>e.managerCandidateScore(club,underperformer));
  const noHistory={...base,career:{...base.career,boardObjectives:[]}};
  assert.ok(e.managerCandidateScore(club,noHistory)>e.managerCandidateScore(club,underperformer));
+});
+
+
+test("Gamecast: el control y el conteo modifican la distribución de cada lanzamiento",()=>{
+ const e=engine(),batter={attributes:{contact:70,eye:70}},accurate={attributes:{control:90,velocity:70,movement:75}},wild={attributes:{control:35,velocity:70,movement:75}};
+ const neutral=e.pitchDecisionProfile(accurate,batter,0,0),behind=e.pitchDecisionProfile(accurate,batter,3,0),wildProfile=e.pitchDecisionProfile(wild,batter,0,0),twoStrikes=e.pitchDecisionProfile(accurate,batter,0,2);
+ assert.ok(wildProfile.ball>neutral.ball,"un control bajo debe aumentar la proporción de bolas");
+ assert.ok(behind.strike>neutral.strike,"con tres bolas el lanzador debe atacar más la zona");
+ assert.ok(twoStrikes.strike>neutral.strike,"con dos strikes debe aumentar la presión de strike");
+});
+test("Gamecast: cada lanzamiento puede terminar el turno por conteo o poner la pelota en juego",()=>{
+ const e=engine(),pitcher={attributes:{control:65,velocity:65,movement:65}},batter={attributes:{contact:65,power:65}};
+ assert.equal(e.nextRealPitch(pitcher,batter,3,0,0),"BALL");
+ assert.equal(e.nextRealPitch(pitcher,batter,0,2,.999),"IN_PLAY");
+ assert.equal(e.chooseBattedBallOutcome({homer:.2,triple:.05,double:.15,single:.3,errorChance:.05,singleEnd:.7},.01),"HR");
 });
