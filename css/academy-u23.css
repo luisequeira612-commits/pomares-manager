@@ -21,3 +21,22 @@
 .u23-pitch-card b{font-size:12px}
 .u23-pitch-card span{font-size:15px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--accent)}
 .u23-pitch-card small{font-size:10px;color:var(--muted)}
+
+
+/* Accesibilidad y tactilidad del centro U23. */
+.u23-section-tabs button,.academy-u23-tabs button,.u23-leader-groups button,.u23-leader-metrics button{min-height:40px;touch-action:manipulation}
+.u23-section-tabs{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-padding-inline:12px}
+.u23-section-tabs button:focus-visible,.academy-u23-tabs button:focus-visible,.u23-leader-groups button:focus-visible,.u23-leader-metrics button:focus-visible,.u23-standings-table a:focus-visible,.u23-player-name a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;position:relative;z-index:1}
+.u23-pitch-repertoire{grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr))}
+.u23-pitch-card{overflow-wrap:anywhere}
+@media(max-width:420px){
+ .academy-u23-summary{gap:.5rem}
+ .academy-u23-summary article{padding:.75rem;min-width:0}
+ .academy-u23-summary b{font-size:1.15rem}
+ .u23-section-tabs{gap:.35rem}
+ .u23-section-tabs button{padding:.58rem .68rem;font-size:.76rem}
+ .u23-standings-table th,.u23-standings-table td{padding:9px 5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .u23-section-tabs,.u23-section-tabs *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
