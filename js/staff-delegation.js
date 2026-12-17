@@ -35,11 +35,11 @@ function applyLineup(club,proposal,manager,seed){
  return true;
 }
 function applyPitching(club,coach,seed){
- const pitchers=(club.players||[]).filter(player=>player.role==="pitcher"&&available(player)),skill=quality(coach,"bullpenManagement");
+ const pitchers=(club.players||[]).filter(player=>(player.role==="pitcher"||["SP","RP","CP"].includes(player.position))&&available(player)),skill=quality(coach,"bullpenManagement");
  const score=(player,kind)=>{const attrs=player.attributes||{},overall=Number(player.overall)||0,fatigue=Number(player.pitchingFatigue)||0,control=Number(attrs.control)||50,velocity=Number(attrs.velocity)||50,movement=Number(attrs.movement)||50,noise=((hash(seed+":"+kind+":"+player.id)%1000)/1000-.5)*(100-skill)*.10;return overall*.55+control*.15+velocity*.12+movement*.18-fatigue*(.12+(100-skill)*.001)+noise;};
  const rotation=pitchers.filter(player=>player.position==="SP").sort((a,b)=>score(b,"rotation")-score(a,"rotation")||String(a.id).localeCompare(String(b.id))).slice(0,5).map(player=>player.id);
  const bullpen=pitchers.filter(player=>player.position!=="SP").sort((a,b)=>score(b,"bullpen")-score(a,"bullpen")||String(a.id).localeCompare(String(b.id))).map(player=>player.id);
- if(rotation.length)club.rotation=rotation;
+ club.rotation=rotation;
  club.bullpen=bullpen;
  if(club.nextStarter>=rotation.length)club.nextStarter=0;
  delete club.manualStarterId;
