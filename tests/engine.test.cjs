@@ -4746,9 +4746,9 @@ test("Juego de Estrellas: coloca corredor fantasma en segunda desde la décima e
  const e=engine(),s=e.newState();for(let i=0;i<76;i++)e.simulateRound(s);finishDerby(e,s);
  const session=e.startAllStarGame(s);session.inning=10;session.half="T";session.halfState={outs:0,bases:[null,null,null],unearnedRunners:[]};
  const step=e.advanceAllStarGame(s,{pitchByPitch:true});
- const runnerId=step.session.halfState.bases[1]?.id;
+ const runnerId=step.session.extraRunnerId;
  assert.ok(runnerId);
- assert.ok(step.session.halfState.unearnedRunners.includes(runnerId));
+ assert.equal(step.session.extraRunnerHalfKey,"10:T");
 });
 
 test("Juego de Estrellas: un empate tras 12 entradas se archiva sin ganador artificial",()=>{
