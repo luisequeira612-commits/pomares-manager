@@ -65,11 +65,10 @@ document.addEventListener("change",event=>{
 });
 const close=$("#staff-profile-close");close?.addEventListener("click",()=>$("#staff-profile")?.close());
 function install(){
- const nav=$(".app-nav"),views=$(".app-views");if(!nav||!views||$("#staff-management-view"))return false;
- const button=document.createElement("button");button.type="button";button.dataset.viewTarget="empleados";button.innerHTML='<span class="nav-symbol">♟</span>Empleados';nav.insertBefore(button,nav.querySelector('[data-view-target="finanzas"]'));
- const view=document.createElement("section");view.className="app-view";view.dataset.view="empleados";view.id="staff-management-view";view.innerHTML='<div class="app-view-heading"><div><span class="app-kicker">RECURSOS HUMANOS</span><h1>Empleados</h1><p>Tu cuerpo técnico, sus especialidades y las responsabilidades que decides delegar.</p></div></div><div id="staff-management-content"></div>';views.append(view);
- const mobile=document.querySelector(".app-mobile-nav");if(mobile){const more=mobile.querySelector("[data-more-menu]");const item=document.createElement("button");item.type="button";item.dataset.viewTarget="empleados";item.innerHTML="<span>♟</span><small>Staff</small>";mobile.insertBefore(item,more);}
- return true;
+ const view=$("#staff-management-view"),views=$(".app-views");if(!views)return false;
+ if(view&&!$("#staff-management-content")){const root=document.createElement("div");root.id="staff-management-content";view.append(root);}
+ if(!$("#staff-profile")){const dialog=document.createElement("dialog");dialog.id="staff-profile";dialog.className="profile-dialog";dialog.innerHTML='<button id="staff-profile-close" class="secondary profile-close" type="button">Cerrar</button><div id="staff-profile-content"></div>';document.body.append(dialog);}
+ return !!view;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{install();render();});else{install();render();}
 window.PM_STAFF_UI={render};
