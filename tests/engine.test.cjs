@@ -841,7 +841,8 @@ test("lesiones: la lesión y el turno pendiente sobreviven guardar y reanudar",(
  assert.ok(loadedDefense.players.find(p=>p.id===pitcher.id).injury);
  assert.equal(resumed,loaded.roundSessions.find(item=>item.homeId===game.home&&item.awayId===game.away));
  assert.equal(resumed.pendingAtBat.pitcherId,pitcher.id);
- e.advanceGameSession(loaded,{pitchByPitch:true});
+ const originalPitch=Math.random;Math.random=()=>0;
+ try{e.advanceGameSession(loaded,{pitchByPitch:true});}finally{Math.random=originalPitch;}
  assert.notEqual(resumed.pendingAtBat?.pitcherId,pitcher.id);
  assert.equal(resumed.lastPitchEvent.pitcherId,resumed.pendingAtBat.pitcherId);
  assert.equal(resumed.pendingAtBat.balls+resumed.pendingAtBat.strikes,3);
