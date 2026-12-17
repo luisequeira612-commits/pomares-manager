@@ -453,7 +453,7 @@ function developPlayer(player,season,trainingLevel=1,managerBonus=0){
  let progress=gap*PM_FACILITY_CONFIG.baseDevelopmentRate*(1+bonus)*ageFactor*random*workEthic*managerFactor;
  if(age>=35){const key=keys[Math.floor(stableRoll(player.id+":"+season+":aging-key")*keys.length)];attrs[key]=Math.max(0,(Number(attrs[key])||0)-(age>=37?2:1));}
  if(player.role==="pitcher"&&Number.isFinite(Number(attrs.velocity))&&age>=32){const decline=age>=36?1.15:age>=34?.8:.45;attrs.velocity=clamp(Number(attrs.velocity)-decline,0,99);}
- else if(gap>0){
+ if(gap>0){
   const increment=Math.min(gap,progress),stagnantKey=keys[Math.floor(stableRoll(player.id+":"+season+":stagnant")*keys.length)],focus=keys.includes(player.developmentFocus)?player.developmentFocus:null;
   keys.forEach(key=>{if(key!==stagnantKey){const variation=1.2+stableRoll(player.id+":"+season+":"+key+":skill")*.25;attrs[key]=clamp((Number(attrs[key])||20)+increment*variation,0,99);}});
   if(focus)attrs[focus]=clamp((Number(attrs[focus])||20)+increment*.4,0,99);
