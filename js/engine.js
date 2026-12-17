@@ -836,14 +836,14 @@ function activePitcher(team){
   const current=Number.isInteger(actualIndex)&&actualIndex>=0?actualIndex:((team.nextStarter||0)%rotation.length);
   team.nextStarter=(current+1)%rotation.length;
  }
-function managerBullpenFatigueThreshold(manager){const skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100);return clamp(70+(60-skill)*.22,62,78);}
+function managerBullpenFatigueThreshold(manager){const skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100);return clamp(70+(60-skill)*.22,64,76);}
 function managerDevelopmentBonus(manager){return Math.max(0,clamp((Number(manager?.skills?.playerDevelopment)||60)-60,0,40)*.00015);}
 function bullpenDecisionProfile(pitcher,manager,inning,lead,runnersOnBase=0,context={}){
  const a=pitcher?.attributes||{},skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100),overall=clamp(Number(pitcher?.overall)||60,0,100);
  const quality=overall*.4+clamp(Number(a.control)||60,0,100)*.2+clamp(Number(a.velocity)||60,0,100)*.2+clamp(Number(a.movement)||60,0,100)*.2;
  const fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),recentPitches=Math.max(0,Number(context.recentPitches)||0),recentAppearances=Math.max(0,Number(context.recentAppearances)||0);
  const fatiguePenalty=fatigue*(.2+(100-skill)*.0015),recentPenalty=Math.min(22,recentPitches*(.12+(100-skill)*.001)+recentAppearances*3);
- const save=Number(lead)>0&&Number(lead)<=3&&Number(inning)>=8,closerBonus=pitcher?.position==="CP"?(save?18:-8):0;
+ const save=Number(lead)>0&&Number(lead)<=3&&Number(inning)>=8,closerBonus=pitcher?.position==="CP"?(save?12:-8):0;
  const setupBonus=pitcher?.position!=="CP"&&Number(inning)>=7&&Number(inning)<=8&&Number(lead)>=-1&&Number(lead)<=3?7:0;
  const longReliefBonus=context.longRelief?((Number(a.stamina)||60)-60)*.18+(pitcher?.position==="SP"?5:0):0;
  const leverageBonus=Number(inning)>=7&&Math.abs(Number(lead)||0)<=2?5+(Number(runnersOnBase)||0)*1.5:0;
@@ -954,7 +954,7 @@ function strategyProfile(strategy,manager){
 }
 function stealDecisionProfile(tactics,inning,outs,offenseRuns,defenseRuns,speed,catcherDefense=60){
  const margin=Number(offenseRuns||0)-Number(defenseRuns||0),late=Number(inning)>=7;let urgency=0;
- if(late){if(margin<0)urgency=margin>=-2?.04:margin>=-4?.022:.008;else if(margin===0)urgency=.018;else urgency=margin<=2?-.012:margin<=3?-.02:-.03;}
+ if(late){if(margin<0)urgency=margin>=-2?.025:margin>=-4?.018:.008;else if(margin===0)urgency=.018;else urgency=margin<=3?-.01:-.02;}
  const speedBonus=clamp((Number(speed||60)-72)*.001,0,.012),attemptChance=clamp(((Number(tactics?.stealAttempt)||0)+urgency)*(Number(tactics?.aggressionMultiplier)||1)+speedBonus-(outs>=2?.01:0),0,.18);
  const catcherPenalty=(clamp(Number(catcherDefense)||60,0,100)-60)*.002,successChance=clamp(.68+(Number(speed||60)-72)*.006+(Number(tactics?.stealSuccess)||0)-catcherPenalty,.55,.95);
  return {attemptChance,successChance,urgency,catcherPenalty};
