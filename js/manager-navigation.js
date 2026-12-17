@@ -252,7 +252,7 @@
   const mobileNav = document.createElement("nav");
   mobileNav.className = "app-mobile-nav";
   mobileNav.setAttribute("aria-label","Navegación móvil");
-  mobileNav.innerHTML = '<button data-view-target="inicio" class="active"><span>⌂</span><small>Inicio</small></button><button data-view-target="plantilla"><span>♙</span><small>Plantilla</small></button><button data-view-target="empleados"><span>♟</span><small>Staff</small></button><button data-view-target="liga"><span>▥</span><small>Liga</small></button><button data-view-target="buzon"><span>✉</span><small>Buzón</small></button><button type="button" data-more-menu><span>☰</span><small>Más</small></button>';
+  mobileNav.innerHTML = '<button data-view-target="inicio" class="active"><span>⌂</span><small>Inicio</small></button><button data-view-target="plantilla"><span>♙</span><small>Plantilla</small></button><button data-view-target="empleados"><span>♟</span><small>Staff</small></button><button data-view-target="liga"><span>▥</span><small>Liga</small></button><button data-view-target="buzon"><span>✉</span><small>Buzón</small></button>';
   document.body.append(mobileNav);
 
   const menuToggle = $(".app-menu-toggle",originalHeader);
