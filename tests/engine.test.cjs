@@ -5625,10 +5625,7 @@ test("Gamecast: el control y movimiento propios del lanzamiento modifican su per
 
 
 test("Gamecast receives engine-generated batted-ball flight coordinates",()=>{
- const context={console,Math,Date,JSON,Set,Map,Intl,performance:{now:()=>0},localStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}};
- vm.createContext(context);
- vm.runInContext(fs.readFileSync(require.resolve("../js/engine.js"),"utf8"),context);
- const e=context.PM_ENGINE;
+ const e=engine();
  const right=e.createBattedBallFlight({bats:"D"},"HR",null,.1);
  const left=e.createBattedBallFlight({bats:"Z"},"HR",null,.1);
  const single=e.createBattedBallFlight({bats:"D"},"1B",null,.1);
