@@ -244,11 +244,30 @@ function updateGamecastPitchAnimation(session){
  session._lastPitchAnimationStamp=stamp;
  diamond.classList.remove("is-pitching");void diamond.offsetWidth;diamond.classList.add("is-pitching");
 }
+function updateGamecastBattedBallFlight(session){
+ const svg=document.querySelector(".gc-field-svg");if(!svg)return;
+ svg.querySelectorAll(".gc-batted-flight").forEach(node=>node.remove());
+ const flight=session?.lastPlay?.battedBallFlight;
+ if(!flight||!Number.isFinite(Number(flight.x))||!Number.isFinite(Number(flight.y)))return;
+ const x=Math.max(42,Math.min(338,Number(flight.x))),y=Math.max(42,Math.min(190,Number(flight.y)));
+ const pathData="M190 245 Q"+Math.round((190+x)/2)+" "+Math.max(30,y-44)+" "+x+" "+y;
+ const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+ path.setAttribute("d",pathData);path.setAttribute("pathLength","100");path.setAttribute("class","gc-batted-flight gc-batted-flight-trail");
+ const ball=document.createElementNS("http://www.w3.org/2000/svg","circle");
+ ball.setAttribute("r","4");ball.setAttribute("class","gc-batted-flight gc-batted-flight-ball");
+ const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+ if(reduced){ball.setAttribute("cx",String(x));ball.setAttribute("cy",String(y));}
+ else{
+  const motion=document.createElementNS("http://www.w3.org/2000/svg","animateMotion");
+  motion.setAttribute("path",pathData);motion.setAttribute("dur",flight.outcome==="HR"?"1.5s":flight.outcome==="3B"||flight.outcome==="2B"?"1.05s":".75s");motion.setAttribute("fill","freeze");ball.append(motion);
+ }
+ svg.append(path,ball);
+}
 function updateGamecastPlayFlash(session){
  const node=$("gc-play-flash");if(!node||!session?.lastPlay)return;
  const stamp=[session.playSequence,session.lastPlay.inning,session.lastPlay.half,session.lastPlay.batterId,session.lastPlay.outcome].join("-");
  if(session._lastFlashStamp===stamp)return;
- session._lastFlashStamp=stamp;node.textContent=gamecastPlayLabel(session.lastPlay);node.classList.remove("is-visible","is-homerun");const diamond=document.querySelector(".gc-diamond");if(diamond&&session.lastPlay.outcome==="HR"){diamond.classList.remove("is-homerun");void diamond.offsetWidth;diamond.classList.add("is-homerun");diamond.addEventListener("animationend",event=>{if(event.animationName==="gc-diamond-gold-flash")diamond.classList.remove("is-homerun");},{once:true});}if(session.lastPlay.outcome==="HR")node.classList.add("is-homerun");void node.offsetWidth;node.classList.add("is-visible");
+ session._lastFlashStamp=stamp;updateGamecastBattedBallFlight(session);node.textContent=gamecastPlayLabel(session.lastPlay);node.classList.remove("is-visible","is-homerun");const diamond=document.querySelector(".gc-diamond");if(diamond&&session.lastPlay.outcome==="HR"){diamond.classList.remove("is-homerun");void diamond.offsetWidth;diamond.classList.add("is-homerun");diamond.addEventListener("animationend",event=>{if(event.animationName==="gc-diamond-gold-flash")diamond.classList.remove("is-homerun");},{once:true});}if(session.lastPlay.outcome==="HR")node.classList.add("is-homerun");void node.offsetWidth;node.classList.add("is-visible");
 }
 function gamecastRunnerFullName(occupant,offense){
  const players=offense?.players||[];
