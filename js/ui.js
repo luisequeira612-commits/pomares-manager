@@ -229,6 +229,19 @@ function gamecastPlayLabel(p){
  return labels[p.outcome]||"JUGADA";
 }
 window.PM_GAMECAST_PLAY_LABEL=gamecastPlayLabel;
+function updateGamecastPitchAnimation(session){
+ const detail=$("gc-pitch-detail"),diamond=document.querySelector(".gc-diamond");
+ if(!detail||!diamond)return;
+ const pitch=session?.lastPitchEvent;
+ if(!pitch){detail.textContent="";return;}
+ const label=String(pitch.pitchLabel||({BALL:"Bola",STRIKE:"Strike",FOUL:"Foul",IN_PLAY:"Contacto"}[pitch.type]||""));
+ const speed=Number(pitch.pitchSpeed);
+ detail.textContent=label+(Number.isFinite(speed)&&speed>0?" · "+speed+" MPH":"");
+ const stamp=[session.inning,session.half,pitch.pitcherId,pitch.batterId,session.playSequence,pitch.balls,pitch.strikes].join("-");
+ if(session._lastPitchAnimationStamp===stamp)return;
+ session._lastPitchAnimationStamp=stamp;
+ diamond.classList.remove("is-pitching");void diamond.offsetWidth;diamond.classList.add("is-pitching");
+}
 function updateGamecastPlayFlash(session){
  const node=$("gc-play-flash");if(!node||!session?.lastPlay)return;
  const stamp=[session.playSequence,session.lastPlay.inning,session.lastPlay.half,session.lastPlay.batterId,session.lastPlay.outcome].join("-");
@@ -320,6 +333,7 @@ function renderGamecast(){
  $("gc-batter-stats").innerHTML='<b>HOY</b> '+(bGame.H||0)+'-'+(bGame.AB||0)+' · HR '+(bGame.HR||0)+'<br><b>TEMP.</b> AVG '+bAvg+' · OBP '+bObp+' · HR '+(bStats.HR||0)+' · RBI '+(bStats.RBI||0);
  $("gc-batting-team").textContent=batting.name.toUpperCase()+" AL BATE";
  $("gc-field-status").textContent=s.result?"FINAL":(s.lastPitchEvent?.type==="IN_PLAY"?"BOLA EN JUEGO":"EN JUEGO");
+ updateGamecastPitchAnimation(s);
  const bases=Array.isArray(half.bases)?half.bases:[],occupantAt=base=>bases[base-1]??null;
  [1,2,3].forEach(base=>setGamecastRunner(base,gamecastRunnerFullName(occupantAt(base),batting)));
  const pitch=pending?(s.lastPitchEvent||pending):{},balls=Number(pitch.balls)||0,strikes=Number(pitch.strikes)||0,outs=Number(half.outs)||0;
