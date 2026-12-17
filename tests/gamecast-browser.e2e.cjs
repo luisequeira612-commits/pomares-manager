@@ -359,3 +359,31 @@ test("Juego de Estrellas: el botón abre Gamecast y asigna el grupo del usuario"
     await new Promise(resolve=>server.close(resolve));
   }
 });
+
+
+test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus subsecciones", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator('[data-view-target="equipo-u23"]').first().waitFor();
+    const bottomLabels = await page.locator(".app-mobile-nav small").allTextContents();
+    assert.deepEqual(bottomLabels,["Inicio","Plantilla","Staff","Liga","Buzón"]);
+    await page.locator('.app-nav [data-view-target="equipo-u23"]').click();
+    await page.locator('[data-u23-tab="employees"]').waitFor();
+    const tabs = await page.locator("[data-u23-tab]").allTextContents();
+    assert.deepEqual(tabs,["Plantilla U23","Empleados","Clasificación liga U23","Estadísticas liga U23","Informes"]);
+    assert.equal(await page.locator('.app-view[data-view="equipo-u23"]').evaluate(el=>el.classList.contains("active")),true);
+    await page.locator('[data-u23-tab="standings"]').click();
+    await page.getByRole("heading",{name:"Clasificación de la liga"}).waitFor();
+    await page.locator('[data-u23-tab="stats"]').click();
+    await page.getByRole("heading",{name:"Estadísticas individuales U23"}).waitFor();
+    await page.locator('[data-u23-tab="employees"]').click();
+    await page.getByRole("heading",{name:"Empleados del Equipo U23"}).waitFor();
+    assert.equal(await page.locator(".app-competitive-summary").count(),0,"el resumen competitivo duplicado no debe aparecer");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
