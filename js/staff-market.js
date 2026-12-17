@@ -78,7 +78,7 @@ function runRenewal(state,club,person,mode="renewals"){
  const maximumRemaining=mode==="contracts"?0:1;
  const players=(club.players||[]).filter(player=>Number(player.contractYears)<=maximumRemaining&&Number(player.age||25)<38).sort((a,b)=>((Number(b.overall)||0)+(Number(b.potential)||0)*.15)-((Number(a.overall)||0)+(Number(a.potential)||0)*.15));
  const player=players[0];if(!player)return null;
- const skill=clamp(Number(person.skills?.negotiation)||50,1,100),current=Math.max(0,Number(player.salary)||0),raise=.01+skill*.00045,minimum=Math.round((Number(player.overall)||50)*700),salary=Math.max(minimum,Math.round(current*(1+raise))),years=Number(player.age)>=34?1:Number(player.age)<=27?3:2;
+ const skill=clamp(Number(person.skills?.negotiation)||50,1,100),current=Math.max(0,Number(player.salary)||0),raise=.01+skill*.00045,minimum=Math.round((Number(player.overall)||50)*700),maximum=Math.round((Number(player.overall)||50)*6000+100000),salary=clamp(Math.round(current*(1+raise)),minimum,maximum),years=Number(player.age)>=34?1:Number(player.age)<=27?3:2;
  try{
   const result=engine.offerContract(state,player.id,salary,years);
   inbox(state,"Renovación negociada: "+player.name,"El director deportivo "+person.name+" renovó a "+player.name+" por "+years+" temporada(s), con salario anual de "+salary.toLocaleString("es-NI")+" C$.","contracts",[player.id]);
