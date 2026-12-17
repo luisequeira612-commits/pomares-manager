@@ -2168,10 +2168,14 @@ function pitchDecisionProfile(pitcher,batter,balls=0,strikes=0,pitchType=null){
  const total=ball+calledStrike+foul+inPlay;
  return {ball:ball/total,strike:calledStrike/total,foul:foul/total,inPlay:inPlay/total};
 }
-function createBattedBallFlight(batter,outcome,battedBall,random=Math.random()){
+function createBattedBallFlight(batter,outcome,battedBall,random=null){
  const hitTypes=["HR","3B","2B","1B","ERR","OUT"];
  if(!hitTypes.includes(outcome))return null;
- const roll=clamp(Number(random)||0,0,.999999),hand=String(batter?.bats||"").toUpperCase();
+ // La visualización no debe consumir Math.random ni alterar decisiones del partido.
+ const seed=String(batter?.id||batter?.name||"batter")+":"+outcome+":"+(battedBall||"");
+ let hash=2166136261;for(const char of seed){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
+ const stableRoll=((hash>>>0)/4294967296);
+ const roll=clamp(Number.isFinite(random)?Number(random):stableRoll,0,.999999),hand=String(batter?.bats||"").toUpperCase();
  const pullsRight=hand==="Z"||hand==="L",pullSide=pullsRight?"right":"left";
  let lane;
  if(roll<.52)lane=pullSide;
