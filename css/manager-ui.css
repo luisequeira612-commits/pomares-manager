@@ -639,3 +639,6 @@ body.gamecast-mode>#gamecast-screen{height:100vh;height:100dvh}
 .app-competitive-metrics small,.app-competitive-progress{color:var(--muted,#66737a)}
 .app-competitive-progress{margin:.85rem 0 0;font-size:.9rem}
 @media(max-width:520px){.app-competitive-metrics{gap:.45rem}.app-competitive-metrics>div{padding:.65rem}.app-competitive-metrics b{font-size:1.12rem}.app-competitive-metrics small{font-size:.72rem}}
+
+/* Resumen compacto de la franquicia: el manager se gestiona en Empleados. */
+.columns>aside>.panel:first-child{padding:15px 16px}.columns>aside>.panel:first-child>.stats{margin:9px 0}.columns>aside>.panel:first-child #club-popularity{margin:8px 0 0;font-size:12px}

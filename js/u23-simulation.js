@@ -48,11 +48,11 @@ function updateLeaders(state,competition){
   const academy=state.staffSystem.clubs[club.id].academy;
   academy.roster.forEach(player=>{
    const s=player.seasonStats||player.stats||{},ab=Number(s.AB)||0,h=Number(s.H)||0,outs=Number(s.IPouts)||0;
-   if(ab)batters.push({playerId:player.id,playerName:player.name,clubId:club.id,clubName:club.name,AVG:h/ab,H:h,HR:Number(s.HR)||0,RBI:Number(s.RBI)||0,SB:Number(s.SB)||0,OBP:(h+(Number(s.BB)||0))/(ab+(Number(s.BB)||0)+(Number(s.SF)||0))});
-   if(outs)pitchers.push({playerId:player.id,playerName:player.name,clubId:club.id,clubName:club.name,IP:outs/3,ERA:(Number(s.ER)||0)*27/outs,WHIP:((Number(s.HA)||0)+(Number(s.BB_allowed)||0))/(outs/3),K:Number(s.SO_pitch)||0,W:Number(s.W)||0,L:Number(s.L)||0,SV:Number(s.SV)||0});
+   if(ab)batters.push({playerId:player.id,playerName:player.name,clubId:club.id,clubName:club.name,AB:ab,AVG:h/ab,H:h,HR:Number(s.HR)||0,"2B":Number(s["2B"])||0,"3B":Number(s["3B"])||0,RBI:Number(s.RBI)||0,R:Number(s.R)||0,SB:Number(s.SB)||0,BB:Number(s.BB)||0,SO:Number(s.SO)||0,OBP:(h+(Number(s.BB)||0))/(ab+(Number(s.BB)||0)+(Number(s.SF)||0))});
+   if(outs)pitchers.push({playerId:player.id,playerName:player.name,clubId:club.id,clubName:club.name,IP:outs/3,ERA:(Number(s.ER)||0)*27/outs,WHIP:((Number(s.HA)||0)+(Number(s.BB_allowed)||0))/(outs/3),K:Number(s.SO_pitch)||0,SO_pitch:Number(s.SO_pitch)||0,W:Number(s.W)||0,L:Number(s.L)||0,SV:Number(s.SV)||0});
   });
  });
- competition.leaders={batting:batters.sort((a,b)=>b.AVG-a.AVG||b.H-a.H).slice(0,20),pitching:pitchers.sort((a,b)=>a.ERA-b.ERA||b.K-a.K).slice(0,20)};
+ competition.leaders={batting:batters.sort((a,b)=>b.AVG-a.AVG||b.H-a.H),pitching:pitchers.sort((a,b)=>a.ERA-b.ERA||b.K-a.K)};
 }
 function archiveSeason(state,competition=state?.staffSystem?.competition){
  if(!state||!competition)return null;
