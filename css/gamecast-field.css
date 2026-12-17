@@ -83,7 +83,7 @@
 }
 
 /* Jonrón: destello dorado, más grande y con permanencia prolongada. */
-.gc-play-flash.is-visible{animation:gc-play-pop 3.1s ease both}
+.gc-play-flash.is-visible{animation:gc-play-pop 1.35s ease both}
 .gc-play-flash.is-homerun{
  border:2px solid #ffe08a;
  background:linear-gradient(120deg,#4a2e08f2,#a66b12f5 48%,#3c2609f2);
@@ -93,7 +93,7 @@
  box-shadow:0 0 0 2px #f5c45155,0 0 30px #ffc43d99,0 8px 34px #000b;
  text-shadow:0 2px 5px #3a2100,0 0 16px #ffe28a;
 }
-.gc-play-flash.is-visible.is-homerun{animation:gc-homerun-pop 4.6s ease both}
+.gc-play-flash.is-visible.is-homerun{animation:gc-homerun-pop 2.2s ease both}
 @keyframes gc-homerun-pop{
  0%{opacity:0;transform:translate(-50%,-42%) scale(.72);filter:brightness(1.8)}
  9%{opacity:1;transform:translate(-50%,-50%) scale(1.08);filter:brightness(1.35)}
@@ -135,7 +135,7 @@
  100%{opacity:0;transform:scale(1.18)}
 }
 .game-commentary li{animation:gc-commentary-fade .3s ease both}
-.gc-play-flash.is-visible{animation:gc-commentary-fade .3s ease both}
+.gc-play-flash.is-visible{animation:gc-play-pop 1.35s ease both}
 @keyframes gc-commentary-fade{
  from{opacity:0;transform:translateY(5px)}
  to{opacity:1;transform:translateY(0)}
