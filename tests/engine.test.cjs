@@ -5599,11 +5599,11 @@ test("pitchers: los lanzadores antiguos reciben un repertorio estable y las rect
  assert.ok(veteran.attributes.velocity<young.attributes.velocity,"el pitcher veterano debe sufrir un desgaste físico mayor");
 });
 test("Gamecast: el evento registra tipo y velocidad del lanzamiento real",()=>{
- const e=engine(),s=e.newState(),session=e.startGameSession(s,s.teams[0].id,s.teams[1].id);
- let result=null,guard=0;
- while(!result?.pitch&&guard++<5)result=e.advanceGameSession(s,{pitchByPitch:true});
- assert.ok(result?.pitch);
- assert.ok(result.pitch.pitchType);
- assert.ok(result.pitch.pitchLabel);
- assert.ok(result.pitch.pitchSpeed>=55&&result.pitch.pitchSpeed<=105);
+ const e=engine(),s=e.newState(),session=e.startGameSession(s,s.schedule[0][0]);
+ e.advanceGameSession(s,{pitchByPitch:true});
+ const pitch=session.lastPitchEvent;
+ assert.ok(pitch);
+ assert.ok(pitch.pitchType);
+ assert.ok(pitch.pitchLabel);
+ assert.ok(pitch.pitchSpeed>=55&&pitch.pitchSpeed<=105);
 });
