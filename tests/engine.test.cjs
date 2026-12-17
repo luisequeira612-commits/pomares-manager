@@ -5575,3 +5575,35 @@ test("Gamecast: cada lanzamiento puede terminar el turno por conteo o poner la p
  assert.equal(e.nextRealPitch(pitcher,batter,0,2,.999),"IN_PLAY");
  assert.equal(e.chooseBattedBallOutcome({homer:.2,triple:.05,double:.15,single:.3,errorChance:.05,singleEnd:.7},.01),"HR");
 });
+
+
+test("pitchers: el repertorio es individual, persistente y mantiene velocidades distintas por lanzamiento",()=>{
+ const e=engine(),club=e.newState().teams[0],pitchers=club.players.filter(player=>player.role==="pitcher");
+ assert.ok(pitchers.every(player=>Array.isArray(player.pitchRepertoire)&&player.pitchRepertoire.length>=3));
+ const pitcher=pitchers[0],repertoire=JSON.parse(JSON.stringify(pitcher.pitchRepertoire));
+ const again=e.ensurePitchRepertoire(pitcher);
+ assert.deepEqual(again,repertoire,"el repertorio no debe regenerarse al consultar al jugador");
+ assert.ok(again.some(pitch=>pitch.id==="fastball"));
+ assert.ok(again.every(pitch=>pitch.mastery>=0&&pitch.mastery<=99));
+ const speeds=again.map(pitch=>e.pitchVelocityMph(pitcher,pitch.id));
+ assert.ok(speeds.every(speed=>speed>=55&&speed<=105));
+ assert.ok(new Set(speeds).size>1,"cada tipo debe reflejar su velocidad propia");
+});
+test("pitchers: los lanzadores antiguos reciben un repertorio estable y las rectas pierden velocidad con la edad",()=>{
+ const e=engine(),legacy={id:"legacy-pitcher-01",role:"pitcher",attributes:{velocity:85,control:70,movement:70}};
+ const first=e.ensurePitchRepertoire(legacy),second=e.ensurePitchRepertoire(legacy);
+ assert.deepEqual(first,second);
+ const young={id:"aging-pitcher",role:"pitcher",age:31,overall:80,potential:90,attributes:{velocity:90,control:80,movement:80,stamina:80},developmentCeiling:80};
+ const veteran=JSON.parse(JSON.stringify(young));veteran.age=35;
+ e.developPlayer(young,2027,1);e.developPlayer(veteran,2027,1);
+ assert.ok(veteran.attributes.velocity<young.attributes.velocity,"el pitcher veterano debe sufrir un desgaste físico mayor");
+});
+test("Gamecast: el evento registra tipo y velocidad del lanzamiento real",()=>{
+ const e=engine(),s=e.newState(),session=e.startGameSession(s,s.teams[0].id,s.teams[1].id);
+ let result=null,guard=0;
+ while(!result?.pitch&&guard++<5)result=e.advanceGameSession(s,{pitchByPitch:true});
+ assert.ok(result?.pitch);
+ assert.ok(result.pitch.pitchType);
+ assert.ok(result.pitch.pitchLabel);
+ assert.ok(result.pitch.pitchSpeed>=55&&result.pitch.pitchSpeed<=105);
+});
