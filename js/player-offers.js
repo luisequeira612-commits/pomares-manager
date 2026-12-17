@@ -9,12 +9,12 @@ function sync(state){
  const key=String(state.season)+":"+String(state.round);
  if(state.playerOfferRounds.includes(key))return 0;
  state.playerOfferRounds.push(key);state.playerOfferRounds=state.playerOfferRounds.slice(-400);
- offers.forEach(o=>{if(o.status==="pending"&&o.deadlineRound<state.round){o.status="expired";const mail=(state.inbox||[]).find(m=>m.offerId===o.id);if(mail){mail.decisionPending=false;mail.body+=" La oferta ha caducado.";}}});
- if(state.round%6!==0||offers.filter(o=>o.status==="pending").length>=3)return 0;
+ let expired=0;offers.forEach(o=>{if(o.status==="pending"&&o.deadlineRound<state.round){o.status="expired";const mail=(state.inbox||[]).find(m=>m.offerId===o.id);if(mail){mail.decisionPending=false;mail.body+=" La oferta ha caducado.";}expired++;}});
+ if(state.round%6!==0||offers.filter(o=>o.status==="pending").length>=3)return expired;
  const pendingPlayers=new Set(offers.filter(o=>o.status==="pending").map(o=>o.playerId));
  const lineup=new Set([...(user.lineup||[]),...(user.rotation||[]),...(user.bullpen||[])]);
  const candidates=(user.bench||[]).map(id=>user.players.find(p=>p.id===id)).filter(p=>p&&p.role==="position"&&!pendingPlayers.has(p.id)&&!lineup.has(p.id)&&!p.injured&&p.status!=="injured"&&(Number(p.overall)||0)<85);
- if(!candidates.length)return 0;
+ if(!candidates.length)return expired;
  let created=0;
  for(const buyer of state.teams.filter(t=>t.id!==state.userTeamId)){
   if(roll(key+":"+buyer.id+":offer")>.12)continue;
@@ -41,7 +41,7 @@ function sync(state){
   state.inbox.unshift({id:"mail-"+order,category:"transfers",subject:"Oferta recibida por "+player.name,body:buyer.name+" ofrece a "+outgoing.name+" y "+choice.price.toLocaleString("es-NI")+" C$ por "+player.name+".",season:state.season,round:state.round,createdOrder:order,readAt:null,archivedAt:null,decisionPending:true,decisionType:"player-offer",offerId:id,teamIds:[buyer.id,user.id],playerIds:[player.id,outgoing.id]});
   created++;break;
  }
- return created;
+ return created+expired;
 }
 function find(state,id){return ensure(state).find(o=>o.id===id)||null;}
 function decide(state,id,action,counterPrice){
