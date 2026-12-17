@@ -874,3 +874,146 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 @media(prefers-reduced-motion:reduce){
  .app-view .app-lineup-table tbody tr,.app-view #roster tbody tr{transition:none}
 }
+
+
+/* Phase 6 — finance office and club facilities */
+.app-view aside .panel:has(#club-finances){
+  border-color:rgba(131,224,181,.2);
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(131,224,181,.075),transparent 34%),
+    linear-gradient(155deg,rgba(22,43,51,.98),rgba(11,24,31,.99));
+}
+#club-finances{
+  display:grid;
+  gap:11px;
+  min-width:0;
+}
+#club-finances [data-finance-block="balance"]{
+  position:relative;isolation:isolate;display:grid;gap:7px;overflow:hidden;
+  padding:19px;border:1px solid rgba(145,235,190,.24);border-radius:16px;
+  background:
+    radial-gradient(circle at 88% 12%,rgba(158,244,202,.2),transparent 35%),
+    linear-gradient(125deg,#1c5141 0%,#173a37 54%,#112a30 100%);
+  box-shadow:0 13px 27px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.07);
+}
+#club-finances [data-finance-block="balance"]:after{
+  content:"C$";position:absolute;z-index:-1;right:13px;bottom:-21px;
+  color:rgba(190,255,222,.075);font-size:82px;font-weight:950;letter-spacing:-7px;
+}
+#club-finances [data-finance-block="balance"] small{
+  color:#b4d8c9;font-size:9px;font-weight:850;letter-spacing:1.35px;text-transform:uppercase;
+}
+#club-finances [data-finance-block="balance"] b{
+  color:#c0ffdc;font-size:clamp(26px,4vw,34px);font-weight:950;
+  letter-spacing:-1.1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+#club-finances [data-finance-block="stadium"],
+#club-finances [data-finance-block="gate"]{
+  margin:0;padding:12px 13px;border:1px solid rgba(151,205,190,.12);
+  border-radius:12px;background:rgba(5,17,23,.38);
+  color:#a9bfbd;font-size:11px;line-height:1.65;
+}
+#club-finances [data-finance-block="stadium"] b,
+#club-finances [data-finance-block="gate"] b{color:#e5f3ed}
+#club-finances [data-finance-block="ticket"]{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end;
+  margin:0;padding:13px;border:1px solid rgba(151,205,190,.14);
+  border-radius:13px;background:linear-gradient(145deg,rgba(25,47,56,.9),rgba(12,27,34,.95));
+}
+#club-finances [data-finance-block="ticket"] label{
+  grid-column:1/-1;color:#b3c9c5;font-size:10px;font-weight:850;letter-spacing:.45px;
+}
+#club-finances [data-finance-block="ticket"] input{width:100%;min-width:0}
+#club-finances [data-finance-block="ticket"] button{white-space:nowrap}
+#club-finances [data-finance-block="facilities"]{
+  display:grid;gap:8px;margin:0;padding:2px 0 4px;
+}
+#club-finances .facility-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-width:0;padding:12px;border:1px solid rgba(151,205,190,.13);
+  border-radius:12px;background:linear-gradient(115deg,rgba(24,45,53,.88),rgba(10,24,30,.94));
+  transition:border-color .18s,transform .18s,background .18s;
+}
+#club-finances .facility-row:hover{
+  border-color:rgba(131,224,181,.3);background:rgba(26,53,57,.95);transform:translateY(-1px);
+}
+#club-finances .facility-row>div{display:grid;gap:5px;min-width:0}
+#club-finances .facility-row b{color:#e9f5ef;font-size:12px;font-weight:850}
+#club-finances .facility-row small{color:#9bb4b3;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+#club-finances .facility-row button{flex:0 0 auto;min-width:82px;padding:8px 10px;font-size:10px}
+#club-finances [data-finance-block="report-title"],
+#club-finances [data-finance-block="market-title"]{
+  margin:8px 0 0;padding:13px 0 0;border-top:1px solid rgba(151,205,190,.14);
+  color:#eaf5ef;font-size:14px;font-weight:900;letter-spacing:-.2px;
+}
+#club-finances [data-finance-block="report-summary"]{
+  display:grid;margin:0;padding:13px;border:1px solid rgba(131,224,181,.18);
+  border-radius:12px;background:rgba(24,66,51,.24);
+  color:#b7d5c9;font-size:11px;line-height:1.65;
+}
+#club-finances [data-finance-block="report-breakdown"],
+#club-finances [data-finance-block="lifetime"]{
+  margin:0;padding:12px;border:1px solid rgba(151,205,190,.1);
+  border-radius:11px;background:rgba(5,17,23,.32);
+  color:#9fb7b5;font-size:10px;line-height:1.75;
+}
+#club-finances .postseason-finance{
+  display:grid;gap:8px;padding:13px;border:1px solid rgba(151,205,190,.13);
+  border-radius:13px;background:rgba(5,17,23,.28);
+}
+#club-finances .postseason-finance h3{margin:0;color:#e5f2ec;font-size:12px}
+#club-finances .postseason-finance p{margin:0;font-size:10px;line-height:1.6}
+#club-finances .postseason-finance details,
+#club-finances details[data-finance-block="contracts"]{
+  overflow:hidden;border:1px solid rgba(151,205,190,.14);
+  border-radius:13px;background:rgba(6,18,24,.42);
+}
+#club-finances .postseason-finance summary,
+#club-finances details[data-finance-block="contracts"]>summary{
+  padding:13px;color:#dcece5;font-size:11px;font-weight:850;cursor:pointer;
+}
+#club-finances .postseason-finance details>p,
+#club-finances details[data-finance-block="contracts"]>p{margin:0;padding:0 13px 12px;font-size:10px;line-height:1.6}
+#club-finances .contract-row{
+  grid-template-columns:minmax(0,1fr) 88px 72px auto;gap:6px;
+  padding:10px 12px;border-top:1px solid rgba(151,205,190,.1);
+}
+#club-finances .contract-row>div{min-width:0}
+#club-finances .contract-row b{font-size:10px;overflow-wrap:anywhere}
+#club-finances .contract-row small{font-size:9px;line-height:1.4}
+#club-finances .contract-row input,
+#club-finances .contract-row select{min-width:0;width:100%;font-size:10px;padding:7px 5px}
+#club-finances .contract-row button{padding:7px 8px;font-size:9px;white-space:nowrap}
+#club-finances [data-finance-block="market-filter"]{
+  display:block;width:100%;margin:0;color:#a9c0bc;font-size:10px;font-weight:750;
+}
+#club-finances [data-finance-block="market-list"]{display:grid;gap:8px;margin:0}
+#club-finances .market-player{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;
+  padding:12px;border:1px solid rgba(151,205,190,.12);
+  border-radius:12px;background:rgba(5,17,23,.38);
+}
+#club-finances .market-player>div{grid-column:1/-1;min-width:0}
+#club-finances .market-player b{color:#e7f3ed;font-size:11px}
+#club-finances .market-player small{font-size:9px;line-height:1.5}
+#club-finances .market-player button{min-width:0;padding:8px 9px;font-size:9px}
+#club-finances [data-finance-block="explanation"]{
+  margin:0;padding:12px;border-left:2px solid rgba(131,224,181,.5);
+  border-radius:0 10px 10px 0;background:rgba(5,17,23,.26);
+  color:#91aaa9;font-size:10px;line-height:1.7;
+}
+@media(max-width:560px){
+  #club-finances [data-finance-block="balance"]{padding:17px}
+  #club-finances [data-finance-block="ticket"]{grid-template-columns:minmax(0,1fr)}
+  #club-finances [data-finance-block="ticket"] label{grid-column:auto}
+  #club-finances [data-finance-block="ticket"] button{width:100%}
+  #club-finances .facility-row{align-items:flex-start;padding:11px 10px}
+  #club-finances .facility-row button{min-width:76px;padding:8px 7px;font-size:9px}
+  #club-finances .contract-row{grid-template-columns:minmax(0,1fr) 68px 58px;gap:5px}
+  #club-finances .contract-row button{grid-column:1/-1;width:100%}
+  #club-finances .market-player{grid-template-columns:1fr 1fr}
+  #club-finances .market-player button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  #club-finances .facility-row{transition:none}
+}
