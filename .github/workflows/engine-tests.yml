@@ -18,11 +18,12 @@ jobs:
           node --check js/config.js
           node --check js/engine.js
           node --check js/staff-academy.js
-          node --check js/staff-market.js
+          node --check js/staff-delegation.js
           node --check js/u23-simulation.js
           node --check js/academy-u23-ui.js
           node --check js/inbox.js
           node --check js/player-offers.js
+          node --check js/staff-market.js
           node --check js/inbox-ui.js
       - name: Validate PWA manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
@@ -30,6 +31,8 @@ jobs:
         run: node --check js/manager-navigation.js
       - name: Check UI syntax
         run: node --check js/ui.js
+      - name: Run delegated staff tests
+        run: node --test tests/staff-delegation.test.cjs
       - name: Run sporting director market tests
         run: node --test tests/staff-market.test.cjs
       - name: Run focused tests on pull requests
