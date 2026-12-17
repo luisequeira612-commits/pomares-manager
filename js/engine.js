@@ -560,7 +560,7 @@ function aiClubWindowProfile(club,state=null,rankIndex=null){
 }
 function aiPlayerSaleTerms(club,player,window="medio"){
  const age=Number(player.age)||25,overall=Number(player.overall)||0,potential=Number(player.potential)||overall,prospect=age<=24&&overall>=65&&potential>=84;
- const protectedPlayer=window==="rebuild"?!prospect&&overall>=88:overall>=85||(age<=23&&overall>=70&&potential>=88);
+ const protectedPlayer=window==="rebuild"?prospect:overall>=85||(age<=23&&overall>=70&&potential>=88);
  const value=aiPlayerMarketValue(player),contract=Math.max(0,Number(player.contractYears)||0),prospectPremium=age<=24&&potential>=80?Math.min(.20,.05+(potential-80)*.01):0;
  const premium=1.08+Math.min(.18,Math.max(0,potential-overall)*.004)+Math.min(.12,contract*.04)+prospectPremium+(window==="rebuild"&&age>=30?.08:0);
  return {protected:protectedPlayer,prospect,prospectPremium,askingPrice:Math.round(value*premium),marketValue:value};
@@ -605,7 +605,11 @@ function aiPlayerMarket(state,rankByClub={}){
   outgoing.forEach(old=>{
    clubs.filter(seller=>seller.id!==buyer.id&&!usedClubs.has(seller.id)).forEach(seller=>{
     const sellerWindow=aiClubWindowProfile(seller,state),sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
-    seller.players.filter(p=>sellerReserve.includes(p.id)&&p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8)).forEach(incoming=>{
+    seller.players.filter(p=>{
+     const depth=seller.players.filter(other=>other.id!==p.id&&other.role===p.role&&other.position===p.position);
+     const movable=sellerReserve.includes(p.id)||(sellerWindow.window==="rebuild"&&(Number(p.age)||0)>=30&&(Number(p.salary)||0)>=120000&&depth.some(other=>(Number(other.overall)||0)>=(Number(p.overall)||0)-8));
+     return movable&&p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8);
+    }).forEach(incoming=>{
      const terms=aiPlayerSaleTerms(seller,incoming,sellerWindow.window),decision=aiPlayerOfferDecision(seller,incoming,terms.askingPrice,sellerWindow.window);
      const price=decision.minimumOffer,need=aiClubPositionNeed(buyer,old),budget=aiMarketBudgetTerms(rank,price,finance.cash);
      if(!terms.protected&&budget.canAfford&&need>0)options.push({seller,old,incoming,price,need,fit:window.window==="rebuild"?(Number(incoming.potential)||0)-(Number(incoming.overall)||0):Number(incoming.overall)||0});
@@ -685,7 +689,7 @@ function newSeason(state){
  state.teams.forEach(club=>evaluateBoardExpectation(club,standings(state,club.group).findIndex(item=>item.id===club.id),state));
  evaluateManagerChanges(state,"preseason");
  state.teams.forEach(club=>updateClubPopularity(club,rankByClub[club.id],state));
- state.teams.forEach(club=>{const f=clubFinanceReady(club);if(club.id!==state.userTeamId){const window=aiClubWindowProfile(club,state);f.academyLevel=window.window==="rebuild"?6:5;f.trainingLevel=window.window==="rebuild"?6:5;}});
+ state.teams.forEach(club=>{const f=clubFinanceReady(club);if(club.id!==state.userTeamId){const window=aiClubWindowProfile(club,state);const developmentSkill=Number(club.currentManager?.skills?.playerDevelopment)||60;f.academyLevel=window.window==="rebuild"?6:developmentSkill>=85?6:5;f.trainingLevel=window.window==="rebuild"?6:5;}});
  const economy=economyReady(state);
  awardSeasonEconomy(state);
  aiStadiumInvestment(state);
@@ -841,7 +845,7 @@ function activePitcher(team){
   team.nextStarter=(current+1)%rotation.length;
  }
 function managerBullpenFatigueThreshold(manager){const skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100);return clamp(70+(60-skill)*.22,64,76);}
-function managerDevelopmentBonus(manager){return Math.max(0,clamp((Number(manager?.skills?.playerDevelopment)||60)-60,0,40)*.00015);}
+function managerDevelopmentBonus(manager){return Math.max(0,clamp((Number(manager?.skills?.playerDevelopment)||60)-60,0,40)*.0002);}
 function bullpenDecisionProfile(pitcher,manager,inning,lead,runnersOnBase=0,context={}){
  const a=pitcher?.attributes||{},skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100),overall=clamp(Number(pitcher?.overall)||60,0,100);
  const quality=overall*.4+clamp(Number(a.control)||60,0,100)*.2+clamp(Number(a.velocity)||60,0,100)*.2+clamp(Number(a.movement)||60,0,100)*.2;
