@@ -74,14 +74,15 @@ function runSigning(state,club,person){
   return result;
  }catch(error){return null;}
 }
-function runRenewal(state,club,person){
- const players=(club.players||[]).filter(player=>Number(player.contractYears)<=1&&Number(player.age||25)<38).sort((a,b)=>((Number(b.overall)||0)+(Number(b.potential)||0)*.15)-((Number(a.overall)||0)+(Number(a.potential)||0)*.15));
+function runRenewal(state,club,person,mode="renewals"){
+ const maximumRemaining=mode==="contracts"?0:1;
+ const players=(club.players||[]).filter(player=>Number(player.contractYears)<=maximumRemaining&&Number(player.age||25)<38).sort((a,b)=>((Number(b.overall)||0)+(Number(b.potential)||0)*.15)-((Number(a.overall)||0)+(Number(a.potential)||0)*.15));
  const player=players[0];if(!player)return null;
  const skill=clamp(Number(person.skills?.negotiation)||50,1,100),current=Math.max(0,Number(player.salary)||0),raise=.01+skill*.00045,minimum=Math.round((Number(player.overall)||50)*700),salary=Math.max(minimum,Math.round(current*(1+raise))),years=Number(player.age)>=34?1:Number(player.age)<=27?3:2;
  try{
   const result=engine.offerContract(state,player.id,salary,years);
   inbox(state,"Renovación negociada: "+player.name,"El director deportivo "+person.name+" renovó a "+player.name+" por "+years+" temporada(s), con salario anual de "+salary.toLocaleString("es-NI")+" C$.","contracts",[player.id]);
-  record(state,person,"renewal",{playerId:player.id,playerName:player.name,salary,years,negotiationSkill:skill,success:true});
+  record(state,person,mode==="contracts"?"contract":"renewal",{playerId:player.id,playerName:player.name,salary,years,negotiationSkill:skill,success:true});
   return result;
  }catch(error){return null;}
 }
@@ -104,16 +105,17 @@ function process(state){
  if(!state||!state.userTeamId||!Number.isInteger(state.round))return {processed:false};
  const club=state.teams?.find(team=>team.id===state.userTeamId);if(!club)return {processed:false};
  const nextRound=state.round+1;
- const scout=delegated(state,club,"scouting"),sign=delegated(state,club,"signings"),renew=delegated(state,club,"renewals"),sell=delegated(state,club,"sales");
+ const scout=delegated(state,club,"scouting"),sign=delegated(state,club,"signings"),contract=delegated(state,club,"contracts"),renew=delegated(state,club,"renewals"),sell=delegated(state,club,"sales");
  if(nextRound%6!==0&&!sell)return {processed:false};
  const market=ensure(state),key=String(state.season)+":"+String(nextRound);
  if(market.processed.includes(key))return {processed:false,duplicate:true};
  market.processed.push(key);market.processed=market.processed.slice(-400);
  const count=type=>market.history.filter(item=>item.season===state.season&&item.type===type).length;
- const result={scouting:null,signing:null,renewal:null,sales:0};
+ const result={scouting:null,signing:null,contract:null,renewal:null,sales:0};
  if(scout&&nextRound%12===0&&count("scouting")<8)result.scouting=runScouting(state,club,scout,nextRound);
  if(sign&&nextRound%24===0&&count("signing")<3)result.signing=runSigning(state,club,sign);
- if(renew&&nextRound%12===0&&count("renewal")<6)result.renewal=runRenewal(state,club,renew);
+ if(contract&&nextRound%12===0&&count("contract")<3)result.contract=runRenewal(state,club,contract,"contracts");
+ if(renew&&nextRound%12===0&&count("renewal")<6)result.renewal=runRenewal(state,club,renew,"renewals");
  if(sell)result.sales=runSales(state,club,sell);
  if(Object.values(result).some(value=>value!==null&&value!==0&&value!==false))engine.save(state);
  return {processed:true,result};
