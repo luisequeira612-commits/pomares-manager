@@ -54,6 +54,34 @@ function updateLeaders(state,competition){
  });
  competition.leaders={batting:batters.sort((a,b)=>b.AVG-a.AVG||b.H-a.H).slice(0,20),pitching:pitchers.sort((a,b)=>a.ERA-b.ERA||b.K-a.K).slice(0,20)};
 }
+function archiveSeason(state,competition=state?.staffSystem?.competition){
+ if(!state||!competition)return null;
+ competition.history=Array.isArray(competition.history)?competition.history:[];
+ const season=Number(competition.season??state.season),existingIndex=competition.history.findIndex(item=>Number(item.season)===season);
+ const existing=existingIndex>=0?competition.history[existingIndex]:null;
+ const completed=Number(competition.round)>=Number(competition.schedule?.length||0)&&Number(competition.schedule?.length)>0;
+ if(existing?.completed&&completed)return existing;
+ const playerStats=[];
+ (state.teams||[]).forEach(club=>{
+  const academy=state.staffSystem?.clubs?.[club.id]?.academy;
+  (academy?.roster||[]).forEach(player=>{
+   const stats=clone(player.seasonStats||{});
+   if(Number(stats.G)||Number(stats.PA)||Number(stats.IPouts)||Number(stats.AB)){
+    playerStats.push({playerId:player.id,playerName:player.name,clubId:club.id,clubName:club.name,age:player.age,position:player.position,role:player.role,overall:player.overall,potential:player.potential,stats});
+   }
+  });
+ });
+ const record={
+  season,completed,championId:competition.championId||null,championName:competition.championName||null,
+  roundsPlayed:Number(competition.round)||0,totalRounds:Number(competition.schedule?.length)||0,
+  gamesPlayed:(competition.results||[]).length,standings:clone(competition.standings||[]),
+  leaders:clone(competition.leaders||{batting:[],pitching:[]}),results:clone(competition.results||[]),playerStats
+ };
+ if(existingIndex>=0)competition.history[existingIndex]=record;else competition.history.push(record);
+ competition.history.sort((a,b)=>Number(a.season)-Number(b.season));
+ competition.history=competition.history.slice(-20);
+ return record;
+}
 function simulateRound(state){
  staff.initialize(state);
  const competition=state.staffSystem.competition;
@@ -80,8 +108,7 @@ function simulateRound(state){
  if(competition.round===competition.schedule.length){
   const champion=competition.standings[0]||null;
   competition.championId=champion?.clubId||null;competition.championName=champion?.clubName||null;
-  if(champion)competition.history.push({season:state.season,championId:champion.clubId,championName:champion.clubName,standings:clone(competition.standings)});
-  competition.history=competition.history.slice(-20);
+  archiveSeason(state,competition);
  }
  return {round:competition.round,results,standings:clone(competition.standings),championId:competition.championId};
 }
@@ -114,7 +141,7 @@ function simulateOffDays(state){
 }
 function competitionOverview(state){
  staff.initialize(state);const competition=state.staffSystem.competition;
- return {name:competition.name,season:competition.season,round:competition.round,totalRounds:competition.schedule.length,championId:competition.championId,championName:competition.championName,standings:clone(competition.standings),leaders:clone(competition.leaders),nextGames:clone(competition.schedule[competition.round]||[]),recentResults:clone(competition.results||[])};
+ return {name:competition.name,season:competition.season,round:competition.round,totalRounds:competition.schedule.length,championId:competition.championId,championName:competition.championName,standings:clone(competition.standings),leaders:clone(competition.leaders),nextGames:clone(competition.schedule[competition.round]||[]),recentResults:clone(competition.results||[]),history:clone(competition.history||[])};
 }
 const baseSimulateMainRound=engine.simulateRound;
 engine.simulateRound=function(state,...args){
@@ -124,5 +151,5 @@ engine.simulateRound=function(state,...args){
  if(result&&currentRound>previousRound&&currentRound%4===0&&state.staffSystem?.competition?.round<state.staffSystem.competition.schedule.length)simulateOffDays(state);
  return result;
 };
-window.PM_U23={simulateRound,simulateOffDays,publishOffDayDigest,competitionOverview,buildGameTeam,updateLeaders};
+window.PM_U23={simulateRound,simulateOffDays,publishOffDayDigest,competitionOverview,buildGameTeam,updateLeaders,archiveSeason};
 })();
