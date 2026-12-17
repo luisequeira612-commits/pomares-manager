@@ -319,3 +319,111 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 @media(prefers-reduced-motion:reduce){
  .app-view button,.app-view .button,.app-dashboard-news .press-item,.app-mobile-nav button{transition:none}
 }
+
+
+/* Phase 2 — dashboard storytelling and player identity */
+.app-dashboard-summary{
+ position:relative;isolation:isolate;display:grid;gap:18px;
+ min-height:190px;padding:25px 27px 22px;
+ background:
+  radial-gradient(ellipse at 92% 8%,rgba(130,239,190,.22),transparent 34%),
+  radial-gradient(ellipse at 5% 100%,rgba(49,134,109,.18),transparent 42%),
+  linear-gradient(125deg,#173e38 0%,#142d31 48%,#101e28 100%);
+}
+.app-dashboard-summary:before{
+ content:"";position:absolute;z-index:-1;right:6%;top:12%;width:150px;height:150px;
+ border:1px solid rgba(169,244,211,.1);border-radius:50%;
+ box-shadow:0 0 0 18px rgba(169,244,211,.025),0 0 0 38px rgba(169,244,211,.018);
+}
+.app-dashboard-summary .app-org-card{position:relative;z-index:1}
+.app-dashboard-summary .app-org-card h2{font-size:clamp(23px,3vw,31px);font-weight:900;letter-spacing:-1px}
+.app-dashboard-summary .app-org-card .record{font-size:clamp(29px,4vw,38px);font-weight:900;letter-spacing:-1.5px}
+.app-dashboard-summary .app-org-card .stats>div{
+ padding:12px 13px;border:1px solid rgba(180,231,210,.13);border-radius:13px;
+ background:rgba(5,20,20,.24);backdrop-filter:blur(8px)
+}
+.app-dashboard-summary .app-org-card .stats b{font-size:23px}
+.app-dashboard-summary .app-org-card .stats small{font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.app-next-game{
+ position:relative;overflow:hidden;padding:22px!important;
+ background:radial-gradient(ellipse at 50% 0%,rgba(121,224,178,.13),transparent 58%),linear-gradient(145deg,#192f39,#101e27)!important;
+}
+.app-next-game:after{
+ content:"";position:absolute;right:-40px;bottom:-75px;width:180px;height:180px;
+ border:1px solid rgba(160,232,202,.08);border-radius:50%;
+ box-shadow:0 0 0 20px rgba(160,232,202,.018),0 0 0 42px rgba(160,232,202,.012);pointer-events:none
+}
+.app-next-game .matchup{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-around;gap:12px}
+.app-next-game .matchup>span:not(:nth-child(2)){font-weight:900;letter-spacing:-.7px}
+.app-next-game #play-game{position:relative;z-index:2;min-height:44px;padding-inline:20px}
+.app-dashboard-news .press-item{position:relative;padding:15px 16px 15px 19px;border-radius:14px}
+.app-dashboard-news .press-item:before{
+ content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:3px;background:#75d9a9;opacity:.8
+}
+.profile-dialog{
+ width:min(760px,calc(100vw - 26px));max-width:760px;max-height:min(88dvh,900px);
+ padding:23px;border:1px solid rgba(153,220,196,.2);border-radius:23px;
+ color:#edf7f2;background:
+ radial-gradient(ellipse at 90% 0%,rgba(91,181,143,.12),transparent 35%),linear-gradient(155deg,#142a33,#0c1a21);
+ box-shadow:0 30px 100px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.045);
+}
+.profile-dialog::backdrop{background:rgba(2,8,11,.78);backdrop-filter:blur(8px)}
+.profile-dialog .profile-close{
+ position:sticky;top:0;z-index:4;float:right;min-height:36px;padding:8px 13px;
+ border-radius:10px;background:#203a42;color:#dff3e9
+}
+.profile-dialog #profile-content,.profile-dialog #team-profile-content{clear:both;padding-top:8px}
+.profile-dialog #profile-content>h2,.profile-dialog #team-profile-content>h2{
+ margin:8px 0 5px;font-size:clamp(25px,5vw,34px);font-weight:900;letter-spacing:-1px
+}
+.profile-dialog #profile-content>.eyebrow,.profile-dialog #team-profile-content>.eyebrow{
+ color:#8de8bb;font-size:9px;font-weight:900;letter-spacing:1.7px
+}
+.profile-dialog #profile-content>h3,.profile-dialog #team-profile-content>h3{
+ margin:23px 0 11px;padding-bottom:9px;border-bottom:1px solid rgba(159,207,193,.13);
+ color:#eaf5ef;font-size:13px;font-weight:850;letter-spacing:.1px
+}
+.profile-dialog .profile-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:12px 0 17px
+}
+.profile-dialog .profile-grid>div{
+ display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:72px;
+ padding:12px;border:1px solid rgba(153,207,189,.13);border-radius:13px;
+ background:linear-gradient(145deg,rgba(28,54,60,.92),rgba(15,32,39,.94));
+ box-shadow:inset 0 1px rgba(255,255,255,.035)
+}
+.profile-dialog .profile-grid>div>b{color:#a1efc8;font-size:20px;font-weight:900;letter-spacing:-.6px}
+.profile-dialog .profile-grid>div>small{color:#9db4b5;font-size:9px;font-weight:750;letter-spacing:.75px;text-transform:uppercase}
+.profile-dialog .team-profile-heading{
+ display:flex;align-items:center;gap:13px;margin:13px 0 17px;padding:15px;
+ border:1px solid rgba(153,207,189,.15);border-radius:16px;
+ background:linear-gradient(110deg,rgba(37,81,67,.4),rgba(16,35,42,.8))
+}
+.profile-dialog .team-profile-heading h2{margin:0!important;font-size:22px!important}
+.profile-dialog .team-profile-summary{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0
+}
+.profile-dialog .team-profile-summary>div{
+ display:grid;gap:4px;padding:12px 8px;text-align:center;border-radius:12px;
+ border:1px solid rgba(153,207,189,.13);background:rgba(5,19,24,.34)
+}
+.profile-dialog .team-profile-summary b{font-size:20px;color:#a1efc8;font-weight:900}
+.profile-dialog .team-profile-summary small{font-size:9px;color:#9db4b5;letter-spacing:.7px}
+.profile-dialog .team-roster-filters{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.profile-dialog .team-roster-filters button.is-active{
+ color:#092319;background:linear-gradient(180deg,#a2f0cb,#72d9aa);border-color:transparent
+}
+.profile-dialog .team-roster-search{width:100%;margin:5px 0 9px}
+.profile-dialog .team-roster-scroll{border:1px solid rgba(153,207,189,.12);border-radius:13px}
+.profile-dialog .award-list{padding-left:20px;color:#d9e9e2;line-height:1.8}
+.profile-dialog table{min-width:560px}
+@media(max-width:560px){
+ .app-dashboard-summary{min-height:0;padding:18px}
+ .app-dashboard-summary .app-org-card{gap:9px}
+ .app-dashboard-summary .app-org-card .stats>div{padding:10px}
+ .app-dashboard-summary .app-org-card .stats b{font-size:20px}
+ .profile-dialog{width:calc(100vw - 16px);max-height:90dvh;padding:15px;border-radius:19px}
+ .profile-dialog .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .profile-dialog .profile-grid>div{min-height:65px;padding:10px}
+ .profile-dialog .team-profile-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
