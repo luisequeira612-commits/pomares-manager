@@ -3924,9 +3924,9 @@ test("la IA no invierte automáticamente en el estadio del club controlado por e
 test("mercado IA: protege los cinco abridores principales y solo ofrece SP excedentes sanos",()=>{
  const e=engine(),make=(id,overall,injured=false)=>({id,role:"pitcher",position:"SP",overall,potential:overall+3,age:26,injured});
  const five={players:[make("sp1",90),make("sp2",85),make("sp3",80),make("sp4",75),make("sp5",70)],rotation:["sp1","sp2","sp3","sp4","sp5"]};
- assert.deepEqual(e.aiSurplusStartingPitcherIds(five),[],"un club con cinco abridores no debe ofrecer ninguno");
+ assert.equal(e.aiSurplusStartingPitcherIds(five).length,0,"un club con cinco abridores no debe ofrecer ninguno");
  const deep={players:[...five.players,make("sp6",65),make("sp7",60),{...make("sp8",55),injury:{gamesRemaining:5}}],rotation:five.rotation};
- assert.deepEqual(e.aiSurplusStartingPitcherIds(deep),["sp6","sp7"],"solo deben salir abridores sanos fuera del grupo de cinco mejores");
+ assert.deepEqual(Array.from(e.aiSurplusStartingPitcherIds(deep)),["sp6","sp7"],"solo deben salir abridores sanos fuera del grupo de cinco mejores");
  const offer=e.aiPlayerOfferDecision({...deep,bench:[],bullpen:[]},deep.players[5],100000,"medio");
  assert.equal(offer.scarcity,false,"la profundidad de SP excedentes debe contar como reserva");
 });
