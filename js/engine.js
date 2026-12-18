@@ -720,7 +720,7 @@ function newSeason(state){
  state.teams.forEach(club=>{
   if(club.id===state.userTeamId)return;
   const f=clubFinanceReady(club),window=aiClubWindowProfile(club,state),cash=Math.max(0,Number(f.cash)||0),academyCosts=PM_FACILITY_CONFIG.academyCosts||[],trainingCosts=PM_FACILITY_CONFIG.trainingCosts||[];
-  const reserve=5000000,academyTarget=window.window==="rebuild"?6:window.window==="contend"?5:4,trainingTarget=window.window==="rebuild"?5:window.window==="contend"?5:4;
+  const reserve=5000000,academyTarget=window.window==="rebuild"?6:window.window==="contend"?5:4,trainingTarget=window.window==="rebuild"?6:window.window==="contend"?5:4;
   if(window.window==="rebuild"&&f.academyLevel<academyTarget){
    const cost=Number(academyCosts[f.academyLevel+1])||0;
    if(cost>0&&cash-cost>=reserve){f.cash-=cost;f.lifetimeExpenses=(Number(f.lifetimeExpenses)||0)+cost;f.academyLevel++;}
