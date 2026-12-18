@@ -1961,3 +1961,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La mejora mínima de velocidad se mantiene; los suplentes deben encajar en la posición defensiva del corredor sustituido.
 - Se conserva el límite de una sustitución por equipo y partido y el registro de cambios existente.
 - Se añadió una prueba de regresión para una situación de dos outs con corredor en tercera.
+
+
+## IA CPU — riesgo situacional al robar tercera (diciembre 2026)
+- La CPU distingue entre intentar robar segunda y tercera: la tercera recibe un umbral de intento más exigente y una probabilidad de éxito menor.
+- En situaciones tardías de remontada, empatado o perdiendo por poco y con menos de dos outs, el castigo se modera para permitir decisiones agresivas justificadas.
+- Se conservan las reglas existentes de velocidad, marcador, outs, estrategia y defensa del receptor.
+- Se añadieron pruebas comparativas para robo de segunda, tercera y urgencia de remontada.

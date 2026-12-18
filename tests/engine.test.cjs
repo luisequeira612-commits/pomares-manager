@@ -737,7 +737,7 @@ test("IA de corrido: la CPU usa un corredor emergente más rápido en una situac
  const half={outs:1,bases:[starter,null,null]},session={};
  const change=e.maybeUseCpuPinchRunner({userTeamId:"human"},team,8,1,half,session);
  assert.equal(change.incomingId,reserve.id);
- assert.equal(change.reason,"ventaja de velocidad en situación cerrada");
+ assert.equal(change.reason,"ventaja de velocidad y valor de anotación en situación cerrada");
  assert.equal(half.bases[0].id,reserve.id);
  assert.equal(team.lineup[0],reserve.id);
  assert.equal(team.fielding.LF,reserve.id);
@@ -5861,4 +5861,17 @@ test("IA de corrido: prioriza al corredor con mayor valor de anotación",()=>{
  assert.equal(change.outgoingId,third.id,"con dos outs y partido cerrado, prioriza al corredor en tercera");
  assert.equal(change.incomingId,reserve.id);
  assert.ok(change.leverageScore>change.speedGain);
+});
+
+
+test("IA de corrido: exige más ventaja para intentar robar tercera base",()=>{
+ const e=engine(),tactics=e.strategyProfile("aggressive",{skills:{offensiveStrategy:75}});
+ const second=e.stealDecisionProfile(tactics,6,0,2,2,88,60,2);
+ const third=e.stealDecisionProfile(tactics,6,0,2,2,88,60,3);
+ const lateComeback=e.stealDecisionProfile(tactics,9,0,2,3,88,60,3);
+ assert.ok(third.attemptChance<second.attemptChance,"robar tercera debe ser menos frecuente que robar segunda");
+ assert.ok(third.successChance<second.successChance,"la distancia más corta y la jugada más arriesgada deben reducir el éxito");
+ assert.ok(lateComeback.attemptChance>third.attemptChance,"la urgencia de remontada debe moderar el freno");
+ assert.ok(lateComeback.successChance>third.successChance);
+ assert.equal(second.thirdBaseAttemptPenalty,0);
 });
