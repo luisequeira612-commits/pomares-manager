@@ -988,15 +988,13 @@ function bullpenDecisionProfile(pitcher,manager,inning,lead,runnersOnBase=0,cont
  const a=pitcher?.attributes||{},skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100),overall=clamp(Number(pitcher?.overall)||60,0,100);
  const quality=overall*.4+clamp(Number(a.control)||60,0,100)*.2+clamp(Number(a.velocity)||60,0,100)*.2+clamp(Number(a.movement)||60,0,100)*.2;
  const fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),recentPitches=Math.max(0,Number(context.recentPitches)||0),recentAppearances=Math.max(0,Number(context.recentAppearances)||0);
- const save=Number(lead)>0&&Number(lead)<=3&&Number(inning)>=8,extremeLeverage=save&&(Number(inning)>=9&&((Number(lead)||0)<=1||Number(runnersOnBase)>=2));
- const rawRecentPenalty=Math.min(30,recentPitches*(.09+(100-skill)*.0007)+recentAppearances*8.5),recentPenalty=extremeLeverage?rawRecentPenalty*.45:rawRecentPenalty;
- const postseasonRestPenalty=context.postseason&&!context.eliminationGame&&recentAppearances>0?(pitcher?.position==="CP"?8:pitcher?.position==="RP"?3.5:0)+(recentPitches>=25?4:0):0;
- const fatiguePenalty=fatigue*(.2+(100-skill)*.0015),closerBonus=pitcher?.position==="CP"&&save?(recentAppearances>0&&!extremeLeverage?0:12):0,rolePenalty=pitcher?.position==="CP"?(save?recentAppearances>0&&!extremeLeverage?-3:0:-8):0;
- const setupBonus=pitcher?.position!=="CP"&&Number(inning)>=7&&Number(inning)<=8&&Number(lead)>=-1&&Number(lead)<=3?7:0;
- const longReliefBonus=context.longRelief?((Number(a.stamina)||60)-60)*.18+(pitcher?.position==="SP"?5:0):0;
- const leverageBonus=Number(inning)>=7&&Math.abs(Number(lead)||0)<=2?5+(Number(runnersOnBase)||0)*1.5:0;
- const matchupBonus=clamp(Number(context.matchupBonus)||0,-5,5);
- return {score:quality-fatiguePenalty-recentPenalty-postseasonRestPenalty+closerBonus+rolePenalty+setupBonus+longReliefBonus+leverageBonus+matchupBonus,quality,fatiguePenalty,recentPenalty,postseasonRestPenalty,closerBonus,rolePenalty,setupBonus,longReliefBonus,leverageBonus,matchupBonus,extremeLeverage};
+ const margin=Number(lead)||0,runners=Math.max(0,Number(runnersOnBase)||0),frame=Math.max(1,Number(inning)||1),save=margin>0&&frame>=8&&(margin<=3||runners+2>=margin),closeGame=Math.abs(margin)<=3;
+ const leverage=clamp((frame-5)*.65+(closeGame?2.5:0)+Math.min(3,runners)*.8+(save?2:0),0,9),extremeLeverage=save&&frame>=9&&(margin<=1||runners>=2);
+ const rawRecentPenalty=Math.min(34,recentPitches*(.095+(100-skill)*.00065)+recentAppearances*8),recentPenalty=extremeLeverage?rawRecentPenalty*.55:rawRecentPenalty;
+ const postseasonRestPenalty=context.postseason&&!context.eliminationGame&&recentAppearances>0?(pitcher?.position==="CP"?7:pitcher?.position==="RP"?3:0)+(recentPitches>=25?3:0):0,fatiguePenalty=fatigue*(.2+(100-skill)*.0015);
+ const closerBonus=pitcher?.position==="CP"?(save?14+leverage*.35:-10):0,setupBonus=pitcher?.position==="RP"&&frame>=7&&frame<=8&&closeGame?8+leverage*.45:0;
+ const longReliefBonus=context.longRelief?((Number(a.stamina)||60)-60)*.18+(pitcher?.position==="SP"?5:0):0,leverageBonus=leverage*1.15,matchupBonus=clamp(Number(context.matchupBonus)||0,-5,5),roleFit=pitcher?.position==="CP"&&!save?-4:0;
+ return {score:quality-fatiguePenalty-recentPenalty-postseasonRestPenalty+closerBonus+setupBonus+longReliefBonus+leverageBonus+matchupBonus+roleFit,quality,fatiguePenalty,recentPenalty,postseasonRestPenalty,closerBonus,setupBonus,longReliefBonus,leverageBonus,matchupBonus,extremeLeverage,leverage,save};
 }
 function bestAvailableReliever(team,used=[],position="RP",context={}){
  const ids=Array.isArray(team.bullpen)?team.bullpen:[];
@@ -1017,54 +1015,26 @@ function bestAvailableReliever(team,used=[],position="RP",context={}){
 function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}){
  const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team,pitchingState.userTeamId,!!pitchingState.postseason)?.id,pitches:0,used:[],saveCandidate:null,pitchesByPitcher:{}});
  let current=team.players.find(p=>p.id===ps.pitcherId);
- if(!current||!playerAvailable(current)){
-  const replacement=team.players.find(p=>p.role==="pitcher"&&playerAvailable(p)&&!ps.used.includes(p.id))
-   ||team.players.find(p=>p.role==="position"&&playerAvailable(p)&&!ps.used.includes(p.id));
-  if(replacement){ps.pitcherId=replacement.id;ps.pitches=0;ps.used.push(replacement.id);current=replacement;}
-  else current=null;
+ if(!current||!playerAvailable(current)){const replacement=team.players.find(p=>p.role==="pitcher"&&playerAvailable(p)&&!ps.used.includes(p.id))||team.players.find(p=>p.role==="position"&&playerAvailable(p)&&!ps.used.includes(p.id));if(replacement){ps.pitcherId=replacement.id;ps.pitches=0;ps.used.push(replacement.id);current=replacement;}else current=null;}
+ const starter=current?.position==="SP",postseason=!!pitchingState.postseason,eliminationGame=!!pitchingState.eliminationGame,frame=Math.max(1,Number(inning)||1),margin=Number(lead)||0,runners=Math.max(0,Number(runnersOnBase)||0);
+ const fatigueThreshold=managerBullpenFatigueThreshold(team.currentManager)-(postseason?5:0),closeGame=Math.abs(margin)<=3,saveSituation=margin>0&&frame>=8&&(margin<=3||runners+2>=margin);
+ const postseasonEarlyExit=postseason&&starter&&frame>=(eliminationGame?5:6)&&(Math.abs(margin)<=4||ps.pitches>=70);
+ const bullpenContext={inning:frame,lead:margin,runnersOnBase:runners,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&frame<=5&&margin<=-2,opposingBatter:matchup.batter||null,postseason,eliminationGame};
+ const arms=(team.bullpen||[]).map(id=>team.players.find(p=>p.id===id)).filter(p=>p?.role==="pitcher"&&playerAvailable(p)&&!ps.used.includes(p.id));
+ const bestArm=arms.length?bestAvailableReliever(team,ps.used,"ANY",bullpenContext):null;
+ const bestSetup=arms.filter(p=>p.position==="RP").sort((a,b)=>bullpenDecisionProfile(b,team.currentManager,frame,margin,runners,bullpenContext).score-bullpenDecisionProfile(a,team.currentManager,frame,margin,runners,bullpenContext).score)[0]||null;
+ const currentFatigue=Number(current?.pitchingFatigue)||0,currentQuality=(Number(current?.overall)||50)*.4+(Number(current?.attributes?.control)||60)*.2+(Number(current?.attributes?.velocity)||60)*.2+(Number(current?.attributes?.movement)||60)*.2,bullpenQuality=arms.length?arms.reduce((sum,p)=>sum+(Number(p.overall)||50),0)/arms.length:0;
+ const starterInTrouble=starter&&runners>=2&&frame>=6&&ps.pitches>=55,starterAtLimit=starter&&(ps.pitches>=105||frame>=8&&ps.pitches>=75||frame>=7&&closeGame&&ps.pitches>=65),bullpenClearlyBetter=arms.length>=2&&bullpenQuality>=currentQuality+7;
+ let next=null,reason=null;
+ if(!ps.manual){
+  if(saveSituation&&current?.position!=="CP"){if(bestArm?.position==="CP"&&(currentFatigue>=78||frame>=9||bestArm.overall>=currentQuality+8)){next=bestArm;reason="cerrador en situación de salvamento";}else if(frame>=9&&bestSetup){next=bestSetup;reason="relevista de preparación para proteger la ventaja";}}
+  if(!next&&starter&&(currentFatigue>=fatigueThreshold||postseasonEarlyExit||starterInTrouble||starterAtLimit||(frame>=7&&closeGame&&bullpenClearlyBetter&&ps.pitches>=60))){next=bestSetup||bestAvailableReliever(team,ps.used,"RP",bullpenContext)||bestArm;reason=starterInTrouble?"amenaza en bases y alta presión":currentFatigue>=fatigueThreshold?"fatiga del abridor":postseasonEarlyExit?"gestión de postemporada":starterAtLimit?"límite de trabajo":"ventaja del bullpen en juego cerrado";}
+  if(!next&&current?.position==="RP"&&frame>=8&&ps.pitches>=32&&(currentFatigue>=78||saveSituation&&bestArm?.position==="CP"||frame>=9&&closeGame&&ps.pitches>=42)){next=saveSituation?(bestArm?.position==="CP"?bestArm:bestSetup):bestSetup;if(next===current)next=null;reason=saveSituation?"uso del cerrador":"relevo de alta presión";}
  }
- const starter=current?.position==="SP";
- let next=null;
- const postseason=!!pitchingState.postseason,eliminationGame=!!pitchingState.eliminationGame,fatigueThreshold=managerBullpenFatigueThreshold(team.currentManager)-(postseason?5:0);
- const postseasonExitInning=eliminationGame?5:6,postseasonPitchLimit=eliminationGame?70:75;
- const postseasonEarlyExit=postseason&&starter&&inning>=postseasonExitInning&&(Math.abs(Number(lead)||0)<=4||ps.pitches>=postseasonPitchLimit);
- const bullpenContext={inning,lead,runnersOnBase,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&inning<=5&&lead<=-2,opposingBatter:matchup.batter||null,postseason,eliminationGame};
-  if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}
- // Una elección manual del usuario prevalece sobre la automatización de relevos.
- if(!ps.manual&&inning>=8&&lead>0&&lead<=3&&current?.position!=="CP"){
-  const best=bestAvailableReliever(team,ps.used,"ANY",bullpenContext);
-  // Desde el abridor se acepta el mejor brazo disponible; desde un RP
-  // solo se cambia al cerrador, evitando rotar relevistas frescos entre mitades.
-  if(starter||best?.position==="CP")next=best;
-  if(!next&&starter)next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);
- }else if(!ps.manual&&(postseasonEarlyExit||inning>=7||(inning>=6&&ps.pitches>=85))&&starter){
-  next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);
- }else if(!ps.manual&&inning>=8&&ps.pitches>=30&&current?.position==="RP"){
-  next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);
- }
- // Si el bullpen normal está agotado, utiliza un brazo sano que todavía no haya participado.
- const emergencyArmIsFresh=ps.emergencyArmId===current?.id&&ps.pitches<85&&(Number(current?.pitchingFatigue)||0)<fatigueThreshold;
- const currentIsEmergency=ps.emergencyArmId===current?.id;
- const needsEmergencyArm=!ps.manual&&!next&&!emergencyArmIsFresh&&current?.role==="pitcher"&&(
-  starter&&((Number(current?.pitchingFatigue)||0)>=fatigueThreshold||postseasonEarlyExit||inning>=7||(inning>=6&&ps.pitches>=85))
-  ||current.position==="RP"&&inning>=8&&ps.pitches>=30
-  ||currentIsEmergency&&(inning>=7||ps.pitches>=85||(Number(current?.pitchingFatigue)||0)>=fatigueThreshold)
- );
- if(needsEmergencyArm){
-  const eligibleEmergency=p=>p.role==="pitcher"&&p.id!==current.id&&!ps.used.includes(p.id)&&!(Number(ps.pitchesByPitcher?.[p.id])>0)&&playerAvailable(p);
-  // Agotado el bullpen, prioriza un abridor de reserva antes que un cerrador.
-  next=team.players.find(p=>eligibleEmergency(p)&&p.position==="SP")
-   ||team.players.find(p=>eligibleEmergency(p)&&p.position==="CP");
-  if(next)ps.emergencyArmId=next.id;
- }
- if(next&&next.id!==ps.pitcherId){
-  if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;
-  ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);
-  ps.lastDecision={pitcherId:next.id,pitcherName:next.name,inning,reason:inning>=8&&lead>0&&lead<=3?"situación de salvamento":pitchingState.postseason&&pitchingState.eliminationGame?"partido eliminatorio":bullpenContext.longRelief?"relevo largo": "gestión de fatiga y matchup"};
-  // Any reliever entering with a save-eligible lead can earn a save;
-  // final eligibility also checks that this pitcher finishes the game.
-  if(next.role==="pitcher"&&next.position!=="SP"&&isSaveSituationAtEntry(lead,runnersOnBase))ps.saveCandidate=next.id;
- }
+ const emergencyArmIsFresh=ps.emergencyArmId===current?.id&&ps.pitches<85&&currentFatigue<fatigueThreshold,currentIsEmergency=ps.emergencyArmId===current?.id;
+ const needsEmergencyArm=!ps.manual&&!next&&!emergencyArmIsFresh&&current?.role==="pitcher"&&(starter&&(currentFatigue>=fatigueThreshold||postseasonEarlyExit||starterAtLimit||starterInTrouble)||current.position==="RP"&&frame>=9&&ps.pitches>=45||currentIsEmergency&&(frame>=7||ps.pitches>=85||currentFatigue>=fatigueThreshold));
+ if(needsEmergencyArm){const eligible=p=>p.role==="pitcher"&&p.id!==current.id&&!ps.used.includes(p.id)&&!(Number(ps.pitchesByPitcher?.[p.id])>0)&&playerAvailable(p);next=team.players.find(p=>eligible(p)&&p.position==="SP")||team.players.find(p=>eligible(p)&&p.position==="CP")||team.players.find(eligible);if(next){ps.emergencyArmId=next.id;reason="bullpen agotado";}}
+ if(next&&next.id!==ps.pitcherId){if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);ps.lastDecision={pitcherId:next.id,pitcherName:next.name,inning:frame,role:next.position,reason:reason||"gestión de matchup y leverage"};if(next.role==="pitcher"&&next.position!=="SP"&&isSaveSituationAtEntry(margin,runners))ps.saveCandidate=next.id;}
  return team.players.find(p=>p.id===ps.pitcherId&&playerAvailable(p))||current||activePitcher(team,pitchingState.userTeamId,!!pitchingState.postseason);
 }
 function batterAt(team){
@@ -1127,40 +1097,18 @@ function buntDecisionProfile(tactics,inning,outs,offenseRuns,defenseRuns,bases,b
 }
 
 function pinchHitDecisionProfile(current,candidate,pitcher,context={}){
- const attributes=player=>player?.attributes||{};
- const quality=player=>{
-  const a=attributes(player);
-  return clamp((Number(a.contact)||60)*.38+(Number(a.power)||60)*.38+(Number(a.speed)||60)*.1+(Number(player?.overall)||60)*.14,0,100);
- };
- const handAdvantage=player=>platoonHandAdvantage(player,pitcher);
- const inning=Math.max(1,Number(context.inning)||1),outs=clamp(Number(context.outs)||0,0,2);
- const bases=Array.isArray(context.bases)?context.bases:[];
- const offenseRuns=Number(context.offenseRuns)||0,defenseRuns=Number(context.defenseRuns)||0;
- const margin=offenseRuns-defenseRuns,late=inning>=7;
- const qualityUpgrade=quality(candidate)-quality(current);
- const platoonUpgrade=(handAdvantage(candidate)-handAdvantage(current))*3.5;
- const runnersOn=bases.filter(Boolean).length,scoringPosition=!!(bases[1]||bases[2]);
- const leverage=(inning>=8?1.5:inning>=7?1:inning>=6?.5:-2.5)
-  +(late?(margin<=0?2.5:margin<=2?1:margin>=5?-2.5:0):0)
-  +(scoringPosition?1.5:(runnersOn?0.4:0))
-  +(outs===2?.6:0);
- const position=String(context.fieldingPosition||"DH").toUpperCase();
- const expected=["LF","CF","RF"].includes(position)?"OF":position;
- const defensiveValue=player=>{
-  if(position==="DH")return 0;
-  const a=attributes(player),mismatch=player?.position&&player.position!==expected?15:0;
-  return (Number(a.defense)||60)-mismatch;
- };
- const premiumPosition=["C","SS","CF"].includes(position),earlyOpenGame=inning<7&&Math.abs(margin)<=4;
-  const defensiveCost=clamp(defensiveValue(current)-defensiveValue(candidate),0,25)*.12*(premiumPosition&&earlyOpenGame?1.65:1);
- const managerSkill=clamp(Number(context.manager?.skills?.offensiveStrategy)||60,1,100);
- const managerBonus=(managerSkill-60)*.025;
- const score=qualityUpgrade*.55+platoonUpgrade+leverage+managerBonus-defensiveCost;
- const postseasonBoost=context.postseason?(context.eliminationGame?3:1.5):0;
- const threshold=(inning>=8?4:inning>=7?5:inning>=6?7.5:10.5)-postseasonBoost;
- const shouldUse=score>=threshold&&(qualityUpgrade>=-3||platoonUpgrade>=5);
- const reason=platoonUpgrade>=5?"ventaja de mano":qualityUpgrade>=8?"mejora ofensiva":late&&margin<=0?"situación de alta presión":"ventaja situacional";
- return {score,threshold,shouldUse,qualityUpgrade,platoonUpgrade,leverage,defensiveCost,managerBonus,reason};
+ const attrs=p=>p?.attributes||{},quality=p=>{const a=attrs(p);return clamp((Number(a.contact)||60)*.38+(Number(a.power)||60)*.38+(Number(a.speed)||60)*.1+(Number(p?.overall)||60)*.14,0,100);};
+ const inning=Math.max(1,Number(context.inning)||1),outs=clamp(Number(context.outs)||0,0,2),bases=Array.isArray(context.bases)?context.bases:[],margin=(Number(context.offenseRuns)||0)-(Number(context.defenseRuns)||0),late=inning>=7;
+ const qualityUpgrade=quality(candidate)-quality(current),platoonUpgrade=(platoonHandAdvantage(candidate,pitcher)-platoonHandAdvantage(current,pitcher))*4.5,runnersOn=bases.filter(Boolean).length,scoringPosition=!!(bases[1]||bases[2]),risp=scoringPosition&&runnersOn>0;
+ const leverage=(inning>=8?2.4:inning>=7?1.8:inning>=6?.8:-2)+(late?(margin<=0?3.2:margin<=2?1.8:margin>=5?-2:0):0)+(risp?2.6:runnersOn?1:0)+(outs===2?.8:0)+(context.postseason?2:0)+(context.eliminationGame?1.5:0);
+ const position=String(context.fieldingPosition||"DH").toUpperCase(),expected=["LF","CF","RF"].includes(position)?"OF":position;
+ const defense=p=>position==="DH"?0:(Number(attrs(p).defense)||60)-(p?.position&&p.position!==expected?15:0);
+ const premium=["C","SS","CF"].includes(position),defensiveCost=clamp(defense(current)-defense(candidate),0,25)*.12*(premium&&inning<7&&Math.abs(margin)<=4?1.65:1);
+ const managerBonus=(clamp(Number(context.manager?.skills?.offensiveStrategy)||60,1,100)-60)*.03,score=qualityUpgrade*.62+platoonUpgrade+leverage+managerBonus-defensiveCost;
+ const threshold=(inning>=8?2.5:inning>=7?3.5:inning>=6?6.5:11)-(context.postseason?2:0)-(context.eliminationGame?1:0);
+ const shouldUse=score>=threshold&&(qualityUpgrade>=-5||platoonUpgrade>=4.5)&&(inning>=6||qualityUpgrade>=10||platoonUpgrade>=7);
+ const reason=platoonUpgrade>=5?"ventaja de mano":qualityUpgrade>=8?"mejora ofensiva":late&&(risp||margin<=0)?"situación de alta presión":"ventaja situacional";
+ return {score,threshold,shouldUse,qualityUpgrade,platoonUpgrade,leverage,defensiveCost,managerBonus,reason,runnersInScoringPosition:risp};
 }
 function maybeUseCpuPinchHitter(offense,pitcher,context={}){
  if(!offense||!pitcher||!context.pinchHitState||offense.id===context.userTeamId)return null;
@@ -1197,15 +1145,20 @@ function setTeamStrategy(team,strategy){
  if(!team||!["aggressive","balanced","conservative"].includes(strategy))throw new Error("Estrategia inválida");
  team.strategy=strategy;return team.strategy;
 }
-function aiChooseTeamStrategy(team){
+function aiChooseTeamStrategy(team,state=null){
  const players=(Array.isArray(team?.lineup)?team.lineup:[]).map(id=>team.players?.find(p=>p.id===id)).filter(p=>p?.role==="position"),hitters=players.length>=5?players:(team?.players||[]).filter(p=>p.role==="position");
  if(!hitters.length)return "balanced";
- const average=key=>hitters.reduce((sum,p)=>sum+clamp(Number(p.attributes?.[key])||60,0,100),0)/hitters.length;
- const speed=average("speed"),power=average("power"),contact=average("contact"),skill=clamp(Number(team.currentManager?.skills?.offensiveStrategy)||60,1,100);
+ const avg=key=>hitters.reduce((sum,p)=>sum+clamp(Number(p.attributes?.[key])||60,0,100),0)/hitters.length,speed=avg("speed"),power=avg("power"),contact=avg("contact"),skill=clamp(Number(team.currentManager?.skills?.offensiveStrategy)||60,1,100);
  const aggression=(speed-60)*.72+(contact-60)*.12+(skill-60)*.16,smallBall=(contact-60)*.4+(60-power)*.42+(skill-60)*.16;
- if(speed>=67&&aggression>=3)return "aggressive";if(smallBall>=4)return "conservative";return aggression>=5?"aggressive":"balanced";
+ let choice=speed>=67&&aggression>=3?"aggressive":smallBall>=4?"conservative":aggression>=5?"aggressive":"balanced";
+ if(state?.teams?.length){const peers=standings(state,team.group),rank=peers.findIndex(item=>item.id===team.id)+1,total=peers.length,record=peers.find(item=>item.id===team.id)||team,played=(Number(record.wins)||0)+(Number(record.losses)||0),window=aiClubWindowProfile(team,state,rank>0?rank-1:null).window;
+  const behind=rank>1?Math.max(0,((Number(peers[0]?.wins)||0)-(Number(record.wins)||0)+((Number(record.losses)||0)-(Number(peers[0]?.losses)||0)))/2):0;
+  if(window==="rebuild"&&rank>=Math.max(5,total-2))choice=power<contact+8?"conservative":"balanced";
+  else if(rank<=4&&played>=16&&behind<=5&&power>=contact-5&&speed>=60)choice="aggressive";
+  else if(rank>=7&&played>=24&&behind>=8&&window!=="contend")choice="balanced";
+ }
+ return choice;
 }
-
 function platoonHandAdvantage(batter,pitcher){
  const bats=String(batter?.bats||"").toUpperCase(),throws=String(pitcher?.throws||"").toUpperCase();
  if(bats==="A"||bats==="S")return .5;
@@ -1937,9 +1890,9 @@ function recoverPlayerInjuries(teams,skipStartedAt=null){
 function prepareRound(state){
  if(state.roundPrepared)return false;
  state.teams.forEach(team=>team.players.filter(p=>p.role==="pitcher").forEach(p=>{p.pitchingFatigue=clamp((Number(p.pitchingFatigue)||0)-8,0,100);}));
- // Una lesión sufrida en la jornada recién terminada debe conservar intacta
- // su duración para que el jugador se pierda el número completo de partidos.
  recoverPlayerInjuries(state.teams,state.round>0?state.season+":"+(state.round-1):null);
+ // Lineups are optimized for every matchup; strategy is refreshed every eight games.
+ if(state.round%8===0)state.teams.filter(team=>team.id!==state.userTeamId).forEach(team=>{const next=aiChooseTeamStrategy(team,state);if(next!==team.strategy){team.strategy=next;team.aiStrategyUpdatedRound=state.round;}});
  state.roundPrepared=true;return true;
 }
 function applyPitchingWorkload(teams,pitchingState){
