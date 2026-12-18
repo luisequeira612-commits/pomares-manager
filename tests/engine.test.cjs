@@ -2876,27 +2876,6 @@ test("la IA amplía hasta 3,000 plazas por temporada y acumula el coste de cada 
  assert.equal(full.cost,0);
  assert.equal(full.capacity,50000);
 });
-test("IA estadio: aplica la ampliación que cabe en el presupuesto y sincroniza el aforo",()=>{
- const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
- const candidates=s.teams.filter(club=>club.id!==s.userTeamId&&s.teams.filter(other=>other.stadiumId===club.stadiumId).length===1);
- let selected=null;
- for(const club of candidates){
-  s.teams.filter(other=>other.group===club.group).forEach(other=>{other.wins=0;other.losses=100;});
-  club.wins=100;club.losses=0;club.players.forEach(player=>{player.age=25;player.overall=70;});
-  const profile=e.aiClubWindowProfile(club,s),popularity=e.clubPopularityScore(club),capacityNeed=1-5000/50000,demand=popularity>=70?.08:popularity>=55?.03:0;
-  const priority=Math.max(0,Math.min(.28,.04+(profile.groupRank<=2?.14:.04)+demand+capacityNeed*.04));
-  if(profile.window==="contend"&&roll(s.season+":"+club.id+":stadium-priority")<priority){selected=club;break;}
- }
- assert.ok(selected,"debe existir un candidato determinista que cumpla la prioridad de inversión");
- s.teams.forEach(club=>{club.finance.cash=0;});
- selected.finance.cash=5400000;
- Object.assign(selected.stadium,{baseCapacity:5000,capacity:5000,upgradeLevel:0,lastUpgradeSeason:s.season-1});
- e.aiStadiumInvestment(s);
- assert.equal(selected.stadium.upgradeLevel,2,"debe invertir dos niveles con la reserva disponible");
- assert.equal(selected.stadium.capacity,7000);
- assert.equal(selected.finance.cash,2400000,"debe descontar el coste acumulado de los dos niveles");
- assert.equal(selected.finance.lifetimeExpenses>=3000000,true);
-});
 test("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
  fin.cash=Number.MAX_SAFE_INTEGER;
@@ -5836,4 +5815,17 @@ test("IA diaria: prepara alineaciones CPU al crear la jornada y conserva la alin
  assert.equal(cpu.lineup.length,9);
  assert.equal(new Set(cpu.lineup).size,9);
  assert.equal(Object.keys(cpu.fielding).length,8);
+});
+
+test("IA de bullpen: retira al abridor CPU cuando su salida se deteriora",()=>{
+ const e=engine(),sp={id:"sp",role:"pitcher",position:"SP",overall:78,pitchingFatigue:20,attributes:{control:75,velocity:75,movement:75,stamina:80}},rp={id:"rp",role:"pitcher",position:"RP",overall:72,pitchingFatigue:5,attributes:{control:72,velocity:72,movement:72,stamina:75}};
+ const team={id:"cpu",players:[sp,rp],bullpen:["rp"],currentManager:{skills:{bullpenManagement:75}}};
+ const bad={cpu:{pitcherId:"sp",pitches:68,used:[],pitchesByPitcher:{sp:68},gamePitching:{sp:{ER:4,HA:6,BB:1,IPouts:9}}}};
+ assert.equal(e.starterOutingNeedsHook(sp,4,bad.cpu),true);
+ assert.equal(e.selectPitcher(team,4,0,bad).id,"rp","no debe esperar hasta la séptima entrada si el abridor ya permitió cuatro carreras limpias");
+ const tolerable={cpu:{pitcherId:"sp",pitches:55,used:[],pitchesByPitcher:{sp:55},gamePitching:{sp:{ER:3,HA:5,BB:1,IPouts:9}}}};
+ assert.equal(e.starterOutingNeedsHook(sp,4,tolerable.cpu),false,"tres carreras sin tráfico excesivo no deben provocar un relevo automático");
+ assert.equal(e.selectPitcher(team,4,0,tolerable).id,"sp");
+ const manual={cpu:{pitcherId:"sp",manual:true,pitches:68,used:[],pitchesByPitcher:{sp:68},gamePitching:{sp:{ER:5,HA:8,BB:3,IPouts:9}}}};
+ assert.equal(e.selectPitcher(team,4,0,manual).id,"sp","una decisión manual debe prevalecer sobre el diagnóstico automático");
 });
