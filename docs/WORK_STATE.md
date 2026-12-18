@@ -1930,3 +1930,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El jugador entregado por el comprador reduce el pago en efectivo y evita compensaciones duplicadas.
 - La comprobación de presupuesto usa el efectivo neto y el historial de ambos clubes conserva el importe real transferido.
 - Se añadió cobertura para jugador entregado de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
+
+
+## IA CPU — riesgo situacional al robar tercera (diciembre 2026)
+- La CPU distingue entre intentar robar segunda y tercera: la tercera recibe un umbral de intento más exigente y una probabilidad de éxito menor.
+- En situaciones tardías de remontada, empatado o perdiendo por poco y con menos de dos outs, el castigo se modera para permitir decisiones agresivas justificadas.
+- Se conservan las reglas existentes de velocidad, marcador, outs, estrategia y defensa del receptor.
+- Se añadieron pruebas comparativas para robo de segunda, tercera y urgencia de remontada.
