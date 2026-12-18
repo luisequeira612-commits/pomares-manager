@@ -5906,3 +5906,17 @@ test("Gamecast: convierte cinco decisiones CPU en noticias breves y excluye al c
  const userOnly={pitchingState:{decisionLog:[{teamId:"human",teamName:"Mi club",pitcherName:"Abridor",reason:"fatiga"}]}};
  assert.equal(e.cpuDecisionNewsEvents(userOnly,"human").length,0,"no se publican decisiones como si la CPU controlara al usuario");
 });
+
+test("IA de forma reciente: registra automáticamente los últimos cinco juegos completados en Gamecast",()=>{
+ const e=engine(),state=e.newState(),game=state.schedule[0].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
+ const session=e.startGameSession(state,game);
+ for(let step=0;step<5000&&!session.result;step++)e.advanceGameSession(state,{pitchByPitch:false});
+ assert.ok(session.result,"el encuentro debe finalizar");
+ const clubs=[state.teams.find(team=>team.id===session.homeId),state.teams.find(team=>team.id===session.awayId)];
+ clubs.forEach(club=>{
+  const histories=Object.values(club.recentPlayerStats||{});
+  assert.ok(histories.length>0,club.name+" debe registrar rendimiento reciente");
+  assert.ok(histories.every(history=>history.length<=5),"cada jugador conserva como máximo cinco juegos");
+  assert.ok(histories.some(history=>history.some(line=>Object.values(line).some(value=>value>0))),"el historial debe contener deltas estadísticos reales");
+ });
+});
