@@ -1852,7 +1852,7 @@ function play(state,g,options={}){
   [h.id]:{pitcherId:activePitcher(h)?.id,rotationIndex:rotationIndexForPitcher(h,activePitcher(h)?.id),pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}},
   [a.id]:{pitcherId:activePitcher(a)?.id,rotationIndex:rotationIndexForPitcher(a,activePitcher(a)?.id),pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}}
  };
- pitchingState.postseason=!!state.postseason;
+ pitchingState.postseason=!!state.postseason;pitchingState.eliminationGame=!!state.eliminationGame;
  
  let hr=0,ar=0,inning=1;const linescore=[],pinchHitState={pinchHitSlots:[]};
  while(true){
@@ -2304,7 +2304,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
    track:s.track,appeared,homeRuns:s.homeRuns,awayRuns:s.awayRuns,
    homeTeamId:h.id,pitchingState:s.pitchingState,decisionState:s.decisionState,
-   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedPitcherId:gamePitcherId,forcedBattedBall:s.forcedBattedBall,userTeamId:gamecastManagerTeamId(state),pinchHitState:s
+   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedPitcherId:gamePitcherId,forcedBattedBall:s.forcedBattedBall,userTeamId:gamecastManagerTeamId(state),postseason:!!state.postseason,eliminationGame:!!state.eliminationGame,pinchHitState:s
   });
  }
  if(event.playEvent&&!s.exhibition)maybeInjureDuringPlay(state,s,offense,defense,event);
@@ -2664,7 +2664,7 @@ function startPostseasonGameSession(state,id){
  const need=Math.floor(bestOf/2)+1,eliminationGame=series.highWins>=need-1||series.lowWins>=need-1;
  const wrapper={teams,trackStats:true,trackRivalries:false,postseason:true,eliminationGame,round:APP_CONFIG.GAMES_PER_SEASON+n,season:state.season,userTeamId:state.userTeamId,played:{},roundSessions:[]};
  const session=createGameSession(wrapper,{home:homeId,away:awayId,series:series.round,game:n});
- session.pitchingState.postseason=true;session.postseason=true;session.eliminationGame=eliminationGame;
+ session.pitchingState.postseason=true;session.pitchingState.eliminationGame=eliminationGame;session.postseason=true;session.eliminationGame=eliminationGame;
  state.gamecastEvent="postseason";state.gamecastSeriesId=id;state.gamecastTeams=teams;state.gamecastWrapper=wrapper;state.gamecastUserTeamId=state.userTeamId;state.gameSession=session;state.roundSessions=[session];
  save(state);return session;
 }
