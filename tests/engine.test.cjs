@@ -5681,6 +5681,20 @@ test("IA de mercado: una reconstrucción puede negociar veteranos costosos y pro
  assert.equal(e.aiPlayerSaleTerms(club,veteran,"rebuild").protected,false);
  assert.equal(e.aiPlayerSaleTerms(club,prospect,"rebuild").protected,true);
 });
+test("IA competitiva: normaliza la posición de cada club dentro de su propio grupo",()=>{
+ const e=engine(),s=e.newState();
+ ["A","B"].forEach(group=>{
+  const clubs=s.teams.filter(team=>team.group===group);
+  clubs.forEach((club,index)=>{club.wins=20-index;club.losses=index;club.runsFor=100;club.runsAgainst=80;});
+ });
+ const ranks=e.aiCompetitiveRankIndices(s);
+ for(const group of ["A","B"]){
+  const rows=e.standings(s,group);
+  assert.equal(ranks[rows[0].id],0,"el líder de cada grupo debe recibir el mismo rango normalizado");
+  assert.equal(ranks[rows.at(-1).id],19,"el último de cada grupo debe recibir el mismo rango normalizado");
+  rows.forEach((club,index)=>assert.equal(ranks[club.id],Math.round(index*19/9),club.name));
+ }
+});
 test("IA diaria: prepara alineaciones CPU al crear la jornada y conserva la alineación del usuario",()=>{
  const e=engine(),s=e.newState(),user=s.teams.find(team=>team.id===s.userTeamId),game=s.schedule[0].find(item=>item.home===user.id||item.away===user.id);
  const cpu=s.teams.find(team=>team.id===(game.home===user.id?game.away:game.home)),userLineup=user.lineup.slice();
