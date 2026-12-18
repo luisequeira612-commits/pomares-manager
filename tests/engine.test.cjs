@@ -3230,6 +3230,17 @@ test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 10
  home.popularity=150;assert.equal(e.clubPopularityScore(home),100);
  home.popularity=-20;assert.equal(e.clubPopularityScore(home),0);
 });
+test("asistencia: la capacidad amplía demanda de forma sublineal sin alterar aforos",()=>{
+ const e=engine(),state=e.newState(),away={id:"capacity-away",strength:60,popularity:55};
+ const home={id:"capacity-home",wins:35,strength:60,popularity:55,stadium:{capacity:15000}};
+ const baseline=e.projectedAttendance(home,away,120,2027,30,state,0);
+ const scaled=e.projectedAttendance(home,away,120,2027,30,state,.3);
+ assert.ok(scaled>baseline,"un estadio mayor debe atraer una demanda proporcionalmente mayor");
+ assert.ok(scaled<home.stadium.capacity,"el ajuste no debe llenar automáticamente el estadio");
+ const small={...home,stadium:{capacity:5000}};
+ assert.equal(e.projectedAttendance(small,away,120,2027,30,state,.3),e.projectedAttendance(small,away,120,2027,30,state,0),"el aforo base no necesita bonificación");
+ assert.equal(home.stadium.capacity,15000,"la demanda no debe modificar el aforo");
+});
 test("rivalidades históricas: se inicializan las nueve en el orden de importancia indicado",()=>{
  const e=engine(),s=e.newState();
  const expected=[["club-boer","club-dantos"],["club-leon","club-chinandega"],["club-granada","club-masaya"],["club-esteli","club-jinotega"],["club-caribe-norte","club-caribe-sur"],["club-leon","club-granada"],["club-matagalpa","club-jinotega"],["club-esteli","club-matagalpa"],["club-boaco","club-chontales"]];
