@@ -78,3 +78,8 @@ console.log("POR ESTADIO (agrupa estadios compartidos)");console.table([...stadi
 console.log("POR CLUB");console.table([...clubs.values()].map(report).sort((a,b)=>b.estimatedUnmetDemand-a.estimatedUnmetDemand));
 const total=[...stadiums.values()].reduce((a,b)=>({games:a.games+b.games,sellouts:a.sellouts+b.sellouts,nearFull:a.nearFull+b.nearFull,unmet:a.unmet+b.unmet}),{games:0,sellouts:0,nearFull:0,unmet:0});
 console.log("TOTAL ESTADIOS",{stadiums:stadiums.size,...total,caveat:"Demanda y ocupación son proyecciones deterministas, no asistencias observadas; todos los escenarios mantienen los aforos actuales."});
+const finalCash=state.teams.map(club=>({club:club.name,cash:Number(club.finance?.cash)||0}));
+const negativeCash=finalCash.filter(item=>item.cash<0);
+console.log("CIERRE DE CAJA (20 clubes)",{negativeCashClubs:negativeCash.length,minCash:Math.round(Math.min(...finalCash.map(item=>item.cash))),averageCash:Math.round(finalCash.reduce((sum,item)=>sum+item.cash,0)/finalCash.length)});
+if(negativeCash.length)throw new Error("La simulación deja clubes con caja negativa: "+negativeCash.map(item=>item.club).join(", "));
+
