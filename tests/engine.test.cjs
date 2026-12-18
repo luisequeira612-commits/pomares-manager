@@ -5692,7 +5692,7 @@ test("IA de mercado: el efectivo de un intercambio compensa solo la diferencia d
  const valueOut=e.aiPlayerMarketValue(outgoing);
  assert.equal(e.aiPlayerTradeCash(minimum,outgoing),Math.max(0,minimum-valueOut));
  assert.ok(e.aiPlayerTradeCash(minimum,outgoing)<minimum,"el jugador entregado debe reducir el efectivo necesario");
- const equalValue={...incoming,id:"equal-value"};
+ const equalValue={id:"equal-value",age:20,overall:95,potential:99};
  assert.equal(e.aiPlayerTradeCash(minimum,equalValue),0,"un jugador de valor suficiente debe evitar un pago adicional");
  assert.equal(e.aiPlayerTradeCash(0,outgoing),0,"nunca debe existir una compensación negativa");
 });
