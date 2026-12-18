@@ -5684,6 +5684,18 @@ test("IA de bullpen: usa un closer fresco en salvamento y reserva el cerrador si
  const rested=e.bullpenDecisionProfile(rp,team.currentManager,7,0,0,{recentPitches:0,recentAppearances:0});
  assert.ok(recent.score<rested.score);
 });
+test("IA de mercado: el efectivo de un intercambio compensa solo la diferencia de valor entre jugadores",()=>{
+ const e=engine();
+ const incoming={id:"incoming",age:27,overall:80,potential:84};
+ const outgoing={id:"outgoing",age:28,overall:70,potential:72};
+ const minimum=e.aiPlayerSaleTerms({players:[incoming],bench:[],bullpen:[]},incoming,"medio").askingPrice;
+ const valueOut=e.aiPlayerMarketValue(outgoing);
+ assert.equal(e.aiPlayerTradeCash(minimum,outgoing),Math.max(0,minimum-valueOut));
+ assert.ok(e.aiPlayerTradeCash(minimum,outgoing)<minimum,"el jugador entregado debe reducir el efectivo necesario");
+ const equalValue={id:"equal-value",age:20,overall:95,potential:99};
+ assert.equal(e.aiPlayerTradeCash(minimum,equalValue),0,"un jugador de valor suficiente debe evitar un pago adicional");
+ assert.equal(e.aiPlayerTradeCash(0,outgoing),0,"nunca debe existir una compensación negativa");
+});
 test("IA de mercado: clasifica contendientes y reconstrucciones según posición, edad y fuerza",()=>{
  const e=engine(),teams=Array.from({length:10},(_,i)=>({id:"club"+i,group:"A",wins:10-i,losses:i, runsFor:100,runsAgainst:80,players:Array.from({length:25},(_,j)=>({id:"p"+i+"-"+j,age:i===9?32:25,overall:i===9?58:75,potential:i===9?65:82,role:"position"}))}));
  const state={teams};
