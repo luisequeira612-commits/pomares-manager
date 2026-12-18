@@ -5744,7 +5744,7 @@ test("IA de corrido: prioriza al corredor con mayor valor de anotación",()=>{
  const e=engine();
  const first={id:"first-slow",name:"Corredor primera",role:"position",position:"1B",overall:60,attributes:{speed:35}},third={id:"third-slow",name:"Corredor tercera",role:"position",position:"OF",overall:60,attributes:{speed:60}};
  const reserve={id:"fast",name:"Velocista",role:"position",position:"OF",overall:65,attributes:{speed:80}};
- const team={id:"cpu",players:[first,third,reserve],lineup:[first.id,third.id],bench:[reserve.id],fielding:{1B:first.id,CF:third.id}};
+ const team={id:"cpu",players:[first,third,reserve],lineup:[first.id,third.id],bench:[reserve.id],fielding:{"1B":first.id,CF:third.id}};
  const half={outs:2,bases:[first,null,third]},session={};
  const change=e.maybeUseCpuPinchRunner({userTeamId:"human"},team,9,-1,half,session);
  assert.equal(change.outgoingId,third.id,"con dos outs y partido cerrado, prioriza al corredor en tercera");
