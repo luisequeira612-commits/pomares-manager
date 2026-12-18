@@ -2851,6 +2851,11 @@ test("la IA amplía hasta 3,000 plazas por temporada y acumula el coste de cada 
  assert.equal(near.levels,1);
  assert.equal(near.capacity,50000);
  assert.equal(near.nextLevel,45);
+ const limited=e.aiStadiumUpgradePlan({baseCapacity:5000,capacity:5000,upgradeLevel:0},2500000);
+ assert.equal(limited.levels,1,"la IA debe comprar el nivel que puede pagar sin saltarse la reserva");
+ assert.equal(limited.cost,e.stadiumUpgradeCost(0));
+ const middle=e.aiStadiumUpgradePlan({baseCapacity:5000,capacity:5000,upgradeLevel:0},5400000);
+ assert.equal(middle.levels,2,"debe comprar dos niveles cuando el presupuesto cubre su coste y reserva");
  const full=e.aiStadiumUpgradePlan({baseCapacity:5000,capacity:50000,upgradeLevel:45});
  assert.equal(full.levels,0);
  assert.equal(full.cost,0);
