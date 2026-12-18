@@ -2639,7 +2639,8 @@ function startPostseasonGameSession(state,id){
  originals.forEach(team=>{team.players.filter(player=>player.role==="pitcher").forEach(player=>{player.pitchingFatigue=clamp((Number(player.pitchingFatigue)||0)-8,0,100);});});
  recoverPlayerInjuries(originals);originals.forEach(team=>managerReady(team,state.season));
  const teams=originals.map(team=>({...team,playerStats:clonePlayerStats(team.playerStats),lineup:(team.lineup||[]).slice(),fielding:{...(team.fielding||{})},bench:(team.bench||[]).slice(),bullpen:(team.bullpen||[]).slice(),rotation:(team.rotation||[]).slice(),removedPlayers:[]}));
- const wrapper={teams,trackStats:true,trackRivalries:false,postseason:true,round:APP_CONFIG.GAMES_PER_SEASON+n,season:state.season,userTeamId:state.userTeamId,played:{},roundSessions:[]};
+ const need=Math.floor(bestOf/2)+1,eliminationGame=series.highWins>=need-1||series.lowWins>=need-1;
+ const wrapper={teams,trackStats:true,trackRivalries:false,postseason:true,eliminationGame,round:APP_CONFIG.GAMES_PER_SEASON+n,season:state.season,userTeamId:state.userTeamId,played:{},roundSessions:[]};
  const session=createGameSession(wrapper,{home:homeId,away:awayId,series:series.round,game:n});
  state.gamecastEvent="postseason";state.gamecastSeriesId=id;state.gamecastTeams=teams;state.gamecastWrapper=wrapper;state.gamecastUserTeamId=state.userTeamId;state.gameSession=session;state.roundSessions=[session];
  save(state);return session;
@@ -2663,7 +2664,13 @@ function advancePostseasonGameSession(state,options={}){
     if(!Object.keys(delta).length)return;
     const live=original.players.find(item=>item.id===player.id);if(!live)return;
     live.postseasonStats=live.postseasonStats&&typeof live.postseasonStats==="object"?live.postseasonStats:{};
-    Object.entries(delta).forEach(([key,amount])=>{live.postseasonStats[key]=(Number(live.postseasonStats[key])||0)+amount;});
+    original.playerStats=original.playerStats&&typeof original.playerStats==="object"?original.playerStats:{};
+    original.playerStats[player.id]=original.playerStats[player.id]||{};
+    if(!live.postseasonStatsIntegrated){
+     Object.entries(live.postseasonStats).forEach(([key,value])=>{original.playerStats[player.id][key]=(Number(original.playerStats[player.id][key])||0)+(Number(value)||0);});
+     live.postseasonStatsIntegrated=true;
+    }
+    Object.entries(delta).forEach(([key,amount])=>{original.playerStats[player.id][key]=(Number(original.playerStats[player.id][key])||0)+amount;live.postseasonStats[key]=(Number(live.postseasonStats[key])||0)+amount;});
     postseason.playerStats[player.id]=postseason.playerStats[player.id]||{teamId:original.id,season:state.season,stats:{}};
     const line=postseason.playerStats[player.id].stats;Object.entries(delta).forEach(([key,amount])=>{line[key]=(Number(line[key])||0)+amount;});
    });
@@ -2691,7 +2698,8 @@ function simulatePostseasonGame(s,id){
  recoverPlayerInjuries([h,a]);
  // Asegura que el objeto del manager exista antes de compartir referencias con las copias del juego.
  managerReady(h,s.season);managerReady(a,s.season);
- const temp={trackStats:true,trackRivalries:false,postseason:true,round:APP_CONFIG.GAMES_PER_SEASON+n,season:s.season,userTeamId:s.userTeamId,teams:[{...h,playerStats:clonePlayerStats(h.playerStats),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:clonePlayerStats(a.playerStats),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
+ const need=Math.floor(b/2)+1,eliminationGame=q.highWins>=need-1||q.lowWins>=need-1;
+ const temp={trackStats:true,trackRivalries:false,postseason:true,eliminationGame,round:APP_CONFIG.GAMES_PER_SEASON+n,season:s.season,userTeamId:s.userTeamId,teams:[{...h,playerStats:clonePlayerStats(h.playerStats),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:clonePlayerStats(a.playerStats),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
  recordRivalryGame(s,homeId,awayId,result.homeRuns,result.awayRuns,"playoffs",`playoffs:${s.season}:${q.id}:${n}`);
  // play() trabaja sobre copias de las estadísticas regulares; solo copiamos sus deltas a playoffs.
