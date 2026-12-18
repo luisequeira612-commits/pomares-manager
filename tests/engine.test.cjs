@@ -5904,5 +5904,5 @@ test("Gamecast: convierte cinco decisiones CPU en noticias breves y excluye al c
  assert.equal(events.length,5,"el feed limita el partido a cinco líneas");
  for(const phrase of ["Rival cambia a Relevo","Cambio ofensivo: Bateador","Corredor emergente: Corredor","Cambio defensivo: Guante","Boleto intencional a Slugger"])assert.ok(messages.some(message=>message.includes(phrase)),phrase);
  const userOnly={pitchingState:{decisionLog:[{teamId:"human",teamName:"Mi club",pitcherName:"Abridor",reason:"fatiga"}]}};
- assert.deepEqual(e.cpuDecisionNewsEvents(userOnly,"human"),[],"no se publican decisiones como si la CPU controlara al usuario");
+ assert.equal(e.cpuDecisionNewsEvents(userOnly,"human").length,0,"no se publican decisiones como si la CPU controlara al usuario");
 });
