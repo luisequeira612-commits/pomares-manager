@@ -377,6 +377,21 @@ test("managers: la IA adapta la estrategia al perfil de su alineación",()=>{
  assert.equal(e.aiChooseTeamStrategy(makeTeam(55,45,78,80)),"conservative","un equipo de contacto y poco poder debe priorizar pelota pequeña");
  assert.equal(e.aiChooseTeamStrategy(makeTeam(60,60,60)),"balanced","un perfil sin ventajas claras debe mantener el equilibrio");
 });
+test("managers: la IA ajusta su táctica durante el partido según marcador y rival",()=>{
+ const e=engine(),makeTeam=(id,speed,power,contact,catcherDefense=60)=>({
+  id,lineup:Array.from({length:9},(_,i)=>id+"-p"+i),
+  players:Array.from({length:9},(_,i)=>({id:id+"-p"+i,role:"position",attributes:{speed,power,contact,defense:60}})),
+  fielding:{C:id+"-catcher"},currentManager:{skills:{offensiveStrategy:60}}
+ });
+ const offense=makeTeam("cpu",78,55,75),defense=makeTeam("rival",60,60,60,60);
+ defense.players.push({id:"rival-catcher",role:"position",attributes:{defense:60}});
+ const runner={id:"runner"};
+ assert.equal(e.aiChooseInGameStrategy(offense,defense,{inning:8,lead:-1,outs:0,bases:[runner,null,null],pitcher:{pitchingFatigue:20}}),"aggressive","debe presionar cuando va perdiendo al final y tiene velocidad");
+ assert.equal(e.aiChooseInGameStrategy(offense,defense,{inning:8,lead:3,outs:0,bases:[runner,null,null],pitcher:{pitchingFatigue:20}}),"conservative","debe proteger una ventaja amplia al final");
+ const powerTeam=makeTeam("power",60,82,60);
+ assert.equal(e.aiChooseInGameStrategy(powerTeam,defense,{inning:4,lead:0,outs:0,bases:[],pitcher:{pitchingFatigue:75}}),"aggressive","debe aprovechar un lanzador rival fatigado con bateadores de poder");
+ assert.equal(e.aiChooseInGameStrategy(offense,defense,{inning:3,lead:0,outs:0,bases:[],pitcher:{pitchingFatigue:20}}),"aggressive","en neutral mantiene la estrategia base de una alineación veloz");
+});
 test("managers: el desarrollo de jugadores recibe una bonificación pequeña según la capacidad",()=>{
  const e=engine(),low=e.managerDevelopmentBonus({skills:{playerDevelopment:35}}),high=e.managerDevelopmentBonus({skills:{playerDevelopment:95}});
  assert.equal(low,0);
