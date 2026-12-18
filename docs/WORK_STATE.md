@@ -1958,12 +1958,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 ## Demanda de estadios — recalibración controlada (oleada 2026-12-18)
 
-- El multiplicador final de demanda cambia de 1.50 a 1.85. Se conservan los factores de victorias, fuerza del rival, popularidad local y visitante, precio, equilibrio, tramo de temporada y rivalidad.
-- No se amplían aforos ni se cambia el precio de boleto. Taquilla y merchandising siguen dependiendo de asistentes y el merchandising conserva el 8% de la taquilla.
-- El simulador compara la referencia anterior 1.50 con 1.65, 1.85 y 2.05 usando la fórmula real de `projectedAttendance()`, los mismos calendarios y semillas reproducibles. Ejecutar `node scripts/stadium-demand-simulation.cjs`; los números finales deben proceder de la salida de CI.
-- La antigua tabla de sensibilidad no reproducía todos los factores de la fórmula vigente; no debe usarse como medición del cambio actual.
-- Sin cambios a `pomares-manager-v1`, aforos base/máximos ni economía de precios.
-
+- La fórmula vigente se calibró de factor final 1.50 a **1.65**. Se mantienen intactos los factores de victorias, fuerza del rival, popularidad local/visitante, precio, tramo de temporada y rivalidad.
+- Comparación reproducible de 10 temporadas completas (15,200 partidos locales): factor 1.50 = **57.95%** de ocupación y 2,733 llenos; factor 1.65 = **62.10%** y 3,821 llenos; factor 1.85 = 66.89% y 5,128 llenos; factor 2.05 = 70.96% y 6,269 llenos.
+- La variante 1.65 se eligió por quedar dentro del objetivo de 45–65% y mantener más moderada la frecuencia de llenos que 1.85/2.05. Frente a 1.50 suma **4,370,824 asistentes** y **C$566,458,790** de taquilla + merchandising proyectados en diez temporadas; aproximadamente C$2.83M por club/temporada como promedio de liga.
+- La cifra de ingresos es incremento bruto proyectado (boleto + 8% merchandising), no beneficio neto ni registro real de caja. La asistencia se limita al aforo existente; no se simulan ampliaciones para conseguir el objetivo.
+- El simulador usa el motor completo `projectedAttendance()`, calendarios de 152 jornadas y semillas reproducibles, simulando partidos de temporada regular y la pausa de mitad de temporada. Compara factores finales 1.50, 1.65, 1.85 y 2.05. Ejecutar `node scripts/stadium-demand-simulation.cjs`.
+- El diagnóstico anterior de 20–25% omitía factores activos de la fórmula real; no representaba el cálculo de asistencia que utiliza el juego.
 
 ## Cierre de carrera — forma reciente, abridores y decisiones CPU (oleada 2026-12-18)
 
