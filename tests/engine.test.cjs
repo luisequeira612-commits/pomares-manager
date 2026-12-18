@@ -3930,6 +3930,30 @@ test("mercado IA: protege los cinco abridores principales y solo ofrece SP exced
  const offer=e.aiPlayerOfferDecision({...deep,bench:[],bullpen:[]},deep.players[5],100000,"medio");
  assert.equal(offer.scarcity,false,"la profundidad de SP excedentes debe contar como reserva");
 });
+test("mercado IA: intercambia abridores excedentes sin desarmar las rotaciones",()=>{
+ const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
+ const clubs=s.teams.filter(club=>club.id!==s.userTeamId),ranks=Object.fromEntries(s.teams.map((club,index)=>[club.id,index]));
+ const buyer=clubs.find(club=>roll(s.season+":"+club.id+":ai-market")<.07+(19-ranks[club.id])/19*.13);
+ assert.ok(buyer,"debe existir un club comprador con actividad de mercado");
+ const seller=clubs.find(club=>club.id!==buyer.id&&(club.players||[]).filter(p=>p.role==="pitcher"&&p.position==="SP").length>=5);
+ assert.ok(seller,"debe existir un vendedor con rotación estable");
+ const makeSp=(id,overall)=>({id,name:id,role:"pitcher",position:"SP",age:28,overall,potential:overall+2,salary:90000,contractYears:2,attributes:{velocity:70,control:70,stamina:70},careerStats:{},seasonHistory:[]});
+ buyer.players.push(makeSp("buyer-surplus-sp",58));
+ seller.players.push(makeSp("seller-surplus-sp",82));
+ clubs.forEach(club=>{club.bench=[];club.bullpen=[];club.finance.cash=0;Object.assign(club,e.management(club.players));});
+ buyer.finance.cash=100000000;ranks[buyer.id]=0;
+ const buyerRotationBefore=buyer.rotation.slice(),sellerRotationBefore=seller.rotation.slice();
+ assert.equal(buyerRotationBefore.length,5);assert.equal(sellerRotationBefore.length,5);
+ assert.ok(e.aiSurplusStartingPitcherIds(buyer).includes("buyer-surplus-sp"));
+ assert.ok(e.aiSurplusStartingPitcherIds(seller).includes("seller-surplus-sp"));
+ const signed=e.aiPlayerMarket(s,ranks);
+ assert.equal(signed.length,1,"debe completar el intercambio de abridores excedentes");
+ assert.ok(buyer.players.some(p=>p.id==="seller-surplus-sp"));
+ assert.ok(seller.players.some(p=>p.id==="buyer-surplus-sp"));
+ assert.equal(buyer.rotation.length,5);assert.equal(seller.rotation.length,5);
+ assert.ok(buyer.rotation.includes("seller-surplus-sp"),"el abridor recibido debe competir por la rotación del comprador");
+ assert.ok(!seller.rotation.includes("buyer-surplus-sp"),"el abridor de menor nivel recibido no debe desplazar a los cinco titulares del vendedor");
+});
 test("mercado IA: presupuesto de fichajes depende del rendimiento deportivo",()=>{
  const e=engine(),price=1000000;
  const contender=e.aiMarketBudgetTerms(0,price,1300000);
