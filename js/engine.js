@@ -567,7 +567,8 @@ function aiClubWindowProfile(club,state=null,rankIndex=null){
 }
 function aiPlayerSaleTerms(club,player,window="medio"){
  const age=Number(player.age)||25,overall=Number(player.overall)||0,potential=Number(player.potential)||overall,prospect=age<=24&&potential>=80;
- const protectedPlayer=window==="rebuild"?(age<=24&&potential>=84):overall>=85||(age<=23&&overall>=70&&potential>=88);
+ const gaps=aiClubRosterGaps(club),contenderCoreGap=window==="contend"&&((gaps.closerGap&&player.position==="CP")||(gaps.rotationGap&&player.position==="SP"));
+ const protectedPlayer=(window==="rebuild"?(age<=24&&potential>=84):overall>=85||(age<=23&&overall>=70&&potential>=88))||contenderCoreGap;
  const value=aiPlayerMarketValue(player),contract=Math.max(0,Number(player.contractYears)||0),prospectPremium=age<=24&&potential>=80?Math.min(.20,.05+(potential-80)*.01):0;
  const premium=1.08+Math.min(.18,Math.max(0,potential-overall)*.004)+Math.min(.12,contract*.04)+prospectPremium+(window==="rebuild"&&age>=30?.08:0);
  return {protected:protectedPlayer,prospect,prospectPremium,askingPrice:Math.round(value*premium),marketValue:value};
@@ -594,6 +595,9 @@ function aiMarketActivityChance(rank,gaps={}){
 }
 function aiClubPositionNeed(club,reservePlayer){
  if(!club||!reservePlayer)return 0;
+ const gaps=aiClubRosterGaps(club);
+ if(reservePlayer.role==="position"&&reservePlayer.position==="C"&&gaps.catcherGap)return 34;
+ if(reservePlayer.role==="position"&&reservePlayer.position==="SS"&&gaps.shortstopGap)return 34;
  const bullpenRole=reservePlayer.role==="pitcher"&&reservePlayer.position!=="SP";
  const usableCloser=bullpenRole&&(club.players||[]).some(player=>(club.bullpen||[]).includes(player.id)&&player.role==="pitcher"&&player.position==="CP"&&playerAvailable(player)&&(Number(player.overall)||0)>=64);
  if(bullpenRole&&!usableCloser)return 36;
@@ -615,12 +619,17 @@ function aiClubRosterGaps(club){
  const closer=players.find(player=>bullpenIds.includes(player.id)&&player.role==="pitcher"&&player.position==="CP"&&playerAvailable(player));
  const rotation=players.filter(player=>rotationIds.includes(player.id)&&player.role==="pitcher"),lineup=players.filter(player=>lineupIds.includes(player.id)&&player.role==="position");
  const average=items=>items.length?items.reduce((sum,player)=>sum+(Number(player.overall)||0),0)/items.length:0;
+ const catcher=lineup.find(player=>player.position==="C"&&playerAvailable(player)),shortstop=lineup.find(player=>player.position==="SS"&&playerAvailable(player));
  const closerGap=!closer||(Number(closer.overall)||0)<64,rotationGap=rotation.length<4||average(rotation)<63||rotation.some(player=>(Number(player.overall)||0)<55),lineupGap=lineup.length<8||average(lineup)<61||lineup.some(player=>(Number(player.overall)||0)<56);
- return {closerGap,rotationGap,lineupGap,priority:(closerGap?.38:0)+(rotationGap?.24:0)+(lineupGap?.16:0),closerOverall:Number(closer?.overall)||0,rotationAverage:Number(average(rotation).toFixed(1)),lineupAverage:Number(average(lineup).toFixed(1))};
+ const catcherGap=!catcher||(Number(catcher.overall)||0)<56,shortstopGap=!shortstop||(Number(shortstop.overall)||0)<56;
+ return {closerGap,rotationGap,lineupGap,catcherGap,shortstopGap,premiumPositionGap:catcherGap||shortstopGap,priority:(closerGap?.38:0)+(rotationGap?.24:0)+(lineupGap?.16:0)+(catcherGap?.07:0)+(shortstopGap?.07:0),closerOverall:Number(closer?.overall)||0,rotationAverage:Number(average(rotation).toFixed(1)),lineupAverage:Number(average(lineup).toFixed(1)),catcherOverall:Number(catcher?.overall)||0,shortstopOverall:Number(shortstop?.overall)||0};
 }
 function aiMarketCandidateCompare(x,y,window,gaps={}){
  return y.need-x.need
   ||(window==="contend"&&gaps.closerGap?Number(y.incoming.position==="CP")-Number(x.incoming.position==="CP"):0)
+  ||(window==="contend"&&gaps.rotationGap?Number(y.incoming.position==="SP")-Number(x.incoming.position==="SP"):0)
+  ||(window==="contend"&&gaps.catcherGap?Number(y.incoming.position==="C")-Number(x.incoming.position==="C"):0)
+  ||(window==="contend"&&gaps.shortstopGap?Number(y.incoming.position==="SS")-Number(x.incoming.position==="SS"):0)
   ||(window==="rebuild"?y.fit-x.fit:(y.incoming.overall-y.old.overall)-(x.incoming.overall-x.old.overall))
   ||y.incoming.potential-x.incoming.potential||x.price-y.price;
 }
@@ -630,7 +639,7 @@ function aiPlayerMarket(state,rankByClub={}){
   if(usedClubs.has(buyer.id))return;
   const finance=clubFinanceReady(buyer),window=aiClubWindowProfile(buyer,state),rank=Number(rankByClub[buyer.id]??19),gaps=aiClubRosterGaps(buyer),activity=aiMarketActivityChance(rank,gaps);
   if(stableRoll(state.season+":"+buyer.id+":ai-market")>=activity)return;
-  const reserve=[...(buyer.bench||[]),...(buyer.bullpen||[])],outgoing=buyer.players.filter(p=>reserve.includes(p.id)).sort((x,y)=>x.overall-y.overall||x.potential-y.potential),options=[];
+  const reserve=[...(buyer.bench||[]),...(buyer.bullpen||[])],outgoing=buyer.players.filter(p=>reserve.includes(p.id)&&!(window.window==="contend"&&((gaps.closerGap&&p.position==="CP")||(gaps.rotationGap&&p.position==="SP")))).sort((x,y)=>x.overall-y.overall||x.potential-y.potential),options=[];
   outgoing.forEach(old=>{
    clubs.filter(seller=>seller.id!==buyer.id&&!usedClubs.has(seller.id)).forEach(seller=>{
     const sellerWindow=aiClubWindowProfile(seller,state),sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
@@ -2262,7 +2271,7 @@ function finishSession(state,s){
  if(s.track)recordManagerGame(state,h,a,winner);
  if(s.track){
   awardPitchingDecisions(winner,loser,s.pitchingState,s.decisionState,true,s.gamePitching);
-  if(!state.postseason)recordRecentPlayerGameStats([h,a],s.playerStatsSnapshot,state.season);
+  recordRecentPlayerGameStats([h,a],s.playerStatsSnapshot,state.season);
   advanceStarterRotation(h,s.pitchingState);
   advanceStarterRotation(a,s.pitchingState);
  }
@@ -2834,7 +2843,7 @@ function advancePostseasonGameSession(state,options={}){
   recordRivalryGame(state,homeId,awayId,session.result.homeRuns,session.result.awayRuns,"playoffs",`playoffs:${state.season}:${series.id}:${series.games.length+1}`);
   postseason.playerStats=postseason.playerStats&&typeof postseason.playerStats==="object"?postseason.playerStats:{};
   // El Gamecast usa copias de clubes; conserva también la carga reciente del bullpen en la serie.
-  wrapper.teams.forEach(tempClub=>{const original=state.teams.find(team=>team.id===tempClub.id);if(original)original.recentPitcherUsage=tempClub.recentPitcherUsage||original.recentPitcherUsage||{};});
+  wrapper.teams.forEach(tempClub=>{const original=state.teams.find(team=>team.id===tempClub.id);if(original){original.recentPitcherUsage=tempClub.recentPitcherUsage||original.recentPitcherUsage||{};tempClub.players.forEach(player=>{const live=original.players.find(item=>item.id===player.id);if(live&&Array.isArray(player.recentFormGames))live.recentFormGames=player.recentFormGames;});}});
   wrapper.teams.forEach(tempClub=>{
    const original=state.teams.find(team=>team.id===tempClub.id);if(!original)return;
    tempClub.players.forEach(player=>{

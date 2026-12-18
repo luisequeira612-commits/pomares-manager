@@ -366,6 +366,22 @@ test("IA de bullpen: acorta una salida del abridor en un playoff cerrado",()=>{
  assert.equal(e.selectPitcher(team,6,1,regular,0).id,sp.id);
  assert.equal(e.selectPitcher(team,6,1,postseason,0).id,rp.id);
 });
+test("mercado: protege cerrador y rotación de un contendiente con huecos críticos",()=>{
+ const e=engine(),closer={id:"cp-gap",name:"CP",role:"pitcher",position:"CP",overall:60,potential:65,age:30},starter={id:"sp-gap",name:"SP",role:"pitcher",position:"SP",overall:60,potential:65,age:30};
+ const club={id:"contender-gaps",players:[closer,starter],bullpen:[closer.id],rotation:[starter.id],lineup:[],bench:[]},gaps=e.aiClubRosterGaps(club);
+ assert.equal(gaps.closerGap,true);assert.equal(gaps.rotationGap,true);
+ assert.equal(e.aiPlayerSaleTerms(club,closer,"contend").protected,true);
+ assert.equal(e.aiPlayerSaleTerms(club,starter,"contend").protected,true);
+ assert.equal(e.aiPlayerSaleTerms(club,closer,"rebuild").protected,false,"un club en reconstrucción conserva libertad para vender veteranos");
+});
+test("mercado: prioriza catcher y shortstop cuando la defensa premium está rota",()=>{
+ const e=engine(),players=[{id:"c",role:"position",position:"C",overall:50},{id:"ss",role:"position",position:"SS",overall:52},{id:"1b",role:"position",position:"1B",overall:70},{id:"2b",role:"position",position:"2B",overall:70},{id:"3b",role:"position",position:"3B",overall:70},{id:"lf",role:"position",position:"LF",overall:70},{id:"cf",role:"position",position:"CF",overall:70},{id:"rf",role:"position",position:"RF",overall:70},{id:"dh",role:"position",position:"DH",overall:70}];
+ const club={id:"premium-gaps",players,lineup:players.map(player=>player.id),rotation:[],bullpen:[],bench:[]},gaps=e.aiClubRosterGaps(club);
+ assert.equal(gaps.catcherGap,true);assert.equal(gaps.shortstopGap,true);assert.equal(gaps.premiumPositionGap,true);
+ assert.ok(e.aiClubPositionNeed(club,{role:"position",position:"C",overall:65})>e.aiClubPositionNeed(club,{role:"position",position:"1B",overall:65}));
+ const sp={need:10,incoming:{position:"SP",overall:70,potential:70},old:{overall:70,potential:70},price:100,fit:10},rp={need:10,incoming:{position:"RP",overall:80,potential:80},old:{overall:70,potential:70},price:100,fit:10};
+ assert.ok(e.aiMarketCandidateCompare(sp,rp,"contend",{rotationGap:true})<0);
+});
 test("Gamecast: expone decisiones CPU en una línea y evita duplicados",()=>{
  const e=engine(),session={decisionEvents:[]},event={type:"pitcher",teamId:"cpu",playerId:"cp",inning:9,half:"T",reason:"situación de salvamento",message:"La CPU cambia al cerrador."};
  const recorded=e.recordGamecastDecision(session,event);
@@ -5528,6 +5544,14 @@ test("Festival de cuadrangulares: avanza automáticamente desde Gamecast sin con
  assert.ok(s.gamecastEventResult?.champion);
 });
 
+test("calendario: fecha y hora del schedule llegan a la sesión Gamecast",()=>{
+ const e=engine(),state=e.newState(),game=state.schedule[state.round].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
+ assert.ok(game.date);assert.ok(game.startTime);
+ const session=e.startGameSession(state,game);
+ assert.equal(session.date,game.date);assert.equal(session.startTime,game.startTime);
+ const ui=fs.readFileSync("js/ui.js","utf8");
+ assert.ok(ui.includes("formatGameDate(session)"));assert.ok(ui.includes("formatGameTime(session.startTime)"));
+});
 test("playoffs: el partido del club usuario se juega en Gamecast y registra resultado y finanzas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
  s.round=152;
