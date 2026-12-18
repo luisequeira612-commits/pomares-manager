@@ -953,6 +953,7 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}
  let next=null;
  const fatigueThreshold=managerBullpenFatigueThreshold(team.currentManager);
  const bullpenContext={inning,lead,runnersOnBase,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&inning<=5&&lead<=-2,opposingBatter:matchup.batter||null,postseason:!!pitchingState.postseason,eliminationGame:!!pitchingState.eliminationGame};
+ const postseasonShorten=!!pitchingState.postseason&&(Math.abs(Number(lead)||0)<=3||Number(runnersOnBase)>0);
   if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
  if(!ps.manual&&inning>=8&&lead>0&&lead<=3&&current?.position!=="CP"){
@@ -961,7 +962,7 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}
   // solo se cambia al cerrador, evitando rotar relevistas frescos entre mitades.
   if(starter||best?.position==="CP")next=best;
   if(!next&&starter)next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);
- }else if(!ps.manual&&starter&&(pitchingState.postseason?(inning>=6||(inning>=5&&ps.pitches>=75)):(inning>=7||(inning>=6&&ps.pitches>=85)))){
+ }else if(!ps.manual&&starter&&(postseasonShorten?(inning>=6||(inning>=5&&ps.pitches>=75)):(inning>=7||(inning>=6&&ps.pitches>=85)))){
   next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);
  }else if(!ps.manual&&inning>=8&&ps.pitches>=30&&current?.position==="RP"){
   next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);
@@ -984,7 +985,7 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}
  if(next&&next.id!==ps.pitcherId){
   if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;
   ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);
-  ps.lastDecision={pitcherId:next.id,pitcherName:next.name,inning,reason:inning>=8&&lead>0&&lead<=3?"situación de salvamento":pitchingState.postseason&&starter?"abridor retirado antes en postemporada":pitchingState.postseason&&pitchingState.eliminationGame?"partido eliminatorio":bullpenContext.longRelief?"relevo largo":"gestión de fatiga y matchup"};
+  ps.lastDecision={pitcherId:next.id,pitcherName:next.name,inning,reason:inning>=8&&lead>0&&lead<=3?"situación de salvamento":postseasonShorten&&starter?"abridor retirado antes en postemporada":pitchingState.postseason&&pitchingState.eliminationGame?"partido eliminatorio":bullpenContext.longRelief?"relevo largo":"gestión de fatiga y matchup"};
   const decisions=Array.isArray(pitchingState.decisionLog)?pitchingState.decisionLog:(pitchingState.decisionLog=[]);
   decisions.push({...ps.lastDecision,teamId:team.id,teamName:team.name,previousPitcherId:current?.id,previousPitcherName:current?.name});
   // Any reliever entering with a save-eligible lead can earn a save;
@@ -2776,6 +2777,7 @@ function advancePostseasonGameSession(state,options={}){
   if(session.result.winner===highName)series.highWins++;else series.lowWins++;
   series.games.push(session.result);const need=Math.floor(series.bestOf/2)+1;
   if(series.highWins===need||series.lowWins===need)series.winner=series.highWins===need?series.highSeed:series.lowSeed;
+  (wrapper.news||[]).filter(item=>item?.stage==="postemporada").forEach(item=>addNews(state,item.message,{category:item.category||"results",teamIds:item.teamIds||[],playerIds:item.playerIds||[],round:null,stage:"postemporada"}));
   addNews(state,session.result.winner+" gana el juego "+series.games.length+" de "+series.round+".",{teamIds:[homeId,awayId],round:null,stage:series.round});
   state.gamecastWrapper=null;save(state);
  }

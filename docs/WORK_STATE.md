@@ -1987,3 +1987,6 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 ### Fuera de alcance confirmado
 
 - No se añadió dificultad, no se reescribió el motor de swings, no se implementó el sistema completo de apelaciones/tag-up y no se cambió el esquema/clavé de guardado.
+
+
+- En playoffs, el umbral reducido del abridor solo se aplica en situaciones cerradas (diferencia de hasta tres carreras) o con corredores en base. Las noticias creadas en la copia de Gamecast se transfieren al feed principal al cerrar el encuentro.
