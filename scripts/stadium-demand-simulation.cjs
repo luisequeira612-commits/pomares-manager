@@ -20,8 +20,8 @@ const demandScenarios=[1.5,1.65,1.85,2.05].map(multiplier=>({multiplier,games:0,
 function finishMidseason(){const counts={};seeded(7000+state.season,()=>{while(state.midseasonBreak?.phase==="derby"){const turn=e.currentDerbyTurn(state),id=turn.player.id,n=counts[id]||0;counts[id]=n+1;e.derbyAction(state,"swing");}});seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
 for(let year=0;year<10;year++){
  const season=state.season,summary={season,games:0,attendance:0,capacity:0,demand:0,base:0,wins:0,popularity:0,ticketFactor:0,popularityFactor:0,sellouts:0,nearFull:0,unmet:0,extraRevenue:0};
- while(state.round<76){
-  if(state.round===40&&!state.midseasonBreak?.completed)finishMidseason();
+ while(state.round<152){
+  if(state.round===76&&!state.midseasonBreak?.completed)finishMidseason();
   const round=state.round,games=state.schedule[round],expected=games.map(game=>{
    const home=state.teams.find(t=>t.id===game.home),away=state.teams.find(t=>t.id===game.away);
    if(!home||!away)throw Error("Enfrentamiento inválido en "+season+"/"+round);
