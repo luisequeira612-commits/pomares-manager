@@ -1936,3 +1936,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La profundidad de SP se calcula por calidad y disponibilidad; los lanzadores lesionados no cuentan como excedente transferible.
 - La lógica se aplica tanto al club comprador como al vendedor, manteniendo el intercambio uno por uno y la reconstrucción automática de la rotación después del movimiento.
 - Se añaden pruebas para clubes con cinco abridores exactos, profundidad adicional, exclusión de lesionados y valoración de la reserva.
+
+## IA CPU — ritmo de ampliación de estadios (diciembre 2026)
+- La IA puede invertir hasta tres niveles de estadio por pretemporada, equivalente a un máximo de 3.000 localidades por temporada.
+- El coste suma los tres niveles reales de mejora; la IA conserva su reserva de liquidez y nunca supera el aforo máximo de 50.000.
+- Si el estadio está cerca del máximo, solo compra los niveles que caben. Se mantiene el límite de una inversión por estadio y temporada.
+- Se añadieron pruebas de ampliación completa, ampliación parcial cerca del máximo y estadio ya completo.
