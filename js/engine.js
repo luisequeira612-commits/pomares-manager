@@ -865,13 +865,14 @@ function bullpenDecisionProfile(pitcher,manager,inning,lead,runnersOnBase=0,cont
  const a=pitcher?.attributes||{},skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100),overall=clamp(Number(pitcher?.overall)||60,0,100);
  const quality=overall*.4+clamp(Number(a.control)||60,0,100)*.2+clamp(Number(a.velocity)||60,0,100)*.2+clamp(Number(a.movement)||60,0,100)*.2;
  const fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),recentPitches=Math.max(0,Number(context.recentPitches)||0),recentAppearances=Math.max(0,Number(context.recentAppearances)||0);
- const fatiguePenalty=fatigue*(.2+(100-skill)*.0015),recentPenalty=Math.min(22,recentPitches*(.12+(100-skill)*.001)+recentAppearances*3);
- const save=Number(lead)>0&&Number(lead)<=3&&Number(inning)>=8,closerBonus=pitcher?.position==="CP"&&save?12:0,rolePenalty=pitcher?.position==="CP"&&!save?-8:0;
+ const save=Number(lead)>0&&Number(lead)<=3&&Number(inning)>=8,extremeLeverage=save&&(Number(inning)>=9&&((Number(lead)||0)<=1||Number(runnersOnBase)>=2));
+ const rawRecentPenalty=Math.min(26,recentPitches*(.09+(100-skill)*.0007)+recentAppearances*5.5),recentPenalty=extremeLeverage?rawRecentPenalty*.45:rawRecentPenalty;
+ const fatiguePenalty=fatigue*(.2+(100-skill)*.0015),closerBonus=pitcher?.position==="CP"&&save?12:0,rolePenalty=pitcher?.position==="CP"&&!save?-8:0;
  const setupBonus=pitcher?.position!=="CP"&&Number(inning)>=7&&Number(inning)<=8&&Number(lead)>=-1&&Number(lead)<=3?7:0;
  const longReliefBonus=context.longRelief?((Number(a.stamina)||60)-60)*.18+(pitcher?.position==="SP"?5:0):0;
  const leverageBonus=Number(inning)>=7&&Math.abs(Number(lead)||0)<=2?5+(Number(runnersOnBase)||0)*1.5:0;
  const matchupBonus=clamp(Number(context.matchupBonus)||0,-5,5);
- return {score:quality-fatiguePenalty-recentPenalty+closerBonus+rolePenalty+setupBonus+longReliefBonus+leverageBonus+matchupBonus,quality,fatiguePenalty,recentPenalty,closerBonus,rolePenalty,setupBonus,longReliefBonus,leverageBonus,matchupBonus};
+ return {score:quality-fatiguePenalty-recentPenalty+closerBonus+rolePenalty+setupBonus+longReliefBonus+leverageBonus+matchupBonus,quality,fatiguePenalty,recentPenalty,closerBonus,rolePenalty,setupBonus,longReliefBonus,leverageBonus,matchupBonus,extremeLeverage};
 }
 function bestAvailableReliever(team,used=[],position="RP",context={}){
  const ids=Array.isArray(team.bullpen)?team.bullpen:[];
@@ -879,12 +880,17 @@ function bestAvailableReliever(team,used=[],position="RP",context={}){
   .filter(x=>x.player?.role==="pitcher"&&x.player.position===position&&!used.includes(x.player.id)&&playerAvailable(x.player))
   .filter(x=>!(position==="CP"&&Number(context.lead)<=-3))
   .sort((a,b)=>{
-   const score=p=>bullpenDecisionProfile(p,team.currentManager,context.inning,context.lead,context.runnersOnBase,{...context,recentPitches:context.pitchesByPitcher?.[p.id]||0}).score;
+   const profile=p=>{
+    const history=team.recentPitcherUsage?.[p.id]?.games||[],recentPitches=history.reduce((sum,item)=>sum+(Number(item.pitches)||0),0),recentAppearances=history.reduce((sum,item)=>sum+(Number(item.appearances)||0),0);
+    const matchup=context.opposingBatter?platoonHandAdvantage(context.opposingBatter,p)*3.5:0;
+    return bullpenDecisionProfile(p,team.currentManager,context.inning,context.lead,context.runnersOnBase,{...context,recentPitches:recentPitches+(Number(context.pitchesByPitcher?.[p.id])||0),recentAppearances,matchupBonus:context.matchupBonusByPitcher?.[p.id]??matchup});
+   };
+   const score=p=>profile(p).score;
    return score(b.player)-score(a.player)||(Number(a.player.pitchingFatigue)||0)-(Number(b.player.pitchingFatigue)||0)||a.index-b.index;
   })[0]?.player||null;
 }
 
-function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
+function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}){
  const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team)?.id,pitches:0,used:[],saveCandidate:null,pitchesByPitcher:{}});
  let current=team.players.find(p=>p.id===ps.pitcherId);
  if(!current||!playerAvailable(current)){
@@ -896,7 +902,7 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
  const starter=current?.position==="SP";
  let next=null;
  const fatigueThreshold=managerBullpenFatigueThreshold(team.currentManager);
- const bullpenContext={inning,lead,runnersOnBase,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&inning<=5&&lead<=-2};
+ const bullpenContext={inning,lead,runnersOnBase,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&inning<=5&&lead<=-2,opposingBatter:matchup.batter||null,postseason:!!pitchingState.postseason};
   if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
  if(!ps.manual&&inning>=8&&lead>0&&lead<=3){
@@ -1103,7 +1109,8 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
  let outs=target.halfState?.outs||0,runs=0,earnedRuns=0;const bases=target.halfState?[...target.halfState.bases]:[null,null,null],unearnedRunners=new Set(target.halfState?.unearnedRunners||[]);let earnedOuts=Number.isInteger(target.halfState?.earnedOuts)?target.halfState.earnedOuts:outs,unearnedAllRuns=!!target.halfState?.unearnedAllRuns;const pitchingForDefense=target.pitchingState?.[defense.id],runnerPitcherIds=pitchingForDefense?(pitchingForDefense.runnerPitcherIds||(pitchingForDefense.runnerPitcherIds={})):{},pitcherRunCredits=[];let battersProcessed=0,walkOff=false,currentOutcome=null,appealEvent=null,playEvent=null,scoredRunnerIds=[],outEvents=[],fieldingEvents=[],runnerPathEvents=[],tagUpEvents=[],defensiveActionEvents=[],scoringEvents=[],playSequence=0;
  const lead=defense.id===target.homeTeamId?target.homeRuns-target.awayRuns:target.awayRuns-target.homeRuns;
  const forced=target.forcedPitcherId?defense.players.find(p=>p.id===target.forcedPitcherId&&playerAvailable(p)):null;
- const pitcher=forced||selectPitcher(defense,inning,lead,target.pitchingState,(target.halfState?.bases||[]).filter(Boolean).length);
+ const nextSlot=((Number(offense.battingCursor)||0)%Math.max(1,(offense.lineup||[]).length)+(offense.lineup||[]).length)%Math.max(1,(offense.lineup||[]).length),nextBatter=offense.players.find(p=>p.id===offense.lineup?.[nextSlot]);
+ const pitcher=forced||selectPitcher(defense,inning,lead,target.pitchingState,(target.halfState?.bases||[]).filter(Boolean).length,{batter:nextBatter});
  const pitcherId=pitcher?.id;
  const gamePitching=target.pitchingState?(target.pitchingState[defense.id].gamePitching||(target.pitchingState[defense.id].gamePitching={})):{};
  const pitcherLine=id=>{if(!id)return null;return gamePitching[id]||(gamePitching[id]={HA:0,ER:0,UER:0,BB:0,K:0,IPouts:0,inheritedRunsAllowed:0});};
@@ -1797,7 +1804,17 @@ function prepareRound(state){
  state.roundPrepared=true;return true;
 }
 function applyPitchingWorkload(teams,pitchingState){
- teams.forEach(team=>{const workload=pitchingState?.[team.id]?.pitchesByPitcher||{};Object.entries(workload).forEach(([id,pitches])=>{const player=team.players.find(p=>p.id===id);if(player?.role==="pitcher")player.pitchingFatigue=clamp((Number(player.pitchingFatigue)||0)+(Number(pitches)||0)*.42,0,100);});});
+ teams.forEach(team=>{
+  const workload=pitchingState?.[team.id]?.pitchesByPitcher||{};
+  team.recentPitcherUsage=team.recentPitcherUsage&&typeof team.recentPitcherUsage==="object"?team.recentPitcherUsage:{};
+  team.players.filter(player=>player.role==="pitcher").forEach(player=>{
+   const pitches=Math.max(0,Number(workload[player.id])||0),entry=team.recentPitcherUsage[player.id]||(team.recentPitcherUsage[player.id]={games:[]});
+   entry.games=Array.isArray(entry.games)?entry.games:[];
+   entry.games.push({pitches,appearances:pitches>0?1:0});
+   entry.games=entry.games.slice(-3);
+   if(pitches>0)player.pitchingFatigue=clamp((Number(player.pitchingFatigue)||0)+pitches*.42,0,100);
+  });
+ });
 }
 function play(state,g,options={}){
  const h=state.teams.find(t=>t.id===g.home),a=state.teams.find(t=>t.id===g.away);
