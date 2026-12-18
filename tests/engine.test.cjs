@@ -5862,3 +5862,16 @@ test("IA de corrido: prioriza al corredor con mayor valor de anotación",()=>{
  assert.equal(change.incomingId,reserve.id);
  assert.ok(change.leverageScore>change.speedGain);
 });
+
+
+test("IA de corrido: exige más ventaja para intentar robar tercera base",()=>{
+ const e=engine(),tactics=e.strategyProfile("aggressive",{skills:{offensiveStrategy:75}});
+ const second=e.stealDecisionProfile(tactics,6,0,2,2,88,60,2);
+ const third=e.stealDecisionProfile(tactics,6,0,2,2,88,60,3);
+ const lateComeback=e.stealDecisionProfile(tactics,9,0,2,3,88,60,3);
+ assert.ok(third.attemptChance<second.attemptChance,"robar tercera debe ser menos frecuente que robar segunda");
+ assert.ok(third.successChance<second.successChance,"la distancia más corta y la jugada más arriesgada deben reducir el éxito");
+ assert.ok(lateComeback.attemptChance>third.attemptChance,"la urgencia de remontada debe moderar el freno");
+ assert.ok(lateComeback.successChance>third.successChance);
+ assert.equal(second.thirdBaseAttemptPenalty,0);
+});
