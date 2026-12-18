@@ -1937,3 +1937,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Para LF/CF/RF se aceptan jugadores OF; para las posiciones del cuadro y receptor se exige la posición correspondiente.
 - Si no hay un suplente compatible, conserva al corredor original en vez de crear una asignación defensiva fuera de posición.
 - Se agregan pruebas para elegir el suplente compatible más rápido y para no hacer el cambio cuando solo hay opciones incompatibles.
+
+
+## IA CPU — selección situacional de corredores emergentes (diciembre 2026)
+- La CPU pondera la base ocupada, outs y situación del marcador al elegir al corredor emergente.
+- La mejora mínima de velocidad se mantiene; los suplentes deben encajar en la posición defensiva del corredor sustituido.
+- Se conserva el límite de una sustitución por equipo y partido y el registro de cambios existente.
+- Se añadió una prueba de regresión para una situación de dos outs con corredor en tercera.
