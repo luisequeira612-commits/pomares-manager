@@ -605,7 +605,7 @@ function aiClubRosterGaps(club){
  const closer=players.find(player=>bullpenIds.includes(player.id)&&player.role==="pitcher"&&player.position==="CP"&&playerAvailable(player));
  const rotation=players.filter(player=>rotationIds.includes(player.id)&&player.role==="pitcher"),lineup=players.filter(player=>lineupIds.includes(player.id)&&player.role==="position");
  const average=items=>items.length?items.reduce((sum,player)=>sum+(Number(player.overall)||0),0)/items.length:0;
- const closerGap=!closer||(Number(closer.overall)||0)<64,rotationGap=rotation.length<4||average(rotation)<63,lineupGap=lineup.length<8||average(lineup)<61;
+ const closerGap=!closer||(Number(closer.overall)||0)<64,rotationGap=rotation.length<4||average(rotation)<63||rotation.some(player=>(Number(player.overall)||0)<55),lineupGap=lineup.length<8||average(lineup)<61||lineup.some(player=>(Number(player.overall)||0)<56);
  return {closerGap,rotationGap,lineupGap,priority:(closerGap?.38:0)+(rotationGap?.24:0)+(lineupGap?.16:0),closerOverall:Number(closer?.overall)||0,rotationAverage:Number(average(rotation).toFixed(1)),lineupAverage:Number(average(lineup).toFixed(1))};
 }
 function aiPlayerMarket(state,rankByClub={}){
