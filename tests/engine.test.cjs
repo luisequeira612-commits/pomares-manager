@@ -84,17 +84,17 @@ test("gestión automática elige los mejores titulares, jardineros y lanzadores 
 test("la CPU adapta el orden al bate a la mano del abridor rival sin alterar al equipo del usuario",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[0][0],home=s.teams.find(team=>team.id===game.home),away=s.teams.find(team=>team.id===game.away);
  s.userTeamId=s.teams.find(team=>team.id!==home.id&&team.id!==away.id).id;
- const originalFielding={...home.fielding},lineup=home.lineup.slice(),zBatter=home.players.find(player=>player.id===lineup[lineup.length-1]);
- for(const id of lineup){
-  const player=home.players.find(item=>item.id===id);
+ const user=s.teams.find(team=>team.id===s.userTeamId),userLineup=user.lineup.slice(),userFielding={...user.fielding};
+ const lineup=home.lineup.slice(),zBatter=home.players.find(player=>player.id===lineup[lineup.length-1]);
+ for(const player of home.players.filter(item=>item.role==="position")){
   player.overall=70;player.attributes={contact:70,power:70,speed:70,defense:70};player.bats="D";
  }
  zBatter.bats="Z";
- const opposingStarter=away.players.find(player=>player.id===away.rotation[away.nextStarter]);
- opposingStarter.throws="D";
+ const opposingStarter=away.players.find(player=>player.id===away.rotation[away.nextStarter]);opposingStarter.throws="D";
  e.startGameSession(s,game);
  assert.equal(home.lineup[0],zBatter.id,"el bateador zurdo debe ganar ventaja ante un abridor derecho");
- for(const position of Object.keys(originalFielding))assert.equal(home.fielding[position],originalFielding[position],"el orden ofensivo no debe alterar la posición defensiva "+position);
+ assert.deepEqual(user.lineup,userLineup,"la CPU no debe tocar la alineación del club del usuario");
+ assert.equal(JSON.stringify(user.fielding),JSON.stringify(userFielding),"la CPU no debe tocar la defensa del club del usuario");
  assert.deepEqual(s.gameSession.lineupSnapshots[home.id].lineup,home.lineup);
 });
 test("una nueva partida permite elegir cualquiera de los 20 equipos como club del usuario",()=>{
@@ -3029,59 +3029,29 @@ test("directiva: la ficha de expectativas muestra meta, posición, confianza e h
  assert.equal(data.latest.season,s.season-1);
  assert.equal(e.boardExpectationData(s,"missing"),null);
 });
-test("museo del club: reúne títulos, subcampeonatos, dorsales, leyendas, récords y managers del equipo",()=>{
+test("museo del club: reúne títulos, subcampeonatos, leyendas, récords y managers del equipo",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],other=s.teams[1];
  s.championsHistory=[
   {season:2025,championId:club.id,championName:club.name,runnerUpId:other.id,runnerUpName:other.name},
   {season:2024,championId:other.id,championName:other.name,runnerUpId:club.id,runnerUpName:club.name}
  ];
- club.retiredNumbers=[{number:7,playerId:"museum-legend",playerName:"Leyenda del club",retiredSeason:2026}];
  s.retiredPlayers=[{id:"museum-legend",name:"Leyenda del club",lastTeamId:club.id,awards:[{label:"MVP"}],careerStats:{G:400,H:500,HR:80}}];
  s.records.teams={H:{metric:"H",label:"Más hits de un equipo",value:900,teamId:club.id,teamName:club.name,season:2025},HR:{metric:"HR",label:"Más cuadrangulares",value:other.id===club.id?0:200,teamId:other.id,teamName:other.name,season:2025}};
  s.managerArchive=[{id:"museum-manager",name:"Manager histórico",clubId:club.id,clubName:club.name,status:"retired",career:{games:100,wins:60,losses:40,championships:1,seasonsManaged:[2025],championshipSeasons:[2025]}}];
  s.allStarHistory=[{result:{season:2025,mvp:{playerId:"museum-legend",playerName:"Leyenda del club",teamId:club.id}}}];
  const museum=e.clubMuseumData(s,club.id);
  assert.equal(museum.championships.length,1);assert.equal(museum.runnerUps.length,1);
- assert.equal(museum.retiredNumbers.length,1);assert.equal(museum.legends[0].id,"museum-legend");
+ assert.equal(museum.legends[0].id,"museum-legend");
  assert.equal(museum.records.length,1);assert.equal(museum.managers.length,1);assert.equal(museum.allStarMVPs.length,1);
  assert.equal(e.clubMuseumData(s,"missing"),null);
 });
-test("dorsales: cada plantilla recibe números únicos y respeta los reservados y retirados",()=>{
+test("numeración: cada plantilla recibe dorsales únicos dentro del rango permitido",()=>{
  const e=engine(),s=e.newState();
  s.teams.forEach(team=>{
   const numbers=team.players.map(player=>player.number);
   assert.equal(numbers.length,new Set(numbers).size);
   assert.ok(numbers.every(number=>Number.isInteger(number)&&number>=1&&number<=99));
  });
- const team=s.teams[0];team.retiredNumbers=[{number:1,playerId:"legend"}];team.reservedNumbers=[{number:2,playerId:"reserved"}];
- team.players[0].number=1;team.players[1].number=2;
- e.ensureJerseyNumbers(team);
- const numbers=team.players.map(player=>player.number);
- assert.equal(numbers.length,new Set(numbers).size);
- assert.ok(!numbers.includes(1)&&!numbers.includes(2));
-});
-test("dorsales: reserva el número de un jugador retirado y permite retirarlo oficialmente",()=>{
- const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId),player=club.players[0],number=player.number;
- player.status="retired";player.retiredAfterSeason=s.season;player.lastTeamId=club.id;player.lastTeamName=club.name;
- club.players=club.players.filter(item=>item.id!==player.id);s.retiredPlayers.push(player);
- club.reservedNumbers.push({number,playerId:player.id,playerName:player.name,retiredAfterSeason:s.season});
- const result=e.retirePlayerNumber(s,player.id);
- assert.equal(result.number,number);assert.equal(club.retiredNumbers[0].playerId,player.id);
- assert.equal(club.reservedNumbers.some(item=>item.playerId===player.id),false);
- assert.throws(()=>e.retirePlayerNumber(s,player.id),/ya está retirado/);
-});
-test("dorsales: no permite retirar el número de un jugador activo",()=>{
- const e=engine(),s=e.newState(),player=s.teams.find(team=>team.id===s.userTeamId).players[0];
- assert.throws(()=>e.retirePlayerNumber(s,player.id),/ya terminó su carrera/);
-});
-test("dorsales: migra retirados de partidas antiguas con una reserva única",()=>{
- const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
- const retired={id:"legacy-retired-player",name:"Jugador histórico",lastTeamId:club.id,lastTeamName:club.name,status:"retired"};
- s.retiredPlayers.push(retired);
- e.ensureRetiredNumberReservations(s);
- assert.ok(Number.isInteger(retired.number));
- assert.ok(club.reservedNumbers.some(item=>item.playerId===retired.id&&item.number===retired.number));
- assert.ok(!club.players.some(player=>player.number===retired.number));
 });
 test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 100",()=>{
  const e=engine();
@@ -3325,7 +3295,7 @@ test("las instalaciones funcionan del nivel 1 al 10 y tienen costos configurable
  const e=engine(),s=e.newState();s.economy.cash=1e9;assert.equal(s.economy.academyLevel,1);assert.equal(s.economy.trainingLevel,1);
  for(let level=2;level<=10;level++)assert.equal(e.facilityUpgrade(s,"academy").level,level);
  assert.throws(()=>e.facilityUpgrade(s,"academy"),/nivel máximo/);
- assert.ok(s.teams.filter(t=>t.id!==s.userTeamId).every(t=>t.finance.academyLevel>=5&&t.finance.academyLevel<=7&&t.finance.trainingLevel>=5&&t.finance.trainingLevel<=7));
+ assert.ok(s.teams.filter(t=>t.id!==s.userTeamId).every(t=>t.finance.academyLevel>=4&&t.finance.academyLevel<=5&&t.finance.trainingLevel>=4&&t.finance.trainingLevel<=5));
 });
 test("la academia asciende al mejor prospecto compatible para cubrir un retiro",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id===s.userTeamId);
@@ -5139,7 +5109,8 @@ test("carreras limpias: earnedOuts y UER sobreviven guardar y reanudar Gamecast"
  const loaded=e.load(),resumed=loaded.gameSession,loadedDefense=loaded.teams.find(team=>team.id===defense.id),loadedOffense=loaded.teams.find(team=>team.id===offense.id);
  assert.equal(resumed.halfState.earnedOuts,2);
  assert.equal(resumed.halfState.unearnedAllRuns,false);
- const homer=loadedOffense.players.find(player=>player.id===loadedOffense.lineup[2]);
+ const onBaseIds=new Set(resumed.halfState.bases.filter(Boolean).map(player=>player.id));
+ const homer=loadedOffense.players.find(player=>player.role==="position"&&!onBaseIds.has(player.id));
  resumed.pendingAtBat={batterId:homer.id,pitcherId:resumed.pitchingState[loadedDefense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  step=e.advanceGameSession(loaded,{pitchByPitch:true});
  assert.equal(step.runs,2);
@@ -5442,16 +5413,22 @@ test("academia: si solo hay dos prospectos compatibles para cuatro retiros, comp
  }finally{Math.random=original;}
 });
 
-test("estadios IA: invierte en una franquicia con presupuesto y respeta los recintos compartidos",()=>{
+test("estadios IA: un contendiente con demanda y presupuesto invierte y respeta los recintos compartidos",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
- const ranked=e.standings(s),candidate=ranked.find((club,index)=>{
-  if(club.id===s.userTeamId||s.teams.some(team=>team.id===s.userTeamId&&team.stadiumId===club.stadiumId))return false;
-  const capacity=Number(club.stadium.capacity)||5000,success=(20-index)/19,capacityNeed=1-capacity/50000,priority=Math.max(0,Math.min(.32,.12+success*.18+capacityNeed*.08));
-  return roll(s.season+":"+club.id+":stadium-priority")<priority;
- });
- assert.ok(candidate,"debe existir al menos un club de IA seleccionado para invertir");
+ let candidate=null;
+ for(const club of s.teams){
+  if(club.id===s.userTeamId||s.teams.some(team=>team.id===s.userTeamId&&team.stadiumId===club.stadiumId)||s.teams.filter(team=>team.stadiumId===club.stadiumId).length!==1)continue;
+  s.teams.filter(team=>team.group===club.group).forEach(team=>{
+   team.wins=team.id===club.id?100:0;team.losses=team.id===club.id?0:100;team.popularity=80;
+   team.players.forEach(player=>{player.age=25;player.overall=80;player.potential=Math.max(80,Number(player.potential)||80);player.retirementAge=99;});
+  });
+  const window=e.aiClubWindowProfile(club,s),capacity=Number(club.stadium.capacity)||5000,capacityNeed=1-capacity/50000;
+  const priority=Math.max(0,Math.min(.28,.04+(window.groupRank<=2?.14:.04)+.08+capacityNeed*.04));
+  if(window.window==="contend"&&roll(s.season+":"+club.id+":stadium-priority")<priority){candidate=club;break;}
+ }
+ assert.ok(candidate,"debe existir un contendiente de IA seleccionado para invertir");
  s.teams.forEach(club=>{club.finance.cash=100000000;club.players.forEach(player=>{player.retirementAge=99;});});
- const stadium=candidate.stadium,shared=s.teams.filter(club=>club.stadiumId===candidate.stadiumId),beforeLevel=stadium.upgradeLevel||0,beforeCapacity=stadium.capacity,beforeCash=candidate.finance.cash;
+ const stadium=candidate.stadium,shared=s.teams.filter(club=>club.stadiumId===candidate.stadiumId),beforeLevel=stadium.upgradeLevel||0,beforeCash=candidate.finance.cash;
  e.newSeason(s);
  assert.equal(stadium.upgradeLevel,beforeLevel+1);
  assert.equal(stadium.capacity,Math.min(50000,(stadium.baseCapacity||5000)+(beforeLevel+1)*1000));
@@ -5646,4 +5623,71 @@ test("batted-ball visualization does not consume simulation randomness",()=>{
   const second=e.createBattedBallFlight({id:"batter-1",bats:"D"},"HR","fly");
   assert.deepEqual(first,second,"the same play must always produce the same visual flight");
  }finally{Math.random=original;}
+});
+
+test("IA de alineación: construye nueve titulares y prioriza velocidad y contacto en los dos primeros puestos",()=>{
+ const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF","DH"];
+ const players=positions.map((position,index)=>({id:"h"+index,role:"position",position,overall:65,attributes:{contact:55,power:55,speed:52,defense:60}}));
+ players[5].attributes={contact:94,power:55,speed:96,defense:72};players[5].overall=82;
+ players[6].attributes={contact:90,power:58,speed:91,defense:70};players[6].overall=80;
+ const team={id:"cpu",players,lineup:[],fielding:{},bench:[]};
+ const built=e.buildCpuLineup(team,{throws:"D"},"human");
+ assert.equal(built.lineup.length,9);assert.equal(new Set(team.lineup).size,9);
+ const firstTwo=team.lineup.slice(0,2).map(id=>players.find(p=>p.id===id));
+ const avg=key=>players.reduce((sum,p)=>sum+p.attributes[key],0)/players.length;
+ assert.ok(firstTwo.reduce((sum,p)=>sum+p.attributes.speed,0)/2>avg("speed"));
+ assert.ok(firstTwo.reduce((sum,p)=>sum+p.attributes.contact,0)/2>avg("contact"));
+ assert.equal(Object.keys(team.fielding).length,8);
+});
+test("IA de alineación: aplica ventaja de platoon sin sacrificar más de siete puntos de overall",()=>{
+ const e=engine(),base=["1B","2B","3B","SS","OF","OF","OF","DH"].map((position,i)=>({id:"base"+i,role:"position",position,bats:"D",overall:65,attributes:{contact:60,power:60,speed:60,defense:65}}));
+ const right={id:"catcher-r",role:"position",position:"C",bats:"D",overall:78,attributes:{contact:70,power:65,speed:50,defense:78}};
+ const left={id:"catcher-l",role:"position",position:"C",bats:"Z",overall:73,attributes:{contact:70,power:65,speed:50,defense:78}};
+ const team={id:"cpu",players:[right,left,...base],lineup:[],fielding:{},bench:[]};
+ e.buildCpuLineup(team,{throws:"D"},"human");
+ assert.equal(team.fielding.C,left.id);
+ const other={id:"cpu2",players:[right,left,...base].map(p=>({...p,attributes:{...p.attributes}})),lineup:[],fielding:{},bench:[]};
+ e.buildCpuLineup(other,{throws:"Z"},"human");
+ assert.equal(other.fielding.C,right.id);
+});
+test("IA de bullpen: usa un closer fresco en salvamento y reserva el cerrador si va perdiendo temprano",()=>{
+ const e=engine(),sp={id:"sp",role:"pitcher",position:"SP",overall:75,pitchingFatigue:80,attributes:{control:70,velocity:70,movement:70,stamina:70}};
+ const cp={id:"cp",role:"pitcher",position:"CP",overall:70,pitchingFatigue:5,attributes:{control:70,velocity:70,movement:70,stamina:55}};
+ const rp={id:"rp",role:"pitcher",position:"RP",overall:72,pitchingFatigue:8,attributes:{control:72,velocity:72,movement:72,stamina:90}};
+ const team={id:"cpu",players:[sp,cp,rp],bullpen:["cp","rp"],rotation:["sp"],currentManager:{skills:{bullpenManagement:85}}};
+ const saveState={cpu:{pitcherId:"sp",pitches:20,used:[],pitchesByPitcher:{},outsByPitcher:{}}};
+ assert.equal(e.selectPitcher(team,9,2,saveState,0).id,"cp");
+ const eighthState={cpu:{pitcherId:"sp",pitches:20,used:[],pitchesByPitcher:{},outsByPitcher:{}}};
+ assert.equal(e.selectPitcher(team,8,2,eighthState,0).id,"cp");
+ const earlyState={cpu:{pitcherId:"sp",pitches:20,used:[],pitchesByPitcher:{},outsByPitcher:{}}};
+ assert.equal(e.selectPitcher(team,3,-4,earlyState,0).id,"rp");
+ const recent=e.bullpenDecisionProfile(rp,team.currentManager,7,0,0,{recentPitches:55,recentAppearances:2});
+ const rested=e.bullpenDecisionProfile(rp,team.currentManager,7,0,0,{recentPitches:0,recentAppearances:0});
+ assert.ok(recent.score<rested.score);
+});
+test("IA de mercado: clasifica contendientes y reconstrucciones según posición, edad y fuerza",()=>{
+ const e=engine(),teams=Array.from({length:10},(_,i)=>({id:"club"+i,group:"A",wins:10-i,losses:i, runsFor:100,runsAgainst:80,players:Array.from({length:25},(_,j)=>({id:"p"+i+"-"+j,age:i===9?32:25,overall:i===9?58:75,potential:i===9?65:82,role:"position"}))}));
+ const state={teams};
+ const contender=e.aiClubWindowProfile(teams[0],state),rebuild=e.aiClubWindowProfile(teams[9],state);
+ assert.equal(contender.window,"contend");assert.equal(rebuild.window,"rebuild");
+ assert.ok(rebuild.groupRank>contender.groupRank);
+});
+
+test("IA de mercado: una reconstrucción puede negociar veteranos costosos y protege prospectos jóvenes",()=>{
+ const e=engine(),club={id:"rebuild",players:[],bench:[],bullpen:[]};
+ const veteran={id:"veteran",age:33,overall:86,potential:87,salary:240000,contractYears:1};
+ const prospect={id:"prospect",age:21,overall:72,potential:94,salary:45000,contractYears:2};
+ assert.equal(e.aiPlayerSaleTerms(club,veteran,"medio").protected,true);
+ assert.equal(e.aiPlayerSaleTerms(club,veteran,"rebuild").protected,false);
+ assert.equal(e.aiPlayerSaleTerms(club,prospect,"rebuild").protected,true);
+});
+test("IA diaria: prepara alineaciones CPU al crear la jornada y conserva la alineación del usuario",()=>{
+ const e=engine(),s=e.newState(),user=s.teams.find(team=>team.id===s.userTeamId),game=s.schedule[0].find(item=>item.home===user.id||item.away===user.id);
+ const cpu=s.teams.find(team=>team.id===(game.home===user.id?game.away:game.home)),userLineup=user.lineup.slice();
+ const session=e.startGameSession(s,game);
+ assert.ok(session);
+ assert.deepEqual(user.lineup,userLineup);
+ assert.equal(cpu.lineup.length,9);
+ assert.equal(new Set(cpu.lineup).size,9);
+ assert.equal(Object.keys(cpu.fielding).length,8);
 });

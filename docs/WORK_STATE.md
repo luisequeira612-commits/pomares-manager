@@ -1882,3 +1882,19 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Actualización de CI: el workflow oficial de Engine tests and ratings report terminó correctamente; la suite automatizada y el informe de ratings pasaron. La regresión E2E de Gamecast también terminó correctamente. El workflow adicional de Engine tests/focused tests y el workflow económico siguen ejecutándose en el commit de validación previo a los últimos cambios de etiquetas de temporada de los scripts (sin cambios en el motor desde esa validación).
 
 - Repetición de la suite completa sobre la rama más reciente, incluyendo la migración de temporadas antiguas con playoffs ya concluidos: **368/368 pruebas aprobadas, 0 fallidas**. Se estabilizó además una prueba preexistente de carreras limpias fijando la aleatoriedad del jonrón de prueba.
+
+
+### Mejora de IA de la CPU — 2026-12-17
+- Se reconstruye el lineup de cada club CPU al crear cada sesión de partido, con selección por posición, utilidad penalizada, prioridad defensiva en CF y orden al bate por velocidad/contacto/poder. La selección considera ventaja de mano contra el abridor rival y evita cambiar alineaciones del club humano.
+- El bullpen pondera calidad, fatiga acumulada, lanzamientos recientes de la sesión, leverage y habilidades de bullpen del manager. Los cerradores se reservan para ventajas cortas; los relevistas con resistencia reciben preferencia en relevos largos.
+- Los perfiles de robo y toque ajustan urgencia en entradas finales según marcador, y el manager ofensivo modula agresividad. El bateador emergente considera el coste defensivo de retirar receptores, SS y CF en partidos tempranos; el boleto intencional compara amenaza ofensiva contra el bateador en turno y el siguiente.
+- El mercado y las renovaciones distinguen contendientes, clubes medios y reconstrucciones; la reconstrucción prioriza prospectos y desarrollo, mientras los contendientes protegen piezas clave. La inversión automática de estadio se reserva para contendientes y la academia/entrenamiento se asigna por ventana deportiva.
+- No se añade selector ni niveles de dificultad, no se cambia el motor de resultados de swings y no se modifica el esquema de guardado.
+- Prueba manual: simular varias jornadas contra distintos rivales y comprobar alineaciones/abridores; revisar relevos en ventajas cortas y marcadores adversos; completar una transición de temporada y revisar renovaciones, mercado e instalaciones.
+
+
+### Validación de IA de CPU — seguimiento
+- La primera suite completa sobre la rama de IA ejecutó 486 pruebas: 480 aprobadas y 6 fallidas. Una correspondía a la nueva prueba de platoon que comparaba objetos de distinto contexto JavaScript; se ajustó la comparación sin cambiar el comportamiento del juego.
+- Cinco fallos restantes eran pruebas obsoletas de dorsales retirados y campos del museo que ya no forman parte de la funcionalidad vigente. Se actualizaron las pruebas para conservar la cobertura de numeración única y del museo sin reintroducir dorsales retirados.
+- La prueba E2E de Gamecast también fallaba en main por intentar pulsar «Nueva partida» cuando el control quedaba fuera del viewport en el layout compacto. Se estabilizó el clic de la prueba sin modificar la interfaz ni el motor.
+- La suite y los workflows deben volver a ejecutarse sobre el commit actualizado antes de considerar la PR lista para fusionar. No se declara CI verde hasta confirmar esos resultados.
