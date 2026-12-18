@@ -2692,6 +2692,8 @@ function advancePostseasonGameSession(state,options={}){
   const homeId=session.homeId,awayId=session.awayId;
   recordRivalryGame(state,homeId,awayId,session.result.homeRuns,session.result.awayRuns,"playoffs",`playoffs:${state.season}:${series.id}:${series.games.length+1}`);
   postseason.playerStats=postseason.playerStats&&typeof postseason.playerStats==="object"?postseason.playerStats:{};
+  // El Gamecast usa copias de clubes; conserva también la carga reciente del bullpen en la serie.
+  wrapper.teams.forEach(tempClub=>{const original=state.teams.find(team=>team.id===tempClub.id);if(original)original.recentPitcherUsage=tempClub.recentPitcherUsage||original.recentPitcherUsage||{};});
   wrapper.teams.forEach(tempClub=>{
    const original=state.teams.find(team=>team.id===tempClub.id);if(!original)return;
    tempClub.players.forEach(player=>{
