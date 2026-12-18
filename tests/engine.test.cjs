@@ -1372,19 +1372,26 @@ test("un partido acredita estadísticas reales de bateo y pitcheo sin duplicar j
   assert.equal(total(pit,"W")+total(pit,"L"),1);
  }
 });
-test("los playoffs conservan desglose separado sin contaminar estadísticas regulares ni duplicar manager",()=>{
+test("los playoffs integran estadísticas individuales una sola vez y no alteran la clasificación regular",()=>{
  const e=engine(),s=e.newState();s.round=152;
  for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((team,index)=>{team.wins=60-index*5;team.losses=16+index*5;});
  e.startPlayoffs(s);
  const series=s.postseason.series[0],clubs=[s.teams.find(t=>t.id===series.highSeed),s.teams.find(t=>t.id===series.lowSeed)];
- const regularBefore=JSON.stringify(clubs.map(team=>team.playerStats)),managerGames=clubs.map(team=>team.currentManager.career.games);
+ const recordsBefore=clubs.map(team=>({wins:team.wins,losses:team.losses})),managerGames=clubs.map(team=>team.currentManager.career.games);
  const original=Math.random;let seed=123456789;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  try{e.simulatePostseasonGame(s,series.id);}finally{Math.random=original;}
- assert.equal(JSON.stringify(clubs.map(team=>team.playerStats)),regularBefore,"los playoffs no deben modificar estadísticas regulares");
- const tracked=clubs.flatMap(team=>team.players).filter(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
+ const tracked=clubs.flatMap(team=>team.players.map(player=>({team,player}))).filter(({player})=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
  assert.ok(tracked.length>0,"debe haber jugadores con estadísticas de playoffs");
- assert.ok(tracked.some(player=>(player.postseasonStats.PA||0)>0||(player.postseasonStats.IPouts||0)>0));
- clubs.forEach((team,index)=>assert.equal(team.currentManager.career.games,managerGames[index]+1,"cada manager debe recibir un solo juego"));
+ tracked.forEach(({team,player})=>{
+  assert.equal(player.postseasonStatsIntegrated,true);
+  const line=team.playerStats[player.id]||{};
+  for(const [key,value] of Object.entries(player.postseasonStats))assert.ok((Number(line[key])||0)>=Number(value),"la línea acumulada debe incluir la actuación de playoffs");
+  assert.deepEqual(JSON.parse(JSON.stringify(e.playerCombinedSeasonStats(s,player.id))),JSON.parse(JSON.stringify(e.playerSeasonStats(s,player.id))),"no debe sumar dos veces el split de postemporada");
+ });
+ clubs.forEach((team,index)=>{
+  assert.equal(team.wins,recordsBefore[index].wins);assert.equal(team.losses,recordsBefore[index].losses);
+  assert.equal(team.currentManager.career.games,managerGames[index]+1,"cada manager debe recibir un solo juego");
+ });
 });
 test("los playoffs archivan las líneas individuales al iniciar la siguiente temporada",()=>{
  const e=engine(),s=e.newState();s.round=152;
@@ -1395,8 +1402,9 @@ test("los playoffs archivan las líneas individuales al iniciar la siguiente tem
  try{e.simulatePostseasonGame(s,series.id);}finally{Math.random=original;}
  const tracked=clubs.flatMap(team=>team.players).find(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
  assert.ok(tracked,"debe existir una línea de postemporada");
- const oldStats={...tracked.postseasonStats},regularStats={...e.playerSeasonStats(s,tracked.id)},combined=e.playerCombinedSeasonStats(s,tracked.id),oldSeason=s.season;
- Object.keys(oldStats).forEach(key=>assert.equal(combined[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0),"la línea combinada debe sumar regular y playoffs"));
+ const oldStats={...tracked.postseasonStats},combined={...e.playerSeasonStats(s,tracked.id)},regularStats={...combined},oldSeason=s.season;
+ Object.entries(oldStats).forEach(([key,value])=>{regularStats[key]=Math.max(0,(Number(regularStats[key])||0)-Number(value));});
+ assert.deepEqual(JSON.parse(JSON.stringify(e.playerCombinedSeasonStats(s,tracked.id))),JSON.parse(JSON.stringify(combined)),"las estadísticas combinadas no deben volver a sumar los playoffs");
  e.newSeason(s);
  const archived=s.retiredPlayers.find(player=>player.id===tracked.id)||s.teams.flatMap(team=>team.players).find(player=>player.id===tracked.id);
  assert.ok(archived,"el jugador debe seguir en el registro tras el cambio de temporada");
