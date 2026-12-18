@@ -624,10 +624,11 @@ function aiPlayerMarket(state,rankByClub={}){
   const reserve=[...(buyer.bench||[]),...(buyer.bullpen||[]),...aiSurplusStartingPitcherIds(buyer)],outgoing=buyer.players.filter(p=>reserve.includes(p.id)).sort((x,y)=>x.overall-y.overall||x.potential-y.potential),options=[];
   outgoing.forEach(old=>{
    clubs.filter(seller=>seller.id!==buyer.id&&!usedClubs.has(seller.id)).forEach(seller=>{
-    const sellerWindow=aiClubWindowProfile(seller,state),sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[]),...aiSurplusStartingPitcherIds(seller)];
+    const sellerWindow=aiClubWindowProfile(seller,state),sellerSurplusSpIds=aiSurplusStartingPitcherIds(seller),sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[]),...sellerSurplusSpIds];
     seller.players.filter(p=>{
      const depth=seller.players.filter(other=>other.id!==p.id&&other.role===p.role&&other.position===p.position);
-     const movable=sellerReserve.includes(p.id)||(sellerWindow.window==="rebuild"&&(Number(p.age)||0)>=30&&(Number(p.salary)||0)>=120000&&depth.some(other=>(Number(other.overall)||0)>=(Number(p.overall)||0)-8));
+     const protectedRotationStarter=p.role==="pitcher"&&p.position==="SP"&&!sellerSurplusSpIds.includes(p.id);
+     const movable=!protectedRotationStarter&&(sellerReserve.includes(p.id)||(sellerWindow.window==="rebuild"&&(Number(p.age)||0)>=30&&(Number(p.salary)||0)>=120000&&depth.some(other=>(Number(other.overall)||0)>=(Number(p.overall)||0)-8)));
      return movable&&p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8);
     }).forEach(incoming=>{
      const terms=aiPlayerSaleTerms(seller,incoming,sellerWindow.window),decision=aiPlayerOfferDecision(seller,incoming,terms.askingPrice,sellerWindow.window);
