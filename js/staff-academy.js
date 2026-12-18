@@ -14,11 +14,11 @@ const RESPONSIBILITIES=["lineup","bullpen","training","scouting","contracts","re
 const hash=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 const roll=seed=>(hash(seed)%1000000)/1000000;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-const STAFF_ROLE_BASE={fieldManager:90000,pitchingCoach:75000,developmentDirector:80000,sportingDirector:90000,u23Manager:65000,u23PitchingCoach:60000,u23HittingCoach:60000,u23DefenseCoach:55000,academyDirector:70000};
+const STAFF_ROLE_BASE={fieldManager:75000,pitchingCoach:62000,developmentDirector:68000,sportingDirector:75000,u23Manager:52000,u23PitchingCoach:48000,u23HittingCoach:48000,u23DefenseCoach:45000,academyDirector:58000};
 function staffAnnualSalary(person){
  const reputation=clamp(Number(person?.reputation)||25,25,95),skill=clamp(Number(person?.skills?.[person?.specialty])||50,35,95);
  const base=STAFF_ROLE_BASE[person?.role]||60000;
- return Math.min(450000,Math.round((base+reputation*2200+skill*1200)/1000)*1000);
+ return Math.min(250000,Math.round((base+reputation*1000+skill*600)/1000)*1000);
 }
 const pick=(items,seed)=>items[Math.floor(roll(seed)*items.length)];
 const uniqueName=seed=>pick(FIRST_NAMES,seed+":first")+" "+pick(LAST_NAMES,seed+":last");
