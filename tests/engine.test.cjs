@@ -5417,7 +5417,13 @@ test("playoffs: el partido del club usuario se juega en Gamecast y registra resu
  assert.ok(s.gameSession.result);
  assert.equal(series.games.length,1);
  assert.ok(finance.cash>cashBefore);
- assert.ok(club.players.some(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0)));
+ const playoffPlayers=club.players.filter(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
+ assert.ok(playoffPlayers.length>0);
+ playoffPlayers.forEach(player=>{
+  assert.equal(player.postseasonStatsIntegrated,true);
+  const line=club.playerStats[player.id]||{};
+  Object.entries(player.postseasonStats).forEach(([key,value])=>assert.ok((Number(line[key])||0)>=Number(value)));
+ });
 });
 
 test("simular una fecha actualiza finanzas y la interfaz persiste el resultado",()=>{
