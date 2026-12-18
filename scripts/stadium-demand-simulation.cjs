@@ -18,10 +18,10 @@ function add(b,attendance,capacity,demand,metrics){b.games++;b.attendance+=atten
 const state=seeded(20261214,()=>e.newState()),clubs=new Map(),stadiums=new Map(),annual=[];
 state.stadiumDemandExponent=0;
 if(state.schedule.length!==152)throw Error("El diagnóstico requiere el calendario vigente de 152 jornadas");
-const demandScenarios=[0,.2,.25,.3].map(capacityExponent=>({capacityExponent,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,revenue:0,sellouts:0,nearFull:0,unmet:0,capacityFactorTotal:0}));
+const demandScenarios=[0,.2,.25,.3].map(capacityExponent=>({capacityExponent,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,revenue:0,sellouts:0,nearFull:0,capacityFactorTotal:0}));
 function finishMidseason(){const counts={};seeded(7000+state.season,()=>{while(state.midseasonBreak?.phase==="derby"){const turn=e.currentDerbyTurn(state),id=turn.player.id,n=counts[id]||0;counts[id]=n+1;e.derbyAction(state,"swing");}});seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
 for(let year=0;year<SIMULATION_SEASONS;year++){
- const season=state.season,summary={season,games:0,attendance:0,capacity:0,demand:0,base:0,wins:0,popularity:0,ticketFactor:0,popularityFactor:0,sellouts:0,nearFull:0,unmet:0,extraRevenue:0};
+ const season=state.season,summary={season,games:0,attendance:0,capacity:0,demand:0,base:0,wins:0,popularity:0,ticketFactor:0,popularityFactor:0,sellouts:0,nearFull:0};
  while(state.round<state.schedule.length){
   if(state.round===76&&!state.midseasonBreak?.completed)finishMidseason();
   const round=state.round,games=state.schedule[round],expected=games.map(game=>{
