@@ -5751,5 +5751,5 @@ test("IA de bullpen: penaliza apariciones recientes y recupera gradualmente tras
  const state={cpu:{pitchesByPitcher:{[worked.id]:20}}};
  e.applyPitchingWorkload([team],state);
  assert.equal(worked.pitchingRecentAppearances,2.5,"una nueva aparición vuelve a elevar la carga");
- assert.equal(worked.pitchingFatigue,18.4);
+ assert.equal(worked.pitchingFatigue,10.4,"la carga de fatiga se reduce al descansar antes de la nueva aparición");
 });
