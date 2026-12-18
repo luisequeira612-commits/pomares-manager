@@ -1082,7 +1082,8 @@ function maybeUseCpuPinchHitter(offense,pitcher,context={}){
  const outgoingId=lineup[slot],outgoing=offense.players.find(player=>player.id===outgoingId);
  if(!outgoing||outgoing.role!=="position"||!playerAvailable(outgoing))return null;
  const fieldingPosition=Object.entries(offense.fielding||{}).find(([,id])=>id===outgoingId)?.[0]||"DH";
- const candidates=availableGameBench(offense).map(id=>offense.players.find(player=>player.id===id)).filter(player=>player&&player.role==="position"&&player.id!==outgoingId&&playerAvailable(player));
+ const compatibleForPosition=player=>fieldingPosition==="DH"||(["LF","CF","RF"].includes(fieldingPosition)?player.position==="OF":player.position===fieldingPosition);
+ const candidates=availableGameBench(offense).map(id=>offense.players.find(player=>player.id===id)).filter(player=>player&&player.role==="position"&&player.id!==outgoingId&&playerAvailable(player)&&compatibleForPosition(player));
  if(!candidates.length)return null;
  const profiles=candidates.map(incoming=>({incoming,profile:pinchHitDecisionProfile(outgoing,incoming,pitcher,{...context,manager:offense.currentManager,fieldingPosition})}))
   .sort((a,b)=>b.profile.score-a.profile.score||String(a.incoming.id).localeCompare(String(b.incoming.id)));
