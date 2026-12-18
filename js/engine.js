@@ -1018,12 +1018,14 @@ function strategyProfile(strategy,manager){
  profile.stealSuccess+=difference*.00045;profile.doubleAdvance=clamp(profile.doubleAdvance+difference*.0012,0,1);profile.buntChance=clamp(profile.buntChance+difference*.00045,0,1);
  Object.defineProperty(profile,"aggressionMultiplier",{value:clamp(1+difference*.006,.75,1.25),enumerable:false});return profile;
 }
-function stealDecisionProfile(tactics,inning,outs,offenseRuns,defenseRuns,speed,catcherDefense=60){
+function stealDecisionProfile(tactics,inning,outs,offenseRuns,defenseRuns,speed,catcherDefense=60,targetBase=2){
  const margin=Number(offenseRuns||0)-Number(defenseRuns||0),late=Number(inning)>=7;let urgency=0;
  if(late){if(margin<0)urgency=margin>=-2?.025:margin>=-4?.018:.008;else if(margin===0)urgency=.018;else urgency=margin<=3?-.01:-.02;}
- const speedBonus=clamp((Number(speed||60)-72)*.001,0,.012),attemptChance=clamp(((Number(tactics?.stealAttempt)||0)+urgency)*(Number(tactics?.aggressionMultiplier)||1)+speedBonus-(outs>=2?.01:0),0,.18);
- const catcherPenalty=(clamp(Number(catcherDefense)||60,0,100)-60)*.002,successChance=clamp(.68+(Number(speed||60)-72)*.006+(Number(tactics?.stealSuccess)||0)-catcherPenalty,.55,.95);
- return {attemptChance,successChance,urgency,catcherPenalty};
+ const stealingThird=Number(targetBase)===3,highLeverage=late&&margin<=0&&Number(outs)<2;
+ const thirdBaseAttemptPenalty=stealingThird?(highLeverage?.02:.04):0,thirdBaseSuccessPenalty=stealingThird?(highLeverage?.03:.08):0;
+ const speedBonus=clamp((Number(speed||60)-72)*.001,0,.012),attemptChance=clamp(((Number(tactics?.stealAttempt)||0)+urgency)*(Number(tactics?.aggressionMultiplier)||1)+speedBonus-(outs>=2?.01:0)-thirdBaseAttemptPenalty,0,.18);
+ const catcherPenalty=(clamp(Number(catcherDefense)||60,0,100)-60)*.002,successChance=clamp(.68+(Number(speed||60)-72)*.006+(Number(tactics?.stealSuccess)||0)-catcherPenalty-thirdBaseSuccessPenalty,.55,.95);
+ return {attemptChance,successChance,urgency,catcherPenalty,thirdBaseAttemptPenalty,thirdBaseSuccessPenalty};
 }
 function buntDecisionProfile(tactics,inning,outs,offenseRuns,defenseRuns,bases,batter){
  const occupied=Array.isArray(bases)?bases:[],runners=occupied.filter(Boolean).length,hasFirst=!!occupied[0],hasSecond=!!occupied[1],hasThird=!!occupied[2],margin=Number(offenseRuns||0)-Number(defenseRuns||0),late=Number(inning)>=7;
@@ -1214,7 +1216,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    const offenseRuns=offense.id===target.homeTeamId?target.homeRuns:target.awayRuns;
    const defenseRuns=defense.id===target.homeTeamId?target.homeRuns:target.awayRuns;
    const catcher=defense.players.find(player=>player.id===defense.fielding?.C);
-   const stealDecision=stealDecisionProfile(tactics,inning,outs,offenseRuns,defenseRuns,speed,catcher?.attributes?.defense||60);
+   const stealDecision=stealDecisionProfile(tactics,inning,outs,offenseRuns,defenseRuns,speed,catcher?.attributes?.defense||60,stealFrom+2);
    if(speed>=72&&Math.random()<stealDecision.attemptChance){
     const stealBasesBefore=bases.map(p=>p?.id||null),stealOutsBefore=outs;
     const success=Math.random()<stealDecision.successChance;
