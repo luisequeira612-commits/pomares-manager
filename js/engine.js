@@ -985,7 +985,7 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}
  if(next&&next.id!==ps.pitcherId){
   if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;
   ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);
-  ps.lastDecision={pitcherId:next.id,pitcherName:next.name,inning,reason:inning>=8&&lead>0&&lead<=3?"situación de salvamento":postseasonShorten&&starter?"abridor retirado antes en postemporada":pitchingState.postseason&&pitchingState.eliminationGame?"partido eliminatorio":bullpenContext.longRelief?"relevo largo":"gestión de fatiga y matchup"};
+  ps.lastDecision={pitcherId:next.id,pitcherName:next.name,inning,reason:inning>=8&&lead>0&&lead<=3?"situación de salvamento":postseasonShorten&&starter?"abridor retirado antes en postemporada":pitchingState.postseason&&pitchingState.eliminationGame?"partido eliminatorio":bullpenContext.longRelief?"relevo largo":"gestión de fatiga y enfrentamiento"};
   const decisions=Array.isArray(pitchingState.decisionLog)?pitchingState.decisionLog:(pitchingState.decisionLog=[]);
   decisions.push({...ps.lastDecision,teamId:team.id,teamName:team.name,previousPitcherId:current?.id,previousPitcherName:current?.name});
   // Any reliever entering with a save-eligible lead can earn a save;
