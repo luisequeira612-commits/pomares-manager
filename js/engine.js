@@ -862,7 +862,7 @@ function managerDevelopmentBonus(manager){return Math.max(0,clamp((Number(manage
 function bullpenDecisionProfile(pitcher,manager,inning,lead,runnersOnBase=0,context={}){
  const a=pitcher?.attributes||{},skill=clamp(Number(manager?.skills?.bullpenManagement)||60,1,100),overall=clamp(Number(pitcher?.overall)||60,0,100);
  const quality=overall*.4+clamp(Number(a.control)||60,0,100)*.2+clamp(Number(a.velocity)||60,0,100)*.2+clamp(Number(a.movement)||60,0,100)*.2;
- const fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),recentPitches=Math.max(0,Number(context.recentPitches)||0),recentAppearances=Math.max(0,Number(context.recentAppearances)||0);
+ const fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),recentPitches=Math.max(0,Number(context.recentPitches)||0),recentAppearances=Math.max(0,Number(context.recentAppearances??pitcher?.pitchingRecentAppearances)||0);
  const fatiguePenalty=fatigue*(.2+(100-skill)*.0015),recentPenalty=Math.min(22,recentPitches*(.12+(100-skill)*.001)+recentAppearances*3);
  const save=Number(lead)>0&&Number(lead)<=3&&Number(inning)>=8,closerBonus=pitcher?.position==="CP"&&save?12:0,rolePenalty=pitcher?.position==="CP"&&!save?-8:0;
  const setupBonus=pitcher?.position!=="CP"&&Number(inning)>=7&&Number(inning)<=8&&Number(lead)>=-1&&Number(lead)<=3?7:0;
@@ -1785,14 +1785,14 @@ function recoverPlayerInjuries(teams,skipStartedAt=null){
 }
 function prepareRound(state){
  if(state.roundPrepared)return false;
- state.teams.forEach(team=>team.players.filter(p=>p.role==="pitcher").forEach(p=>{p.pitchingFatigue=clamp((Number(p.pitchingFatigue)||0)-8,0,100);}));
+ state.teams.forEach(team=>team.players.filter(p=>p.role==="pitcher").forEach(p=>{p.pitchingFatigue=clamp((Number(p.pitchingFatigue)||0)-8,0,100);p.pitchingRecentAppearances=Math.max(0,(Number(p.pitchingRecentAppearances)||0)-.5);}));
  // Una lesión sufrida en la jornada recién terminada debe conservar intacta
  // su duración para que el jugador se pierda el número completo de partidos.
  recoverPlayerInjuries(state.teams,state.round>0?state.season+":"+(state.round-1):null);
  state.roundPrepared=true;return true;
 }
 function applyPitchingWorkload(teams,pitchingState){
- teams.forEach(team=>{const workload=pitchingState?.[team.id]?.pitchesByPitcher||{};Object.entries(workload).forEach(([id,pitches])=>{const player=team.players.find(p=>p.id===id);if(player?.role==="pitcher")player.pitchingFatigue=clamp((Number(player.pitchingFatigue)||0)+(Number(pitches)||0)*.42,0,100);});});
+ teams.forEach(team=>{const workload=pitchingState?.[team.id]?.pitchesByPitcher||{};Object.entries(workload).forEach(([id,pitches])=>{const player=team.players.find(p=>p.id===id);if(player?.role==="pitcher"&&(Number(pitches)||0)>0){player.pitchingFatigue=clamp((Number(player.pitchingFatigue)||0)+(Number(pitches)||0)*.42,0,100);player.pitchingRecentAppearances=Math.max(0,Number(player.pitchingRecentAppearances)||0)+1;}});});
 }
 function play(state,g,options={}){
  const h=state.teams.find(t=>t.id===g.home),a=state.teams.find(t=>t.id===g.away);
