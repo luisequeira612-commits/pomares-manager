@@ -1968,3 +1968,82 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - En situaciones tardías de remontada, empatado o perdiendo por poco y con menos de dos outs, el castigo se modera para permitir decisiones agresivas justificadas.
 - Se conservan las reglas existentes de velocidad, marcador, outs, estrategia y defensa del receptor.
 - Se añadieron pruebas comparativas para robo de segunda, tercera y urgencia de remontada.
+
+
+## Cierre de IA CPU y demanda de estadios (18 de diciembre de 2026)
+
+### 1. Demanda de estadios y taquilla
+
+Se corrigió el diagnóstico de asistencia para que compare la demanda calculada por el motor real, incluyendo precio, popularidad, fuerza del rival, rivalidad, victorias y variación determinista. La medición antigua de 20–25% no reproducía todos esos factores.
+
+La muestra controlada utiliza cinco temporadas (2027–2031), 7.600 partidos y semillas reproducibles. Se compararon tres ajustes sublineales de capacidad contra la fórmula sin bonificación:
+
+| Variante | Ocupación media | Partidos llenos | Casi llenos (90%+) | Ingreso taquilla + merchandising |
+|---|---:|---:|---:|---:|
+| Sin factor de capacidad | 58,63% | 20,61% | 28,84% | C$3.944.473.200 |
+| Capacidad ^0,20 | 61,76% | 21,45% | 30,09% | C$4.154.576.573 |
+| Capacidad ^0,25 | 62,62% | 21,84% | 30,39% | C$4.212.503.885 |
+| **Capacidad ^0,30 (elegida)** | **63,51%** | **22,21%** | **30,72%** | **C$4.272.584.890** |
+
+La variante elegida añade 2.531.726 asistencias acumuladas y C$328.111.690 de taquilla + merchandising en cinco temporadas (+8,32%). El factor medio aplicado es 1,079; no es un multiplicador global de asistencia.
+
+La fórmula de capacidad es sublineal: `clamp((capacidad / 5.000) ^ 0,30, 1, 1,45)`. Como referencia, produce aproximadamente ×1,15 en 8.000 asientos, ×1,30 en 12.000 y ×1,39 en 15.000; los estadios de 5.000 no reciben bonificación. En la muestra, Soberanía (15.000) pasa de 31,1% a aproximadamente 43,2%; Dantos, de 32,0% a 44,4%; Bóer, de 30,3% a 42,1%; Pedro Selva (12.000), de 33,0% a 42,9%. No se amplió ningún aforo.
+
+Se conservaron los factores existentes de precio, popularidad y rivalidad; las victorias alimentan la demanda y el ranking ya influye en la evolución de popularidad. `applyHomeGameFinance` mantiene taquilla real por asistencia y merchandising al 8% de taquilla. No se duplicaron ingresos ni se añadió un pago al visitante.
+
+### 2. Forma reciente de lineup CPU
+
+- Se registra una ventana de hasta cinco partidos por jugador a partir de deltas de estadísticas reales, tanto en simulación normal como en Gamecast.
+- La señal usa volumen de muestra y se suaviza; se suma a `aiPlayerSeasonPerformance` en vez de reemplazar la forma de temporada.
+- Tiene peso moderado en los puestos centrales y menor peso en los extremos. No modifica el OVR ni las estadísticas.
+- La ventana se reinicia al comenzar una nueva temporada y también se conserva al integrar partidos de playoffs.
+- El lineup manual del usuario no se reordena.
+
+### 3. Rotación de abridores
+
+- La CPU puede saltar al abridor previsto por fatiga alta, exceso de lanzamientos/apariciones recientes o indisponibilidad.
+- Cuando salta el turno, selecciona el SP disponible con menor carga dentro de la rotación y conserva el índice correcto para el siguiente turno.
+- En playoffs los umbrales de fatiga/uso son más exigentes y una salida puede acortarse antes en un partido cerrado; en juegos de eliminación la decisión puede llegar desde la quinta entrada.
+- Se mantiene la disponibilidad por lesión. La rotación del equipo del usuario conserva su orden manual.
+- La decisión y el motivo quedan disponibles para el relato del partido.
+
+### 4. Decisiones CPU visibles
+
+Se reutiliza el relato existente de Gamecast mediante eventos de sesión de una línea en español para:
+- salto del abridor;
+- cambio a cerrador, setup o relevo largo;
+- bateador emergente;
+- corredor emergente;
+- sustitución defensiva.
+
+Las noticias de partidos simulados publican como máximo una decisión relevante por encuentro. No se creó otra pantalla ni un feed de jugadas duplicado. No se añadió una nueva lógica de base intencional; el helper táctico existente permanece sin reescritura.
+
+### 5. Mercado e instalaciones
+
+- Se identifican huecos premium de C y SS cuando falta un titular disponible o su OVR es inferior a 56; el gap aumenta moderadamente la prioridad de fichajes de esa posición.
+- Un contendiente no ofrece ni vende su CP si `closerGap` está activo, ni un SP si `rotationGap` está activo. La misma protección se aplica al evaluar jugadores del club vendedor.
+- Se mantiene `usedClubs` y el flujo de una sola oportunidad por club; no se añadió un bucle de ofertas fallidas.
+- La reconstrucción ya apunta a academia/entrenamiento de nivel superior y conserva la reserva de C$5.000.000 antes de invertir. Se mantuvo ese mecanismo, sin subir el presupuesto de forma indiscriminada.
+
+### 6. Postseason y calendario
+
+- Se conserva la integración de estadísticas de playoffs una sola vez mediante el marcador `postseasonStatsIntegrated`; las pruebas existentes cubren la acumulación combinada.
+- Las victorias/derrotas de playoffs no se suman al W-L de temporada regular.
+- La fecha y hora que ya contiene el calendario llegan a la sesión Gamecast y se muestran en la previa/encabezado.
+- La forma reciente también se propaga al equipo original al cerrar un Gamecast de playoffs.
+
+### 7. Prueba manual (cinco pasos)
+
+1. Iniciar una temporada, configurar un lineup manual propio y jugar una serie regular de tres partidos. Confirmar que el orden manual no cambia y que la CPU sí puede ajustar su orden según forma reciente.
+2. En esa serie, revisar una rotación CPU con un abridor fatigado o muy utilizado. Confirmar el salto al SP más fresco y leer el motivo en Gamecast.
+3. Jugar un playoff cerrado y observar si la CPU acorta la salida del abridor y utiliza setup/cerrador según el marcador.
+4. Avanzar a la pretemporada y revisar el mercado: comprobar prioridad de C/SS, protección de CP/SP en contendientes y reserva de C$5.000.000 en reconstrucción.
+5. Revisar taquilla en estadios de 5.000, 8.000, 12.000 y 15.000 asientos, variar el precio y observar una rivalidad. Confirmar que hay llenos puntuales, no llenos permanentes, y que el ingreso de visitante no aparece.
+
+### 8. Alcance que no se tocó
+
+- No se añadieron niveles ni menú de dificultad.
+- No se reescribió el motor de resultados de cada swing.
+- No se implementó un sistema completo de apelaciones/tag-up.
+- No se alteró el lineup manual del usuario.
+- No se cambió la clave de guardado `pomares-manager-v1`; los nuevos campos de forma y sesión son compatibles con saves anteriores.

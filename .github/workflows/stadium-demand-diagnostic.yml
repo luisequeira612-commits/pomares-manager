@@ -18,5 +18,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Diagnose 10-season stadium demand and occupancy
+      - name: Diagnose 5-season stadium demand and occupancy
         run: node scripts/stadium-demand-simulation.cjs

@@ -302,17 +302,106 @@ test("IA de bullpen: guarda carga de lanzamientos y apariciones recientes por pi
  const history=club.recentPitcherUsage[rp.id].games;
  assert.deepEqual(JSON.parse(JSON.stringify(history)),[{pitches:24,appearances:1},{pitches:0,appearances:0}]);
 });
-test("IA de alineación: la forma reciente ajusta el orden al bate sin cambios bruscos",()=>{
+test("IA de alineación: la racha de los últimos cinco partidos mejora los puestos centrales",()=>{
  const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF","DH"];
  const players=positions.map((position,index)=>({id:"form-"+index,role:"position",position,overall:70,attributes:{contact:70,power:70,speed:65,defense:70}}));
  const hot=players[5],cold=players[6];
- hot.seasonHistory=[{season:2026,stats:{AB:450,H:160,HR:40,PA:500,BB:50}}];
- cold.seasonHistory=[{season:2026,stats:{AB:450,H:75,HR:5,PA:500,BB:20}}];
+ [players[0],players[4]].forEach(player=>{player.attributes.contact=95;player.attributes.speed=95;});
+ hot.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:4,HR:1,PA:6,BB:1}}));
+ cold.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:0,HR:0,PA:5,BB:0}}));
+ const hotForm=e.aiPlayerRecentForm(hot),coldForm=e.aiPlayerRecentForm(cold);
+ assert.ok(hotForm.available&&hotForm.score>coldForm.score);
  const team={id:"cpu-form",players,lineup:[],fielding:{},bench:[]};
- const first=e.buildCpuLineup(team,null,"human").lineup.slice();
+ const first=e.buildCpuLineup(team,null,"human").lineup.slice(),hotSlot=first.indexOf(hot.id),coldSlot=first.indexOf(cold.id);
+ assert.ok(hotSlot>=2&&hotSlot<=4,"la racha ofensiva debe poder llevar al bateador a los puestos 3–5");
+ assert.ok(hotSlot<coldSlot,"el bateador en caliente debe quedar por delante del equivalente en frío");
  e.buildCpuLineup(team,null,"human");
- assert.ok(first.indexOf(hot.id)<first.indexOf(cold.id),"el bateador en buena forma debe quedar por delante del que atraviesa una mala racha");
- assert.deepEqual(team.lineup,first,"la señal de forma debe producir un orden estable, no cambios aleatorios");
+ assert.deepEqual(team.lineup,first,"la señal reciente debe ser estable y determinista");
+});
+test("forma reciente: registra el rendimiento por partido y conserva solo los últimos cinco",()=>{
+ const e=engine(),state=e.newState(),club=state.teams.find(team=>team.id!==state.userTeamId);
+ const player=club.players.find(item=>item.role==="position"&&club.lineup.includes(item.id));
+ let played=0;
+ for(const games of state.schedule){
+  const game=games.find(item=>item.home===club.id||item.away===club.id);
+  if(!game)continue;
+  e.play(state,game);played++;
+  if(played===6)break;
+ }
+ assert.equal(played,6);
+ assert.equal(player.recentFormGames.length,5,"la ventana de forma no debe superar cinco partidos");
+ assert.ok(player.recentFormGames.every(game=>game.season===state.season));
+ assert.ok(player.recentFormGames.some(game=>Number(game.stats.AB)>0||Number(game.stats.PA)>0));
+});
+test("rotación CPU: omite un abridor cargado y elige el SP sano más fresco",()=>{
+ const e=engine(),pitcher=(id,fatigue)=>({id,role:"pitcher",position:"SP",overall:75,pitchingFatigue:fatigue,attributes:{stamina:75,control:70,velocity:70,movement:70}});
+ const tired=pitcher("sp-tired",82),fresh=pitcher("sp-fresh",8),middle=pitcher("sp-middle",24);
+ const team={id:"cpu-rotation",players:[tired,fresh,middle],rotation:[tired.id,fresh.id,middle.id],nextStarter:0,recentPitcherUsage:{[tired.id]:{games:[{pitches:82,appearances:1},{pitches:24,appearances:1},{pitches:0,appearances:0}]}}};
+ const decision=e.selectCpuStartingPitcher(team);
+ assert.equal(decision.pitcher.id,fresh.id);
+ assert.equal(decision.rotationIndex,1);
+ assert.equal(decision.skipped,true);
+ assert.match(decision.reason,/fatiga alta|uso reciente excesivo|carga acumulada/);
+});
+test("rotación CPU: no selecciona abridores lesionados y respeta la rotación si está fresca",()=>{
+ const e=engine(),first={id:"sp-first",role:"pitcher",position:"SP",overall:75,pitchingFatigue:10},second={id:"sp-second",role:"pitcher",position:"SP",overall:74,pitchingFatigue:0},injured={id:"sp-injured",role:"pitcher",position:"SP",overall:90,pitchingFatigue:0,injury:{gamesRemaining:4}};
+ const team={id:"cpu-rotation",players:[first,second,injured],rotation:[first.id,injured.id,second.id],nextStarter:0};
+ assert.equal(e.selectCpuStartingPitcher(team).pitcher.id,first.id,"una rotación fresca conserva su turno");
+ team.nextStarter=1;
+ assert.equal(e.selectCpuStartingPitcher(team).pitcher.id,second.id,"un abridor lesionado debe saltarse y dar paso al brazo más fresco");
+});
+test("rotación CPU: playoffs omite antes a un abridor con carga reciente",()=>{
+ const e=engine(),first={id:"sp-post",role:"pitcher",position:"SP",overall:80,pitchingFatigue:60},fresh={id:"sp-rest",role:"pitcher",position:"SP",overall:76,pitchingFatigue:5};
+ const team={id:"cpu-post-rotation",players:[first,fresh],rotation:[first.id,fresh.id],nextStarter:0,recentPitcherUsage:{[first.id]:{games:[{pitches:40,appearances:1}]}}};
+ assert.equal(e.selectCpuStartingPitcher(team,false).pitcher.id,first.id);
+ const postseason=e.selectCpuStartingPitcher(team,true);
+ assert.equal(postseason.pitcher.id,fresh.id);
+ assert.equal(postseason.skipped,true);
+});
+test("IA de bullpen: acorta una salida del abridor en un playoff cerrado",()=>{
+ const e=engine(),sp={id:"sp",role:"pitcher",position:"SP",overall:78,pitchingFatigue:10,attributes:{control:75,velocity:75,movement:75}},rp={id:"rp",role:"pitcher",position:"RP",overall:74,pitchingFatigue:0,attributes:{control:75,velocity:75,movement:75}};
+ const team={id:"cpu",players:[sp,rp],rotation:[sp.id],bullpen:[rp.id],currentManager:{skills:{bullpenManagement:60}}};
+ const regular={cpu:{pitcherId:sp.id,pitches:72,used:[],pitchesByPitcher:{}}};
+ const postseason={cpu:{pitcherId:sp.id,pitches:72,used:[],pitchesByPitcher:{}},postseason:true,eliminationGame:false};
+ assert.equal(e.selectPitcher(team,6,1,regular,0).id,sp.id);
+ assert.equal(e.selectPitcher(team,6,1,postseason,0).id,rp.id);
+});
+test("mercado: protege cerrador y rotación de un contendiente con huecos críticos",()=>{
+ const e=engine(),closer={id:"cp-gap",name:"CP",role:"pitcher",position:"CP",overall:60,potential:65,age:30},starter={id:"sp-gap",name:"SP",role:"pitcher",position:"SP",overall:60,potential:65,age:30};
+ const club={id:"contender-gaps",players:[closer,starter],bullpen:[closer.id],rotation:[starter.id],lineup:[],bench:[]},gaps=e.aiClubRosterGaps(club);
+ assert.equal(gaps.closerGap,true);assert.equal(gaps.rotationGap,true);
+ assert.equal(e.aiPlayerSaleTerms(club,closer,"contend").protected,true);
+ assert.equal(e.aiPlayerSaleTerms(club,starter,"contend").protected,true);
+ assert.equal(e.aiPlayerSaleTerms(club,closer,"rebuild").protected,false,"un club en reconstrucción conserva libertad para vender veteranos");
+});
+test("mercado: prioriza catcher y shortstop cuando la defensa premium está rota",()=>{
+ const e=engine(),players=[{id:"c",role:"position",position:"C",overall:50},{id:"ss",role:"position",position:"SS",overall:52},{id:"1b",role:"position",position:"1B",overall:70},{id:"2b",role:"position",position:"2B",overall:70},{id:"3b",role:"position",position:"3B",overall:70},{id:"lf",role:"position",position:"LF",overall:70},{id:"cf",role:"position",position:"CF",overall:70},{id:"rf",role:"position",position:"RF",overall:70},{id:"dh",role:"position",position:"DH",overall:70}];
+ const club={id:"premium-gaps",players,lineup:players.map(player=>player.id),rotation:[],bullpen:[],bench:[]},gaps=e.aiClubRosterGaps(club);
+ assert.equal(gaps.catcherGap,true);assert.equal(gaps.shortstopGap,true);assert.equal(gaps.premiumPositionGap,true);
+ assert.ok(e.aiClubPositionNeed(club,{role:"position",position:"C",overall:65})>e.aiClubPositionNeed(club,{role:"position",position:"1B",overall:65}));
+ const sp={need:10,incoming:{position:"SP",overall:70,potential:70},old:{overall:70,potential:70},price:100,fit:10},rp={need:10,incoming:{position:"RP",overall:80,potential:80},old:{overall:70,potential:70},price:100,fit:10};
+ assert.ok(e.aiMarketCandidateCompare(sp,rp,"contend",{rotationGap:true})<0);
+});
+test("Gamecast: expone decisiones CPU en una línea y evita duplicados",()=>{
+ const e=engine(),session={decisionEvents:[]},event={type:"pitcher",teamId:"cpu",playerId:"cp",inning:9,half:"T",reason:"situación de salvamento",message:"La CPU cambia al cerrador."};
+ const recorded=e.recordGamecastDecision(session,event);
+ assert.equal(recorded.message,event.message);
+ assert.equal(session.lastDecisionEvent.id,recorded.id);
+ assert.equal(session.decisionEvents.length,1);
+ assert.equal(e.recordGamecastDecision(session,event),null,"la misma decisión no debe repetirse");
+ assert.equal(session.decisionEvents.length,1);
+});
+test("Gamecast: muestra cuando la CPU salta un abridor por fatiga",()=>{
+ const e=engine(),state=e.newState(),game=state.schedule[state.round].find(item=>item.home!==state.userTeamId&&item.away!==state.userTeamId);
+ assert.ok(game,"debe existir un partido entre equipos CPU");
+ const home=state.teams.find(team=>team.id===game.home),starterId=home.rotation[home.nextStarter||0],starter=home.players.find(player=>player.id===starterId);
+ starter.pitchingFatigue=95;
+ home.recentPitcherUsage=home.recentPitcherUsage||{};
+ home.recentPitcherUsage[starterId]={games:[{pitches:90,appearances:2},{pitches:30,appearances:1}]};
+ const session=e.startGameSession(state,game),event=session.decisionEvents.find(item=>item.type==="starter");
+ assert.ok(event,"el salto debe llegar a la sesión");
+ assert.ok(event.message.includes(starter.name));
+ assert.match(event.message,/fatiga|uso reciente|carga acumulada/);
 });
 test("IA de bullpen: descansa al cerrador utilizado recientemente si hay relevo fresco en salvamento normal",()=>{
  const e=engine(),cp={id:"cp-recent",role:"pitcher",position:"CP",overall:76,pitchingFatigue:5,throws:"D",attributes:{control:75,velocity:75,movement:75}},rp={id:"rp-fresh",role:"pitcher",position:"RP",overall:76,pitchingFatigue:5,throws:"Z",attributes:{control:75,velocity:75,movement:75}};
@@ -3157,6 +3246,17 @@ test("popularidad: afecta la demanda de asistencia y mantiene límites de 0 a 10
  home.popularity=150;assert.equal(e.clubPopularityScore(home),100);
  home.popularity=-20;assert.equal(e.clubPopularityScore(home),0);
 });
+test("asistencia: la capacidad amplía demanda de forma sublineal sin alterar aforos",()=>{
+ const e=engine(),state=e.newState(),away={id:"capacity-away",strength:60,popularity:55};
+ const home={id:"capacity-home",wins:35,strength:60,popularity:55,stadium:{capacity:15000}};
+ const baseline=e.projectedAttendance(home,away,120,2027,30,state,0);
+ const scaled=e.projectedAttendance(home,away,120,2027,30,state,.3);
+ assert.ok(scaled>baseline,"un estadio mayor debe atraer una demanda proporcionalmente mayor");
+ assert.ok(scaled<home.stadium.capacity,"el ajuste no debe llenar automáticamente el estadio");
+ const small={...home,stadium:{capacity:5000}};
+ assert.equal(e.projectedAttendance(small,away,120,2027,30,state,.3),e.projectedAttendance(small,away,120,2027,30,state,0),"el aforo base no necesita bonificación");
+ assert.equal(home.stadium.capacity,15000,"la demanda no debe modificar el aforo");
+});
 test("rivalidades históricas: se inicializan las nueve en el orden de importancia indicado",()=>{
  const e=engine(),s=e.newState();
  const expected=[["club-boer","club-dantos"],["club-leon","club-chinandega"],["club-granada","club-masaya"],["club-esteli","club-jinotega"],["club-caribe-norte","club-caribe-sur"],["club-leon","club-granada"],["club-matagalpa","club-jinotega"],["club-esteli","club-matagalpa"],["club-boaco","club-chontales"]];
@@ -5444,6 +5544,14 @@ test("Festival de cuadrangulares: avanza automáticamente desde Gamecast sin con
  assert.ok(s.gamecastEventResult?.champion);
 });
 
+test("calendario: fecha y hora del schedule llegan a la sesión Gamecast",()=>{
+ const e=engine(),state=e.newState(),game=state.schedule[state.round].find(item=>item.home===state.userTeamId||item.away===state.userTeamId);
+ assert.ok(game.date);assert.ok(game.startTime);
+ const session=e.startGameSession(state,game);
+ assert.equal(session.date,game.date);assert.equal(session.startTime,game.startTime);
+ const ui=fs.readFileSync("js/ui.js","utf8");
+ assert.ok(ui.includes("formatGameDate(session)"));assert.ok(ui.includes("formatGameTime(session.startTime)"));
+});
 test("playoffs: el partido del club usuario se juega en Gamecast y registra resultado y finanzas",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
  s.round=152;
@@ -5763,9 +5871,13 @@ test("IA de alineación: aplica ventaja de platoon sin sacrificar más de siete 
  const e=engine(),base=["1B","2B","3B","SS","OF","OF","OF","DH"].map((position,i)=>({id:"base"+i,role:"position",position,bats:"D",overall:65,attributes:{contact:60,power:60,speed:60,defense:65}}));
  const right={id:"catcher-r",role:"position",position:"C",bats:"D",overall:78,attributes:{contact:70,power:65,speed:50,defense:78}};
  const left={id:"catcher-l",role:"position",position:"C",bats:"Z",overall:73,attributes:{contact:70,power:65,speed:50,defense:78}};
+ right.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:3,HR:0,PA:5,BB:0}}));
+ left.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:2,HR:0,PA:5,BB:0}}));
  const team={id:"cpu",players:[right,left,...base],lineup:[],fielding:{},bench:[]};
  e.buildCpuLineup(team,{throws:"D"},"human");
  assert.equal(team.fielding.C,left.id);
+ const leftSlot=team.lineup.indexOf(left.id),rightSlot=team.lineup.indexOf(right.id);
+ assert.ok(leftSlot>=0&&(rightSlot<0||leftSlot<rightSlot),`una racha moderada no debe anular la ventaja de platoon (left=${leftSlot}, right=${rightSlot})`);
  const other={id:"cpu2",players:[right,left,...base].map(p=>({...p,attributes:{...p.attributes}})),lineup:[],fielding:{},bench:[]};
  e.buildCpuLineup(other,{throws:"Z"},"human");
  assert.equal(other.fielding.C,right.id);

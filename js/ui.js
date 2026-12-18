@@ -741,6 +741,16 @@ async function autoAdvance(){
   const before=PM_ENGINE.gamecastSnapshot(state.gameSession);
   let result=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
   const primary=state.gameSession;
+  if(primary?.decisionEvents?.length){
+   primary._narratedDecisionIds=Array.isArray(primary._narratedDecisionIds)?primary._narratedDecisionIds:[];
+   primary.decisionEvents.forEach(event=>{
+    if(event?.id&&!primary._narratedDecisionIds.includes(event.id)){
+     commentary.push(event.message);
+     primary._narratedDecisionIds.push(event.id);
+    }
+   });
+   primary._narratedDecisionIds=primary._narratedDecisionIds.slice(-30);
+  }
   timing=PM_ENGINE.gamecastTiming(primary,before);
   keyPauses=keyPauseEnabled?PM_ENGINE.gamecastKeyPause(primary,before).filter(item=>!keyPauseSeen.has(item.key)):[];
   if(timing.reasons.some(reason=>reason.startsWith("Visita al montículo")))commentary.push("Visita al montículo: el manager y el receptor conversan con el lanzador.");
