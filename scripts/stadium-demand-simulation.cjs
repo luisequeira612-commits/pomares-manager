@@ -67,6 +67,7 @@ for(let year=0;year<SIMULATION_SEASONS;year++){
  summary.avgPopularity=summary.games?Number((summary.popularity/summary.games).toFixed(1)):0;
  summary.avgTicketFactor=summary.games?Number((summary.ticketFactor/summary.games).toFixed(3)):0;
  summary.avgPopularityFactor=summary.games?Number((summary.popularityFactor/summary.games).toFixed(3)):0;
+ if(summary.games!==state.schedule.length*state.schedule[0].length)throw Error("La simulación no completó las 152 jornadas de "+season+": "+summary.games+" partidos");
  annual.push(summary);
  if(year<SIMULATION_SEASONS-1)seeded(9000+season,()=>e.newSeason(state));
 }
