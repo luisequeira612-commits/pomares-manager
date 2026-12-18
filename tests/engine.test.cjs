@@ -5739,3 +5739,17 @@ test("IA diaria: prepara alineaciones CPU al crear la jornada y conserva la alin
  assert.equal(new Set(cpu.lineup).size,9);
  assert.equal(Object.keys(cpu.fielding).length,8);
 });
+
+test("IA de bullpen: penaliza apariciones recientes y recupera gradualmente tras descansar",()=>{
+ const e=engine(),manager={skills:{bullpenManagement:60}};
+ const rested={id:"rp-rested",role:"pitcher",position:"RP",overall:75,pitchingFatigue:10,pitchingRecentAppearances:0,attributes:{control:75,velocity:75,movement:75}};
+ const worked={...rested,id:"rp-worked",pitchingRecentAppearances:2};
+ assert.ok(e.bullpenDecisionProfile(worked,manager,7,0,0).score<e.bullpenDecisionProfile(rested,manager,7,0,0).score,"un relevista que trabajó recientemente debe perder prioridad");
+ const team={id:"cpu",players:[worked]};
+ e.prepareRound({teams:[team],roundPrepared:false,round:1});
+ assert.equal(worked.pitchingRecentAppearances,1.5,"el descanso reduce la carga reciente de forma gradual");
+ const state={cpu:{pitchesByPitcher:{[worked.id]:20}}};
+ e.applyPitchingWorkload([team],state);
+ assert.equal(worked.pitchingRecentAppearances,2.5,"una nueva aparición vuelve a elevar la carga");
+ assert.equal(worked.pitchingFatigue,18.4);
+});
