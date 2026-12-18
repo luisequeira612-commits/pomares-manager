@@ -635,11 +635,11 @@ function aiPlayerMarket(state,rankByClub={}){
     }).forEach(incoming=>{
      const terms=aiPlayerSaleTerms(seller,incoming,sellerWindow.window),decision=aiPlayerOfferDecision(seller,incoming,terms.askingPrice,sellerWindow.window);
      const price=aiPlayerTradeCash(decision.minimumOffer,old),need=aiClubPositionNeed(buyer,old),budget=aiMarketBudgetTerms(rank,price,finance.cash);
-     if(!terms.protected&&budget.canAfford&&need>0)options.push({seller,old,incoming,price,need,fit:(window.window==="contend"&&gaps.closerGap&&incoming.position==="CP"?15:0)+(window.window==="rebuild"?(Number(incoming.potential)||0)-(Number(incoming.overall)||0):Number(incoming.overall)||0)});
+     if(!terms.protected&&budget.canAfford&&need>0)options.push({seller,old,incoming,price,need,fit:window.window==="rebuild"?(Number(incoming.potential)||0)-(Number(incoming.overall)||0):Number(incoming.overall)||0});
     });
    });
   });
-  options.sort((x,y)=>y.need-x.need||(window.window==="rebuild"?y.fit-x.fit:(y.incoming.overall-y.old.overall)-(x.incoming.overall-x.old.overall))||y.incoming.potential-x.incoming.potential||x.price-y.price);
+  options.sort((x,y)=>y.need-x.need||(window.window==="contend"&&gaps.closerGap?Number(y.incoming.position==="CP")-Number(x.incoming.position==="CP"):0)||(window.window==="rebuild"?y.fit-x.fit:(y.incoming.overall-y.old.overall)-(x.incoming.overall-x.old.overall))||y.incoming.potential-x.incoming.potential||x.price-y.price);
   const choice=options[0];if(choice){
    const {seller,old,incoming,price}=choice,sellerFinance=clubFinanceReady(seller),buyerIndex=buyer.players.findIndex(p=>p.id===old.id),sellerIndex=seller.players.findIndex(p=>p.id===incoming.id);
    if(buyerIndex>=0&&sellerIndex>=0){
