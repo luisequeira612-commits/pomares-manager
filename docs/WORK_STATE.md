@@ -45,7 +45,7 @@
 ## Sensibilidad de demanda de estadios — diagnóstico histórico supersedido
 
 - PR #151 y PR #152 fusionados. La simulación histórica cubrió 7,600 partidos (20 clubes, 19 estadios) durante 2027–2036.
-- Las cifras históricas de 24.91% → 20.01% y la sensibilidad x1.25–x2 (hasta 44.70%) procedían de un proxy incompleto que no reproducía todos los factores de `projectedAttendance()` vigente (apelación del rival, matchup, tramo de temporada, rivalidad y multiplicador final). No describen la asistencia que calcula el motor actual y no deben usarse para calibrar el juego.
+- Las cifras históricas de 24.91% → 20.01% y la sensibilidad x1.25–x2 (hasta 44.70%) procedían de un proxy incompleto que no reproducía todos los factores de `projectedAttendance()` vigente (atractivo del rival, matchup, tramo de temporada, rivalidad y multiplicador final). No describen la asistencia que calcula el motor actual y no deben usarse para calibrar el juego.
 - Se conserva este bloque como registro de la decisión histórica; queda reemplazado por la simulación completa de diez temporadas documentada en «Demanda de estadios — recalibración controlada (oleada 2026-12-18)».
 - La recomendación histórica de no ampliar aforos sigue vigente: la recalibración actual alcanza el rango de ocupación objetivo sin aumentar capacidad ni modificar precios.
 
