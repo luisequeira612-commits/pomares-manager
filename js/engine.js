@@ -2362,7 +2362,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
    track:s.track,appeared,homeRuns:s.homeRuns,awayRuns:s.awayRuns,
    homeTeamId:h.id,pitchingState:s.pitchingState,decisionState:s.decisionState,
-   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedOutcome:pending.outcome,forcedBattedBall:s.forcedBattedBall,forcedBatterId:pending.batterId,forcedPitcherId:pending.pitcherId,pitchCountRecorded:true,forceMissedBaseAppeal:s.forceMissedBaseAppeal===true,postseason:!!state.postseason,eliminationGame:!!state.eliminationGame
+   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedOutcome:pending.outcome,forcedBattedBall:s.forcedBattedBall,forcedBatterId:pending.batterId,forcedPitcherId:pending.pitcherId,pitchCountRecorded:true,forceMissedBaseAppeal:s.forceMissedBaseAppeal===true,postseason:!!state.postseason,eliminationGame:!!state.eliminationGame,pinchHitState:s
   });
   s.pendingAtBat=null;
  }else{
