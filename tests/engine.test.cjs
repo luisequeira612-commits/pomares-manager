@@ -5881,13 +5881,23 @@ test("IA de mercado: un contendiente prioriza cerrar huecos de closer y rotació
 
 
 test("IA de bullpen: adelanta el relevo del abridor en playoffs y conserva el umbral regular",()=>{
- const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId),starter=club.players.find(player=>player.id===club.rotation[0]&&playerAvailable);
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId),starter=club.players.find(player=>player.id===club.rotation[0]&&(!player.injury||Number(player.injury.gamesRemaining)<=0));
  const ps={[club.id]:{pitcherId:starter.id,pitches:75,pitchesByPitcher:{[starter.id]:75},used:[],saveCandidate:null},postseason:true,eliminationGame:false};
  const playoff=e.selectPitcher(club,5,0,ps);
  assert.notEqual(playoff.id,starter.id);
  assert.equal(ps[club.id].lastDecision.reason,"abridor retirado antes en postemporada");
  const regularState={[club.id]:{pitcherId:starter.id,pitches:75,pitchesByPitcher:{[starter.id]:75},used:[],saveCandidate:null}};
  assert.equal(e.selectPitcher(club,5,0,regularState).id,starter.id,"la temporada regular conserva su umbral de salida");
+});
+test("Gamecast: registra en noticias la razón de una decisión de bullpen CPU",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId)||s.schedule[0][0],session=e.startGameSession(s,game);
+ const cpuId=session.homeId===s.userTeamId?session.awayId:session.homeId,cpu=s.teams.find(team=>team.id===cpuId);
+ session.pitchingState.decisionLog.push({teamId:cpuId,teamName:cpu.name,pitcherName:"Relevo de prueba",reason:"relevo largo"});
+ [session.homeId,session.awayId].forEach(id=>{session.pitchingState[id].manual=true;});
+ let guard=0;while(!session.result&&guard++<200)e.advanceGameSession(s,{pitchByPitch:false});
+ assert.ok(session.result,"el Gamecast debe completar el encuentro");
+ const messages=s.news.map(item=>item.message||item);
+ assert.ok(messages.some(message=>message.includes("Relevo de prueba")&&message.includes("relevo largo")));
 });
 test("Gamecast: las decisiones CPU llegan a noticias con una línea por evento y sin atribuirlas al usuario",()=>{
  const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId)||s.schedule[0][0],session=e.startGameSession(s,game);
