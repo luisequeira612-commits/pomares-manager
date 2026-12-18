@@ -347,7 +347,7 @@ test("rotación CPU: no selecciona abridores lesionados y respeta la rotación s
  const team={id:"cpu-rotation",players:[first,second,injured],rotation:[first.id,injured.id,second.id],nextStarter:0};
  assert.equal(e.selectCpuStartingPitcher(team).pitcher.id,first.id,"una rotación fresca conserva su turno");
  team.nextStarter=1;
- assert.equal(e.selectCpuStartingPitcher(team).pitcher.id,first.id,"un abridor lesionado debe saltarse");
+ assert.equal(e.selectCpuStartingPitcher(team).pitcher.id,second.id,"un abridor lesionado debe saltarse y dar paso al brazo más fresco");
 });
 test("rotación CPU: playoffs omite antes a un abridor con carga reciente",()=>{
  const e=engine(),first={id:"sp-post",role:"pitcher",position:"SP",overall:80,pitchingFatigue:60},fresh={id:"sp-rest",role:"pitcher",position:"SP",overall:76,pitchingFatigue:5};
