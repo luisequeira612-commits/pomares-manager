@@ -1930,3 +1930,9 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El jugador entregado por el comprador reduce el pago en efectivo y evita compensaciones duplicadas.
 - La comprobación de presupuesto usa el efectivo neto y el historial de ambos clubes conserva el importe real transferido.
 - Se añadió cobertura para jugador entregado de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
+
+## Auditoría IA CPU — intercambios de abridores con protección de rotación (diciembre 2026)
+- La IA puede considerar abridores excedentes como jugadores transferibles, pero nunca ofrece a ninguno de sus cinco mejores abridores sanos.
+- La profundidad de SP se calcula por calidad y disponibilidad; los lanzadores lesionados no cuentan como excedente transferible.
+- La lógica se aplica tanto al club comprador como al vendedor, manteniendo el intercambio uno por uno y la reconstrucción automática de la rotación después del movimiento.
+- Se añaden pruebas para clubes con cinco abridores exactos, profundidad adicional, exclusión de lesionados y valoración de la reserva.
