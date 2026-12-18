@@ -332,6 +332,39 @@ test("forma reciente: registra el rendimiento por partido y conserva solo los ú
  assert.ok(player.recentFormGames.every(game=>game.season===state.season));
  assert.ok(player.recentFormGames.some(game=>Number(game.stats.AB)>0||Number(game.stats.PA)>0));
 });
+test("rotación CPU: omite un abridor cargado y elige el SP sano más fresco",()=>{
+ const e=engine(),pitcher=(id,fatigue)=>({id,role:"pitcher",position:"SP",overall:75,pitchingFatigue:fatigue,attributes:{stamina:75,control:70,velocity:70,movement:70}});
+ const tired=pitcher("sp-tired",82),fresh=pitcher("sp-fresh",8),middle=pitcher("sp-middle",24);
+ const team={id:"cpu-rotation",players:[tired,fresh,middle],rotation:[tired.id,fresh.id,middle.id],nextStarter:0,recentPitcherUsage:{[tired.id]:{games:[{pitches:82,appearances:1},{pitches:24,appearances:1},{pitches:0,appearances:0}]}}};
+ const decision=e.selectCpuStartingPitcher(team);
+ assert.equal(decision.pitcher.id,fresh.id);
+ assert.equal(decision.rotationIndex,1);
+ assert.equal(decision.skipped,true);
+ assert.match(decision.reason,/fatiga alta|uso reciente excesivo|carga acumulada/);
+});
+test("rotación CPU: no selecciona abridores lesionados y respeta la rotación si está fresca",()=>{
+ const e=engine(),first={id:"sp-first",role:"pitcher",position:"SP",overall:75,pitchingFatigue:10},second={id:"sp-second",role:"pitcher",position:"SP",overall:74,pitchingFatigue:0},injured={id:"sp-injured",role:"pitcher",position:"SP",overall:90,pitchingFatigue:0,injury:{gamesRemaining:4}};
+ const team={id:"cpu-rotation",players:[first,second,injured],rotation:[first.id,injured.id,second.id],nextStarter:0};
+ assert.equal(e.selectCpuStartingPitcher(team).pitcher.id,first.id,"una rotación fresca conserva su turno");
+ team.nextStarter=1;
+ assert.equal(e.selectCpuStartingPitcher(team).pitcher.id,first.id,"un abridor lesionado debe saltarse");
+});
+test("rotación CPU: playoffs omite antes a un abridor con carga reciente",()=>{
+ const e=engine(),first={id:"sp-post",role:"pitcher",position:"SP",overall:80,pitchingFatigue:60},fresh={id:"sp-rest",role:"pitcher",position:"SP",overall:76,pitchingFatigue:5};
+ const team={id:"cpu-post-rotation",players:[first,fresh],rotation:[first.id,fresh.id],nextStarter:0,recentPitcherUsage:{[first.id]:{games:[{pitches:40,appearances:1}]}}};
+ assert.equal(e.selectCpuStartingPitcher(team,false).pitcher.id,first.id);
+ const postseason=e.selectCpuStartingPitcher(team,true);
+ assert.equal(postseason.pitcher.id,fresh.id);
+ assert.equal(postseason.skipped,true);
+});
+test("IA de bullpen: acorta una salida del abridor en un playoff cerrado",()=>{
+ const e=engine(),sp={id:"sp",role:"pitcher",position:"SP",overall:78,pitchingFatigue:10,attributes:{control:75,velocity:75,movement:75}},rp={id:"rp",role:"pitcher",position:"RP",overall:74,pitchingFatigue:0,attributes:{control:75,velocity:75,movement:75}};
+ const team={id:"cpu",players:[sp,rp],rotation:[sp.id],bullpen:[rp.id],currentManager:{skills:{bullpenManagement:60}}};
+ const regular={cpu:{pitcherId:sp.id,pitches:72,used:[],pitchesByPitcher:{}}};
+ const postseason={cpu:{pitcherId:sp.id,pitches:72,used:[],pitchesByPitcher:{}},postseason:true,eliminationGame:false};
+ assert.equal(e.selectPitcher(team,6,1,regular,0).id,sp.id);
+ assert.equal(e.selectPitcher(team,6,1,postseason,0).id,rp.id);
+});
 test("IA de bullpen: descansa al cerrador utilizado recientemente si hay relevo fresco en salvamento normal",()=>{
  const e=engine(),cp={id:"cp-recent",role:"pitcher",position:"CP",overall:76,pitchingFatigue:5,throws:"D",attributes:{control:75,velocity:75,movement:75}},rp={id:"rp-fresh",role:"pitcher",position:"RP",overall:76,pitchingFatigue:5,throws:"Z",attributes:{control:75,velocity:75,movement:75}};
  const team={id:"cpu",players:[cp,rp],bullpen:[cp.id,rp.id],currentManager:{skills:{bullpenManagement:80}},recentPitcherUsage:{[cp.id]:{games:[{pitches:28,appearances:1},{pitches:0,appearances:0},{pitches:0,appearances:0}]}}};
