@@ -585,8 +585,15 @@ function aiMarketBudgetTerms(rank,askingPrice,cash){
  const minimumCash=Math.ceil(Math.max(0,Number(askingPrice)||0)*reserveMultiplier);
  return {reserveMultiplier,minimumCash,canAfford:Number(cash)>=minimumCash};
 }
+function aiMarketActivityChance(rank,gaps={}){
+ const success=(19-Math.max(0,Math.min(19,Number(rank)||0)))/19;
+ return Number(gaps.priority)>0?clamp(.78+Number(gaps.priority)*.16+success*.05,.78,.95):clamp(.07+success*.13,.07,.2);
+}
 function aiClubPositionNeed(club,reservePlayer){
  if(!club||!reservePlayer)return 0;
+ const bullpenRole=reservePlayer.role==="pitcher"&&reservePlayer.position!=="SP";
+ const usableCloser=bullpenRole&&(club.players||[]).some(player=>(club.bullpen||[]).includes(player.id)&&player.role==="pitcher"&&player.position==="CP"&&playerAvailable(player)&&(Number(player.overall)||0)>=64);
+ if(bullpenRole&&!usableCloser)return 36;
  const ids=reservePlayer.role==="pitcher"?(reservePlayer.position==="SP"?(club.rotation||[]):(club.bullpen||[])):(club.lineup||[]);
  const starters=(club.players||[]).filter(p=>ids.includes(p.id)&&p.role===reservePlayer.role&&p.position===reservePlayer.position);
  const depth=(club.players||[]).filter(p=>p.role===reservePlayer.role&&p.position===reservePlayer.position),depthRisk=starters.length&&depth.length<=1?6:0;
@@ -612,7 +619,7 @@ function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set(),clubs=state.teams.filter(club=>club.id!==state.userTeamId);
  clubs.forEach(buyer=>{
   if(usedClubs.has(buyer.id))return;
-  const finance=clubFinanceReady(buyer),window=aiClubWindowProfile(buyer,state),rank=Number(rankByClub[buyer.id]??19),success=(19-rank)/19,gaps=aiClubRosterGaps(buyer),activity=clamp(.07+success*.13+gaps.priority,0,.92);
+  const finance=clubFinanceReady(buyer),window=aiClubWindowProfile(buyer,state),rank=Number(rankByClub[buyer.id]??19),gaps=aiClubRosterGaps(buyer),activity=aiMarketActivityChance(rank,gaps);
   if(stableRoll(state.season+":"+buyer.id+":ai-market")>=activity)return;
   const reserve=[...(buyer.bench||[]),...(buyer.bullpen||[])],outgoing=buyer.players.filter(p=>reserve.includes(p.id)).sort((x,y)=>x.overall-y.overall||x.potential-y.potential),options=[];
   outgoing.forEach(old=>{
@@ -621,11 +628,11 @@ function aiPlayerMarket(state,rankByClub={}){
     seller.players.filter(p=>{
      const depth=seller.players.filter(other=>other.id!==p.id&&other.role===p.role&&other.position===p.position);
      const movable=sellerReserve.includes(p.id)||(sellerWindow.window==="rebuild"&&(Number(p.age)||0)>=30&&(Number(p.salary)||0)>=120000&&depth.some(other=>(Number(other.overall)||0)>=(Number(p.overall)||0)-8));
-     return movable&&p.role===old.role&&p.position===old.position&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8);
+     return movable&&p.role===old.role&&(p.position===old.position||old.role==="pitcher"&&old.position!=="SP"&&p.position!=="SP")&&(Number(p.overall)>=Number(old.overall)+2||Number(p.potential)>=Number(old.potential)+8);
     }).forEach(incoming=>{
      const terms=aiPlayerSaleTerms(seller,incoming,sellerWindow.window),decision=aiPlayerOfferDecision(seller,incoming,terms.askingPrice,sellerWindow.window);
      const price=aiPlayerTradeCash(decision.minimumOffer,old),need=aiClubPositionNeed(buyer,old),budget=aiMarketBudgetTerms(rank,price,finance.cash);
-     if(!terms.protected&&budget.canAfford&&need>0)options.push({seller,old,incoming,price,need,fit:window.window==="rebuild"?(Number(incoming.potential)||0)-(Number(incoming.overall)||0):Number(incoming.overall)||0});
+     if(!terms.protected&&budget.canAfford&&need>0)options.push({seller,old,incoming,price,need,fit:(window.window==="contend"&&gaps.closerGap&&incoming.position==="CP"?15:0)+(window.window==="rebuild"?(Number(incoming.potential)||0)-(Number(incoming.overall)||0):Number(incoming.overall)||0)});
     });
    });
   });
