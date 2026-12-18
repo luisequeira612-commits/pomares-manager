@@ -1148,8 +1148,8 @@ function calculateOutcomeProbabilities(offense,defense,pitcher,batter){
  const mismatchCount=fieldingSlots.filter(item=>item.penalty>0).length,errorChance=clamp(.012+(65-defenseQuality)*.00035+mismatchCount*.003,.004,.05),edge=clamp((offense.strength-defense.strength)*.0004,-.012,.012);
  return {walk,strike,homer,triple,double,single,errorChance,edge,singleEnd:walk+strike+homer+triple+double+single+edge,fielders,activeDefenders};
 }
-function shouldCpuIntentionalWalk(offense,batter,inning,outs,bases,defenseLead,userTeamId){
- if(!offense||!batter||offense.id===userTeamId||Number(inning)<7||Number(outs)>1||Number(defenseLead)<=0||Number(defenseLead)>3)return false;
+function shouldCpuIntentionalWalk(offense,batter,inning,outs,bases,defenseLead,defense,userTeamId){
+ if(!offense||!batter||!defense||defense.id===userTeamId||Number(inning)<7||Number(outs)>1||Number(defenseLead)<=0||Number(defenseLead)>3)return false;
  if(!Array.isArray(bases)||bases[0]||(!bases[1]&&!bases[2]))return false;
  const power=clamp(Number(batter.attributes?.power)||0,0,100),overall=Number(batter.overall)||0;if(power<82||overall<76)return false;
  const lineup=Array.isArray(offense.lineup)?offense.lineup:[],slot=lineup.indexOf(batter.id);if(slot<0||lineup.length<2)return false;
@@ -1263,7 +1263,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   else if(x<singleEnd+errorChance)outcome="ERR";
   else outcome="OUT";
   if(target.forcedOutcome)outcome=target.forcedOutcome;
-  else if(shouldCpuIntentionalWalk(offense,batter,inning,outs,bases,lead,target.userTeamId)){
+  else if(shouldCpuIntentionalWalk(offense,batter,inning,outs,bases,lead,defense,target.userTeamId)){
    outcome="BB";const log=target.pinchHitState?.intentionalWalkLog||(target.pinchHitState&&(target.pinchHitState.intentionalWalkLog=[]));
    if(log)log.push({teamId:defense.id,teamName:defense.name,batterId:batter.id,batterName:batter.name,inning,reason:"boleto intencional para evitar al bateador de mayor peligro"});
   }

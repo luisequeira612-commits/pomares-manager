@@ -723,12 +723,13 @@ test("IA defensiva: la CPU introduce un suplente superior para proteger una vent
  assert.equal(e.maybeUseCpuDefensiveReplacement(state,team,9,2,session),null,"no debe repetir cambios en el mismo puesto");
 });
 test("IA táctica: concede base intencional al bateador peligroso en final cerrado",()=>{
- const e=engine(),slugger={id:"slugger",role:"position",overall:88,attributes:{power:94}},next={id:"next",role:"position",overall:72,attributes:{power:65}},team={id:"cpu",lineup:["slugger","next"],players:[slugger,next]};
- assert.equal(e.shouldCpuIntentionalWalk(team,slugger,8,1,[null,{id:"runner2"},null],2,"human"),true);
- assert.equal(e.shouldCpuIntentionalWalk(team,slugger,8,1,[{id:"runner1"},{id:"runner2"},null],2,"human"),false);
- assert.equal(e.shouldCpuIntentionalWalk(team,slugger,6,1,[null,{id:"runner2"},null],2,"human"),false);
- assert.equal(e.shouldCpuIntentionalWalk(team,slugger,8,1,[null,{id:"runner2"},null],4,"human"),false);
- assert.equal(e.shouldCpuIntentionalWalk({...team,id:"human"},slugger,8,1,[null,{id:"runner2"},null],2,"human"),false);
+ const e=engine(),slugger={id:"slugger",role:"position",overall:88,attributes:{power:94}},next={id:"next",role:"position",overall:72,attributes:{power:65}},humanOffense={id:"human",lineup:["slugger","next"],players:[slugger,next]},cpuDefense={id:"cpu"};
+ assert.equal(e.shouldCpuIntentionalWalk(humanOffense,slugger,8,1,[null,{id:"runner2"},null],2,cpuDefense,"human"),true,"la defensa CPU debe poder dar boleto intencional al bateador del usuario");
+ assert.equal(e.shouldCpuIntentionalWalk(humanOffense,slugger,8,1,[{id:"runner1"},{id:"runner2"},null],2,cpuDefense,"human"),false);
+ assert.equal(e.shouldCpuIntentionalWalk(humanOffense,slugger,6,1,[null,{id:"runner2"},null],2,cpuDefense,"human"),false);
+ assert.equal(e.shouldCpuIntentionalWalk(humanOffense,slugger,8,1,[null,{id:"runner2"},null],4,cpuDefense,"human"),false);
+ assert.equal(e.shouldCpuIntentionalWalk(humanOffense,slugger,8,1,[null,{id:"runner2"},null],2,{id:"human"},"human"),false,"el usuario controla su propia defensa");
+ assert.equal(e.shouldCpuIntentionalWalk({...humanOffense,id:"cpu"},slugger,8,1,[null,{id:"runner2"},null],2,cpuDefense,"human"),true,"también debe funcionar en un partido entre clubes CPU");
 });
 test("IA de corrido: la CPU usa un corredor emergente más rápido en una situación cerrada",()=>{
  const e=engine(),starter={id:"slow",name:"Corredor lento",role:"position",position:"OF",overall:65,attributes:{speed:45,defense:60,contact:60,power:55}},reserve={id:"fast",name:"Corredor veloz",role:"position",position:"OF",overall:62,attributes:{speed:85,defense:58,contact:55,power:45}};
