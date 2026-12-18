@@ -1966,6 +1966,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - En postemporada se permite retirar antes al abridor (desde la sexta entrada o 75 lanzamientos desde la quinta) sin alterar la ruta de selección de relevistas.
 - Las decisiones de relevo, bateador emergente, corredor emergente, cambio defensivo y boleto intencional se publican como noticias de una línea al cerrar el Gamecast, con máximo cinco líneas por partido y sin atribuir decisiones CPU al equipo usuario.
 - El mercado detecta huecos severos de catcher/campocorto (titular menor de 62 OVR), los prioriza en fichajes y protege CP/SP de reserva de un contendiente mientras persistan huecos críticos.
+- La ventana rebuild conserva metas de academia/training nivel 6 y reserva C$5M de caja antes de cada inversión; se mantiene esa lógica existente sin duplicarla.
 - Los tests ya existentes verifican acumulación de stats de playoffs una sola vez y W-L regular intacto; la sesión incluye fecha y hora, mostradas en la barra de Gamecast.
 - No se modifica `pomares-manager-v1`, el motor de swings, el sistema completo de apelaciones/tag-up ni se añade dificultad.
 
