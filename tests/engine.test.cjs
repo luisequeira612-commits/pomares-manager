@@ -5551,8 +5551,9 @@ test("estadios IA: un contendiente con demanda y presupuesto invierte y respeta 
  s.teams.forEach(club=>{club.finance.cash=100000000;club.players.forEach(player=>{player.retirementAge=99;});});
  const stadium=candidate.stadium,shared=s.teams.filter(club=>club.stadiumId===candidate.stadiumId),beforeLevel=stadium.upgradeLevel||0,beforeCash=candidate.finance.cash;
  e.newSeason(s);
- assert.equal(stadium.upgradeLevel,beforeLevel+1);
- assert.equal(stadium.capacity,Math.min(50000,(stadium.baseCapacity||5000)+(beforeLevel+1)*1000));
+ const upgradedLevels=stadium.upgradeLevel-beforeLevel;
+ assert.ok(upgradedLevels>=1&&upgradedLevels<=3,"la IA puede ampliar hasta 3,000 plazas por temporada");
+ assert.equal(stadium.capacity,Math.min(50000,(stadium.baseCapacity||5000)+stadium.upgradeLevel*1000));
  assert.ok(candidate.finance.cash<beforeCash);
  assert.ok(shared.every(club=>club.stadium.capacity===stadium.capacity),"todos los clubes que comparten recinto deben ver el mismo aforo");
  assert.equal(stadium.lastUpgradeSeason,s.season-1,"la inversión debe quedar registrada en la temporada que acaba de cerrarse");
