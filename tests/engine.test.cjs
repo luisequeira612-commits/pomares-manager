@@ -4001,12 +4001,15 @@ test("mercado IA: intercambia abridores excedentes sin desarmar las rotaciones",
  const buyerStarters=buyer.players.filter(p=>p.role==="pitcher"&&p.position==="SP").sort((a,b)=>(Number(a.overall)||0)-(Number(b.overall)||0));
  buyerStarters.forEach((p,index)=>{p.overall=30+index;p.potential=35+index;});
  const sellerStarters=seller.players.filter(p=>p.role==="pitcher"&&p.position==="SP").sort((a,b)=>(Number(a.overall)||0)-(Number(b.overall)||0));
- sellerStarters.forEach((p,index)=>{p.overall=80+index;p.potential=84+index;});
+ seller.players.forEach(p=>{p.age=35;});
+ sellerStarters.forEach((p,index)=>{p.overall=80+index;p.potential=84+index;p.age=35;p.salary=200000;});
  const sellerLowestSp=Math.min(...sellerStarters.map(p=>Number(p.overall)||0));
  buyer.players.push(makeSp("buyer-surplus-sp",1));
  seller.players.push(makeSp("seller-surplus-sp",Math.max(3,sellerLowestSp-1)));
  clubs.forEach(club=>{club.bench=[];club.bullpen=[];club.finance.cash=0;Object.assign(club,e.management(club.players));});
  buyer.finance.cash=100000000;ranks[buyer.id]=0;
+ s.teams.filter(team=>team.group===seller.group).forEach(team=>{team.wins=100;team.losses=0;});seller.wins=0;seller.losses=100;
+ assert.equal(e.aiClubWindowProfile(seller,s).window,"rebuild","el vendedor debe probar la protección de abridores durante una reconstrucción");
  const buyerRotationBefore=buyer.rotation.slice(),sellerRotationBefore=seller.rotation.slice();
  assert.equal(buyerRotationBefore.length,5);assert.equal(sellerRotationBefore.length,5);
  assert.ok(e.aiSurplusStartingPitcherIds(buyer).includes("buyer-surplus-sp"));
