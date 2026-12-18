@@ -1963,3 +1963,14 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El simulador compara factores finales 1.65, 1.85 y 2.05 usando la fórmula real de `projectedAttendance()` y calendarios/semillas reproducibles. Ejecutar `node scripts/stadium-demand-simulation.cjs`; los números finales deben proceder de la salida de CI.
 - La antigua tabla de sensibilidad no reproducía todos los factores de la fórmula vigente; no debe usarse como medición del cambio actual.
 - Sin cambios a `pomares-manager-v1`, aforos base/máximos ni economía de precios.
+
+
+## Cierre de carrera — forma reciente, abridores y decisiones CPU (oleada 2026-12-18)
+
+- La CPU mantiene deltas de estadísticas de los últimos cinco juegos por jugador. La forma reciente tiene peso moderado y tope de ±2.8 puntos en el score ofensivo; si no existe muestra reciente se conserva el rendimiento de temporada anterior como fallback.
+- La selección CPU de abridor compara disponibilidad, fatiga y carga de las tres apariciones recientes dentro de la rotación. Respeta lesiones y el `nextStarter` manual del club usuario; cuando omite al abridor programado guarda una razón.
+- En postemporada se permite retirar antes al abridor (desde la sexta entrada o 75 lanzamientos desde la quinta) sin alterar la ruta de selección de relevistas.
+- Las decisiones de relevo, bateador emergente, corredor emergente, cambio defensivo y boleto intencional se publican como noticias de una línea al cerrar el Gamecast, con máximo cinco líneas por partido y sin atribuir decisiones CPU al equipo usuario.
+- El mercado detecta huecos severos de catcher/campocorto (titular menor de 62 OVR), los prioriza en fichajes y protege CP/SP de reserva de un contendiente mientras persistan huecos críticos.
+- Los tests ya existentes verifican acumulación de stats de playoffs una sola vez y W-L regular intacto; la sesión incluye fecha y hora, mostradas en la barra de Gamecast.
+- No se modifica `pomares-manager-v1`, el motor de swings, el sistema completo de apelaciones/tag-up ni se añade dificultad.

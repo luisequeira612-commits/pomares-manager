@@ -302,17 +302,17 @@ test("IA de bullpen: guarda carga de lanzamientos y apariciones recientes por pi
  const history=club.recentPitcherUsage[rp.id].games;
  assert.deepEqual(JSON.parse(JSON.stringify(history)),[{pitches:24,appearances:1},{pitches:0,appearances:0}]);
 });
-test("IA de alineación: la forma reciente ajusta el orden al bate sin cambios bruscos",()=>{
+test("IA de alineación: la forma de los últimos cinco juegos ajusta el orden sin cambios bruscos",()=>{
  const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF","DH"];
  const players=positions.map((position,index)=>({id:"form-"+index,role:"position",position,overall:70,attributes:{contact:70,power:70,speed:65,defense:70}}));
- const hot=players[5],cold=players[6];
- hot.seasonHistory=[{season:2026,stats:{AB:450,H:160,HR:40,PA:500,BB:50}}];
- cold.seasonHistory=[{season:2026,stats:{AB:450,H:75,HR:5,PA:500,BB:20}}];
- const team={id:"cpu-form",players,lineup:[],fielding:{},bench:[]};
- const first=e.buildCpuLineup(team,null,"human").lineup.slice();
- e.buildCpuLineup(team,null,"human");
- assert.ok(first.indexOf(hot.id)<first.indexOf(cold.id),"el bateador en buena forma debe quedar por delante del que atraviesa una mala racha");
- assert.deepEqual(team.lineup,first,"la señal de forma debe producir un orden estable, no cambios aleatorios");
+ const hot=players[5],cold=players[6],logs={};
+ logs[hot.id]=[{AB:4,H:2,HR:1,PA:5,BB:1},{AB:4,H:2,HR:1,PA:5},{AB:4,H:1,HR:1,PA:5},{AB:3,H:2,PA:3},{AB:3,H:2,PA:3}];
+ logs[cold.id]=[{AB:4,H:0,PA:4,SO:2},{AB:4,H:1,PA:4,SO:2},{AB:4,H:0,PA:4,SO:3},{AB:3,H:0,PA:3,SO:2},{AB:3,H:1,PA:3,SO:1}];
+ const team={id:"cpu-form",players,lineup:[],fielding:{},bench:[],recentPlayerStats:logs};
+ const first=e.buildCpuLineup(team,null,"human").lineup.slice();e.buildCpuLineup(team,null,"human");
+ assert.ok(e.aiPlayerRecentForm(team,hot).score>e.aiPlayerRecentForm(team,cold).score);
+ assert.ok(first.indexOf(hot.id)<first.indexOf(cold.id));
+ assert.deepEqual(team.lineup,first);
 });
 test("IA de bullpen: descansa al cerrador utilizado recientemente si hay relevo fresco en salvamento normal",()=>{
  const e=engine(),cp={id:"cp-recent",role:"pitcher",position:"CP",overall:76,pitchingFatigue:5,throws:"D",attributes:{control:75,velocity:75,movement:75}},rp={id:"rp-fresh",role:"pitcher",position:"RP",overall:76,pitchingFatigue:5,throws:"Z",attributes:{control:75,velocity:75,movement:75}};
@@ -5857,4 +5857,22 @@ test("asistencia: la demanda recalibrada aumenta moderadamente sin alterar el af
  const attendance=e.projectedAttendance(home,away,100,2027,22);
  assert.ok(attendance>0&&attendance<home.stadium.capacity);
  assert.equal(home.stadium.capacity,1000000,"la calibración no debe ampliar el estadio");
+});
+
+
+test("IA de abridores: la CPU salta al abridor cargado y respeta nextStarter del usuario",()=>{
+ const e=engine(),a={id:"sp-a",role:"pitcher",position:"SP",pitchingFatigue:88},b={id:"sp-b",role:"pitcher",position:"SP",pitchingFatigue:12},c={id:"sp-c",role:"pitcher",position:"SP",pitchingFatigue:30};
+ const cpu={id:"cpu-rotation",players:[a,b,c],rotation:[a.id,b.id,c.id],nextStarter:0,recentPitcherUsage:{[a.id]:{games:[{pitches:85,appearances:1},{pitches:40,appearances:1},{pitches:25,appearances:1}]}}};
+ assert.equal(e.activePitcher(cpu,"human").id,b.id);assert.equal(cpu.lastStarterDecision.skippedPitcherId,a.id);
+ const human={...cpu,id:"human-rotation",nextStarter:0};assert.equal(e.activePitcher(human,"human-rotation").id,a.id);
+});
+test("IA de mercado: detecta huecos extremos de catcher y campocorto",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId),c=club.players.find(p=>p.position==="C"&&club.lineup.includes(p.id)),ss=club.players.find(p=>p.position==="SS"&&club.lineup.includes(p.id));
+ assert.ok(c&&ss);c.overall=50;ss.overall=51;
+ const gaps=e.aiClubRosterGaps(club);assert.equal(gaps.catcherGap,true);assert.equal(gaps.shortstopGap,true);assert.ok(gaps.priority>.3);
+});
+test("IA de mercado: un contendiente prioriza cerrar huecos de closer y rotación antes de vender",()=>{
+ const e=engine(),gaps={closerGap:true,rotationGap:true,catcherGap:false,shortstopGap:false};
+ const cp={need:12,incoming:{position:"CP"},old:{overall:65},fit:70,price:100},rp={need:12,incoming:{position:"RP"},old:{overall:65},fit:80,price:90};
+ assert.ok(e.aiMarketCandidateCompare(cp,rp,"contend",gaps)<0);
 });
