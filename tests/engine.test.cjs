@@ -737,7 +737,7 @@ test("IA de corrido: la CPU usa un corredor emergente más rápido en una situac
  const half={outs:1,bases:[starter,null,null]},session={};
  const change=e.maybeUseCpuPinchRunner({userTeamId:"human"},team,8,1,half,session);
  assert.equal(change.incomingId,reserve.id);
- assert.equal(change.reason,"ventaja de velocidad en situación cerrada");
+ assert.equal(change.reason,"ventaja de velocidad y valor de anotación en situación cerrada");
  assert.equal(half.bases[0].id,reserve.id);
  assert.equal(team.lineup[0],reserve.id);
  assert.equal(team.fielding.LF,reserve.id);
