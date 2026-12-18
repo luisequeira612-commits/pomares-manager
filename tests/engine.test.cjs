@@ -279,6 +279,9 @@ test("mercado IA: un hueco claro activa intentos casi deterministas y prioriza e
  const e=engine(),gaps={closerGap:true,priority:.38};
  assert.ok(e.aiMarketActivityChance(10,gaps)>=.8);
  assert.ok(e.aiMarketActivityChance(10,{priority:0})<.2);
+ assert.ok(e.aiFreeAgentActivityChance(10,gaps)>=.18,"los clubes con carencias deben buscar agentes libres con mayor iniciativa");
+ assert.ok(e.aiFreeAgentActivityChance(10,gaps)<=.5,"la iniciativa debe conservar un límite para evitar fichajes indiscriminados");
+ assert.ok(e.aiFreeAgentActivityChance(10,{priority:0})<=.12,"los clubes completos deben mantener una actividad baja");
  const rp={id:"rp-hole",role:"pitcher",position:"RP",overall:70},club={players:[rp],bullpen:[rp.id],rotation:[]};
  assert.equal(e.aiClubPositionNeed(club,rp),36,"la ausencia de cerrador debe elevar la urgencia de cualquier refuerzo de bullpen");
  const cpCandidate={need:36,incoming:{position:"CP",overall:70,potential:72},old:{overall:65,potential:65},fit:70,price:500000};
