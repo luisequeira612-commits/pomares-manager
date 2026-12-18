@@ -2151,7 +2151,7 @@ function startGameSession(state,g){
  prepareRound(state);
  state.roundSessions=games.map(item=>createGameSession(state,item));
  const session=state.roundSessions.find(item=>item.homeId===g.home&&item.awayId===g.away);
- state.gameSession=session;recordStarterSkipEvents(session,[home,away]);return session;
+ state.gameSession=session;recordStarterSkipEvents(session,[state.teams.find(team=>team.id===session.homeId),state.teams.find(team=>team.id===session.awayId)].filter(Boolean));return session;
 }
 function isSaveSituationAtEntry(lead,runnersOnBase=0){
  const deficit=Math.max(0,Math.floor(Number(lead)||0)),runners=Math.max(0,Math.floor(Number(runnersOnBase)||0));
@@ -2445,7 +2445,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
  }
  const pitcherDecision=s.pitchingState?.[defense.id]?.lastDecision;
  if(pitcherDecision){
-  const decisionKey=[defense.id,pitcherDecision.inning,s.half,pitcherDecision.pitcherId,pitcherDecision.reason].join(":");
+  const decisionKey=[defense.id,pitcherDecision.inning,pitcherDecision.pitcherId,pitcherDecision.previousPitcherId,pitcherDecision.reason].join(":");
   if(s._lastPitcherDecisionKey!==decisionKey){
    s._lastPitcherDecisionKey=decisionKey;
    const role=pitcherDecision.role||defense.players.find(player=>player.id===pitcherDecision.pitcherId)?.position;
