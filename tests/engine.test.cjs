@@ -310,6 +310,15 @@ test("IA de bullpen: el matchup de mano se aplica al comparar relevistas",()=>{
  const team={id:"cpu",players:[left,right],bullpen:[right.id,left.id],currentManager:{skills:{bullpenManagement:60}}};
  assert.equal(e.bestAvailableReliever(team,[],"RP",{inning:7,lead:0,opposingBatter:batter}).id,left.id);
 });
+test("IA de bullpen: protege cerrador y setup con carga reciente en playoffs no eliminatorios",()=>{
+ const e=engine(),cp={id:"cp-post",role:"pitcher",position:"CP",overall:80,pitchingFatigue:15,attributes:{control:80,velocity:80,movement:80}};
+ const regular=e.bullpenDecisionProfile(cp,null,9,2,0,{recentPitches:28,recentAppearances:1});
+ const postseason=e.bullpenDecisionProfile(cp,null,9,2,0,{recentPitches:28,recentAppearances:1,postseason:true,eliminationGame:false});
+ const elimination=e.bullpenDecisionProfile(cp,null,9,2,0,{recentPitches:28,recentAppearances:1,postseason:true,eliminationGame:true});
+ assert.ok(postseason.postseasonRestPenalty>0);
+ assert.ok(postseason.score<regular.score,"en playoffs no eliminatorios debe priorizarse el descanso del cerrador cargado");
+ assert.equal(elimination.postseasonRestPenalty,0,"en eliminación se permite utilizar el mejor brazo disponible");
+});
 test("IA de pinch-hit: postseason reduce el umbral y la eliminación aumenta la agresividad",()=>{
  const e=engine(),current={overall:70,attributes:{contact:65,power:65,speed:55}},candidate={overall:72,attributes:{contact:70,power:70,speed:60}},pitcher={throws:"D"};
  const regular=e.pinchHitDecisionProfile(current,candidate,pitcher,{inning:8,outs:1,bases:[null,null,null],offenseRuns:2,defenseRuns:2});
@@ -1441,6 +1450,7 @@ test("los playoffs integran estadísticas individuales una sola vez y no alteran
  clubs.forEach((team,index)=>{
   assert.equal(team.wins,recordsBefore[index].wins);assert.equal(team.losses,recordsBefore[index].losses);
   assert.equal(team.currentManager.career.games,managerGames[index]+1,"cada manager debe recibir un solo juego");
+  assert.ok(Object.values(team.recentPitcherUsage||{}).some(entry=>(entry.games||[]).some(game=>game.appearances>0)),"el uso del bullpen de playoffs debe persistir en el club para el siguiente juego de la serie");
  });
 });
 test("los playoffs archivan las líneas individuales al iniciar la siguiente temporada",()=>{
