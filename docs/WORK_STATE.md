@@ -1917,8 +1917,16 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - La suite y los workflows deben volver a ejecutarse sobre el commit actualizado antes de considerar la PR lista para fusionar. No se declara CI verde hasta confirmar esos resultados.
 
 
+### Balance salarial del cuerpo técnico — 2026-12-17
+- Hallazgo: la fórmula anterior generaba salarios anuales de aproximadamente C$180,000 a más de C$1,000,000 por empleado, con un coste nominal desproporcionado para un cuerpo técnico de nueve personas.
+- Se establece una escala por cargo, reputación y habilidad principal: mánager de campo/director deportivo reciben una base superior; entrenadores U23 y técnicos auxiliares una base menor. El salario anual queda limitado a C$450,000 por empleado.
+- Los guardados existentes normalizan los salarios al inicializar el cuerpo técnico, sin reemplazar empleados, habilidades, contratos, delegaciones ni historial.
+- Se añade prueba de rango salarial y migración de un salario antiguo de C$1,000,000.
+- El salario anual del staff se muestra en su ficha; la nómina financiera existente sigue contabilizando jugadores. Este cambio no introduce un nuevo cargo de staff en la economía del club.
+
+
 ## Auditoría IA CPU — compensación bilateral en intercambios (diciembre 2026)
-- La IA ahora calcula el efectivo de un intercambio como la diferencia positiva entre la compensación mínima que exige el vendedor y el valor de mercado del jugador que recibe a cambio.
-- El jugador entregado por el comprador deja de tratarse como si no tuviera valor: reduce el pago en efectivo y evita compensaciones duplicadas.
-- La comprobación de presupuesto del comprador usa el efectivo neto, y el historial de ambos clubes conserva el importe real transferido.
-- Se añadió cobertura para intercambios con jugador de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
+- La IA calcula el efectivo de un intercambio como la diferencia positiva entre la compensación mínima que exige el vendedor y el valor de mercado del jugador que recibe a cambio.
+- El jugador entregado por el comprador reduce el pago en efectivo y evita compensaciones duplicadas.
+- La comprobación de presupuesto usa el efectivo neto y el historial de ambos clubes conserva el importe real transferido.
+- Se añadió cobertura para jugador entregado de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
