@@ -887,12 +887,13 @@ function bullpenDecisionProfile(pitcher,manager,inning,lead,runnersOnBase=0,cont
  const fatigue=clamp(Number(pitcher?.pitchingFatigue)||0,0,100),recentPitches=Math.max(0,Number(context.recentPitches)||0),recentAppearances=Math.max(0,Number(context.recentAppearances)||0);
  const save=Number(lead)>0&&Number(lead)<=3&&Number(inning)>=8,extremeLeverage=save&&(Number(inning)>=9&&((Number(lead)||0)<=1||Number(runnersOnBase)>=2));
  const rawRecentPenalty=Math.min(30,recentPitches*(.09+(100-skill)*.0007)+recentAppearances*8.5),recentPenalty=extremeLeverage?rawRecentPenalty*.45:rawRecentPenalty;
+ const postseasonRestPenalty=context.postseason&&!context.eliminationGame&&recentAppearances>0?(pitcher?.position==="CP"?8:pitcher?.position==="RP"?3.5:0)+(recentPitches>=25?4:0):0;
  const fatiguePenalty=fatigue*(.2+(100-skill)*.0015),closerBonus=pitcher?.position==="CP"&&save?(recentAppearances>0&&!extremeLeverage?0:12):0,rolePenalty=pitcher?.position==="CP"?(save?recentAppearances>0&&!extremeLeverage?-3:0:-8):0;
  const setupBonus=pitcher?.position!=="CP"&&Number(inning)>=7&&Number(inning)<=8&&Number(lead)>=-1&&Number(lead)<=3?7:0;
  const longReliefBonus=context.longRelief?((Number(a.stamina)||60)-60)*.18+(pitcher?.position==="SP"?5:0):0;
  const leverageBonus=Number(inning)>=7&&Math.abs(Number(lead)||0)<=2?5+(Number(runnersOnBase)||0)*1.5:0;
  const matchupBonus=clamp(Number(context.matchupBonus)||0,-5,5);
- return {score:quality-fatiguePenalty-recentPenalty+closerBonus+rolePenalty+setupBonus+longReliefBonus+leverageBonus+matchupBonus,quality,fatiguePenalty,recentPenalty,closerBonus,rolePenalty,setupBonus,longReliefBonus,leverageBonus,matchupBonus,extremeLeverage};
+ return {score:quality-fatiguePenalty-recentPenalty-postseasonRestPenalty+closerBonus+rolePenalty+setupBonus+longReliefBonus+leverageBonus+matchupBonus,quality,fatiguePenalty,recentPenalty,postseasonRestPenalty,closerBonus,rolePenalty,setupBonus,longReliefBonus,leverageBonus,matchupBonus,extremeLeverage};
 }
 function bestAvailableReliever(team,used=[],position="RP",context={}){
  const ids=Array.isArray(team.bullpen)?team.bullpen:[];
@@ -922,7 +923,7 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}
  const starter=current?.position==="SP";
  let next=null;
  const fatigueThreshold=managerBullpenFatigueThreshold(team.currentManager);
- const bullpenContext={inning,lead,runnersOnBase,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&inning<=5&&lead<=-2,opposingBatter:matchup.batter||null,postseason:!!pitchingState.postseason};
+ const bullpenContext={inning,lead,runnersOnBase,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&inning<=5&&lead<=-2,opposingBatter:matchup.batter||null,postseason:!!pitchingState.postseason,eliminationGame:!!pitchingState.eliminationGame};
   if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
  if(!ps.manual&&inning>=8&&lead>0&&lead<=3&&current?.position!=="CP"){
@@ -2729,6 +2730,8 @@ function simulatePostseasonGame(s,id){
  const seriesWinsNeeded=Math.floor(b/2)+1,eliminationGame=q.highWins>=seriesWinsNeeded-1||q.lowWins>=seriesWinsNeeded-1;
  const temp={trackStats:true,trackRivalries:false,postseason:true,eliminationGame,round:APP_CONFIG.GAMES_PER_SEASON+n,season:s.season,userTeamId:s.userTeamId,teams:[{...h,playerStats:clonePlayerStats(h.playerStats),wins:h.wins,losses:h.losses,runsFor:h.runsFor,runsAgainst:h.runsAgainst},{...a,playerStats:clonePlayerStats(a.playerStats),wins:a.wins,losses:a.losses,runsFor:a.runsFor,runsAgainst:a.runsAgainst}]};
  const result=play(temp,{home:homeId,away:awayId,series:n,game:n});
+ // El historial de carga del bullpen debe sobrevivir entre juegos de la misma serie.
+ temp.teams.forEach(tempClub=>{const original=s.teams.find(team=>team.id===tempClub.id);if(original)original.recentPitcherUsage=tempClub.recentPitcherUsage||original.recentPitcherUsage||{};});
  recordRivalryGame(s,homeId,awayId,result.homeRuns,result.awayRuns,"playoffs",`playoffs:${s.season}:${q.id}:${n}`);
  // play() trabaja sobre copias de las estadísticas regulares; solo copiamos sus deltas a playoffs.
  p.playerStats=p.playerStats&&typeof p.playerStats==="object"?p.playerStats:{};
