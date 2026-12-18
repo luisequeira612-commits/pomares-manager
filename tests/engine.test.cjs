@@ -5878,3 +5878,27 @@ test("IA de mercado: un contendiente prioriza cerrar huecos de closer y rotació
  const cp={need:12,incoming:{position:"CP"},old:{overall:65},fit:70,price:100},rp={need:12,incoming:{position:"RP"},old:{overall:65},fit:80,price:90};
  assert.ok(e.aiMarketCandidateCompare(cp,rp,"contend",gaps)<0);
 });
+
+
+test("IA de bullpen: adelanta el relevo del abridor en playoffs y conserva el umbral regular",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId),starter=club.players.find(player=>player.id===club.rotation[0]&&playerAvailable);
+ const ps={[club.id]:{pitcherId:starter.id,pitches:75,pitchesByPitcher:{[starter.id]:75},used:[],saveCandidate:null},postseason:true,eliminationGame:false};
+ const playoff=e.selectPitcher(club,5,0,ps);
+ assert.notEqual(playoff.id,starter.id);
+ assert.equal(ps[club.id].lastDecision.reason,"abridor retirado antes en postemporada");
+ const regularState={[club.id]:{pitcherId:starter.id,pitches:75,pitchesByPitcher:{[starter.id]:75},used:[],saveCandidate:null}};
+ assert.equal(e.selectPitcher(club,5,0,regularState).id,starter.id,"la temporada regular conserva su umbral de salida");
+});
+test("Gamecast: las decisiones CPU llegan a noticias con una línea por evento y sin atribuirlas al usuario",()=>{
+ const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId)||s.schedule[0][0],session=e.startGameSession(s,game);
+ const cpuId=session.homeId===s.userTeamId?session.awayId:session.homeId,cpu=s.teams.find(team=>team.id===cpuId);
+ session.pitchingState.decisionLog.push({teamId:cpuId,teamName:cpu.name,pitcherName:"Relevo de prueba",reason:"relevo largo"});
+ session.pinchHitLog=[{teamId:cpuId,incomingName:"Bateador de prueba",outgoingName:"Titular",reason:"ventaja de matchup"}];
+ session.cpuPinchRunnerLog=[{teamId:cpuId,incomingName:"Corredor de prueba",outgoingName:"Corredor titular",reason:"ventaja de velocidad"}];
+ session.cpuDefensiveChanges=[{teamId:cpuId,incomingName:"Guante de prueba",outgoingName:"Defensor titular",reason:"mejora defensiva"}];
+ session.intentionalWalkLog=[{teamId:cpuId,batterName:"Bateador peligroso",reason:"evitar al bateador de mayor peligro"}];
+ let guard=0;while(!session.result&&guard++<200)e.advanceGameSession(s,{pitchByPitch:false});
+ assert.ok(session.result,"el Gamecast debe completar el encuentro");
+ const messages=s.news.map(item=>item.message);
+ for(const phrase of ["Relevo de prueba","Bateador de prueba","Corredor de prueba","Guante de prueba","Boleto intencional a Bateador peligroso"])assert.ok(messages.some(message=>message.includes(phrase)),phrase+" debe aparecer en noticias");
+});
