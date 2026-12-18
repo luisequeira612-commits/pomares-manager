@@ -268,6 +268,13 @@ test("managers: la selección del bullpen pondera calidad, fatiga, marcador y ha
  const weak=e.bullpenDecisionProfile(rested,{skills:{bullpenManagement:35}},7,0,0);
  assert.ok(elite.fatiguePenalty<weak.fatiguePenalty);
 });
+test("mercado IA: un hueco claro activa intentos casi deterministas y prioriza el cerrador",()=>{
+ const e=engine(),gaps={closerGap:true,priority:.38};
+ assert.ok(e.aiMarketActivityChance(10,gaps)>=.8);
+ assert.ok(e.aiMarketActivityChance(10,{priority:0})<.2);
+ const rp={id:"rp-hole",role:"pitcher",position:"RP",overall:70},club={players:[rp],bullpen:[rp.id],rotation:[]};
+ assert.equal(e.aiClubPositionNeed(club,rp),36,"la ausencia de cerrador debe elevar la urgencia de cualquier refuerzo de bullpen");
+});
 test("IA CPU: identifica huecos claros de cerrador y eleva la prioridad del mercado",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId);
  const closer=club.players.find(player=>player.role==="pitcher"&&player.position==="CP");
