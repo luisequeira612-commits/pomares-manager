@@ -1930,3 +1930,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El jugador entregado por el comprador reduce el pago en efectivo y evita compensaciones duplicadas.
 - La comprobación de presupuesto usa el efectivo neto y el historial de ambos clubes conserva el importe real transferido.
 - Se añadió cobertura para jugador entregado de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
+
+
+## IA CPU — compatibilidad defensiva de corredores emergentes (diciembre 2026)
+- La CPU solo puede usar un corredor emergente que pueda ocupar legalmente la posición defensiva del jugador sustituido en la siguiente mitad de entrada.
+- Para LF/CF/RF se aceptan jugadores OF; para las posiciones del cuadro y receptor se exige la posición correspondiente.
+- Si no hay un suplente compatible, conserva al corredor original en vez de crear una asignación defensiva fuera de posición.
+- Se agregan pruebas para elegir el suplente compatible más rápido y para no hacer el cambio cuando solo hay opciones incompatibles.
