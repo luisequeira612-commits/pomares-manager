@@ -2126,8 +2126,9 @@ function buildCpuLineup(team,opposingStarter=null,userTeamId=null){
   else if(slot===3||slot===4)score=pow*.44+c*.25+o*.25+bb*.06;
   else if(slot===5||slot===6)score=c*.32+pow*.28+o*.25+sp*.08+bb*.07;
   else score=d*.34+o*.16+sp*.1+(100-c)*.2+(100-pow)*.2;
-  const recent=aiPlayerRecentForm(p),form=recent.available?clamp((recent.score-50)*(slot>=2&&slot<=4?.065:slot>=5&&slot<=6?.035:.015),-3.2,3.2):0;
-  return score+form+(opposingStarter?platoonHandAdvantage(p,opposingStarter)*3.5:0);
+  const seasonForm=aiPlayerSeasonPerformance(p),seasonSignal=seasonForm.available?clamp((seasonForm.score-50)*(slot>=2&&slot<=4?.065:slot>=5&&slot<=6?.035:.015),-3.2,3.2):0;
+  const recent=aiPlayerRecentForm(p),recentSignal=recent.available?clamp((recent.score-50)*(slot>=2&&slot<=4?.045:slot>=5&&slot<=6?.025:.005),-2,2):0;
+  return score+seasonSignal+recentSignal+(opposingStarter?platoonHandAdvantage(p,opposingStarter)*3.5:0);
  }
  const available=assignments.map(x=>x.player),ordered=[];for(let slot=0;slot<9;slot++){available.sort((a,b)=>batScore(b,slot)-batScore(a,slot));ordered.push(available.shift());}
  team.lineup=ordered.map(p=>p.id);team.fielding=fielding;team.bench=roster.filter(p=>!used.has(p.id)).map(p=>p.id);team.removedPlayers=[];
