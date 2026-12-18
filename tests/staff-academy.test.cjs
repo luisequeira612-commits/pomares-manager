@@ -148,10 +148,10 @@ test("los salarios del cuerpo técnico se mantienen en una escala razonable y mi
  const {engine,staff}=setup(),state=engine.newState(),clubId=state.userTeamId;
  const employees=staff.staffOverview(state,clubId).employees;
  assert.equal(employees.length,9);
- assert.ok(employees.every(person=>person.annualSalary>=140000&&person.annualSalary<=450000));
- assert.ok(Math.max(...employees.map(person=>person.annualSalary))<500000,"ningún empleado debe acercarse al millón anual");
+ assert.ok(employees.every(person=>person.annualSalary>=90000&&person.annualSalary<=250000));
+ assert.ok(Math.max(...employees.map(person=>person.annualSalary))<=250000,"ningún empleado debe acercarse al millón anual");
  const legacy=state.staffSystem.clubs[clubId].staff.employees[0];
  legacy.annualSalary=1000000;
  staff.initialize(state);
- assert.ok(legacy.annualSalary<=450000,"los guardados existentes deben normalizar los salarios antiguos");
+ assert.ok(legacy.annualSalary<=250000,"los guardados existentes deben normalizar los salarios antiguos");
 });

@@ -1936,7 +1936,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 ### Balance salarial del cuerpo técnico — 2026-12-17
 - Hallazgo: la fórmula anterior generaba salarios anuales de aproximadamente C$180,000 a más de C$1,000,000 por empleado, con un coste nominal desproporcionado para un cuerpo técnico de nueve personas.
-- Se establece una escala por cargo, reputación y habilidad principal: mánager de campo/director deportivo reciben una base superior; entrenadores U23 y técnicos auxiliares una base menor. El salario anual queda limitado a C$450,000 por empleado.
+- Se establece una escala por cargo, reputación y habilidad principal: mánager de campo/director deportivo reciben una base superior; entrenadores U23 y técnicos auxiliares una base menor. Se reduce el peso de reputación y habilidad y el salario anual queda limitado a C$250,000 por empleado, con un rango habitual aproximado de C$90,000–C$230,000.
 - Los guardados existentes normalizan los salarios al inicializar el cuerpo técnico, sin reemplazar empleados, habilidades, contratos, delegaciones ni historial.
 - Se añade prueba de rango salarial y migración de un salario antiguo de C$1,000,000.
 - El salario anual del staff se muestra en su ficha; la nómina financiera existente sigue contabilizando jugadores. Este cambio no introduce un nuevo cargo de staff en la economía del club.
