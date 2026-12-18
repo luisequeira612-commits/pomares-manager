@@ -1,3 +1,18 @@
+## IA CPU: táctica por serie, postemporada y mercado — 2026-12-17
+
+- El bullpen conserva por lanzador una ventana móvil de tres partidos con lanzamientos y apariciones; la selección penaliza el uso reciente y permite levantar parte de esa penalización en leverage extremo. La comparación de relevistas también incorpora ventaja de mano frente al bateador próximo.
+- La IA de alineación añade una señal pequeña de rendimiento de la última temporada a los slots ofensivos, manteniendo la defensa, el platoon y el orden manual del usuario fuera de alcance.
+- La postemporada reduce el umbral de pinch-hit, aumenta moderadamente la presión de robo al final de juegos cerrados y reconoce partidos de eliminación en los flujos simulado e interactivo.
+- El mercado eleva la prioridad cuando falta un cerrador funcional, la rotación está corta/débil o el lineup tiene un déficit general. La reconstrucción puede reinvertir en academia y training sin bajar la caja de reserva; la inversión de estadio existente sigue separada.
+- Las estadísticas individuales de playoffs se suman a team.playerStats una sola vez. postseasonStats se conserva como desglose histórico compatible y se integra en guardados antiguos mediante postseasonStatsIntegrated; W-L regular de clubes no recibe resultados de playoffs.
+- Las decisiones de bullpen dejan lastDecision.reason en el estado de pitcheo; pinch-hit conserva su reason en el log ya existente. No se añade un subsistema de noticias ni una pantalla nueva.
+- No se implementan niveles de dificultad, no se modifica el lineup/manual del usuario y no se cambia la clave de guardado pomares-manager-v1.
+
+### Prueba manual (3 pasos)
+1. Jugar tres partidos consecutivos de una misma serie y revisar que la CPU rote relevistas frescos; en el Gamecast, comprobar el contexto de mano y la razón guardada del cambio.
+2. Iniciar una serie de playoffs y avanzar un partido normal y uno eliminatorio; observar pinch-hitters más oportunos y presión de corrido al final con marcador cerrado.
+3. Comparar estadísticas de un jugador antes y después de un juego de playoffs y verificar que suben en la misma línea de temporada, mientras la clasificación regular conserva W-L.
+
 ## IA CPU: salida de veteranos con renovación rechazada — 2026-12-17
 
 - La auditoría detectó que `aiRenewContract` podía devolver `declined` para un veterano de bajo rendimiento en un club en reconstrucción, pero `newSeason` ignoraba el resultado y mantenía al jugador activo con contrato vencido.
