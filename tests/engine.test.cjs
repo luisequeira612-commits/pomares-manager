@@ -5876,7 +5876,8 @@ test("IA de alineación: aplica ventaja de platoon sin sacrificar más de siete 
  const team={id:"cpu",players:[right,left,...base],lineup:[],fielding:{},bench:[]};
  e.buildCpuLineup(team,{throws:"D"},"human");
  assert.equal(team.fielding.C,left.id);
- assert.ok(team.lineup.indexOf(left.id)<team.lineup.indexOf(right.id),"una racha moderada no debe anular la ventaja de platoon");
+ const leftSlot=team.lineup.indexOf(left.id),rightSlot=team.lineup.indexOf(right.id);
+ assert.ok(leftSlot>=0&&(rightSlot<0||leftSlot<rightSlot),`una racha moderada no debe anular la ventaja de platoon (left=${leftSlot}, right=${rightSlot})`);
  const other={id:"cpu2",players:[right,left,...base].map(p=>({...p,attributes:{...p.attributes}})),lineup:[],fielding:{},bench:[]};
  e.buildCpuLineup(other,{throws:"Z"},"human");
  assert.equal(other.fielding.C,right.id);
