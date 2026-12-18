@@ -1974,3 +1974,16 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El mercado detecta huecos severos de catcher/campocorto (titular menor de 62 OVR), los prioriza en fichajes y protege CP/SP de reserva de un contendiente mientras persistan huecos críticos.
 - Los tests ya existentes verifican acumulación de stats de playoffs una sola vez y W-L regular intacto; la sesión incluye fecha y hora, mostradas en la barra de Gamecast.
 - No se modifica `pomares-manager-v1`, el motor de swings, el sistema completo de apelaciones/tag-up ni se añade dificultad.
+
+
+### Prueba manual final de la oleada (5 pasos)
+
+1. Abrir una partida existente con `pomares-manager-v1`; confirmar que carga sin migración destructiva y que el lineup manual del usuario permanece intacto.
+2. Simular una serie de tres partidos; comparar ocupación/taquilla, comprobar que la forma de bateo se actualiza con los cinco juegos recientes y que la CPU rota abridores cuando hay fatiga/carga.
+3. Jugar un partido en Gamecast; verificar fecha/hora en la previa y revisar Noticias tras el juego para cambios de bullpen, emergentes, defensa o boleto intencional.
+4. Iniciar playoffs y jugar un encuentro no eliminatorio y otro eliminatorio; comprobar el uso más temprano del bullpen, que las estadísticas individuales se integran una sola vez y que W-L regular no cambia.
+5. Avanzar a pretemporada; revisar fichajes y mejoras de academia/training CPU, después disputar un partido en casa y comprobar taquilla, merchandising y caja del club sin cambios de aforo ni precios.
+
+### Fuera de alcance confirmado
+
+- No se añadió dificultad, no se reescribió el motor de swings, no se implementó el sistema completo de apelaciones/tag-up y no se cambió el esquema/clavé de guardado.
