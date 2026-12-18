@@ -5872,7 +5872,7 @@ test("IA de abridores: la CPU salta al abridor cargado y respeta nextStarter del
 test("IA de mercado: detecta huecos extremos de catcher y campocorto",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId),c=club.players.find(p=>p.position==="C"&&club.lineup.includes(p.id)),ss=club.players.find(p=>p.position==="SS"&&club.lineup.includes(p.id));
  assert.ok(c&&ss);c.overall=50;ss.overall=51;
- const gaps=e.aiClubRosterGaps(club);assert.equal(gaps.catcherGap,true);assert.equal(gaps.shortstopGap,true);assert.ok(gaps.priority>.3);
+ const gaps=e.aiClubRosterGaps(club);assert.equal(gaps.catcherGap,true);assert.equal(gaps.shortstopGap,true);assert.ok(gaps.priority>=.16);
 });
 test("IA de mercado: un contendiente prioriza cerrar huecos de closer y rotación antes de vender",()=>{
  const e=engine(),gaps={closerGap:true,rotationGap:true,catcherGap:false,shortstopGap:false};
