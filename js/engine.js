@@ -1661,8 +1661,11 @@ function maybeUseCpuPinchRunner(state,team,inning,lead,halfState,session){
   bench.forEach(incoming=>{
    const speed=clamp(Number(incoming.attributes?.speed)||0,0,100);
    const gain=speed-outgoingSpeed;
-   const baseValue=index===2?12:index===1?8:0;
-   const twoOutValue=outs===2&&index>=1?5:0;
+   const fieldingPosition=Object.entries(team.fielding||{}).find(([,id])=>id===player.id)?.[0]||null;
+   const compatible=!fieldingPosition||(["LF","CF","RF"].includes(fieldingPosition)?incoming.position==="OF":incoming.position===fieldingPosition);
+   if(!compatible)return;
+   const baseValue=index===2?24:index===1?12:0;
+   const twoOutValue=outs===2&&index>=1?8:0;
    const comebackValue=(trailing||tied)?4:0;
    const leverageScore=gain+baseValue+twoOutValue+comebackValue;
    if(gain>=15)candidates.push({player,index,incoming,gain,leverageScore});
