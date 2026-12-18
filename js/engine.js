@@ -760,7 +760,7 @@ function newSeason(state){
    const seasonStats=seasonStatsByPlayer.get(player.id)||{},postseasonStats=player.postseasonStats&&typeof player.postseasonStats==="object"?{...player.postseasonStats}:{},regularStats={...seasonStats},teamSplits=seasonSplitsByPlayer.get(player.id)||[];
    Object.entries(postseasonStats).forEach(([key,value])=>{regularStats[key]=Math.max(0,(Number(regularStats[key])||0)-(Number(value)||0));});
    player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats,regularStats,postseasonStats,teamSplits,teamGames:{...(seasonGamesByPlayer.get(player.id)||{})}});
-   player.seasonTeamGames={};
+   player.seasonTeamGames={};player.recentFormGames=[];
    player.postseasonHistory=Array.isArray(player.postseasonHistory)?player.postseasonHistory:[];
    const postseasonLine=player.postseasonStats&&typeof player.postseasonStats==="object"?{...player.postseasonStats}:{};
    if(Object.values(postseasonLine).some(value=>Number(value)>0))player.postseasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,stats:postseasonLine});
