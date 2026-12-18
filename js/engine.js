@@ -2266,7 +2266,7 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
    s.pendingAtBat.pitchIndex=0;
   }
   if(!s.pendingAtBat){
-   if(offense.id!==gamecastManagerTeamId(state))maybeUseCpuPinchHitter(offense,pitcher,{userTeamId:gamecastManagerTeamId(state),inning:s.inning,half:s.half,outs:s.halfState.outs,bases:s.halfState.bases,offenseRuns:offense.id===h.id?s.homeRuns:s.awayRuns,defenseRuns:defense.id===h.id?s.homeRuns:s.awayRuns,pinchHitState:s});
+   if(offense.id!==gamecastManagerTeamId(state))maybeUseCpuPinchHitter(offense,pitcher,{userTeamId:gamecastManagerTeamId(state),inning:s.inning,half:s.half,outs:s.halfState.outs,bases:s.halfState.bases,offenseRuns:offense.id===h.id?s.homeRuns:s.awayRuns,defenseRuns:defense.id===h.id?s.homeRuns:s.awayRuns,postseason:!!state.postseason,eliminationGame:!!state.eliminationGame,pinchHitState:s});
    const batter=batterAt(offense);
    if(!batter)throw new Error("No hay bateadores disponibles: todos están lesionados");
    s.pendingAtBat={batterId:batter.id,pitcherId:pitcher.id,outcome:null,pitches:[],pitchIndex:0,balls:0,strikes:0,pitchCount:0,dynamicPitching:true};
@@ -2290,13 +2290,14 @@ function advanceSingleGameSession(state,s,pitchByPitch=true){if(!s||s.result)thr
   event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
    track:s.track,appeared,homeRuns:s.homeRuns,awayRuns:s.awayRuns,
    homeTeamId:h.id,pitchingState:s.pitchingState,decisionState:s.decisionState,
-   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedOutcome:pending.outcome,forcedBattedBall:s.forcedBattedBall,forcedBatterId:pending.batterId,forcedPitcherId:pending.pitcherId,pitchCountRecorded:true,forceMissedBaseAppeal:s.forceMissedBaseAppeal===true
+   strategy:offense.strategy,halfState:s.halfState,stepMode:true,forcedOutcome:pending.outcome,forcedBattedBall:s.forcedBattedBall,forcedBatterId:pending.batterId,forcedPitcherId:pending.pitcherId,pitchCountRecorded:true,forceMissedBaseAppeal:s.forceMissedBaseAppeal===true,postseason:!!state.postseason,eliminationGame:!!state.eliminationGame
   });
   s.pendingAtBat=null;
  }else{
   s.lastPitchEvent=null;s.pendingAtBat=null;
   const lead=defense.id===h.id?s.homeRuns-s.awayRuns:s.awayRuns-s.homeRuns;
-  const activePitcher=selectPitcher(defense,s.inning,lead,s.pitchingState,(s.halfState?.bases||[]).filter(Boolean).length);
+  const nextSlot=((Number(offense.battingCursor)||0)%Math.max(1,(offense.lineup||[]).length)+(offense.lineup||[]).length)%Math.max(1,(offense.lineup||[]).length),nextBatter=offense.players.find(p=>p.id===offense.lineup?.[nextSlot]);
+  const activePitcher=selectPitcher(defense,s.inning,lead,s.pitchingState,(s.halfState?.bases||[]).filter(Boolean).length,{batter:nextBatter});
   if(!activePitcher)throw new Error("No hay lanzadores disponibles: todos están lesionados");
   gamePitcherId=activePitcher.id;pitchingBefore={...(defense.playerStats?.[gamePitcherId]||{})};
   event=halfInning(offense,defense,s.inning,s.half,s.half==="B"&&s.inning>=9,{
@@ -2662,6 +2663,7 @@ function startPostseasonGameSession(state,id){
  const need=Math.floor(bestOf/2)+1,eliminationGame=series.highWins>=need-1||series.lowWins>=need-1;
  const wrapper={teams,trackStats:true,trackRivalries:false,postseason:true,eliminationGame,round:APP_CONFIG.GAMES_PER_SEASON+n,season:state.season,userTeamId:state.userTeamId,played:{},roundSessions:[]};
  const session=createGameSession(wrapper,{home:homeId,away:awayId,series:series.round,game:n});
+ session.pitchingState.postseason=true;session.postseason=true;session.eliminationGame=eliminationGame;
  state.gamecastEvent="postseason";state.gamecastSeriesId=id;state.gamecastTeams=teams;state.gamecastWrapper=wrapper;state.gamecastUserTeamId=state.userTeamId;state.gameSession=session;state.roundSessions=[session];
  save(state);return session;
 }
