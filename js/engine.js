@@ -920,7 +920,9 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0){
  let next=null;
  const fatigueThreshold=managerBullpenFatigueThreshold(team.currentManager);
  const bullpenContext={inning,lead,runnersOnBase,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&inning<=5&&lead<=-2};
-  const strugglingStarter=!ps.manual&&starter&&starterOutingNeedsHook(current,inning,ps);\n  if(strugglingStarter){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}\n  if(!next&&!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}
+  const strugglingStarter=!ps.manual&&starter&&starterOutingNeedsHook(current,inning,ps);
+  if(strugglingStarter){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}
+  if(!next&&!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
  if(!ps.manual&&inning>=8&&lead>0&&lead<=3){
   next=bestAvailableReliever(team,ps.used,"CP",bullpenContext);
