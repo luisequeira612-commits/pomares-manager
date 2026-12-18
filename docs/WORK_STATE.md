@@ -1930,3 +1930,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El jugador entregado por el comprador reduce el pago en efectivo y evita compensaciones duplicadas.
 - La comprobación de presupuesto usa el efectivo neto y el historial de ambos clubes conserva el importe real transferido.
 - Se añadió cobertura para jugador entregado de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
+
+
+## IA CPU — carga reciente del bullpen (diciembre 2026)
+- Cada aparición de un relevista registra carga reciente persistente en el propio jugador, además de la fatiga por lanzamientos.
+- La CPU resta prioridad a los brazos utilizados en jornadas recientes y reduce esa carga gradualmente durante los descansos.
+- Los datos son opcionales y compatibles con partidas anteriores: los jugadores guardados sin el campo comienzan en cero.
+- Se añadieron pruebas de penalización, recuperación y acumulación de una nueva aparición.
