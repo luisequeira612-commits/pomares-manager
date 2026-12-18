@@ -3940,7 +3940,11 @@ test("mercado IA: intercambia abridores excedentes sin desarmar las rotaciones",
  const makeSp=(id,overall)=>({id,name:id,role:"pitcher",position:"SP",age:28,overall,potential:overall+2,salary:90000,contractYears:2,attributes:{velocity:70,control:70,stamina:70},careerStats:{},seasonHistory:[]});
  const keepFive=(club)=>club.players.filter(p=>p.role==="pitcher"&&p.position==="SP").sort((a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)).slice(5).forEach(p=>{p.position="RP";});
  keepFive(buyer);keepFive(seller);
- const sellerLowestSp=Math.min(...seller.players.filter(p=>p.role==="pitcher"&&p.position==="SP").map(p=>Number(p.overall)||0));
+ const buyerStarters=buyer.players.filter(p=>p.role==="pitcher"&&p.position==="SP").sort((a,b)=>(Number(a.overall)||0)-(Number(b.overall)||0));
+ buyerStarters.forEach((p,index)=>{p.overall=30+index;p.potential=35+index;});
+ const sellerStarters=seller.players.filter(p=>p.role==="pitcher"&&p.position==="SP").sort((a,b)=>(Number(a.overall)||0)-(Number(b.overall)||0));
+ sellerStarters.forEach((p,index)=>{p.overall=80+index;p.potential=84+index;});
+ const sellerLowestSp=Math.min(...sellerStarters.map(p=>Number(p.overall)||0));
  buyer.players.push(makeSp("buyer-surplus-sp",1));
  seller.players.push(makeSp("seller-surplus-sp",Math.max(3,sellerLowestSp-1)));
  clubs.forEach(club=>{club.bench=[];club.bullpen=[];club.finance.cash=0;Object.assign(club,e.management(club.players));});
