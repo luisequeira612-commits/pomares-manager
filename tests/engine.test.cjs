@@ -2841,6 +2841,21 @@ test("la economía inicial tiene presupuesto, aforo e historial financiero",()=>
  assert.equal(fin.cash,2500000);assert.equal(fin.capacity,5000);assert.equal(fin.stadiumLevel,0);
  assert.equal(fin.academyLevel,1);assert.equal(fin.trainingLevel,1);
 });
+test("la IA amplía hasta 3,000 plazas por temporada y acumula el coste de cada nivel",()=>{
+ const e=engine(),plan=e.aiStadiumUpgradePlan({baseCapacity:5000,capacity:5000,upgradeLevel:0});
+ assert.equal(plan.levels,3);
+ assert.equal(plan.nextLevel,3);
+ assert.equal(plan.capacity,8000);
+ assert.equal(plan.cost,e.stadiumUpgradeCost(0)+e.stadiumUpgradeCost(1)+e.stadiumUpgradeCost(2));
+ const near=e.aiStadiumUpgradePlan({baseCapacity:5000,capacity:49000,upgradeLevel:44});
+ assert.equal(near.levels,1);
+ assert.equal(near.capacity,50000);
+ assert.equal(near.nextLevel,45);
+ const full=e.aiStadiumUpgradePlan({baseCapacity:5000,capacity:50000,upgradeLevel:45});
+ assert.equal(full.levels,0);
+ assert.equal(full.cost,0);
+ assert.equal(full.capacity,50000);
+});
 test("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
  fin.cash=Number.MAX_SAFE_INTEGER;
