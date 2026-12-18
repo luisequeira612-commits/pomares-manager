@@ -1915,3 +1915,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Cinco fallos restantes eran pruebas obsoletas de dorsales retirados y campos del museo que ya no forman parte de la funcionalidad vigente. Se actualizaron las pruebas para conservar la cobertura de numeración única y del museo sin reintroducir dorsales retirados.
 - La prueba E2E de Gamecast también fallaba en main por intentar pulsar «Nueva partida» cuando el control quedaba fuera del viewport en el layout compacto. Se estabilizó el clic de la prueba sin modificar la interfaz ni el motor.
 - La suite y los workflows deben volver a ejecutarse sobre el commit actualizado antes de considerar la PR lista para fusionar. No se declara CI verde hasta confirmar esos resultados.
+
+
+## Auditoría IA CPU — compensación bilateral en intercambios (diciembre 2026)
+- La IA ahora calcula el efectivo de un intercambio como la diferencia positiva entre la compensación mínima que exige el vendedor y el valor de mercado del jugador que recibe a cambio.
+- El jugador entregado por el comprador deja de tratarse como si no tuviera valor: reduce el pago en efectivo y evita compensaciones duplicadas.
+- La comprobación de presupuesto del comprador usa el efectivo neto, y el historial de ambos clubes conserva el importe real transferido.
+- Se añadió cobertura para intercambios con jugador de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
