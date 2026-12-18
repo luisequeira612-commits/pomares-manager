@@ -5893,3 +5893,12 @@ test("IA ofensiva: el bateador emergente debe poder cubrir la posición defensiv
  const noFit={id:"cpu-no-fit",lineup:[starter.id],battingCursor:0,players:[starter,wrong],fielding:{SS:starter.id},bench:[wrong.id],removedPlayers:[],currentManager:{skills:{offensiveStrategy:100}}};
  assert.equal(e.maybeUseCpuPinchHitter(noFit,pitcher,{...context,pinchHitState:{pinchHitSlots:[]}}),null,"si no hay bateador compatible debe conservar al titular");
 });
+
+test("batted-ball flights vary by play sequence without using simulation randomness",()=>{
+ const e=engine(),batter={id:"batter-1",bats:"D"};
+ const first=e.createBattedBallFlight(batter,"HR","fly",null,1);
+ const second=e.createBattedBallFlight(batter,"HR","fly",null,2);
+ const repeated=e.createBattedBallFlight(batter,"HR","fly",null,1);
+ assert.deepEqual(first,repeated,"la misma jugada debe conservar su trayectoria");
+ assert.notDeepEqual(first,second,"dos contactos del mismo bateador deben poder tener trayectorias distintas");
+});
