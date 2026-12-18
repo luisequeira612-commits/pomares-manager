@@ -268,6 +268,12 @@ test("managers: la selección del bullpen pondera calidad, fatiga, marcador y ha
  const weak=e.bullpenDecisionProfile(rested,{skills:{bullpenManagement:35}},7,0,0);
  assert.ok(elite.fatiguePenalty<weak.fatiguePenalty);
 });
+test("IA de instalaciones: reconstrucción prioriza academia y training sin abandonar las otras ventanas",()=>{
+ const e=engine();
+ assert.deepEqual(e.aiFacilityTargets("rebuild"),{academy:6,training:6});
+ assert.deepEqual(e.aiFacilityTargets("contend"),{academy:5,training:5});
+ assert.deepEqual(e.aiFacilityTargets("medio"),{academy:4,training:4});
+});
 test("mercado IA: un hueco claro activa intentos casi deterministas y prioriza el cerrador",()=>{
  const e=engine(),gaps={closerGap:true,priority:.38};
  assert.ok(e.aiMarketActivityChance(10,gaps)>=.8);
