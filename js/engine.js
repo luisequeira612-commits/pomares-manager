@@ -1656,8 +1656,11 @@ function maybeUseCpuPinchRunner(state,team,inning,lead,halfState,session){
  if(!bench.length)return null;
  const candidates=[];
  runners.forEach(({player,index})=>{
+  const position=Object.entries(team.fielding||{}).find(([,id])=>id===player.id)?.[0]||null;
   const outgoingSpeed=clamp(Number(player.attributes?.speed)||0,0,100);
   bench.forEach(incoming=>{
+   const compatible=!position||(["LF","CF","RF"].includes(position)?incoming.position==="OF":incoming.position===position);
+   if(!compatible)return;
    const speed=clamp(Number(incoming.attributes?.speed)||0,0,100);
    const gain=speed-outgoingSpeed;
    if(gain>=15)candidates.push({player,index,incoming,gain});
