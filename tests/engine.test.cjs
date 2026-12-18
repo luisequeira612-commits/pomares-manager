@@ -306,7 +306,7 @@ test("IA de alineación: la racha de los últimos cinco partidos mejora los pues
  const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF","DH"];
  const players=positions.map((position,index)=>({id:"form-"+index,role:"position",position,overall:70,attributes:{contact:70,power:70,speed:65,defense:70}}));
  const hot=players[5],cold=players[6];
- [players[0],players[1]].forEach(player=>{player.attributes.contact=85;player.attributes.speed=85;});
+ [players[0],players[4]].forEach(player=>{player.attributes.contact=95;player.attributes.speed=95;});
  hot.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:4,HR:1,PA:6,BB:1}}));
  cold.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:0,HR:0,PA:5,BB:0}}));
  const hotForm=e.aiPlayerRecentForm(hot),coldForm=e.aiPlayerRecentForm(cold);
@@ -5847,8 +5847,8 @@ test("IA de alineación: aplica ventaja de platoon sin sacrificar más de siete 
  const e=engine(),base=["1B","2B","3B","SS","OF","OF","OF","DH"].map((position,i)=>({id:"base"+i,role:"position",position,bats:"D",overall:65,attributes:{contact:60,power:60,speed:60,defense:65}}));
  const right={id:"catcher-r",role:"position",position:"C",bats:"D",overall:78,attributes:{contact:70,power:65,speed:50,defense:78}};
  const left={id:"catcher-l",role:"position",position:"C",bats:"Z",overall:73,attributes:{contact:70,power:65,speed:50,defense:78}};
- right.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:4,HR:1,PA:6,BB:1}}));
- left.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:0,HR:0,PA:5,BB:0}}));
+ right.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:3,HR:0,PA:5,BB:0}}));
+ left.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:2,HR:0,PA:5,BB:0}}));
  const team={id:"cpu",players:[right,left,...base],lineup:[],fielding:{},bench:[]};
  e.buildCpuLineup(team,{throws:"D"},"human");
  assert.equal(team.fielding.C,left.id);
