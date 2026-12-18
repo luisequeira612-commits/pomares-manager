@@ -5739,3 +5739,16 @@ test("IA diaria: prepara alineaciones CPU al crear la jornada y conserva la alin
  assert.equal(new Set(cpu.lineup).size,9);
  assert.equal(Object.keys(cpu.fielding).length,8);
 });
+
+test("IA de corrido: el corredor emergente conserva una posición defensiva compatible",()=>{
+ const e=engine(),slow={id:"slow",role:"position",position:"OF",overall:65,attributes:{speed:40,defense:55}},fastWrong={id:"fast-2b",role:"position",position:"2B",overall:70,attributes:{speed:99,defense:65}},fastRight={id:"fast-of",role:"position",position:"OF",overall:62,attributes:{speed:82,defense:58}};
+ const team={id:"cpu",players:[slow,fastWrong,fastRight],lineup:[slow.id],bench:[fastWrong.id,fastRight.id],fielding:{LF:slow.id}};
+ const half={outs:1,bases:[slow,null,null]},session={};
+ const change=e.maybeUseCpuPinchRunner({userTeamId:"human"},team,8,1,half,session);
+ assert.equal(change.incomingId,fastRight.id,"no debe convertir a un segunda base en jardinero izquierdo");
+ assert.equal(team.fielding.LF,fastRight.id);
+ const incompatibleOnly={id:"cpu-2",players:[slow,fastWrong],lineup:[slow.id],bench:[fastWrong.id],fielding:{LF:slow.id}};
+ const noFitHalf={outs:1,bases:[slow,null,null]};
+ assert.equal(e.maybeUseCpuPinchRunner({userTeamId:"human"},incompatibleOnly,8,1,noFitHalf,{}),null,"debe conservar al corredor si no hay suplente compatible");
+ assert.equal(incompatibleOnly.fielding.LF,slow.id);
+});
