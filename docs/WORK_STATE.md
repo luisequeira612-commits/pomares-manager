@@ -1,3 +1,12 @@
+## IA CPU: normalización competitiva por grupo — 2026-12-17
+
+- La auditoría de la PR #263 detectó que la clasificación pasada a mercado, presupuestos y popularidad se calculaba sobre los 20 clubes juntos, aunque la competencia y los objetivos de manager se organizan por grupos A y B.
+- Esto daba a los equipos del Grupo B rangos artificialmente inferiores y podía reducir su actividad de mercado y su capacidad relativa de inversión.
+- Se añadió `aiCompetitiveRankIndices(state)`: calcula la posición dentro de cada grupo y la normaliza a la escala histórica 0–19 que ya utilizan las fórmulas económicas y de popularidad. Así se corrige el sesgo sin romper sus umbrales ni los guardados.
+- La pretemporada utiliza ahora esos rangos normalizados para popularidad y mercado. La evaluación de contend/rebuild y la inversión de estadio ya utilizaban la posición interna del grupo.
+- Se agregó una prueba que exige que ambos grupos compartan exactamente la misma escala: líder = 0, último = 19 y posiciones intermedias proporcionales.
+- No se añadieron niveles de dificultad ni se modificaron reglas deportivas, contratos manuales, alineación del usuario o estructura de localStorage.
+
 ## Corrección del acceso al Gamecast del Festival y del Juego de Estrellas — 2026-12-15
 
 - Se detectó que `renderMidseason()` generaba el botón `#derby-watch-gamecast`, pero el listener delegado de `#midseason-event` no atendía ese ID. El clic no cambiaba `state.gamecastEvent`, no abría la pantalla ni iniciaba la simulación.
