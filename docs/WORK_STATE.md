@@ -1923,3 +1923,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Los guardados existentes normalizan los salarios al inicializar el cuerpo técnico, sin reemplazar empleados, habilidades, contratos, delegaciones ni historial.
 - Se añade prueba de rango salarial y migración de un salario antiguo de C$1,000,000.
 - El salario anual del staff se muestra en su ficha; la nómina financiera existente sigue contabilizando jugadores. Este cambio no introduce un nuevo cargo de staff en la economía del club.
+
+
+## Auditoría IA CPU — compensación bilateral en intercambios (diciembre 2026)
+- La IA calcula el efectivo de un intercambio como la diferencia positiva entre la compensación mínima que exige el vendedor y el valor de mercado del jugador que recibe a cambio.
+- El jugador entregado por el comprador reduce el pago en efectivo y evita compensaciones duplicadas.
+- La comprobación de presupuesto usa el efectivo neto y el historial de ambos clubes conserva el importe real transferido.
+- Se añadió cobertura para jugador entregado de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
