@@ -284,6 +284,18 @@ test("IA de bullpen: guarda carga de lanzamientos y apariciones recientes por pi
  const history=club.recentPitcherUsage[rp.id].games;
  assert.deepEqual(JSON.parse(JSON.stringify(history)),[{pitches:24,appearances:1},{pitches:0,appearances:0}]);
 });
+test("IA de alineación: la forma reciente ajusta el orden al bate sin cambios bruscos",()=>{
+ const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF","DH"];
+ const players=positions.map((position,index)=>({id:"form-"+index,role:"position",position,overall:70,attributes:{contact:70,power:70,speed:65,defense:70}}));
+ const hot=players[5],cold=players[6];
+ hot.seasonHistory=[{season:2026,stats:{AB:450,H:160,HR:40,PA:500,BB:50}}];
+ cold.seasonHistory=[{season:2026,stats:{AB:450,H:75,HR:5,PA:500,BB:20}}];
+ const team={id:"cpu-form",players,lineup:[],fielding:{},bench:[]};
+ const first=e.buildCpuLineup(team,null,"human").lineup.slice();
+ e.buildCpuLineup(team,null,"human");
+ assert.ok(first.indexOf(hot.id)<first.indexOf(cold.id),"el bateador en buena forma debe quedar por delante del que atraviesa una mala racha");
+ assert.deepEqual(team.lineup,first,"la señal de forma debe producir un orden estable, no cambios aleatorios");
+});
 test("IA de bullpen: descansa al cerrador utilizado recientemente si hay relevo fresco en salvamento normal",()=>{
  const e=engine(),cp={id:"cp-recent",role:"pitcher",position:"CP",overall:76,pitchingFatigue:5,throws:"D",attributes:{control:75,velocity:75,movement:75}},rp={id:"rp-fresh",role:"pitcher",position:"RP",overall:76,pitchingFatigue:5,throws:"Z",attributes:{control:75,velocity:75,movement:75}};
  const team={id:"cpu",players:[cp,rp],bullpen:[cp.id,rp.id],currentManager:{skills:{bullpenManagement:80}},recentPitcherUsage:{[cp.id]:{games:[{pitches:28,appearances:1},{pitches:0,appearances:0},{pitches:0,appearances:0}]}}};
@@ -1475,6 +1487,7 @@ test("el motor selecciona relevistas y cerrador según entrada y ventaja",()=>{
  const cp=e.selectPitcher(club,9,2,state);
  assert.equal(cp.position,"CP");
  assert.equal(state[club.id].saveCandidate,cp.id);
+ assert.equal(state[club.id].lastDecision.reason,"situación de salvamento");
 });
 
 test("salvamento automático: ventaja de cuatro carreras crea candidato si la carrera del empate está en base, al bate o en espera",()=>{
