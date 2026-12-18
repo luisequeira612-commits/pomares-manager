@@ -1655,6 +1655,7 @@ function maybeUseCpuPinchRunner(state,team,inning,lead,halfState,session){
  const bench=availableGameBench(team).map(id=>team.players.find(player=>player.id===id)).filter(player=>player&&player.role==="position"&&playerAvailable(player));
  if(!bench.length)return null;
  const candidates=[];
+ const outs=clamp(Number(halfState.outs)||0,0,2),trailing=Number(lead)<0,tied=Number(lead)===0;
  runners.forEach(({player,index})=>{
   const position=Object.entries(team.fielding||{}).find(([,id])=>id===player.id)?.[0]||null;
   const outgoingSpeed=clamp(Number(player.attributes?.speed)||0,0,100);
@@ -1663,10 +1664,14 @@ function maybeUseCpuPinchRunner(state,team,inning,lead,halfState,session){
    if(!compatible)return;
    const speed=clamp(Number(incoming.attributes?.speed)||0,0,100);
    const gain=speed-outgoingSpeed;
-   if(gain>=15)candidates.push({player,index,incoming,gain});
+   const baseValue=index===2?24:index===1?12:0;
+   const twoOutValue=outs===2&&index>=1?8:0;
+   const comebackValue=(trailing||tied)?4:0;
+   const leverageScore=gain+baseValue+twoOutValue+comebackValue;
+   if(gain>=15)candidates.push({player,index,incoming,gain,leverageScore});
   });
  });
- candidates.sort((a,b)=>b.gain-a.gain||(Number(b.incoming.overall)||0)-(Number(a.incoming.overall)||0)||String(a.incoming.id).localeCompare(String(b.incoming.id)));
+ candidates.sort((a,b)=>b.leverageScore-a.leverageScore||b.gain-a.gain||(Number(b.incoming.overall)||0)-(Number(a.incoming.overall)||0)||String(a.incoming.id).localeCompare(String(b.incoming.id)));
  const selected=candidates[0];
  if(!selected)return null;
  const {player,index,incoming,gain}=selected;
@@ -1680,7 +1685,7 @@ function maybeUseCpuPinchRunner(state,team,inning,lead,halfState,session){
  team.removedPlayers=Array.isArray(team.removedPlayers)?team.removedPlayers:[];
  if(!team.removedPlayers.includes(player.id))team.removedPlayers.push(player.id);
  used.push(team.id);
- const change={teamId:team.id,inning:Number(inning),lead:Number(lead)||0,base:index+1,position,incomingId:incoming.id,incomingName:incoming.name,outgoingId:player.id,outgoingName:player.name,speedGain:gain,reason:"ventaja de velocidad en situación cerrada"};
+ const change={teamId:team.id,inning:Number(inning),lead:Number(lead)||0,base:index+1,position,incomingId:incoming.id,incomingName:incoming.name,outgoingId:player.id,outgoingName:player.name,speedGain:gain,leverageScore:selected.leverageScore,reason:"ventaja de velocidad y valor de anotación en situación cerrada"};
  const log=Array.isArray(session.cpuPinchRunnerLog)?session.cpuPinchRunnerLog:(session.cpuPinchRunnerLog=[]);
  log.push(change);
  return change;
