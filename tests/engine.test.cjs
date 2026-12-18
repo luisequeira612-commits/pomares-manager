@@ -306,6 +306,7 @@ test("IA de alineación: la racha de los últimos cinco partidos mejora los pues
  const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF","DH"];
  const players=positions.map((position,index)=>({id:"form-"+index,role:"position",position,overall:70,attributes:{contact:70,power:70,speed:65,defense:70}}));
  const hot=players[5],cold=players[6];
+ [players[0],players[1]].forEach(player=>{player.attributes.contact=85;player.attributes.speed=85;});
  hot.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:4,HR:1,PA:6,BB:1}}));
  cold.recentFormGames=Array.from({length:5},()=>({season:2027,stats:{AB:5,H:0,HR:0,PA:5,BB:0}}));
  const hotForm=e.aiPlayerRecentForm(hot),coldForm=e.aiPlayerRecentForm(cold);
