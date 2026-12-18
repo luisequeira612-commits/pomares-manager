@@ -3939,7 +3939,7 @@ test("mercado IA: intercambia abridores excedentes sin desarmar las rotaciones",
  assert.ok(seller,"debe existir un vendedor con rotación estable");
  const makeSp=(id,overall)=>({id,name:id,role:"pitcher",position:"SP",age:28,overall,potential:overall+2,salary:90000,contractYears:2,attributes:{velocity:70,control:70,stamina:70},careerStats:{},seasonHistory:[]});
  const keepFive=(club)=>club.players.filter(p=>p.role==="pitcher"&&p.position==="SP").sort((a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)).slice(5).forEach(p=>{p.position="RP";});
- keepFive(buyer);keepFive(seller);
+ clubs.forEach(keepFive);
  const buyerStarters=buyer.players.filter(p=>p.role==="pitcher"&&p.position==="SP").sort((a,b)=>(Number(a.overall)||0)-(Number(b.overall)||0));
  buyerStarters.forEach((p,index)=>{p.overall=30+index;p.potential=35+index;});
  const sellerStarters=seller.players.filter(p=>p.role==="pitcher"&&p.position==="SP").sort((a,b)=>(Number(a.overall)||0)-(Number(b.overall)||0));
