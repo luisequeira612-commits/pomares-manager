@@ -4114,6 +4114,25 @@ test("renovación IA: contratos cortos para veteranos y registros separados por 
  assert.equal(club.finance.contractHistory.length,1);
 });
 
+test("renovación IA: libera a un veterano rechazado por un club en reconstrucción",()=>{
+ const e=engine(),s=e.newState(),user=s.teams.find(team=>team.id===s.userTeamId);
+ const club=s.teams.filter(team=>team.id!==user.id).at(-1);
+ club.players.forEach(player=>{player.age=32;player.overall=60;player.potential=65;});
+ const player=club.players.find(item=>item.role==="position");
+ player.age=32;player.retirementAge=45;player.overall=60;player.potential=65;player.salary=100000;player.contractYears=1;
+ club.playerStats[player.id]={PA:450,AB:400,H:80,HR:5,BB:20};
+ const peers=s.teams.filter(team=>team.group===club.group);
+ peers.forEach((team,index)=>{team.wins=team.id===club.id?0:100-index;team.losses=152-team.wins;});
+ s.round=152;
+ e.newSeason(s);
+ assert.equal(club.players.some(item=>item.id===player.id),false,"el veterano no debe seguir en la plantilla tras rechazar la renovación");
+ const released=s.freeAgents.find(item=>item.id===player.id);
+ assert.ok(released,"el jugador debe pasar al mercado de agentes libres");
+ assert.equal(released.status,"free-agent");
+ assert.equal(released.freeAgent,true);
+ assert.equal(released.contractYears,0);
+ assert.equal(released.seasonHistory.at(-1).season,2027,"debe conservar el historial de la temporada archivada");
+});
 test("mercado IA: protege prospectos excepcionales y jugadores franquicia",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(t=>t.id!==s.userTeamId);
  const elite={id:"elite-protected",age:21,overall:75,potential:96,contractYears:3};
