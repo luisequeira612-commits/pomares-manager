@@ -280,6 +280,9 @@ test("mercado IA: un hueco claro activa intentos casi deterministas y prioriza e
  assert.ok(e.aiMarketActivityChance(10,{priority:0})<.2);
  const rp={id:"rp-hole",role:"pitcher",position:"RP",overall:70},club={players:[rp],bullpen:[rp.id],rotation:[]};
  assert.equal(e.aiClubPositionNeed(club,rp),36,"la ausencia de cerrador debe elevar la urgencia de cualquier refuerzo de bullpen");
+ const cpCandidate={need:36,incoming:{position:"CP",overall:70,potential:72},old:{overall:65,potential:65},fit:70,price:500000};
+ const rpCandidate={need:36,incoming:{position:"RP",overall:82,potential:82},old:{overall:65,potential:65},fit:82,price:400000};
+ assert.ok(e.aiMarketCandidateCompare(cpCandidate,rpCandidate,"contend",gaps)<0,"el contendiente debe preferir cubrir el hueco de cerrador antes que una mejora general de RP");
 });
 test("IA CPU: identifica huecos claros de cerrador y eleva la prioridad del mercado",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId);
