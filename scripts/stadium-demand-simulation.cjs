@@ -16,6 +16,7 @@ function stableRoll(value){let h=2166136261;for(const c of String(value)){h^=c.c
 function bucket(meta){return{id:meta.id,name:meta.name,games:0,attendance:0,capacityTotal:0,demandTotal:0,baseTotal:0,winsTotal:0,popularityTotal:0,ticketFactorTotal:0,popularityFactorTotal:0,sellouts:0,nearFull:0,level:meta.level};}
 function add(b,attendance,capacity,demand,metrics){b.games++;b.attendance+=attendance;b.capacityTotal+=capacity;b.demandTotal+=demand;b.baseTotal+=metrics.base;b.winsTotal+=metrics.wins;b.popularityTotal+=metrics.popularity;b.ticketFactorTotal+=metrics.ticketFactor;b.popularityFactorTotal+=metrics.popularityFactor;if(attendance>=capacity)b.sellouts++;if(capacity>0&&attendance/capacity>=.9)b.nearFull++;}
 const state=seeded(20261214,()=>e.newState()),clubs=new Map(),stadiums=new Map(),annual=[];
+state.stadiumDemandExponent=0;
 if(state.schedule.length!==152)throw Error("El diagnóstico requiere el calendario vigente de 152 jornadas");
 const demandScenarios=[0,.2,.25,.3].map(capacityExponent=>({capacityExponent,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,revenue:0,sellouts:0,nearFull:0,unmet:0,capacityFactorTotal:0}));
 function finishMidseason(){const counts={};seeded(7000+state.season,()=>{while(state.midseasonBreak?.phase==="derby"){const turn=e.currentDerbyTurn(state),id=turn.player.id,n=counts[id]||0;counts[id]=n+1;e.derbyAction(state,"swing");}});seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
@@ -29,17 +30,17 @@ for(let year=0;year<SIMULATION_SEASONS;year++){
    const cap=Math.max(0,Number(home.stadium?.capacity)||5000),price=home.id===state.userTeamId?Math.max(1,Number(e.economyReady(state).ticketPrice)||120):120;
    const wins=Math.max(0,Number(home.wins)||0),popularity=e.clubPopularityScore(home),base=900+wins*35+Math.max(0,(Number(home.strength)||60)-(Number(away.strength)||60))*18;
    const variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3,ticketFactor=e.ticketDemandFactor(price),popularityFactor=e.clubPopularityFactor(popularity);
-   const demand=e.projectedAttendance(home,away,price,season,round,state);
-   return {home,cap,price,demand,variance,metrics:{base,wins,popularity,ticketFactor,popularityFactor}};
+   const scenarioDemands=demandScenarios.map(scenario=>e.projectedAttendance(home,away,price,season,round,state,scenario.capacityExponent)),demand=scenarioDemands[0];
+   return {home,cap,price,demand,scenarioDemands,variance,metrics:{base,wins,popularity,ticketFactor,popularityFactor}};
   }),results=seeded(20261215+year*1009+round,()=>e.simulateRound(state));
   if(!results||results.length!==games.length)throw Error("Jornada incompleta: "+round);
   results.forEach((result,i)=>{
-   const {home,cap,price,demand,metrics}=expected[i];
+   const {home,cap,price,demand,scenarioDemands,metrics}=expected[i];
    // simulateRound usa el simulador rápido y no adjunta attendance al resultado.
    // La asistencia del motor es projectedAttendance(): demanda calculada limitada por el aforo.
    const attendance=demand;
-   demandScenarios.forEach(scenario=>{
-    const capacityFactor=Math.pow(Math.max(1,cap/5000),scenario.capacityExponent),scenarioDemand=Math.round(demand*capacityFactor),scenarioAttendance=Math.min(cap,scenarioDemand),extraAttendance=Math.max(0,scenarioAttendance-attendance);
+   demandScenarios.forEach((scenario,scenarioIndex)=>{
+    const capacityFactor=Math.pow(Math.max(1,cap/5000),scenario.capacityExponent),scenarioDemand=scenarioDemands[scenarioIndex],scenarioAttendance=scenarioDemand,extraAttendance=Math.max(0,scenarioAttendance-attendance);
     scenario.games++;scenario.capacity+=cap;scenario.attendance+=scenarioAttendance;scenario.extraAttendance+=extraAttendance;scenario.capacityFactorTotal+=capacityFactor;
     scenario.revenue+=scenarioAttendance*price*1.08;scenario.extraRevenue+=extraAttendance*price*1.08;
     if(scenarioAttendance>=cap)scenario.sellouts++;
