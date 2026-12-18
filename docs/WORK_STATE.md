@@ -1954,3 +1954,12 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Para LF/CF/RF se aceptan jugadores OF; para las posiciones del cuadro y receptor se exige la posición correspondiente.
 - Si no hay un suplente compatible, conserva al corredor original en vez de crear una asignación defensiva fuera de posición.
 - Se agregan pruebas para elegir el suplente compatible más rápido y para no hacer el cambio cuando solo hay opciones incompatibles.
+
+
+## Demanda de estadios — recalibración controlada (oleada 2026-12-18)
+
+- El multiplicador final de demanda cambia de 1.50 a 1.85. Se conservan los factores de victorias, fuerza del rival, popularidad local y visitante, precio, equilibrio, tramo de temporada y rivalidad.
+- No se amplían aforos ni se cambia el precio de boleto. Taquilla y merchandising siguen dependiendo de asistentes y el merchandising conserva el 8% de la taquilla.
+- El simulador compara factores finales 1.65, 1.85 y 2.05 usando la fórmula real de `projectedAttendance()` y calendarios/semillas reproducibles. Ejecutar `node scripts/stadium-demand-simulation.cjs`; los números finales deben proceder de la salida de CI.
+- La antigua tabla de sensibilidad no reproducía todos los factores de la fórmula vigente; no debe usarse como medición del cambio actual.
+- Sin cambios a `pomares-manager-v1`, aforos base/máximos ni economía de precios.

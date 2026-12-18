@@ -1989,7 +1989,7 @@ function projectedAttendance(home,away,ticketPrice,season,round,state=null){
  const matchupAppeal=1+Math.max(0,12-Math.abs(strength-opponentStrength))*.004;
  const lateSeasonAppeal=Number(round)>=65?1.04:Number(round)>=50?1.02:1;
  const rivalryAppeal=rivalryDemandFactor(state,home,away);
- return Math.min(capacity,Math.max(0,Math.round(base*variance*ticketDemandFactor(ticketPrice)*clubPopularityFactor(clubPopularityScore(home))*opponentAppeal*matchupAppeal*lateSeasonAppeal*rivalryAppeal*1.5)));
+ return Math.min(capacity,Math.max(0,Math.round(base*variance*ticketDemandFactor(ticketPrice)*clubPopularityFactor(clubPopularityScore(home))*opponentAppeal*matchupAppeal*lateSeasonAppeal*rivalryAppeal*1.85)));
 }
 function updateClubPopularity(club,rankIndex,state){
  const before=clubPopularityScore(club),games=Math.max(0,(Number(club.wins)||0)+(Number(club.losses)||0)),winRate=games?(Number(club.wins)||0)/games:.5;

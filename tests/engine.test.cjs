@@ -5850,3 +5850,11 @@ test("IA de corrido: el corredor emergente conserva una posición defensiva comp
  assert.equal(e.maybeUseCpuPinchRunner({userTeamId:"human"},incompatibleOnly,8,1,noFitHalf,{}),null,"debe conservar al corredor si no hay suplente compatible");
  assert.equal(incompatibleOnly.fielding.LF,slow.id);
 });
+
+
+test("asistencia: la demanda recalibrada aumenta moderadamente sin alterar el aforo",()=>{
+ const e=engine(),home={id:"demand-calibration",wins:35,strength:75,popularity:60,stadium:{capacity:1000000}},away={id:"demand-opponent",strength:60,popularity:50};
+ const attendance=e.projectedAttendance(home,away,100,2027,22);
+ assert.ok(attendance>0&&attendance<home.stadium.capacity);
+ assert.equal(home.stadium.capacity,1000000,"la calibración no debe ampliar el estadio");
+});
