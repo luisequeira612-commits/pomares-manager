@@ -5816,3 +5816,16 @@ test("IA diaria: prepara alineaciones CPU al crear la jornada y conserva la alin
  assert.equal(new Set(cpu.lineup).size,9);
  assert.equal(Object.keys(cpu.fielding).length,8);
 });
+
+test("IA de bullpen: retira al abridor CPU cuando su salida se deteriora",()=>{
+ const e=engine(),sp={id:"sp",role:"pitcher",position:"SP",overall:78,pitchingFatigue:20,attributes:{control:75,velocity:75,movement:75,stamina:80}},rp={id:"rp",role:"pitcher",position:"RP",overall:72,pitchingFatigue:5,attributes:{control:72,velocity:72,movement:72,stamina:75}};
+ const team={id:"cpu",players:[sp,rp],bullpen:["rp"],currentManager:{skills:{bullpenManagement:75}}};
+ const bad={cpu:{pitcherId:"sp",pitches:68,used:[],pitchesByPitcher:{sp:68},gamePitching:{sp:{ER:4,HA:6,BB:1,IPouts:9}}}};
+ assert.equal(e.starterOutingNeedsHook(sp,4,bad.cpu),true);
+ assert.equal(e.selectPitcher(team,4,0,bad).id,"rp","no debe esperar hasta la séptima entrada si el abridor ya permitió cuatro carreras limpias");
+ const tolerable={cpu:{pitcherId:"sp",pitches:55,used:[],pitchesByPitcher:{sp:55},gamePitching:{sp:{ER:3,HA:5,BB:1,IPouts:9}}}};
+ assert.equal(e.starterOutingNeedsHook(sp,4,tolerable.cpu),false,"tres carreras sin tráfico excesivo no deben provocar un relevo automático");
+ assert.equal(e.selectPitcher(team,4,0,tolerable).id,"sp");
+ const manual={cpu:{pitcherId:"sp",manual:true,pitches:68,used:[],pitchesByPitcher:{sp:68},gamePitching:{sp:{ER:5,HA:8,BB:3,IPouts:9}}}};
+ assert.equal(e.selectPitcher(team,4,0,manual).id,"sp","una decisión manual debe prevalecer sobre el diagnóstico automático");
+});
