@@ -7,7 +7,7 @@
 - Las estadísticas individuales de playoffs se suman a team.playerStats una sola vez. postseasonStats se conserva como desglose histórico compatible y se integra en guardados antiguos mediante postseasonStatsIntegrated; W-L regular de clubes no recibe resultados de playoffs. El uso reciente del bullpen también se copia de vuelta al estado de los clubes después de cada juego de playoffs, para que la carga de la serie no se reinicie entre simulaciones.
 - En el mercado, cualquier hueco claro eleva la probabilidad de intento a un rango de 78–95%; sin huecos se mantiene la actividad probabilística moderada. Un club que necesita bullpen puede comparar relevistas CP/RP y un contendiente recibe prioridad adicional si falta un cerrador usable.
 - En playoffs no eliminatorios se añade una penalización de descanso para CP/RP con apariciones recientes; en juegos eliminatorios se retira esa penalización adicional para permitir el uso del mejor brazo.
-- Las decisiones de bullpen dejan lastDecision.reason en el estado de pitcheo; pinch-hit conserva su reason en el log ya existente. No se añade un subsistema de noticias ni una pantalla nueva.
+- Las decisiones de bullpen dejan lastDecision.reason en el estado de pitcheo; pinch-hit, pinch-runner y cambios defensivos devuelven razones en sus logs de partido existentes. Los eventos breves se integran en las noticias ya disponibles, sin crear un subsistema nuevo ni una pantalla adicional.
 - No se implementan niveles de dificultad, no se modifica el lineup/manual del usuario y no se cambia la clave de guardado pomares-manager-v1.
 
 ### Prueba manual (3 pasos)
