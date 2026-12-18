@@ -493,10 +493,15 @@ function awardSeasonEconomy(state){
   if(club.id===state.userTeamId)addNews(state,"Premio deportivo: "+formatCordobas(prize)+" por la posición "+(index+1)+" de la liga"+(club.id===champion?" y el campeonato nacional.":club.id===runner?" y el subcampeonato nacional.":"."),{teamIds:[club.id],round:null});
  });
 }
-function aiStadiumUpgradePlan(stadium){
- const baseCapacity=Number(stadium?.baseCapacity)||APP_CONFIG.BASE_STADIUM_CAPACITY,capacity=Math.min(50000,Number(stadium?.capacity)||baseCapacity),level=Math.max(0,Number(stadium?.upgradeLevel)||0);
- const levels=Math.min(3,Math.max(0,Math.ceil((50000-capacity)/1000)));
- const cost=Array.from({length:levels},(_,index)=>stadiumUpgradeCost(level+index)).reduce((sum,value)=>sum+value,0);
+function aiStadiumUpgradePlan(stadium,cash=Infinity){
+ const baseCapacity=Number(stadium?.baseCapacity)||APP_CONFIG.BASE_STADIUM_CAPACITY,capacity=Math.min(50000,Number(stadium?.capacity)||baseCapacity),level=Math.max(0,Number(stadium?.upgradeLevel)||0),availableCash=Number.isFinite(Number(cash))?Math.max(0,Number(cash)):Infinity;
+ const maxLevels=Math.min(3,Math.max(0,Math.ceil((50000-capacity)/1000)));
+ let levels=0,cost=0;
+ while(levels<maxLevels){
+  const nextCost=stadiumUpgradeCost(level+levels);
+  if(cost+nextCost>availableCash/1.8)break;
+  cost+=nextCost;levels++;
+ }
  return {levels,cost,nextLevel:level+levels,capacity:Math.min(50000,baseCapacity+(level+levels)*1000)};
 }
 function aiStadiumInvestment(state){
@@ -504,8 +509,8 @@ function aiStadiumInvestment(state){
   const f=clubFinanceReady(club),stadium=club.stadium;
   if(club.id===state.userTeamId||state.teams.some(t=>t.id===state.userTeamId&&t.stadiumId===club.stadiumId))return;
   if(!stadium||(Number(stadium.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY)>=50000||stadium.lastUpgradeSeason===state.season)return;
-  const window=aiClubWindowProfile(club,state),plan=aiStadiumUpgradePlan(stadium);
-  if(window.window!=="contend"||plan.levels===0||f.cash<plan.cost*1.8)return;
+  const window=aiClubWindowProfile(club,state),plan=aiStadiumUpgradePlan(stadium,f.cash);
+  if(window.window!=="contend"||plan.levels===0)return;
   const capacity=Number(stadium.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY,popularity=clubPopularityScore(club),capacityNeed=1-capacity/50000;
   const demandSignal=popularity>=70?.08:popularity>=55?.03:0;
   const priority=clamp(.04+(window.groupRank<=2?.14:.04)+demandSignal+capacityNeed*.04,0,.28);
