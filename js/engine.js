@@ -1250,7 +1250,7 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
   else if(shouldCpuIntentionalWalk(offense,batter,inning,outs,bases,lead,target.userTeamId))outcome="BB";
   currentOutcome=outcome;
   const battedBall=outcome==="OUT"?(target.forcedBattedBall||(Math.random()<.45?"fly":"ground")):null;
-  const battedBallFlight=createBattedBallFlight(batter,outcome,battedBall);
+  const battedBallFlight=createBattedBallFlight(batter,outcome,battedBall,null,playSequence+1);
   if(target.track){
    if(outcome!=="BB")stat(offense,batter.id,"AB");
    if(outcome==="BB")stat(offense,batter.id,"BB");
@@ -2208,11 +2208,11 @@ function pitchDecisionProfile(pitcher,batter,balls=0,strikes=0,pitchType=null){
  const total=ball+calledStrike+foul+inPlay;
  return {ball:ball/total,strike:calledStrike/total,foul:foul/total,inPlay:inPlay/total};
 }
-function createBattedBallFlight(batter,outcome,battedBall,random=null){
+function createBattedBallFlight(batter,outcome,battedBall,random=null,sequence=0){
  const hitTypes=["HR","3B","2B","1B","ERR","OUT"];
  if(!hitTypes.includes(outcome))return null;
  // La visualización no debe consumir Math.random ni alterar decisiones del partido.
- const seed=String(batter?.id||batter?.name||"batter")+":"+outcome+":"+(battedBall||"");
+ const seed=String(batter?.id||batter?.name||"batter")+":"+outcome+":"+(battedBall||"")+":"+Math.max(0,Math.floor(Number(sequence)||0));
  let hash=2166136261;for(const char of seed){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
  const stableRoll=((hash>>>0)/4294967296);
  const roll=clamp(Number.isFinite(random)?Number(random):stableRoll,0,.999999),hand=String(batter?.bats||"").toUpperCase();
