@@ -5451,6 +5451,7 @@ test("playoffs: el partido del club usuario se juega en Gamecast y registra resu
  assert.ok(finance.cash>cashBefore);
  const playoffPlayers=club.players.filter(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
  assert.ok(playoffPlayers.length>0);
+ assert.ok(Object.values(club.recentPitcherUsage||{}).some(entry=>(entry.games||[]).some(game=>game.appearances>0)),"el Gamecast de playoffs debe conservar la carga de bullpen en el club");
  playoffPlayers.forEach(player=>{
   assert.equal(player.postseasonStatsIntegrated,true);
   const line=club.playerStats[player.id]||{};
