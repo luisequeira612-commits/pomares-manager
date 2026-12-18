@@ -597,7 +597,7 @@ function aiMarketBudgetTerms(rank,askingPrice,cash){
  return {reserveMultiplier,minimumCash,canAfford:Number(cash)>=minimumCash};
 }
 function aiSurplusStartingPitcherIds(club){
- const starters=(club?.players||[]).filter(p=>p.role==="pitcher"&&p.position==="SP"&&playerAvailable(p)).sort((a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)||(Number(b.potential)||0)-(Number(a.potential)||0)||(Number(a.age)||0)-(Number(b.age)||0));
+ const starters=(club?.players||[]).filter(p=>p.role==="pitcher"&&p.position==="SP"&&playerAvailable(p)).sort((a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)||(Number(b.potential)||0)-(Number(a.potential)||0)||(Number(a.age)||0)-(Number(b.age)||0)||String(a.id).localeCompare(String(b.id)));
  return starters.length>5?starters.slice(5).map(p=>p.id):[];
 }
 function aiClubPositionNeed(club,reservePlayer){
