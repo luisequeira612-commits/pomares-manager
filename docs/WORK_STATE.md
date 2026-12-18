@@ -1915,3 +1915,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Cinco fallos restantes eran pruebas obsoletas de dorsales retirados y campos del museo que ya no forman parte de la funcionalidad vigente. Se actualizaron las pruebas para conservar la cobertura de numeración única y del museo sin reintroducir dorsales retirados.
 - La prueba E2E de Gamecast también fallaba en main por intentar pulsar «Nueva partida» cuando el control quedaba fuera del viewport en el layout compacto. Se estabilizó el clic de la prueba sin modificar la interfaz ni el motor.
 - La suite y los workflows deben volver a ejecutarse sobre el commit actualizado antes de considerar la PR lista para fusionar. No se declara CI verde hasta confirmar esos resultados.
+
+
+### Balance salarial del cuerpo técnico — 2026-12-17
+- Hallazgo: la fórmula anterior generaba salarios anuales de aproximadamente C$180,000 a más de C$1,000,000 por empleado, con un coste nominal desproporcionado para un cuerpo técnico de nueve personas.
+- Se establece una escala por cargo, reputación y habilidad principal: mánager de campo/director deportivo reciben una base superior; entrenadores U23 y técnicos auxiliares una base menor. El salario anual queda limitado a C$450,000 por empleado.
+- Los guardados existentes normalizan los salarios al inicializar el cuerpo técnico, sin reemplazar empleados, habilidades, contratos, delegaciones ni historial.
+- Se añade prueba de rango salarial y migración de un salario antiguo de C$1,000,000.
+- El salario anual del staff se muestra en su ficha; la nómina financiera existente sigue contabilizando jugadores. Este cambio no introduce un nuevo cargo de staff en la economía del club.

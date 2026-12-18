@@ -14,6 +14,12 @@ const RESPONSIBILITIES=["lineup","bullpen","training","scouting","contracts","re
 const hash=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 const roll=seed=>(hash(seed)%1000000)/1000000;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const STAFF_ROLE_BASE={fieldManager:90000,pitchingCoach:75000,developmentDirector:80000,sportingDirector:90000,u23Manager:65000,u23PitchingCoach:60000,u23HittingCoach:60000,u23DefenseCoach:55000,academyDirector:70000};
+function staffAnnualSalary(person){
+ const reputation=clamp(Number(person?.reputation)||25,25,95),skill=clamp(Number(person?.skills?.[person?.specialty])||50,35,95);
+ const base=STAFF_ROLE_BASE[person?.role]||60000;
+ return Math.min(450000,Math.round((base+reputation*2200+skill*1200)/1000)*1000);
+}
 const pick=(items,seed)=>items[Math.floor(roll(seed)*items.length)];
 const uniqueName=seed=>pick(FIRST_NAMES,seed+":first")+" "+pick(LAST_NAMES,seed+":last");
 function employee(club,season,role,index){
@@ -21,7 +27,7 @@ function employee(club,season,role,index){
  ["leadership","negotiation","talentEvaluation","playerDevelopment","offensiveStrategy","bullpenManagement","defensiveCoaching","recruitment"].forEach(key=>skills[key]=35+Math.floor(roll(seed+":"+key)*61));
  const focus=role==="sportingDirector"?"negotiation":role==="academyDirector"?"talentEvaluation":role==="u23HittingCoach"?"offensiveStrategy":role==="u23PitchingCoach"||role==="pitchingCoach"?"bullpenManagement":role==="u23DefenseCoach"?"defensiveCoaching":role==="developmentDirector"?"playerDevelopment":"leadership";
  const reputation=25+Math.floor(roll(seed+":rep")*71),age=30+Math.floor(roll(seed+":age")*26);
- return {id:"staff-"+club.id+"-"+role+"-"+season+"-"+index,name:uniqueName(seed),age,role,roleLabel:ROLE_LABELS[role],reputation,skills,specialty:focus,philosophy:pick(["Desarrollo paciente","Resultados inmediatos","Equilibrio y profundidad","Apuesta por el talento joven"],seed+":philosophy"),annualSalary:Math.round((180000+reputation*8500+skills[focus]*4200)/1000)*1000,contractYears:1+Math.floor(roll(seed+":contract")*3),appointedSeason:season,experience:Math.max(0,age-28),career:{seasons:0,decisions:0,successfulDecisions:0}};
+ return {id:"staff-"+club.id+"-"+role+"-"+season+"-"+index,name:uniqueName(seed),age,role,roleLabel:ROLE_LABELS[role],reputation,skills,specialty:focus,philosophy:pick(["Desarrollo paciente","Resultados inmediatos","Equilibrio y profundidad","Apuesta por el talento joven"],seed+":philosophy"),annualSalary:staffAnnualSalary({role,reputation,skills,specialty:focus}),contractYears:1+Math.floor(roll(seed+":contract")*3),appointedSeason:season,experience:Math.max(0,age-28),career:{seasons:0,decisions:0,successfulDecisions:0}};
 }
 function createStaff(club,season){
  const employees=[...FIRST_ROLES,...U23_ROLES].map((role,index)=>employee(club,season,role,index));
@@ -85,6 +91,7 @@ function initialize(state){
    data.academy.released=Array.isArray(data.academy.released)?data.academy.released:[];
    data.academy.promoted=Array.isArray(data.academy.promoted)?data.academy.promoted:[];
   }
+  data.staff.employees.forEach(person=>{person.annualSalary=staffAnnualSalary(person);});
  });
  const ids=state.teams.map(team=>team.id);
  const competition=state.staffSystem.competition;
@@ -269,5 +276,5 @@ engine.newState=function(...args){const state=initialize(baseNewState.apply(this
 engine.load=function(...args){const state=baseLoad.apply(this,args);if(!state)return state;initialize(state);state.teams.forEach(club=>{const academy=state.staffSystem.clubs[club.id]?.academy;if(academy&&academy.lastIntakeSeason!==state.season)startIntake(state,club.id);});return state;};
 engine.save=function(state,...args){ensureSaved(state);return baseSave.call(this,state,...args);};
 engine.newSeason=function(state,...args){const previous=Number(state?.season);if(state?.staffSystem?.competition&&window.PM_U23?.archiveSeason)window.PM_U23.archiveSeason(state,state.staffSystem.competition);const result=baseNewSeason.call(this,state,...args);if(state&&Number(state.season)!==previous){const retired=(state.retiredPlayers||[]).filter(player=>Number(player.retiredAfterSeason)===previous);promoteRetirementReplacements(state,retired);rollover(state);baseSave.call(this,state);}return result;};
-window.PM_STAFF_ACADEMY={initialize,createStaff,makeProspect,buildSchedule,startIntake,processEligibility,recommendations,setDelegation,staffOverview,developPlayer,developAcademy,promoteRetirementReplacements,rollover,staffFor,ROLE_LABELS};
+window.PM_STAFF_ACADEMY={initialize,createStaff,staffAnnualSalary,makeProspect,buildSchedule,startIntake,processEligibility,recommendations,setDelegation,staffOverview,developPlayer,developAcademy,promoteRetirementReplacements,rollover,staffFor,ROLE_LABELS};
 })();
