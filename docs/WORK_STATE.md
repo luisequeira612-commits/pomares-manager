@@ -42,16 +42,12 @@
 - Alcance: `js/ui.js`, `tests/gamecast-browser.e2e.cjs` y este documento. No se cambian las reglas del Derby, el motor de swings, el bracket ni las estadísticas.
 - CI de la PR #180: `Engine tests`, `Engine tests and ratings report` y `Gamecast browser regression` completados correctamente. La suite enfocada pasó en la repetición; el fallo inicial aislado de carreras limpias no se reprodujo. PR #180 integrada en `main` mediante squash (`d41edaabdffa61b9f172596829aed698af137240`).
 
-## Sensibilidad de demanda de estadios — resultados del diagnóstico
+## Sensibilidad de demanda de estadios — diagnóstico histórico supersedido
 
-- PR #151 y PR #152 fusionados. La simulación reproducible cubrió 7,600 partidos (20 clubes, 19 estadios compartidos cuando corresponde) durante 2027–2036.
-- Demanda base: ocupación proyectada descendió de 24.91% en 2027 a 20.01% en 2036. No hubo partidos al 90% de aforo, llenos ni demanda base superior a la capacidad.
-- La fórmula vigente parte de 900 espectadores, suma 35 por victoria y un ajuste por diferencia de fuerza; luego aplica variación determinista, precio y popularidad.
-- Sensibilidad sobre los mismos partidos (sin repetir las diez temporadas por escenario): x1.25 = 27.96% de ocupación; x1.5 = 33.55%; x1.75 = 39.14% (5 llenos); x2 = 44.70% (60 llenos). La demanda proyectada no atendida fue 0, 0, 796 y 15,736 respectivamente.
-- En el escenario x1.5 se estiman 6,345,673 asistentes adicionales y C$822,399,221 incrementales en taquilla + merchandising durante diez temporadas. Es una extrapolación matemática, no ingreso real ni pronóstico.
-- Conclusión: incluso duplicar la demanda deja la ocupación media por debajo del 45%; no hay evidencia para ampliar aforos ni reducir capacidad. La prioridad es revisar la calibración de la fórmula de demanda y su relación con popularidad, victorias y precio.
-- Siguiente paso: diseñar y comparar variantes acotadas de la fórmula con los mismos calendarios/semillas, observando ocupación por club y temporada, sensibilidad a popularidad y precio, y frecuencia de llenos. No cambiar `js/engine.js` ni guardados hasta justificar una variante con resultados. Los escenarios no son recomendaciones automáticas.
-- Ingreso incremental x1.5 supone precio actual y +8% de merchandising; no resta costos ni modela cambios de precio, comportamiento de compra o efectos secundarios.
+- PR #151 y PR #152 fusionados. La simulación histórica cubrió 7,600 partidos (20 clubes, 19 estadios) durante 2027–2036.
+- Las cifras históricas de 24.91% → 20.01% y la sensibilidad x1.25–x2 (hasta 44.70%) procedían de un proxy incompleto que no reproducía todos los factores de `projectedAttendance()` vigente (apelación del rival, matchup, tramo de temporada, rivalidad y multiplicador final). No describen la asistencia que calcula el motor actual y no deben usarse para calibrar el juego.
+- Se conserva este bloque como registro de la decisión histórica; queda reemplazado por la simulación completa de diez temporadas documentada en «Demanda de estadios — recalibración controlada (oleada 2026-12-18)».
+- La recomendación histórica de no ampliar aforos sigue vigente: la recalibración actual alcanza el rango de ocupación objetivo sin aumentar capacidad ni modificar precios.
 
 ## Actualización de elegibilidad de cambios al abrir el panel — 2026-12-13
 
@@ -1867,12 +1863,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Próximo paso: instrumentar la ocupación real por estadio (asistencia/capacidad, partidos cercanos al lleno y demanda no atendida) y probar una política de inversión condicionada a demanda, caja y recuperación estimada. Mantener por ahora el límite de producción actual de 1,000 plazas por temporada hasta tener ese contrafactual.
 
 
-### Diagnóstico de demanda de estadios — PR #150 integrada — 2026-12-15
-- PR #150 integrada en `main` tras pasar las cuatro verificaciones del commit: pruebas del motor, informe de ratings, regresión de Gamecast y simulaciones económicas.
-- La simulación de 2027–2036 cubrió 7,600 partidos y 19 estadios. La ocupación media anual descendió de 24.91% a 20.01%; no hubo partidos con ocupación ≥90%, llenos ni demanda proyectada por encima del aforo.
-- La ampliación hipotética de 1,000 plazas generó C$0 de ingresos adicionales estimados. No hay evidencia para aumentar el límite de ampliación automática.
-- La demanda de público es una proyección de la fórmula actual del motor, no asistencia observada ni ventas perdidas reales.
-- Siguiente diagnóstico: desglosar por temporada y club la demanda base, victorias, popularidad y factores de precio/popularidad para explicar la baja ocupación y su descenso. No cambiar todavía la fórmula de asistencia ni la economía de producción.
+### Diagnóstico de demanda de estadios — PR #150 integrada — 2026-12-15 (histórico supersedido)
+- PR #150 integrada en `main` tras pasar las verificaciones de motor, ratings, Gamecast y simulaciones económicas.
+- La medición de 7,600 partidos y 19 estadios que registró ocupación 24.91% → 20.01% usaba el proxy simplificado del diagnóstico antiguo; queda supersedida por la simulación completa del 2026-12-18, que ejecuta `projectedAttendance()` real en 15,200 partidos locales.
+- La recomendación de no aumentar aforos se mantiene; la calibración elegida eleva la ocupación sin ampliar estadios ni cambiar precios.
 
 
 ### Estadísticas combinadas de jugadores — actualización 2026-12-15
