@@ -1949,3 +1949,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - También aumenta la agresividad si detecta un lanzador rival muy fatigado y una alineación de poder.
 - La táctica del equipo controlado por el usuario permanece intacta; la decisión de la CPU no modifica la estrategia guardada del club.
 - Se añadieron pruebas de remontada, protección de ventaja, lanzador fatigado y conservación del perfil base.
+
+
+## IA CPU — relevos por rendimiento del abridor (diciembre 2026)
+- La CPU puede retirar al abridor antes de la séptima entrada cuando su salida se deteriora de forma sostenida: cuatro carreras limpias tras al menos seis outs, o tres carreras limpias acompañadas de tráfico elevado (siete hits y dos boletos).
+- No se activa por una mala jugada aislada ni por tres carreras sin tráfico persistente.
+- La decisión respeta los cambios manuales y utiliza el bullpen disponible con la misma valoración de calidad, fatiga, carga reciente y leverage.
+- Se añaden pruebas para salida deteriorada, salida tolerable y prioridad de la decisión manual. No cambia el motor de resultados ni el formato de guardado.
