@@ -1872,6 +1872,12 @@ function play(state,g,options={}){
  if(track){advanceStarterRotation(h,pitchingState);advanceStarterRotation(a,pitchingState);}
  const result={home:h.name,away:a.name,homeRuns:hr,awayRuns:ar,innings:inning,winner:hr>ar?h.name:a.name,linescore,series:g.series,game:g.game};
  if(track)recordRivalryGame(state,h.id,a.id,hr,ar,"regular",`regular:${state.season}:${state.round}:${g.series??0}:${g.game??0}`);
+ if(track){
+  const bullpenEvent=[h,a].map(team=>({team,decision:pitchingState[team.id]?.lastDecision})).find(item=>item.team.id!==state.userTeamId&&item.decision?.reason==="situación de salvamento");
+  const pinchEvent=pinchHitState.pinchHitLog?.[0];
+  if(bullpenEvent)addNews(state,bullpenEvent.team.name+" utiliza a "+bullpenEvent.decision.pitcherName+" en situación de salvamento.",{category:"results",teamIds:[bullpenEvent.team.id],round:state.round+1});
+  else if(pinchEvent)addNews(state,"Cambio ofensivo de "+(h.id===pinchEvent.teamId?h.name:a.name)+": "+pinchEvent.reason+".",{category:"results",teamIds:[pinchEvent.teamId],round:state.round+1});
+ }
  [h,a].forEach(team=>{const snapshot=lineupSnapshots.get(team.id);if(snapshot){team.lineup=snapshot.lineup;team.fielding=snapshot.fielding;team.removedPlayers=snapshot.removedPlayers;team.bench=snapshot.bench;}});
  if(options.finance!==false)applyHomeGameFinance(state,h,a,result);return result;
 }
