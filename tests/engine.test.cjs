@@ -3975,8 +3975,9 @@ test("mercado IA: un club endeudado puede vender una reserva y recibir compensac
  assert.ok(actualSeller.finance.cash>0);
  assert.ok(buyer.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
  assert.ok(actualSeller.finance.transferHistory.some(x=>x.playerId===actualIncoming.id));
- assert.equal(buyer.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedOffer.minimumOffer,"la IA debe pagar el mínimo aceptable del vendedor, no su precio anunciado");
- assert.equal(actualSeller.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedOffer.minimumOffer);
+ const expectedCash=e.aiPlayerTradeCash(expectedOffer.minimumOffer,outgoing);
+ assert.equal(buyer.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedCash,"el efectivo debe descontar el valor del jugador entregado");
+ assert.equal(actualSeller.finance.transferHistory.find(x=>x.playerId===actualIncoming.id)?.price,expectedCash);
 });
 test("mercado IA: conserva estadísticas acumuladas de ambos jugadores y clubes al intercambiar",()=>{
  const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
@@ -4060,7 +4061,9 @@ test("mercado IA: no negocia con el equipo del usuario ni gasta sin presupuesto"
  const outgoing=buyer.players.find(p=>[...(buyer.bench||[]),...(buyer.bullpen||[])].includes(p.id));
  const incoming=seller.players.find(p=>[...(seller.bench||[]),...(seller.bullpen||[])].includes(p.id)&&p.role===outgoing.role&&p.position===outgoing.position);
  assert.ok(outgoing&&incoming);
- incoming.overall=Math.min(100,outgoing.overall+15);incoming.potential=100;
+ outgoing.age=35;outgoing.overall=20;outgoing.potential=20;
+ incoming.age=35;incoming.overall=35;incoming.potential=35;
+ buyer.bench=[outgoing.id];buyer.bullpen=[];seller.bench=[incoming.id];seller.bullpen=[];
  buyer.finance.cash=1;seller.finance.cash=0;user.finance.cash=100000000;
  const userIds=user.players.map(p=>p.id),sellerIds=seller.players.map(p=>p.id);
  e.aiPlayerMarket(s,Object.fromEntries(s.teams.map(t=>[t.id,0])));
