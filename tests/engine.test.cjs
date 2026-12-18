@@ -2876,6 +2876,27 @@ test("la IA amplía hasta 3,000 plazas por temporada y acumula el coste de cada 
  assert.equal(full.cost,0);
  assert.equal(full.capacity,50000);
 });
+test("IA estadio: aplica la ampliación que cabe en el presupuesto y sincroniza el aforo",()=>{
+ const e=engine(),s=e.newState(),roll=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
+ const candidates=s.teams.filter(club=>club.id!==s.userTeamId&&s.teams.filter(other=>other.stadiumId===club.stadiumId).length===1);
+ let selected=null;
+ for(const club of candidates){
+  s.teams.filter(other=>other.group===club.group).forEach(other=>{other.wins=0;other.losses=100;});
+  club.wins=100;club.losses=0;club.players.forEach(player=>{player.age=25;player.overall=70;});
+  const profile=e.aiClubWindowProfile(club,s),popularity=e.clubPopularityScore(club),capacityNeed=1-5000/50000,demand=popularity>=70?.08:popularity>=55?.03:0;
+  const priority=Math.max(0,Math.min(.28,.04+(profile.groupRank<=2?.14:.04)+demand+capacityNeed*.04));
+  if(profile.window==="contend"&&roll(s.season+":"+club.id+":stadium-priority")<priority){selected=club;break;}
+ }
+ assert.ok(selected,"debe existir un candidato determinista que cumpla la prioridad de inversión");
+ s.teams.forEach(club=>{club.finance.cash=0;});
+ selected.finance.cash=5400000;
+ Object.assign(selected.stadium,{baseCapacity:5000,capacity:5000,upgradeLevel:0,lastUpgradeSeason:s.season-1});
+ e.aiStadiumInvestment(s);
+ assert.equal(selected.stadium.upgradeLevel,2,"debe invertir dos niveles con la reserva disponible");
+ assert.equal(selected.stadium.capacity,7000);
+ assert.equal(selected.finance.cash,2400000,"debe descontar el coste acumulado de los dos niveles");
+ assert.equal(selected.finance.lifetimeExpenses>=3000000,true);
+});
 test("las mejoras de estadio permiten crecer hasta 50,000 espectadores y respetan el límite",()=>{
  const e=engine(),s=e.newState(),fin=e.economyReady(s),club=s.teams.find(t=>t.id===s.userTeamId);
  fin.cash=Number.MAX_SAFE_INTEGER;
