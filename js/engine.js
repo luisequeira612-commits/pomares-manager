@@ -725,7 +725,7 @@ function newSeason(state){
   }
  });
  }
- state.teams.forEach(club=>{ensureJerseyNumbers(club);club.scoutingReports=(Array.isArray(club.scoutingReports)?club.scoutingReports:[]).filter(report=>state.season-Number(report.season)<=2).slice(-30);club.recentPitcherUsage={};});
+ state.teams.forEach(club=>{ensureJerseyNumbers(club);club.scoutingReports=(Array.isArray(club.scoutingReports)?club.scoutingReports:[]).filter(report=>state.season-Number(report.season)<=2).slice(-30);club.recentPitcherUsage={};club.recentPlayerStats={};});
  const awards=calculateSeasonAwards(state);
  const rankByClub=aiCompetitiveRankIndices(state);
  state.teams.forEach(club=>evaluateBoardExpectation(club,standings(state,club.group).findIndex(item=>item.id===club.id),state));
@@ -893,7 +893,7 @@ function activePitcher(team,userTeamId=null){
  const rotation=Array.isArray(team?.rotation)?team.rotation:[],start=rotation.length?((Number(team.nextStarter)||0)%rotation.length):0;
  const ordered=rotation.slice(start).concat(rotation.slice(0,start));
  const preferred=ordered.length?team.players?.find(p=>p.id===ordered[0]&&p.role==="pitcher"&&p.position==="SP"&&playerAvailable(p)):null;
- if(team?.id===userTeamId)return preferred||team.players?.find(p=>p.role==="pitcher"&&p.position==="SP"&&playerAvailable(p))||team.players?.find(p=>p.role==="pitcher"&&playerAvailable(p))||null;
+ if(team?.id===userTeamId){team.lastStarterDecision=null;return preferred||team.players?.find(p=>p.role==="pitcher"&&p.position==="SP"&&playerAvailable(p))||team.players?.find(p=>p.role==="pitcher"&&playerAvailable(p))||null;}
  const workload=player=>{const games=team.recentPitcherUsage?.[player.id]?.games||[],recent=games.slice(-3);return {pitches:recent.reduce((sum,item)=>sum+(Number(item.pitches)||0),0),appearances:recent.reduce((sum,item)=>sum+(Number(item.appearances)||0),0),lastPitches:Number(recent.at(-1)?.pitches)||0};};
  const candidates=ordered.map((id,index)=>({player:team.players?.find(p=>p.id===id&&p.role==="pitcher"&&p.position==="SP"&&playerAvailable(p)),index})).filter(item=>item.player);
  candidates.sort((a,b)=>{const score=player=>{const w=workload(player);return (Number(player.pitchingFatigue)||0)*.55+w.pitches*.16+w.appearances*10+(w.lastPitches>=75?8:0);};return score(a.player)-score(b.player)||a.index-b.index;});
@@ -1860,10 +1860,14 @@ function prepareRound(state){
  recoverPlayerInjuries(state.teams,state.round>0?state.season+":"+(state.round-1):null);
  state.roundPrepared=true;return true;
 }
-function snapshotPlayerStats(team){const snapshot={};Object.entries(team?.playerStats||{}).forEach(([id,line])=>snapshot[id]={...(line||{})});return snapshot;}
+function snapshotPlayerStats(team){
+ const keys=["AB","H","HR","PA","BB","SO","IPouts","ER","SO_pitch"],snapshot={};
+ Object.entries(team?.playerStats||{}).forEach(([id,line])=>snapshot[id]=Object.fromEntries(keys.map(key=>[key,Number(line?.[key])||0])));
+ return snapshot;
+}
 function recordRecentPlayerGameStats(team,before){
  if(!team||!before)return;team.recentPlayerStats=team.recentPlayerStats&&typeof team.recentPlayerStats==="object"?team.recentPlayerStats:{};
- Object.entries(team.playerStats||{}).forEach(([id,after])=>{const previous=before[id]||{},delta={};Object.keys(after||{}).forEach(key=>{const value=(Number(after[key])||0)-(Number(previous[key])||0);if(value>0)delta[key]=value;});if(!Object.keys(delta).length)return;const history=Array.isArray(team.recentPlayerStats[id])?team.recentPlayerStats[id]:[];history.push(delta);team.recentPlayerStats[id]=history.slice(-5);});
+ Object.entries(team.playerStats||{}).forEach(([id,after])=>{const previous=before[id]||{},delta={};Object.keys(previous).forEach(key=>{const value=(Number(after?.[key])||0)-(Number(previous[key])||0);if(value>0)delta[key]=value;});if(!Object.keys(delta).length)return;const history=Array.isArray(team.recentPlayerStats[id])?team.recentPlayerStats[id]:[];history.push(delta);team.recentPlayerStats[id]=history.slice(-5);});
 }
 function applyPitchingWorkload(teams,pitchingState){
  teams.forEach(team=>{

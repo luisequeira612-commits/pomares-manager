@@ -5852,10 +5852,12 @@ test("IA de corrido: el corredor emergente conserva una posición defensiva comp
 });
 
 
-test("asistencia: la demanda recalibrada aumenta moderadamente sin alterar el aforo",()=>{
+test("asistencia: la demanda recalibrada usa el factor 1.85 sin alterar el aforo",()=>{
  const e=engine(),home={id:"demand-calibration",wins:35,strength:75,popularity:60,stadium:{capacity:1000000}},away={id:"demand-opponent",strength:60,popularity:50};
  const attendance=e.projectedAttendance(home,away,100,2027,22);
- assert.ok(attendance>0&&attendance<home.stadium.capacity);
+ const stable=value=>{let h=2166136261;for(const char of String(value)){h^=char.charCodeAt(0);h=Math.imul(h,16777619);}return(h>>>0)/4294967295;};
+ const expected=Math.round(2395*(.85+stable("2027:22:demand-calibration")*.3)*e.ticketDemandFactor(100)*e.clubPopularityFactor(60)*(.82+e.clubPopularityScore(away)*.0036)*1*1*1*1.85);
+ assert.equal(attendance,expected,"la fórmula debe aplicar el nuevo multiplicador final 1.85");
  assert.equal(home.stadium.capacity,1000000,"la calibración no debe ampliar el estadio");
 });
 
