@@ -16,6 +16,8 @@ function stableRoll(value){let h=2166136261;for(const c of String(value)){h^=c.c
 function bucket(meta){return{id:meta.id,name:meta.name,games:0,attendance:0,capacityTotal:0,demandTotal:0,baseTotal:0,winsTotal:0,popularityTotal:0,ticketFactorTotal:0,popularityFactorTotal:0,sellouts:0,nearFull:0,unmet:0,level:meta.level};}
 function add(b,attendance,capacity,demand,price,metrics){b.games++;b.attendance+=attendance;b.capacityTotal+=capacity;b.demandTotal+=demand;b.baseTotal+=metrics.base;b.winsTotal+=metrics.wins;b.popularityTotal+=metrics.popularity;b.ticketFactorTotal+=metrics.ticketFactor;b.popularityFactorTotal+=metrics.popularityFactor;if(attendance>=capacity)b.sellouts++;if(capacity>0&&attendance/capacity>=.9)b.nearFull++;b.unmet+=Math.max(0,demand-capacity);}
 const state=seeded(20261214,()=>e.newState()),clubs=new Map(),stadiums=new Map(),annual=[];
+const minimumCashByClub=new Map(state.teams.map(club=>[club.id,Number(club.finance?.cash)||0]));
+function trackMinimumCash(){state.teams.forEach(club=>minimumCashByClub.set(club.id,Math.min(minimumCashByClub.get(club.id)??Infinity,Number(club.finance?.cash)||0)));}
 const demandScenarios=[1.5,1.65,1.85,2.05].map(multiplier=>({multiplier,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,sellouts:0,nearFull:0,unmet:0}));
 function finishMidseason(){const counts={};seeded(7000+state.season,()=>{while(state.midseasonBreak?.phase==="derby"){const turn=e.currentDerbyTurn(state),id=turn.player.id,n=counts[id]||0;counts[id]=n+1;e.derbyAction(state,"swing");}});seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
 for(let year=0;year<10;year++){
@@ -59,6 +61,7 @@ for(let year=0;year<10;year++){
    summary.unmet+=Math.max(0,demand-cap);
  
   });
+  trackMinimumCash();
  }
  summary.occupancyPct=summary.capacity?Number((100*summary.attendance/summary.capacity).toFixed(2)):0;
  summary.avgDemand=summary.games?Number((summary.demand/summary.games).toFixed(1)):0;
@@ -68,7 +71,7 @@ for(let year=0;year<10;year++){
  summary.avgTicketFactor=summary.games?Number((summary.ticketFactor/summary.games).toFixed(3)):0;
  summary.avgPopularityFactor=summary.games?Number((summary.popularityFactor/summary.games).toFixed(3)):0;
  annual.push(summary);
- if(year<9)seeded(9000+season,()=>e.newSeason(state));
+ if(year<9){seeded(9000+season,()=>e.newSeason(state));trackMinimumCash();}
 }
 function report(b){const occ=b.capacityTotal?100*b.attendance/b.capacityTotal:0,rate=b.games?100*b.sellouts/b.games:0,near=b.games?100*b.nearFull/b.games:0;return{name:b.name,homeGames:b.games,occupancyPct:+occ.toFixed(2),avgDemand:+(b.demandTotal/b.games).toFixed(1),avgBase:+(b.baseTotal/b.games).toFixed(1),avgWins:+(b.winsTotal/b.games).toFixed(1),avgPopularity:+(b.popularityTotal/b.games).toFixed(1),avgTicketFactor:+(b.ticketFactorTotal/b.games).toFixed(3),avgPopularityFactor:+(b.popularityFactorTotal/b.games).toFixed(3),nearFullGames:b.nearFull,nearFullPct:+near.toFixed(2),sellouts:b.sellouts,selloutPct:+rate.toFixed(2),estimatedUnmetDemand:b.unmet};}
 console.log("VARIANTES DE DEMANDA (factor final de la fórmula real del motor)");
@@ -78,8 +81,9 @@ console.log("POR ESTADIO (agrupa estadios compartidos)");console.table([...stadi
 console.log("POR CLUB");console.table([...clubs.values()].map(report).sort((a,b)=>b.estimatedUnmetDemand-a.estimatedUnmetDemand));
 const total=[...stadiums.values()].reduce((a,b)=>({games:a.games+b.games,sellouts:a.sellouts+b.sellouts,nearFull:a.nearFull+b.nearFull,unmet:a.unmet+b.unmet}),{games:0,sellouts:0,nearFull:0,unmet:0});
 console.log("TOTAL ESTADIOS",{stadiums:stadiums.size,...total,caveat:"Demanda y ocupación son proyecciones deterministas, no asistencias observadas; todos los escenarios mantienen los aforos actuales."});
-const finalCash=state.teams.map(club=>({club:club.name,cash:Number(club.finance?.cash)||0}));
-const negativeCash=finalCash.filter(item=>item.cash<0);
-console.log("CIERRE DE CAJA (20 clubes)",{negativeCashClubs:negativeCash.length,minCash:Math.round(Math.min(...finalCash.map(item=>item.cash))),averageCash:Math.round(finalCash.reduce((sum,item)=>sum+item.cash,0)/finalCash.length)});
-if(negativeCash.length)throw new Error("La simulación deja clubes con caja negativa: "+negativeCash.map(item=>item.club).join(", "));
+const finalCash=state.teams.map(club=>({id:club.id,club:club.name,cash:Number(club.finance?.cash)||0}));
+const negativeCash=state.teams.filter(club=>(minimumCashByClub.get(club.id)??0)<0);
+const minimumCash=Math.min(...minimumCashByClub.values());
+console.log("CIERRE DE CAJA (20 clubes)",{negativeCashClubs:negativeCash.length,minimumCashAcrossTenSeasons:Math.round(minimumCash),minimumFinalCash:Math.round(Math.min(...finalCash.map(item=>item.cash))),averageFinalCash:Math.round(finalCash.reduce((sum,item)=>sum+item.cash,0)/finalCash.length)});
+if(negativeCash.length)throw new Error("La simulación deja clubes con caja negativa durante la carrera: "+negativeCash.map(item=>item.name).join(", "));
 
