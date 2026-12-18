@@ -1080,7 +1080,7 @@ function aiChooseInGameStrategy(offense,defense,context={}){
  const hitters=lineup.length>=5?lineup:(offense?.players||[]).filter(p=>p?.role==="position"&&playerAvailable(p));
  const average=key=>hitters.length?hitters.reduce((sum,p)=>sum+clamp(Number(p.attributes?.[key])||60,0,100),0)/hitters.length:60;
  const speed=average("speed"),power=average("power"),contact=average("contact"),runners=bases.filter(Boolean).length;
- const catcher=defense?.players?.find(p=>p.id===defense?.fielding?.C),catcherDefense=clamp(Number(catcher?.attributes?.defense)||60,0,100);
+ const catcher=defense?.players?.find(p=>p.id===defense?.fielding?.C&&playerAvailable(p)),catcherDefense=clamp(Number(catcher?.attributes?.defense)||60,0,100);
  if(inning>=7&&lead>=3)return "conservative";
  if(inning>=7&&lead<=-1){
   if(speed>=67&&catcherDefense<80)return "aggressive";
