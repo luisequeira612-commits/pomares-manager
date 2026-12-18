@@ -1942,3 +1942,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El coste suma los tres niveles reales de mejora; la IA conserva su reserva de liquidez y nunca supera el aforo máximo de 50.000.
 - Si el estadio está cerca del máximo, solo compra los niveles que caben. Se mantiene el límite de una inversión por estadio y temporada.
 - Se añadieron pruebas de ampliación completa, ampliación parcial cerca del máximo y estadio ya completo.
+
+## IA CPU — adaptación táctica durante los partidos (diciembre 2026)
+- La CPU ajusta su estilo por entrada, diferencia de carreras, corredores, velocidad y perfil del receptor rival.
+- En las últimas entradas presiona con equipos veloces cuando va perdiendo y reduce riesgos cuando protege una ventaja amplia.
+- También aumenta la agresividad si detecta un lanzador rival muy fatigado y una alineación de poder.
+- La táctica del equipo controlado por el usuario permanece intacta; la decisión de la CPU no modifica la estrategia guardada del club.
+- Se añadieron pruebas de remontada, protección de ventaja, lanzador fatigado y conservación del perfil base.
