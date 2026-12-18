@@ -2882,7 +2882,7 @@ test("IA estadio: aplica la ampliación que cabe en el presupuesto y sincroniza 
  let selected=null;
  for(const club of candidates){
   s.teams.filter(other=>other.group===club.group).forEach(other=>{other.wins=0;other.losses=100;});
-  club.wins=100;club.losses=0;club.players.forEach(player=>{player.age=25;player.overall=70;});
+  club.wins=100;club.losses=0;club.popularity=100;club.players.forEach(player=>{player.age=25;player.overall=70;});
   const profile=e.aiClubWindowProfile(club,s),popularity=e.clubPopularityScore(club),capacityNeed=1-5000/50000,demand=popularity>=70?.08:popularity>=55?.03:0;
   const priority=Math.max(0,Math.min(.28,.04+(profile.groupRank<=2?.14:.04)+demand+capacityNeed*.04));
   if(profile.window==="contend"&&roll(s.season+":"+club.id+":stadium-priority")<priority){selected=club;break;}
