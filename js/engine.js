@@ -925,7 +925,7 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}
  const bullpenContext={inning,lead,runnersOnBase,pitchesByPitcher:ps.pitchesByPitcher,longRelief:starter&&inning<=5&&lead<=-2,opposingBatter:matchup.batter||null,postseason:!!pitchingState.postseason};
   if(!ps.manual&&starter&&(Number(current?.pitchingFatigue)||0)>=fatigueThreshold){next=bestAvailableReliever(team,ps.used,"RP",bullpenContext);}
  // Una elección manual del usuario prevalece sobre la automatización de relevos.
- if(!ps.manual&&inning>=8&&lead>0&&lead<=3){
+ if(!ps.manual&&inning>=8&&lead>0&&lead<=3&&current?.position!=="CP"){
   next=bestAvailableReliever(team,ps.used,"ANY",bullpenContext);
   // Si no hay cerrador elegible, no se cancela el relevo:
   // usa el primer relevista disponible cuando el abridor sigue en el montículo.
