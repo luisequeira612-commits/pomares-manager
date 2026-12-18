@@ -1968,3 +1968,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - En situaciones tardías de remontada, empatado o perdiendo por poco y con menos de dos outs, el castigo se modera para permitir decisiones agresivas justificadas.
 - Se conservan las reglas existentes de velocidad, marcador, outs, estrategia y defensa del receptor.
 - Se añadieron pruebas comparativas para robo de segunda, tercera y urgencia de remontada.
+
+ 
+## Auditoría IA CPU — intercambios de abridores con protección de rotación (diciembre 2026)
+- La IA puede considerar abridores excedentes como jugadores transferibles, pero nunca ofrece a ninguno de sus cinco mejores abridores sanos.
+- La profundidad de SP se calcula por calidad y disponibilidad; los lanzadores lesionados no cuentan como excedente transferible.
+- La protección de los cinco mejores también prevalece sobre la liquidación de veteranos de equipos en reconstrucción; el desempate coincide con el orden de `management()` para evitar intercambios por empates de rating.
+- La lógica se aplica tanto al club comprador como al vendedor, manteniendo el intercambio uno por uno y la reconstrucción automática de la rotación después del movimiento.
+- Se añaden pruebas para clubes con cinco abridores exactos, profundidad adicional, exclusión de lesionados y valoración de la reserva.
