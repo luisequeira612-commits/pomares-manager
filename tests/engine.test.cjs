@@ -5891,19 +5891,17 @@ test("IA de bullpen: adelanta el relevo del abridor en playoffs y conserva el um
  const regularState={[club.id]:{pitcherId:starter.id,pitches:75,pitchesByPitcher:{[starter.id]:75},used:[],saveCandidate:null}};
  assert.equal(e.selectPitcher(club,5,0,regularState).id,starter.id,"la temporada regular conserva su umbral de salida");
 });
-test("Gamecast: publica decisiones CPU de bullpen, bateo, corrido y defensa en noticias",()=>{
- const e=engine(),s=e.newState(),game=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId)||s.schedule[0][0],session=e.startGameSession(s,game);
- const cpuId=session.homeId===s.userTeamId?session.awayId:session.homeId,cpu=s.teams.find(team=>team.id===cpuId);
- cpu.bench=[];
- session.pitchingState.decisionLog.push({teamId:cpuId,teamName:cpu.name,pitcherName:"Relevo de prueba",reason:"relevo largo"});
- session.pinchHitLog=[{teamId:cpuId,incomingName:"Bateador de prueba",outgoingName:"Titular",reason:"ventaja de matchup"}];
- session.cpuPinchRunnerTeams=[cpuId];
- session.cpuPinchRunnerLog=[{teamId:cpuId,incomingName:"Corredor de prueba",outgoingName:"Corredor titular",reason:"ventaja de velocidad"}];
- session.cpuDefensiveChanges=[{teamId:cpuId,incomingName:"Guante de prueba",outgoingName:"Defensor titular",reason:"mejora defensiva"}];
- session.intentionalWalkLog=[{teamId:cpuId,batterName:"Bateador peligroso",reason:"evitar al bateador de mayor peligro"}];
- [session.homeId,session.awayId].forEach(id=>{session.pitchingState[id].manual=true;});
- let guard=0;while(!session.result&&guard++<200)e.advanceGameSession(s,{pitchByPitch:false});
- assert.ok(session.result,"el Gamecast debe completar el encuentro");
- const messages=s.news.map(item=>item.message||item);
- for(const phrase of ["Relevo de prueba","Bateador de prueba","Corredor de prueba","Guante de prueba","Boleto intencional a Bateador peligroso"])assert.ok(messages.some(message=>message.includes(phrase)),phrase+" debe aparecer en noticias");
+test("Gamecast: convierte cinco decisiones CPU en noticias breves y excluye al club usuario",()=>{
+ const e=engine(),session={
+  pitchingState:{decisionLog:[{teamId:"cpu",teamName:"Rival",pitcherName:"Relevo",reason:"situación de salvamento"}]},
+  pinchHitLog:[{teamId:"cpu",incomingName:"Bateador",outgoingName:"Titular",reason:"ventaja de mano"}],
+  cpuPinchRunnerLog:[{teamId:"cpu",incomingName:"Corredor",outgoingName:"Titular",reason:"ventaja de velocidad"}],
+  cpuDefensiveChanges:[{teamId:"cpu",incomingName:"Guante",outgoingName:"Defensor",reason:"mejora defensiva"}],
+  intentionalWalkLog:[{teamId:"cpu",batterName:"Slugger",reason:"evitar al bateador de mayor peligro"}]
+ };
+ const events=e.cpuDecisionNewsEvents(session,"human"),messages=events.map(item=>item.message);
+ assert.equal(events.length,5,"el feed limita el partido a cinco líneas");
+ for(const phrase of ["Rival cambia a Relevo","Cambio ofensivo: Bateador","Corredor emergente: Corredor","Cambio defensivo: Guante","Boleto intencional a Slugger"])assert.ok(messages.some(message=>message.includes(phrase)),phrase);
+ const userOnly={pitchingState:{decisionLog:[{teamId:"human",teamName:"Mi club",pitcherName:"Abridor",reason:"fatiga"}]}};
+ assert.deepEqual(e.cpuDecisionNewsEvents(userOnly,"human"),[],"no se publican decisiones como si la CPU controlara al usuario");
 });
