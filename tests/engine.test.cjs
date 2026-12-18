@@ -5862,3 +5862,21 @@ test("IA de corrido: prioriza al corredor con mayor valor de anotación",()=>{
  assert.equal(change.incomingId,reserve.id);
  assert.ok(change.leverageScore>change.speedGain);
 });
+
+
+test("IA ofensiva: el bateador emergente debe poder cubrir la posición defensiva",()=>{
+ const e=engine();
+ const starter={id:"starter-ss",name:"Titular SS",role:"position",position:"SS",bats:"D",overall:48,attributes:{contact:38,power:38,speed:50,defense:72}};
+ const wrong={id:"wrong-1b",name:"Slugger 1B",role:"position",position:"1B",bats:"Z",overall:96,attributes:{contact:99,power:99,speed:55,defense:50}};
+ const right={id:"right-ss",name:"Emergente SS",role:"position",position:"SS",bats:"Z",overall:76,attributes:{contact:84,power:78,speed:62,defense:70}};
+ const offense={id:"cpu",lineup:[starter.id],battingCursor:0,players:[starter,wrong,right],fielding:{SS:starter.id},bench:[wrong.id,right.id],removedPlayers:[],currentManager:{skills:{offensiveStrategy:95}}};
+ const pitcher={id:"pitcher",throws:"D",attributes:{control:60,velocity:60,movement:60}};
+ const context={userTeamId:"human",inning:9,half:"T",outs:1,bases:[null,{id:"runner"},null],offenseRuns:2,defenseRuns:2,pinchHitState:{pinchHitSlots:[]}};
+ const change=e.maybeUseCpuPinchHitter(offense,pitcher,context);
+ assert.equal(change.incomingId,right.id,"no debe sacrificar la defensa colocando un primera base en el shortstop");
+ assert.equal(offense.fielding.SS,right.id);
+ assert.ok(!offense.bench.includes(right.id));
+ assert.ok(offense.bench.includes(wrong.id),"el suplente incompatible debe seguir disponible");
+ const noFit={id:"cpu-no-fit",lineup:[starter.id],battingCursor:0,players:[starter,wrong],fielding:{SS:starter.id},bench:[wrong.id],removedPlayers:[],currentManager:{skills:{offensiveStrategy:100}}};
+ assert.equal(e.maybeUseCpuPinchHitter(noFit,pitcher,{...context,pinchHitState:{pinchHitSlots:[]}}),null,"si no hay bateador compatible debe conservar al titular");
+});
