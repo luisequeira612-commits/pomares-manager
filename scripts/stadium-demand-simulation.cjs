@@ -16,6 +16,7 @@ function stableRoll(value){let h=2166136261;for(const c of String(value)){h^=c.c
 function bucket(meta){return{id:meta.id,name:meta.name,games:0,attendance:0,capacityTotal:0,demandTotal:0,baseTotal:0,winsTotal:0,popularityTotal:0,ticketFactorTotal:0,popularityFactorTotal:0,sellouts:0,nearFull:0,unmet:0,level:meta.level};}
 function add(b,attendance,capacity,demand,price,metrics){b.games++;b.attendance+=attendance;b.capacityTotal+=capacity;b.demandTotal+=demand;b.baseTotal+=metrics.base;b.winsTotal+=metrics.wins;b.popularityTotal+=metrics.popularity;b.ticketFactorTotal+=metrics.ticketFactor;b.popularityFactorTotal+=metrics.popularityFactor;if(attendance>=capacity)b.sellouts++;if(capacity>0&&attendance/capacity>=.9)b.nearFull++;b.unmet+=Math.max(0,demand-capacity);}
 const state=seeded(20261214,()=>e.newState()),clubs=new Map(),stadiums=new Map(),annual=[];
+// Conserva el menor saldo de cada club durante jornadas y cierres de temporada, no solo el saldo final.
 const minimumCashByClub=new Map(state.teams.map(club=>[club.id,Number(club.finance?.cash)||0]));
 function trackMinimumCash(){state.teams.forEach(club=>minimumCashByClub.set(club.id,Math.min(minimumCashByClub.get(club.id)??Infinity,Number(club.finance?.cash)||0)));}
 const demandScenarios=[1.5,1.65,1.85,2.05].map(multiplier=>({multiplier,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,sellouts:0,nearFull:0,unmet:0}));

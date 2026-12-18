@@ -2167,6 +2167,7 @@ function changeGameDefender(state,teamId,position,playerId){
 function restoreSessionLineups(s,teams){
  (teams||[]).forEach(team=>{const snapshot=s.lineupSnapshots?.[team.id];if(snapshot){team.lineup=snapshot.lineup.slice();team.fielding={...snapshot.fielding};}team.removedPlayers=[];team.bench=team.players.filter(p=>p.role==="position"&&!(team.lineup||[]).includes(p.id)).map(p=>p.id);});
 }
+// El feed publica hasta cinco decisiones de clubes CPU y nunca atribuye cambios al equipo del usuario.
 function cpuDecisionNewsEvents(session,userTeamId){
  const events=[];
  (session.pitchingState?.decisionLog||[]).filter(item=>item.teamId!==userTeamId).forEach(item=>events.push({teamId:item.teamId,message:item.teamName+" cambia a "+item.pitcherName+": "+item.reason+"."}));
