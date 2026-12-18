@@ -504,7 +504,7 @@ function aiStadiumInvestment(state){
   const demandSignal=popularity>=70?.08:popularity>=55?.03:0;
   const priority=clamp(.04+(window.groupRank<=2?.14:.04)+demandSignal+capacityNeed*.04,0,.28);
   if(stableRoll(state.season+":"+club.id+":stadium-priority")>=priority)return;
-  f.cash-=cost;f.lifetimeExpenses+=cost;stadium.upgradeLevel=(Number(stadium.upgradeLevel)||0)+1;
+  f.cash-=cost;f.lifetimeExpenses=(Number(f.lifetimeExpenses)||0)+cost;stadium.upgradeLevel=(Number(stadium.upgradeLevel)||0)+1;
   stadium.capacity=Math.min(50000,(Number(stadium.baseCapacity)||APP_CONFIG.BASE_STADIUM_CAPACITY)+stadium.upgradeLevel*1000);stadium.lastUpgradeSeason=state.season;
   state.teams.filter(t=>t.stadiumId===club.stadiumId).forEach(t=>{const tf=clubFinanceReady(t);tf.stadiumLevel=stadium.upgradeLevel;tf.capacity=stadium.capacity;});
  });
@@ -716,11 +716,11 @@ function newSeason(state){
   const reserve=5000000,academyTarget=window.window==="rebuild"?6:window.window==="contend"?5:4,trainingTarget=window.window==="rebuild"?5:window.window==="contend"?5:4;
   if(window.window==="rebuild"&&f.academyLevel<academyTarget){
    const cost=Number(academyCosts[f.academyLevel+1])||0;
-   if(cost>0&&cash-cost>=reserve){f.cash-=cost;f.lifetimeExpenses+=cost;f.academyLevel++;}
+   if(cost>0&&cash-cost>=reserve){f.cash-=cost;f.lifetimeExpenses=(Number(f.lifetimeExpenses)||0)+cost;f.academyLevel++;}
   }
   if(f.trainingLevel<trainingTarget){
    const cost=Number(trainingCosts[f.trainingLevel+1])||0;
-   if(cost>0&&f.cash-cost>=reserve){f.cash-=cost;f.lifetimeExpenses+=cost;f.trainingLevel++;}
+   if(cost>0&&f.cash-cost>=reserve){f.cash-=cost;f.lifetimeExpenses=(Number(f.lifetimeExpenses)||0)+cost;f.trainingLevel++;}
   }
  });
  const economy=economyReady(state);
