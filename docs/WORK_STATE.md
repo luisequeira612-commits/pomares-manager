@@ -1,3 +1,11 @@
+## IA CPU: salida de veteranos con renovación rechazada — 2026-12-17
+
+- La auditoría detectó que `aiRenewContract` podía devolver `declined` para un veterano de bajo rendimiento en un club en reconstrucción, pero `newSeason` ignoraba el resultado y mantenía al jugador activo con contrato vencido.
+- La pretemporada ahora retira al jugador de la plantilla, lo registra como agente libre y conserva su identidad, estadísticas e historial de carrera.
+- El jugador pasa por el flujo normal de agentes libres; no se fuerza un fichaje ni se altera la plantilla del club controlado por el usuario.
+- Se añade una prueba de transición de temporada que verifica la salida de la plantilla, el estado de agente libre, el contrato vencido y el historial archivado.
+- No se modifican salarios de otros jugadores, presupuestos, criterios de rendimiento, reglas deportivas ni estructura de localStorage.
+
 ## IA CPU: normalización competitiva por grupo — 2026-12-17
 
 - La auditoría de la PR #263 detectó que la clasificación pasada a mercado, presupuestos y popularidad se calculaba sobre los 20 clubes juntos, aunque la competencia y los objetivos de manager se organizan por grupos A y B.
