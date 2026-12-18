@@ -1488,6 +1488,7 @@ test("el motor selecciona relevistas y cerrador según entrada y ventaja",()=>{
  assert.equal(cp.position,"CP");
  assert.equal(state[club.id].saveCandidate,cp.id);
  assert.equal(state[club.id].lastDecision.reason,"situación de salvamento");
+ assert.equal(e.selectPitcher(club,9,2,state).id,cp.id,"el cerrador activo no debe ser sustituido por otro relevista en la misma situación");
 });
 
 test("salvamento automático: ventaja de cuatro carreras crea candidato si la carrera del empate está en base, al bate o en espera",()=>{
