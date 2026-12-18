@@ -1930,3 +1930,10 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El jugador entregado por el comprador reduce el pago en efectivo y evita compensaciones duplicadas.
 - La comprobación de presupuesto usa el efectivo neto y el historial de ambos clubes conserva el importe real transferido.
 - Se añadió cobertura para jugador entregado de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
+
+
+## IA CPU — compatibilidad defensiva de bateadores emergentes (diciembre 2026)
+- La CPU ya no elige un bateador emergente solo por su mejora ofensiva si no puede ocupar la posición defensiva del titular sustituido.
+- Los jardines LF/CF/RF aceptan jugadores OF; las posiciones del cuadro y receptor requieren la posición correspondiente. En DH no se exige una posición defensiva concreta.
+- Si no existe un suplente compatible, la CPU conserva al titular en vez de generar una defensa fuera de posición.
+- Se añadieron pruebas para evitar que un primera base de gran ofensiva desplace al shortstop y para el caso sin suplentes compatibles.
