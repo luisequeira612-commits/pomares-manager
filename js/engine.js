@@ -1006,7 +1006,7 @@ function bestAvailableReliever(team,used=[],position="RP",context={}){
 }
 
 function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}){
- const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team)?.id,pitches:0,used:[],saveCandidate:null,pitchesByPitcher:{}});
+ const ps=pitchingState[team.id]||(pitchingState[team.id]={pitcherId:activePitcher(team,pitchingState.userTeamId,!!pitchingState.postseason)?.id,pitches:0,used:[],saveCandidate:null,pitchesByPitcher:{}});
  let current=team.players.find(p=>p.id===ps.pitcherId);
  if(!current||!playerAvailable(current)){
   const replacement=team.players.find(p=>p.role==="pitcher"&&playerAvailable(p)&&!ps.used.includes(p.id))
@@ -1056,7 +1056,7 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}
   // final eligibility also checks that this pitcher finishes the game.
   if(next.role==="pitcher"&&next.position!=="SP"&&isSaveSituationAtEntry(lead,runnersOnBase))ps.saveCandidate=next.id;
  }
- return team.players.find(p=>p.id===ps.pitcherId&&playerAvailable(p))||current||activePitcher(team);
+ return team.players.find(p=>p.id===ps.pitcherId&&playerAvailable(p))||current||activePitcher(team,pitchingState.userTeamId,!!pitchingState.postseason);
 }
 function batterAt(team){
  const lineup=team.lineup?.length?team.lineup:team.players.filter(p=>p.role==="position").slice(0,9).map(p=>p.id);
@@ -1960,7 +1960,7 @@ function play(state,g,options={}){
   [h.id]:{pitcherId:homeStarter.pitcher?.id,rotationIndex:homeStarter.rotationIndex,starterDecision:homeStarter.skipped?homeStarter:null,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}},
   [a.id]:{pitcherId:awayStarter.pitcher?.id,rotationIndex:awayStarter.rotationIndex,starterDecision:awayStarter.skipped?awayStarter:null,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{}}
  };
- pitchingState.postseason=!!state.postseason;pitchingState.eliminationGame=!!state.eliminationGame;
+ pitchingState.postseason=!!state.postseason;pitchingState.eliminationGame=!!state.eliminationGame;pitchingState.userTeamId=state.userTeamId;
  
  let hr=0,ar=0,inning=1;const linescore=[],pinchHitState={pinchHitSlots:[]};
  while(true){
@@ -2146,7 +2146,7 @@ function createGameSession(state,g){
  return {homeId:home.id,awayId:away.id,lineupSnapshots:{[home.id]:{lineup:home.lineup.slice(),fielding:{...home.fielding}},[away.id]:{lineup:away.lineup.slice(),fielding:{...away.fielding}}},roundNumber:state.round+1,date:g.date||null,startTime:g.startTime||"18:00",homeRuns:0,awayRuns:0,inning:1,half:"T",linescore:[],appeared:[],pitchingState:{
   [home.id]:{pitcherId:homeStarter.pitcher?.id,rotationIndex:homeStarter.rotationIndex,starterDecision:homeStarter.skipped?homeStarter:null,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{},runnerPitcherIds:{}},
   [away.id]:{pitcherId:awayStarter.pitcher?.id,rotationIndex:awayStarter.rotationIndex,starterDecision:awayStarter.skipped?awayStarter:null,pitches:0,pitchesByPitcher:{},used:[],saveCandidate:null,outsByPitcher:{},runnerPitcherIds:{}}
- },decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},gameBatting:{},gamePitching:{},gameFielding:{[home.id]:{E:0},[away.id]:{E:0}},playerStatsSnapshot:snapshotPlayerStats([home,away]),decisionEvents:[],_decisionKeys:[],attendance:projectedAttendance(home,away,home.id===state.userTeamId?economyReady(state).ticketPrice:120,state.season,state.round,state),track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
+ },userTeamId:state.userTeamId,postseason:!!state.postseason,eliminationGame:!!state.eliminationGame,decisionState:{homeRuns:0,awayRuns:0,leadTeamId:null,winningPitcherId:null,losingPitcherId:null},gameBatting:{},gamePitching:{},gameFielding:{[home.id]:{E:0},[away.id]:{E:0}},playerStatsSnapshot:snapshotPlayerStats([home,away]),decisionEvents:[],_decisionKeys:[],attendance:projectedAttendance(home,away,home.id===state.userTeamId?economyReady(state).ticketPrice:120,state.season,state.round,state),track:state.trackStats!==false,game:{series:g.series,game:g.game},result:null};
 }
 function startGameSession(state,g){
  if(state.midseasonBreak&&!state.midseasonBreak.completed)throw new Error("Completa el Festival de Cuadrangulares y el Juego de Estrellas antes de reanudar la liga");
