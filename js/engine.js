@@ -721,13 +721,14 @@ function newSeason(state){
    if(!Number.isInteger(player.proDebutSeason))player.proDebutSeason=player.promotedFromAcademy?state.season:((player.seasonHistory||[])[0]?.season??state.season-1);
    player.promotedFromAcademy=false;
    careerReady(player);
-   const seasonStats=seasonStatsByPlayer.get(player.id)||{},regularStats=playerSeasonStats(state,player.id),postseasonStats=player.postseasonStats&&typeof player.postseasonStats==="object"?{...player.postseasonStats}:{},teamSplits=seasonSplitsByPlayer.get(player.id)||[];
+   const seasonStats=seasonStatsByPlayer.get(player.id)||{},postseasonStats=player.postseasonStats&&typeof player.postseasonStats==="object"?{...player.postseasonStats}:{},regularStats={...seasonStats},teamSplits=seasonSplitsByPlayer.get(player.id)||[];
+   Object.entries(postseasonStats).forEach(([key,value])=>{regularStats[key]=Math.max(0,(Number(regularStats[key])||0)-(Number(value)||0));});
    player.seasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,age:player.age,stats:seasonStats,regularStats,postseasonStats,teamSplits,teamGames:{...(seasonGamesByPlayer.get(player.id)||{})}});
    player.seasonTeamGames={};
    player.postseasonHistory=Array.isArray(player.postseasonHistory)?player.postseasonHistory:[];
    const postseasonLine=player.postseasonStats&&typeof player.postseasonStats==="object"?{...player.postseasonStats}:{};
    if(Object.values(postseasonLine).some(value=>Number(value)>0))player.postseasonHistory.push({season:state.season,teamId:club.id,teamName:club.name,stats:postseasonLine});
-   player.postseasonStats={};
+   player.postseasonStats={};player.postseasonStatsIntegrated=false;
    STAT_KEYS.forEach(key=>{player.careerStats[key]=(Number(player.careerStats[key])||0)+(Number(seasonStats[key])||0);});
    player.age=(Number(player.age)||18)+1;
    player.contractYears=Math.max(0,(Number(player.contractYears)||0)-1);
@@ -831,7 +832,8 @@ function playerSeasonStats(state,playerId){
 }
 function playerCombinedSeasonStats(state,playerId){
  const totals=playerSeasonStats(state,playerId),player=(state.teams||[]).flatMap(club=>club.players||[]).find(item=>item.id===playerId);
- Object.entries(player?.postseasonStats||{}).forEach(([key,value])=>totals[key]=(Number(totals[key])||0)+(Number(value)||0));
+ // Los guardados nuevos ya integran playoffs en playerStats; los antiguos conservan el split.
+ if(!player?.postseasonStatsIntegrated)Object.entries(player?.postseasonStats||{}).forEach(([key,value])=>totals[key]=(Number(totals[key])||0)+(Number(value)||0));
  return totals;
 }
 function playerSeasonTeamGames(state,playerId,player=null){
@@ -1962,7 +1964,8 @@ function buildCpuLineup(team,opposingStarter=null,userTeamId=null){
   else if(slot===3||slot===4)score=pow*.44+c*.25+o*.25+bb*.06;
   else if(slot===5||slot===6)score=c*.32+pow*.28+o*.25+sp*.08+bb*.07;
   else score=d*.34+o*.16+sp*.1+(100-c)*.2+(100-pow)*.2;
-  return score+(opposingStarter?platoonHandAdvantage(p,opposingStarter)*3.5:0);
+  const recent=aiPlayerSeasonPerformance(p),form=recent.available?clamp((recent.score-50)*(slot>=2&&slot<=4?.065:slot>=5&&slot<=6?.035:.015),-3.2,3.2):0;
+  return score+form+(opposingStarter?platoonHandAdvantage(p,opposingStarter)*3.5:0);
  }
  const available=assignments.map(x=>x.player),ordered=[];for(let slot=0;slot<9;slot++){available.sort((a,b)=>batScore(b,slot)-batScore(a,slot));ordered.push(available.shift());}
  team.lineup=ordered.map(p=>p.id);team.fielding=fielding;team.bench=roster.filter(p=>!used.has(p.id)).map(p=>p.id);team.removedPlayers=[];
@@ -2683,7 +2686,17 @@ function simulatePostseasonGame(s,id){
    const live=original.players.find(item=>item.id===player.id);
    if(!live)return;
    live.postseasonStats=live.postseasonStats&&typeof live.postseasonStats==="object"?live.postseasonStats:{};
-   Object.entries(delta).forEach(([key,amount])=>{live.postseasonStats[key]=(Number(live.postseasonStats[key])||0)+amount;});
+   original.playerStats=original.playerStats&&typeof original.playerStats==="object"?original.playerStats:{};
+   original.playerStats[player.id]=original.playerStats[player.id]||{};
+   // Migra una sola vez los playoffs históricos separados antes de integrar el nuevo delta.
+   if(!live.postseasonStatsIntegrated){
+    Object.entries(live.postseasonStats).forEach(([key,value])=>{original.playerStats[player.id][key]=(Number(original.playerStats[player.id][key])||0)+(Number(value)||0);});
+    live.postseasonStatsIntegrated=true;
+   }
+   Object.entries(delta).forEach(([key,amount])=>{
+    original.playerStats[player.id][key]=(Number(original.playerStats[player.id][key])||0)+amount;
+    live.postseasonStats[key]=(Number(live.postseasonStats[key])||0)+amount;
+   });
    p.playerStats[player.id]=p.playerStats[player.id]||{teamId:original.id,season:s.season,stats:{}};
    const line=p.playerStats[player.id].stats;
    Object.entries(delta).forEach(([key,amount])=>{line[key]=(Number(line[key])||0)+amount;});
