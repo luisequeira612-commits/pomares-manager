@@ -16,7 +16,7 @@ function stableRoll(value){let h=2166136261;for(const c of String(value)){h^=c.c
 function bucket(meta){return{id:meta.id,name:meta.name,games:0,attendance:0,capacityTotal:0,demandTotal:0,baseTotal:0,winsTotal:0,popularityTotal:0,ticketFactorTotal:0,popularityFactorTotal:0,sellouts:0,nearFull:0,unmet:0,recoverable:0,extraRevenue:0,level:meta.level};}
 function add(b,attendance,capacity,demand,price,metrics){b.games++;b.attendance+=attendance;b.capacityTotal+=capacity;b.demandTotal+=demand;b.baseTotal+=metrics.base;b.winsTotal+=metrics.wins;b.popularityTotal+=metrics.popularity;b.ticketFactorTotal+=metrics.ticketFactor;b.popularityFactorTotal+=metrics.popularityFactor;if(attendance>=capacity)b.sellouts++;if(capacity>0&&attendance/capacity>=.9)b.nearFull++;const lost=Math.max(0,demand-capacity),extra=Math.min(lost,1000);b.unmet+=lost;b.recoverable+=extra;b.extraRevenue+=extra*price*1.08;}
 const state=seeded(20261214,()=>e.newState()),clubs=new Map(),stadiums=new Map(),annual=[];
-const demandScenarios=[1.65,1.85,2.05].map(multiplier=>({multiplier,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,sellouts:0,nearFull:0,unmet:0}));
+const demandScenarios=[1.5,1.65,1.85,2.05].map(multiplier=>({multiplier,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,sellouts:0,nearFull:0,unmet:0}));
 function finishMidseason(){const counts={};seeded(7000+state.season,()=>{while(state.midseasonBreak?.phase==="derby"){const turn=e.currentDerbyTurn(state),id=turn.player.id,n=counts[id]||0;counts[id]=n+1;e.derbyAction(state,"swing");}});seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
 for(let year=0;year<10;year++){
  const season=state.season,summary={season,games:0,attendance:0,capacity:0,demand:0,base:0,wins:0,popularity:0,ticketFactor:0,popularityFactor:0,sellouts:0,nearFull:0,unmet:0,extraRevenue:0};
@@ -37,10 +37,10 @@ for(let year=0;year<10;year++){
    const {home,cap,price,demand,metrics}=expected[i];
    const attendance=Math.min(cap,demand);
    demandScenarios.forEach(scenario=>{
-    const scenarioDemand=Math.round(demand/1.85*scenario.multiplier),scenarioAttendance=Math.min(cap,scenarioDemand);
+    const scenarioDemand=Math.round(demand/1.85*scenario.multiplier),scenarioAttendance=Math.min(cap,scenarioDemand),baselineAttendance=Math.min(cap,Math.round(demand/1.85*1.5));
     scenario.games++;scenario.capacity+=cap;scenario.attendance+=scenarioAttendance;
-    scenario.extraAttendance+=Math.max(0,scenarioAttendance-attendance);
-    scenario.extraRevenue+=Math.max(0,scenarioAttendance-attendance)*price*1.08;
+    scenario.extraAttendance+=Math.max(0,scenarioAttendance-baselineAttendance);
+    scenario.extraRevenue+=Math.max(0,scenarioAttendance-baselineAttendance)*price*1.08;
     if(scenarioAttendance>=cap)scenario.sellouts++;
     if(cap>0&&scenarioAttendance/cap>=.9)scenario.nearFull++;
     scenario.unmet+=Math.max(0,scenarioDemand-cap);

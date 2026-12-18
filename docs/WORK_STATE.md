@@ -1960,7 +1960,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 
 - El multiplicador final de demanda cambia de 1.50 a 1.85. Se conservan los factores de victorias, fuerza del rival, popularidad local y visitante, precio, equilibrio, tramo de temporada y rivalidad.
 - No se amplían aforos ni se cambia el precio de boleto. Taquilla y merchandising siguen dependiendo de asistentes y el merchandising conserva el 8% de la taquilla.
-- El simulador compara factores finales 1.65, 1.85 y 2.05 usando la fórmula real de `projectedAttendance()` y calendarios/semillas reproducibles. Ejecutar `node scripts/stadium-demand-simulation.cjs`; los números finales deben proceder de la salida de CI.
+- El simulador compara la referencia anterior 1.50 con 1.65, 1.85 y 2.05 usando la fórmula real de `projectedAttendance()`, los mismos calendarios y semillas reproducibles. Ejecutar `node scripts/stadium-demand-simulation.cjs`; los números finales deben proceder de la salida de CI.
 - La antigua tabla de sensibilidad no reproducía todos los factores de la fórmula vigente; no debe usarse como medición del cambio actual.
 - Sin cambios a `pomares-manager-v1`, aforos base/máximos ni economía de precios.
 
