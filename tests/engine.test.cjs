@@ -270,8 +270,9 @@ test("managers: la selección del bullpen pondera calidad, fatiga, marcador y ha
 });
 test("IA CPU: identifica huecos claros de cerrador y eleva la prioridad del mercado",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId);
- const complete=e.aiClubRosterGaps(club),closer=club.players.find(player=>player.role==="pitcher"&&player.position==="CP");
- assert.ok(closer);
+ const closer=club.players.find(player=>player.role==="pitcher"&&player.position==="CP");
+ assert.ok(closer);closer.overall=80;
+ const complete=e.aiClubRosterGaps(club);assert.equal(complete.closerGap,false);
  const weakened={...club,bullpen:club.bullpen.filter(id=>id!==closer.id)};
  const gaps=e.aiClubRosterGaps(weakened);
  assert.equal(gaps.closerGap,true);
