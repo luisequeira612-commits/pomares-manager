@@ -268,6 +268,27 @@ test("managers: la selección del bullpen pondera calidad, fatiga, marcador y ha
  const weak=e.bullpenDecisionProfile(rested,{skills:{bullpenManagement:35}},7,0,0);
  assert.ok(elite.fatiguePenalty<weak.fatiguePenalty);
 });
+test("IA de bullpen: descansa al cerrador utilizado recientemente si hay relevo fresco en salvamento normal",()=>{
+ const e=engine(),cp={id:"cp-recent",role:"pitcher",position:"CP",overall:76,pitchingFatigue:5,throws:"D",attributes:{control:75,velocity:75,movement:75}},rp={id:"rp-fresh",role:"pitcher",position:"RP",overall:76,pitchingFatigue:5,throws:"Z",attributes:{control:75,velocity:75,movement:75}};
+ const team={id:"cpu",players:[cp,rp],bullpen:[cp.id,rp.id],currentManager:{skills:{bullpenManagement:80}},recentPitcherUsage:{[cp.id]:{games:[{pitches:28,appearances:1},{pitches:0,appearances:0},{pitches:0,appearances:0}]}}};
+ assert.equal(e.bestAvailableReliever(team,[],"ANY",{inning:9,lead:2}).id,rp.id);
+ const extreme=e.bullpenDecisionProfile(cp,team.currentManager,10,1,2,{recentPitches:28,recentAppearances:1});
+ const normal=e.bullpenDecisionProfile(cp,team.currentManager,9,2,0,{recentPitches:28,recentAppearances:1});
+ assert.ok(extreme.recentPenalty<normal.recentPenalty,"el leverage extremo permite utilizar el brazo pese al desgaste reciente");
+});
+test("IA de bullpen: el matchup de mano se aplica al comparar relevistas",()=>{
+ const e=engine(),left={id:"left",role:"pitcher",position:"RP",overall:70,pitchingFatigue:0,throws:"Z",attributes:{control:70,velocity:70,movement:70}},right={id:"right",role:"pitcher",position:"RP",overall:70,pitchingFatigue:0,throws:"D",attributes:{control:70,velocity:70,movement:70}},batter={id:"batter",role:"position",bats:"D"};
+ const team={id:"cpu",players:[left,right],bullpen:[right.id,left.id],currentManager:{skills:{bullpenManagement:60}}};
+ assert.equal(e.bestAvailableReliever(team,[],"RP",{inning:7,lead:0,opposingBatter:batter}).id,left.id);
+});
+test("IA de pinch-hit: postseason reduce el umbral y la eliminación aumenta la agresividad",()=>{
+ const e=engine(),current={overall:70,attributes:{contact:65,power:65,speed:55}},candidate={overall:72,attributes:{contact:70,power:70,speed:60}},pitcher={throws:"D"};
+ const regular=e.pinchHitDecisionProfile(current,candidate,pitcher,{inning:8,outs:1,bases:[null,null,null],offenseRuns:2,defenseRuns:2});
+ const postseason=e.pinchHitDecisionProfile(current,candidate,pitcher,{inning:8,outs:1,bases:[null,null,null],offenseRuns:2,defenseRuns:2,postseason:true});
+ const elimination=e.pinchHitDecisionProfile(current,candidate,pitcher,{inning:8,outs:1,bases:[null,null,null],offenseRuns:2,defenseRuns:2,postseason:true,eliminationGame:true});
+ assert.ok(postseason.threshold<regular.threshold);
+ assert.ok(elimination.threshold<postseason.threshold);
+});
 test("managers: la gestión del bullpen cambia moderadamente el umbral de relevo",()=>{
  const e=engine();
  const elite=e.managerBullpenFatigueThreshold({skills:{bullpenManagement:95}});
