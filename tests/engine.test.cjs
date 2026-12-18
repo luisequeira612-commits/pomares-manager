@@ -268,6 +268,82 @@ test("managers: la selección del bullpen pondera calidad, fatiga, marcador y ha
  const weak=e.bullpenDecisionProfile(rested,{skills:{bullpenManagement:35}},7,0,0);
  assert.ok(elite.fatiguePenalty<weak.fatiguePenalty);
 });
+test("IA de instalaciones: reconstrucción prioriza academia y training sin abandonar las otras ventanas",()=>{
+ const e=engine();
+ const rebuild=e.aiFacilityTargets("rebuild"),contend=e.aiFacilityTargets("contend"),medio=e.aiFacilityTargets("medio");
+ assert.equal(rebuild.academy,6);assert.equal(rebuild.training,6);
+ assert.equal(contend.academy,5);assert.equal(contend.training,5);
+ assert.equal(medio.academy,4);assert.equal(medio.training,4);
+});
+test("mercado IA: un hueco claro activa intentos casi deterministas y prioriza el cerrador",()=>{
+ const e=engine(),gaps={closerGap:true,priority:.38};
+ assert.ok(e.aiMarketActivityChance(10,gaps)>=.8);
+ assert.ok(e.aiMarketActivityChance(10,{priority:0})<.2);
+ const rp={id:"rp-hole",role:"pitcher",position:"RP",overall:70},club={players:[rp],bullpen:[rp.id],rotation:[]};
+ assert.equal(e.aiClubPositionNeed(club,rp),36,"la ausencia de cerrador debe elevar la urgencia de cualquier refuerzo de bullpen");
+ const cpCandidate={need:36,incoming:{position:"CP",overall:70,potential:72},old:{overall:65,potential:65},fit:70,price:500000};
+ const rpCandidate={need:36,incoming:{position:"RP",overall:82,potential:82},old:{overall:65,potential:65},fit:82,price:400000};
+ assert.ok(e.aiMarketCandidateCompare(cpCandidate,rpCandidate,"contend",gaps)<0,"el contendiente debe preferir cubrir el hueco de cerrador antes que una mejora general de RP");
+});
+test("IA CPU: identifica huecos claros de cerrador y eleva la prioridad del mercado",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId);
+ const closer=club.players.find(player=>player.role==="pitcher"&&player.position==="CP");
+ assert.ok(closer);closer.overall=80;
+ const complete=e.aiClubRosterGaps(club);assert.equal(complete.closerGap,false);
+ const weakened={...club,bullpen:club.bullpen.filter(id=>id!==closer.id)};
+ const gaps=e.aiClubRosterGaps(weakened);
+ assert.equal(gaps.closerGap,true);
+ assert.ok(gaps.priority>complete.priority);
+});
+test("IA de bullpen: guarda carga de lanzamientos y apariciones recientes por pitcher",()=>{
+ const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id!==s.userTeamId),rp=club.players.find(player=>player.role==="pitcher"&&player.position==="RP");
+ e.applyPitchingWorkload([club],{[club.id]:{pitchesByPitcher:{[rp.id]:24}}});
+ e.applyPitchingWorkload([club],{[club.id]:{pitchesByPitcher:{}}});
+ const history=club.recentPitcherUsage[rp.id].games;
+ assert.deepEqual(JSON.parse(JSON.stringify(history)),[{pitches:24,appearances:1},{pitches:0,appearances:0}]);
+});
+test("IA de alineación: la forma reciente ajusta el orden al bate sin cambios bruscos",()=>{
+ const e=engine(),positions=["C","1B","2B","3B","SS","OF","OF","OF","DH"];
+ const players=positions.map((position,index)=>({id:"form-"+index,role:"position",position,overall:70,attributes:{contact:70,power:70,speed:65,defense:70}}));
+ const hot=players[5],cold=players[6];
+ hot.seasonHistory=[{season:2026,stats:{AB:450,H:160,HR:40,PA:500,BB:50}}];
+ cold.seasonHistory=[{season:2026,stats:{AB:450,H:75,HR:5,PA:500,BB:20}}];
+ const team={id:"cpu-form",players,lineup:[],fielding:{},bench:[]};
+ const first=e.buildCpuLineup(team,null,"human").lineup.slice();
+ e.buildCpuLineup(team,null,"human");
+ assert.ok(first.indexOf(hot.id)<first.indexOf(cold.id),"el bateador en buena forma debe quedar por delante del que atraviesa una mala racha");
+ assert.deepEqual(team.lineup,first,"la señal de forma debe producir un orden estable, no cambios aleatorios");
+});
+test("IA de bullpen: descansa al cerrador utilizado recientemente si hay relevo fresco en salvamento normal",()=>{
+ const e=engine(),cp={id:"cp-recent",role:"pitcher",position:"CP",overall:76,pitchingFatigue:5,throws:"D",attributes:{control:75,velocity:75,movement:75}},rp={id:"rp-fresh",role:"pitcher",position:"RP",overall:76,pitchingFatigue:5,throws:"Z",attributes:{control:75,velocity:75,movement:75}};
+ const team={id:"cpu",players:[cp,rp],bullpen:[cp.id,rp.id],currentManager:{skills:{bullpenManagement:80}},recentPitcherUsage:{[cp.id]:{games:[{pitches:28,appearances:1},{pitches:0,appearances:0},{pitches:0,appearances:0}]}}};
+ assert.equal(e.bestAvailableReliever(team,[],"ANY",{inning:9,lead:2}).id,rp.id);
+ const extreme=e.bullpenDecisionProfile(cp,team.currentManager,10,1,2,{recentPitches:28,recentAppearances:1});
+ const normal=e.bullpenDecisionProfile(cp,team.currentManager,9,2,0,{recentPitches:28,recentAppearances:1});
+ assert.ok(extreme.recentPenalty<normal.recentPenalty,"el leverage extremo permite utilizar el brazo pese al desgaste reciente");
+});
+test("IA de bullpen: el matchup de mano se aplica al comparar relevistas",()=>{
+ const e=engine(),left={id:"left",role:"pitcher",position:"RP",overall:70,pitchingFatigue:0,throws:"Z",attributes:{control:70,velocity:70,movement:70}},right={id:"right",role:"pitcher",position:"RP",overall:70,pitchingFatigue:0,throws:"D",attributes:{control:70,velocity:70,movement:70}},batter={id:"batter",role:"position",bats:"D"};
+ const team={id:"cpu",players:[left,right],bullpen:[right.id,left.id],currentManager:{skills:{bullpenManagement:60}}};
+ assert.equal(e.bestAvailableReliever(team,[],"RP",{inning:7,lead:0,opposingBatter:batter}).id,left.id);
+});
+test("IA de bullpen: protege cerrador y setup con carga reciente en playoffs no eliminatorios",()=>{
+ const e=engine(),cp={id:"cp-post",role:"pitcher",position:"CP",overall:80,pitchingFatigue:15,attributes:{control:80,velocity:80,movement:80}};
+ const regular=e.bullpenDecisionProfile(cp,null,9,2,0,{recentPitches:28,recentAppearances:1});
+ const postseason=e.bullpenDecisionProfile(cp,null,9,2,0,{recentPitches:28,recentAppearances:1,postseason:true,eliminationGame:false});
+ const elimination=e.bullpenDecisionProfile(cp,null,9,2,0,{recentPitches:28,recentAppearances:1,postseason:true,eliminationGame:true});
+ assert.ok(postseason.postseasonRestPenalty>0);
+ assert.ok(postseason.score<regular.score,"en playoffs no eliminatorios debe priorizarse el descanso del cerrador cargado");
+ assert.equal(elimination.postseasonRestPenalty,0,"en eliminación se permite utilizar el mejor brazo disponible");
+});
+test("IA de pinch-hit: postseason reduce el umbral y la eliminación aumenta la agresividad",()=>{
+ const e=engine(),current={overall:70,attributes:{contact:65,power:65,speed:55}},candidate={overall:72,attributes:{contact:70,power:70,speed:60}},pitcher={throws:"D"};
+ const regular=e.pinchHitDecisionProfile(current,candidate,pitcher,{inning:8,outs:1,bases:[null,null,null],offenseRuns:2,defenseRuns:2});
+ const postseason=e.pinchHitDecisionProfile(current,candidate,pitcher,{inning:8,outs:1,bases:[null,null,null],offenseRuns:2,defenseRuns:2,postseason:true});
+ const elimination=e.pinchHitDecisionProfile(current,candidate,pitcher,{inning:8,outs:1,bases:[null,null,null],offenseRuns:2,defenseRuns:2,postseason:true,eliminationGame:true});
+ assert.ok(postseason.threshold<regular.threshold);
+ assert.ok(elimination.threshold<postseason.threshold);
+});
 test("managers: la gestión del bullpen cambia moderadamente el umbral de relevo",()=>{
  const e=engine();
  const elite=e.managerBullpenFatigueThreshold({skills:{bullpenManagement:95}});
@@ -640,6 +716,7 @@ test("IA defensiva: la CPU introduce un suplente superior para proteger una vent
  const state={userTeamId:"human"},session={cpuDefensiveChanges:[]};
  const change=e.maybeUseCpuDefensiveReplacement(state,team,8,2,session);
  assert.equal(change.incomingId,replacement.id);
+ assert.equal(change.reason,"mejora defensiva para proteger la ventaja");
  assert.equal(team.fielding.C,replacement.id);
  assert.equal(team.lineup[0],replacement.id);
  assert.ok(team.removedPlayers.includes("starter-0"));
@@ -660,6 +737,7 @@ test("IA de corrido: la CPU usa un corredor emergente más rápido en una situac
  const half={outs:1,bases:[starter,null,null]},session={};
  const change=e.maybeUseCpuPinchRunner({userTeamId:"human"},team,8,1,half,session);
  assert.equal(change.incomingId,reserve.id);
+ assert.equal(change.reason,"ventaja de velocidad en situación cerrada");
  assert.equal(half.bases[0].id,reserve.id);
  assert.equal(team.lineup[0],reserve.id);
  assert.equal(team.fielding.LF,reserve.id);
@@ -1372,19 +1450,27 @@ test("un partido acredita estadísticas reales de bateo y pitcheo sin duplicar j
   assert.equal(total(pit,"W")+total(pit,"L"),1);
  }
 });
-test("los playoffs conservan desglose separado sin contaminar estadísticas regulares ni duplicar manager",()=>{
+test("los playoffs integran estadísticas individuales una sola vez y no alteran la clasificación regular",()=>{
  const e=engine(),s=e.newState();s.round=152;
  for(const group of ["A","B"])s.teams.filter(t=>t.group===group).forEach((team,index)=>{team.wins=60-index*5;team.losses=16+index*5;});
  e.startPlayoffs(s);
  const series=s.postseason.series[0],clubs=[s.teams.find(t=>t.id===series.highSeed),s.teams.find(t=>t.id===series.lowSeed)];
- const regularBefore=JSON.stringify(clubs.map(team=>team.playerStats)),managerGames=clubs.map(team=>team.currentManager.career.games);
+ const recordsBefore=clubs.map(team=>({wins:team.wins,losses:team.losses})),managerGames=clubs.map(team=>team.currentManager.career.games);
  const original=Math.random;let seed=123456789;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  try{e.simulatePostseasonGame(s,series.id);}finally{Math.random=original;}
- assert.equal(JSON.stringify(clubs.map(team=>team.playerStats)),regularBefore,"los playoffs no deben modificar estadísticas regulares");
- const tracked=clubs.flatMap(team=>team.players).filter(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
+ const tracked=clubs.flatMap(team=>team.players.map(player=>({team,player}))).filter(({player})=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
  assert.ok(tracked.length>0,"debe haber jugadores con estadísticas de playoffs");
- assert.ok(tracked.some(player=>(player.postseasonStats.PA||0)>0||(player.postseasonStats.IPouts||0)>0));
- clubs.forEach((team,index)=>assert.equal(team.currentManager.career.games,managerGames[index]+1,"cada manager debe recibir un solo juego"));
+ tracked.forEach(({team,player})=>{
+  assert.equal(player.postseasonStatsIntegrated,true);
+  const line=team.playerStats[player.id]||{};
+  for(const [key,value] of Object.entries(player.postseasonStats))assert.ok((Number(line[key])||0)>=Number(value),"la línea acumulada debe incluir la actuación de playoffs");
+  assert.deepEqual(JSON.parse(JSON.stringify(e.playerCombinedSeasonStats(s,player.id))),JSON.parse(JSON.stringify(e.playerSeasonStats(s,player.id))),"no debe sumar dos veces el split de postemporada");
+ });
+ clubs.forEach((team,index)=>{
+  assert.equal(team.wins,recordsBefore[index].wins);assert.equal(team.losses,recordsBefore[index].losses);
+  assert.equal(team.currentManager.career.games,managerGames[index]+1,"cada manager debe recibir un solo juego");
+  assert.ok(Object.values(team.recentPitcherUsage||{}).some(entry=>(entry.games||[]).some(game=>game.appearances>0)),"el uso del bullpen de playoffs debe persistir en el club para el siguiente juego de la serie");
+ });
 });
 test("los playoffs archivan las líneas individuales al iniciar la siguiente temporada",()=>{
  const e=engine(),s=e.newState();s.round=152;
@@ -1395,8 +1481,9 @@ test("los playoffs archivan las líneas individuales al iniciar la siguiente tem
  try{e.simulatePostseasonGame(s,series.id);}finally{Math.random=original;}
  const tracked=clubs.flatMap(team=>team.players).find(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
  assert.ok(tracked,"debe existir una línea de postemporada");
- const oldStats={...tracked.postseasonStats},regularStats={...e.playerSeasonStats(s,tracked.id)},combined=e.playerCombinedSeasonStats(s,tracked.id),oldSeason=s.season;
- Object.keys(oldStats).forEach(key=>assert.equal(combined[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0),"la línea combinada debe sumar regular y playoffs"));
+ const oldStats={...tracked.postseasonStats},combined={...e.playerSeasonStats(s,tracked.id)},regularStats={...combined},oldSeason=s.season;
+ Object.entries(oldStats).forEach(([key,value])=>{regularStats[key]=Math.max(0,(Number(regularStats[key])||0)-Number(value));});
+ assert.deepEqual(JSON.parse(JSON.stringify(e.playerCombinedSeasonStats(s,tracked.id))),JSON.parse(JSON.stringify(combined)),"las estadísticas combinadas no deben volver a sumar los playoffs");
  e.newSeason(s);
  const archived=s.retiredPlayers.find(player=>player.id===tracked.id)||s.teams.flatMap(team=>team.players).find(player=>player.id===tracked.id);
  assert.ok(archived,"el jugador debe seguir en el registro tras el cambio de temporada");
@@ -1408,14 +1495,16 @@ test("los playoffs archivan las líneas individuales al iniciar la siguiente tem
  Object.keys(oldStats).forEach(key=>assert.equal(archived.careerStats[key],(Number(regularStats[key])||0)+(Number(oldStats[key])||0),"la carrera debe acumular playoffs una sola vez"));
  assert.deepEqual(JSON.parse(JSON.stringify(archived.postseasonStats)),{});
 });
-test("los partidos de playoffs no contaminan las estadísticas de temporada regular",()=>{
+test("los partidos de playoffs acumulan estadísticas de jugador sin alterar standings regulares",()=>{
  const e=engine(),s=e.newState();s.round=152;
  for(const group of ["A","B"]){s.teams.filter(t=>t.group===group).forEach((t,i)=>{t.wins=60-i*5;t.losses=16+i*5;});}
  e.startPlayoffs(s);
- const before=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+t.playerStats[p.id].PA,0),0);
- e.simulatePostseasonGame(s,s.postseason.series[0].id);
- const after=s.teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+t.playerStats[p.id].PA,0),0);
- assert.equal(after,before);
+ const clubs=s.postseason.series[0],teams=[s.teams.find(t=>t.id===clubs.highSeed),s.teams.find(t=>t.id===clubs.lowSeed)];
+ const records=teams.map(team=>({wins:team.wins,losses:team.losses})),before=teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(Number(t.playerStats[p.id]?.PA)||0),0),0);
+ e.simulatePostseasonGame(s,clubs.id);
+ const after=teams.reduce((n,t)=>n+t.players.reduce((m,p)=>m+(Number(t.playerStats[p.id]?.PA)||0),0),0);
+ assert.ok(after>before,"el partido de playoffs debe sumar PA a los acumuladores de temporada");
+ teams.forEach((team,index)=>{assert.equal(team.wins,records[index].wins);assert.equal(team.losses,records[index].losses);});
 });
 
 test("el motor selecciona relevistas y cerrador según entrada y ventaja",()=>{
@@ -1428,6 +1517,8 @@ test("el motor selecciona relevistas y cerrador según entrada y ventaja",()=>{
  const cp=e.selectPitcher(club,9,2,state);
  assert.equal(cp.position,"CP");
  assert.equal(state[club.id].saveCandidate,cp.id);
+ assert.equal(state[club.id].lastDecision.reason,"situación de salvamento");
+ assert.equal(e.selectPitcher(club,9,2,state).id,cp.id,"el cerrador activo no debe ser sustituido por otro relevista en la misma situación");
 });
 
 test("salvamento automático: ventaja de cuatro carreras crea candidato si la carrera del empate está en base, al bate o en espera",()=>{
@@ -5370,7 +5461,14 @@ test("playoffs: el partido del club usuario se juega en Gamecast y registra resu
  assert.ok(s.gameSession.result);
  assert.equal(series.games.length,1);
  assert.ok(finance.cash>cashBefore);
- assert.ok(club.players.some(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0)));
+ const playoffPlayers=club.players.filter(player=>Object.values(player.postseasonStats||{}).some(value=>Number(value)>0));
+ assert.ok(playoffPlayers.length>0);
+ assert.ok(Object.values(club.recentPitcherUsage||{}).some(entry=>(entry.games||[]).some(game=>game.appearances>0)),"el Gamecast de playoffs debe conservar la carga de bullpen en el club");
+ playoffPlayers.forEach(player=>{
+  assert.equal(player.postseasonStatsIntegrated,true);
+  const line=club.playerStats[player.id]||{};
+  Object.entries(player.postseasonStats).forEach(([key,value])=>assert.ok((Number(line[key])||0)>=Number(value)));
+ });
 });
 
 test("simular una fecha actualiza finanzas y la interfaz persiste el resultado",()=>{
