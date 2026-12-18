@@ -955,6 +955,7 @@ function selectPitcher(team,inning,lead,pitchingState,runnersOnBase=0,matchup={}
  if(next&&next.id!==ps.pitcherId){
   if(ps.saveCandidate===ps.pitcherId)ps.saveCandidate=null;
   ps.pitcherId=next.id;ps.pitches=0;ps.used.push(next.id);
+  ps.lastDecision={pitcherId:next.id,pitcherName:next.name,inning,reason:inning>=8&&lead>0&&lead<=3?"situación de salvamento":pitchingState.postseason&&pitchingState.eliminationGame?"partido eliminatorio":bullpenContext.longRelief?"relevo largo": "gestión de fatiga y matchup"};
   // Any reliever entering with a save-eligible lead can earn a save;
   // final eligibility also checks that this pitcher finishes the game.
   if(next.role==="pitcher"&&next.position!=="SP"&&isSaveSituationAtEntry(lead,runnersOnBase))ps.saveCandidate=next.id;
