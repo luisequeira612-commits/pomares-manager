@@ -365,6 +365,27 @@ test("IA de bullpen: acorta una salida del abridor en un playoff cerrado",()=>{
  assert.equal(e.selectPitcher(team,6,1,regular,0).id,sp.id);
  assert.equal(e.selectPitcher(team,6,1,postseason,0).id,rp.id);
 });
+test("Gamecast: expone decisiones CPU en una línea y evita duplicados",()=>{
+ const e=engine(),session={decisionEvents:[]},event={type:"pitcher",teamId:"cpu",playerId:"cp",inning:9,half:"T",reason:"situación de salvamento",message:"La CPU cambia al cerrador."};
+ const recorded=e.recordGamecastDecision(session,event);
+ assert.equal(recorded.message,event.message);
+ assert.equal(session.lastDecisionEvent.id,recorded.id);
+ assert.equal(session.decisionEvents.length,1);
+ assert.equal(e.recordGamecastDecision(session,event),null,"la misma decisión no debe repetirse");
+ assert.equal(session.decisionEvents.length,1);
+});
+test("Gamecast: muestra cuando la CPU salta un abridor por fatiga",()=>{
+ const e=engine(),state=e.newState(),game=state.schedule[state.round].find(item=>item.home!==state.userTeamId&&item.away!==state.userTeamId);
+ assert.ok(game,"debe existir un partido entre equipos CPU");
+ const home=state.teams.find(team=>team.id===game.home),starterId=home.rotation[home.nextStarter||0],starter=home.players.find(player=>player.id===starterId);
+ starter.pitchingFatigue=95;
+ home.recentPitcherUsage=home.recentPitcherUsage||{};
+ home.recentPitcherUsage[starterId]={games:[{pitches:90,appearances:2},{pitches:30,appearances:1}]};
+ const session=e.startGameSession(state,game),event=session.decisionEvents.find(item=>item.type==="starter");
+ assert.ok(event,"el salto debe llegar a la sesión");
+ assert.ok(event.message.includes(starter.name));
+ assert.match(event.message,/fatiga|uso reciente|carga acumulada/);
+});
 test("IA de bullpen: descansa al cerrador utilizado recientemente si hay relevo fresco en salvamento normal",()=>{
  const e=engine(),cp={id:"cp-recent",role:"pitcher",position:"CP",overall:76,pitchingFatigue:5,throws:"D",attributes:{control:75,velocity:75,movement:75}},rp={id:"rp-fresh",role:"pitcher",position:"RP",overall:76,pitchingFatigue:5,throws:"Z",attributes:{control:75,velocity:75,movement:75}};
  const team={id:"cpu",players:[cp,rp],bullpen:[cp.id,rp.id],currentManager:{skills:{bullpenManagement:80}},recentPitcherUsage:{[cp.id]:{games:[{pitches:28,appearances:1},{pitches:0,appearances:0},{pitches:0,appearances:0}]}}};
