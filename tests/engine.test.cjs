@@ -317,6 +317,21 @@ test("IA de alineación: la racha de los últimos cinco partidos mejora los pues
  e.buildCpuLineup(team,null,"human");
  assert.deepEqual(team.lineup,first,"la señal reciente debe ser estable y determinista");
 });
+test("forma reciente: registra el rendimiento por partido y conserva solo los últimos cinco",()=>{
+ const e=engine(),state=e.newState(),club=state.teams.find(team=>team.id!==state.userTeamId);
+ const player=club.players.find(item=>item.role==="position"&&club.lineup.includes(item.id));
+ let played=0;
+ for(const games of state.schedule){
+  const game=games.find(item=>item.home===club.id||item.away===club.id);
+  if(!game)continue;
+  e.play(state,game);played++;
+  if(played===6)break;
+ }
+ assert.equal(played,6);
+ assert.equal(player.recentFormGames.length,5,"la ventana de forma no debe superar cinco partidos");
+ assert.ok(player.recentFormGames.every(game=>game.season===state.season));
+ assert.ok(player.recentFormGames.some(game=>Number(game.stats.AB)>0||Number(game.stats.PA)>0));
+});
 test("IA de bullpen: descansa al cerrador utilizado recientemente si hay relevo fresco en salvamento normal",()=>{
  const e=engine(),cp={id:"cp-recent",role:"pitcher",position:"CP",overall:76,pitchingFatigue:5,throws:"D",attributes:{control:75,velocity:75,movement:75}},rp={id:"rp-fresh",role:"pitcher",position:"RP",overall:76,pitchingFatigue:5,throws:"Z",attributes:{control:75,velocity:75,movement:75}};
  const team={id:"cpu",players:[cp,rp],bullpen:[cp.id,rp.id],currentManager:{skills:{bullpenManagement:80}},recentPitcherUsage:{[cp.id]:{games:[{pitches:28,appearances:1},{pitches:0,appearances:0},{pitches:0,appearances:0}]}}};
