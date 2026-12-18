@@ -17,7 +17,7 @@ function bucket(meta){return{id:meta.id,name:meta.name,games:0,attendance:0,capa
 function add(b,attendance,capacity,demand,metrics){b.games++;b.attendance+=attendance;b.capacityTotal+=capacity;b.demandTotal+=demand;b.baseTotal+=metrics.base;b.winsTotal+=metrics.wins;b.popularityTotal+=metrics.popularity;b.ticketFactorTotal+=metrics.ticketFactor;b.popularityFactorTotal+=metrics.popularityFactor;if(attendance>=capacity)b.sellouts++;if(capacity>0&&attendance/capacity>=.9)b.nearFull++;}
 const state=seeded(20261214,()=>e.newState()),clubs=new Map(),stadiums=new Map(),annual=[];
 if(state.schedule.length!==152)throw Error("El diagnóstico requiere el calendario vigente de 152 jornadas");
-const demandScenarios=[1,2,2.2,2.4].map(multiplier=>({multiplier,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,revenue:0,sellouts:0,nearFull:0,unmet:0}));
+const demandScenarios=[0,.2,.25,.3].map(capacityExponent=>({capacityExponent,games:0,capacity:0,attendance:0,extraAttendance:0,extraRevenue:0,revenue:0,sellouts:0,nearFull:0,unmet:0,capacityFactorTotal:0}));
 function finishMidseason(){const counts={};seeded(7000+state.season,()=>{while(state.midseasonBreak?.phase==="derby"){const turn=e.currentDerbyTurn(state),id=turn.player.id,n=counts[id]||0;counts[id]=n+1;e.derbyAction(state,"swing");}});seeded(8000+state.season,()=>e.simulateAllStarGame(state));}
 for(let year=0;year<SIMULATION_SEASONS;year++){
  const season=state.season,summary={season,games:0,attendance:0,capacity:0,demand:0,base:0,wins:0,popularity:0,ticketFactor:0,popularityFactor:0,sellouts:0,nearFull:0,unmet:0,extraRevenue:0};
@@ -39,8 +39,8 @@ for(let year=0;year<SIMULATION_SEASONS;year++){
    // La asistencia del motor es projectedAttendance(): demanda calculada limitada por el aforo.
    const attendance=demand;
    demandScenarios.forEach(scenario=>{
-    const scenarioDemand=Math.round(demand*scenario.multiplier),scenarioAttendance=Math.min(cap,scenarioDemand),extraAttendance=Math.max(0,scenarioAttendance-attendance);
-    scenario.games++;scenario.capacity+=cap;scenario.attendance+=scenarioAttendance;scenario.extraAttendance+=extraAttendance;
+    const capacityFactor=Math.pow(Math.max(1,cap/5000),scenario.capacityExponent),scenarioDemand=Math.round(demand*capacityFactor),scenarioAttendance=Math.min(cap,scenarioDemand),extraAttendance=Math.max(0,scenarioAttendance-attendance);
+    scenario.games++;scenario.capacity+=cap;scenario.attendance+=scenarioAttendance;scenario.extraAttendance+=extraAttendance;scenario.capacityFactorTotal+=capacityFactor;
     scenario.revenue+=scenarioAttendance*price*1.08;scenario.extraRevenue+=extraAttendance*price*1.08;
     if(scenarioAttendance>=cap)scenario.sellouts++;
     if(cap>0&&scenarioAttendance/cap>=.9)scenario.nearFull++;
@@ -73,10 +73,10 @@ for(let year=0;year<SIMULATION_SEASONS;year++){
 }
 if(demandScenarios.some(s=>s.games===0||s.games!==demandScenarios[0].games||s.capacity!==demandScenarios[0].capacity))throw Error("Escenarios de demanda incompletos o no comparables");
 function report(b){const occ=b.capacityTotal?100*b.attendance/b.capacityTotal:0,rate=b.games?100*b.sellouts/b.games:0,near=b.games?100*b.nearFull/b.games:0;return{name:b.name,homeGames:b.games,occupancyPct:+occ.toFixed(2),avgAttendance:+(b.attendance/b.games).toFixed(1),avgCapacity:+(b.capacityTotal/b.games).toFixed(1),avgDemand:+(b.demandTotal/b.games).toFixed(1),avgWins:+(b.winsTotal/b.games).toFixed(1),avgPopularity:+(b.popularityTotal/b.games).toFixed(1),avgTicketFactor:+(b.ticketFactorTotal/b.games).toFixed(3),avgPopularityFactor:+(b.popularityFactorTotal/b.games).toFixed(3),nearFullGames:b.nearFull,nearFullPct:+near.toFixed(2),sellouts:b.sellouts,selloutPct:+rate.toFixed(2)};}
-console.log("SENSIBILIDAD DE DEMANDA (multiplicadores aplicados a la asistencia proyectada del motor; misma simulación base)");
-console.table(demandScenarios.map(s=>({demandMultiplier:"x"+s.multiplier,games:s.games,occupancyPct:s.capacity?+(100*s.attendance/s.capacity).toFixed(2):0,nearFullPct:s.games?+(100*s.nearFull/s.games).toFixed(2):0,sellouts:s.sellouts,selloutPct:s.games?+(100*s.sellouts/s.games).toFixed(2):0,additionalAttendance5Seasons:s.extraAttendance,gateAndMerchRevenue5Seasons:Math.round(s.revenue),additionalGateAndMerchRevenue5Seasons:Math.round(s.extraRevenue),projectedUnmetDemand:s.unmet})));
+console.log("SENSIBILIDAD POR CAPACIDAD (factor sublineal sobre la asistencia proyectada; mismas temporadas y partidos)");
+console.table(demandScenarios.map(s=>({capacityExponent:s.capacityExponent,games:s.games,avgCapacityFactor:s.games?+(s.capacityFactorTotal/s.games).toFixed(3):0,occupancyPct:s.capacity?+(100*s.attendance/s.capacity).toFixed(2):0,nearFullPct:s.games?+(100*s.nearFull/s.games).toFixed(2):0,sellouts:s.sellouts,selloutPct:s.games?+(100*s.sellouts/s.games).toFixed(2):0,additionalAttendance5Seasons:s.extraAttendance,gateAndMerchRevenue5Seasons:Math.round(s.revenue),additionalGateAndMerchRevenue5Seasons:Math.round(s.extraRevenue),projectedUnmetDemand:s.unmet})));
 console.log("EVOLUCIÓN ANUAL");console.table(annual.map(x=>({season:x.season,games:x.games,occupancyPct:x.occupancyPct,avgDemand:x.avgDemand,avgBase:x.avgBase,avgWins:x.avgWins,avgPopularity:x.avgPopularity,avgTicketFactor:x.avgTicketFactor,avgPopularityFactor:x.avgPopularityFactor,nearFull:x.nearFull,sellouts:x.sellouts})));
 console.log("POR ESTADIO (agrupa estadios compartidos)");console.table([...stadiums.values()].map(report).sort((a,b)=>b.occupancyPct-a.occupancyPct));
 console.log("POR CLUB");console.table([...clubs.values()].map(report).sort((a,b)=>b.occupancyPct-a.occupancyPct));
-const total=[...stadiums.values()].reduce((a,b)=>({games:a.games+b.games,sellouts:a.sellouts+b.sellouts,nearFull:a.nearFull+b.nearFull,attendance:a.attendance+b.attendance,capacity:a.capacity+b.capacity}),{games:0,sellouts:0,nearFull:0,attendance:0,capacity:0});
+const total=[...stadiums.values()].reduce((a,b)=>({games:a.games+b.games,sellouts:a.sellouts+b.sellouts,nearFull:a.nearFull+b.nearFull,attendance:a.attendance+b.attendance,capacity:a.capacity+b.capacityTotal}),{games:0,sellouts:0,nearFull:0,attendance:0,capacity:0});
 console.log("TOTAL ESTADIOS",{stadiums:stadiums.size,...total,occupancyPct:total.capacity?Number((100*total.attendance/total.capacity).toFixed(2)):0,caveat:"Asistencia proyectada, no venta observada. Los escenarios de taquilla estiman taquilla + merchandising al 8%."});
