@@ -1930,3 +1930,11 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - El jugador entregado por el comprador reduce el pago en efectivo y evita compensaciones duplicadas.
 - La comprobación de presupuesto usa el efectivo neto y el historial de ambos clubes conserva el importe real transferido.
 - Se añadió cobertura para jugador entregado de menor valor, valor suficiente y compensación mínima cero. No cambia el mercado de agentes libres ni el formato de las partidas guardadas.
+
+
+## IA CPU — selección situacional de corredores emergentes (diciembre 2026)
+- La selección ya no ordena suplentes únicamente por diferencia de velocidad.
+- Da mayor valor a los corredores en tercera y segunda, y aumenta ese peso con dos outs y en situaciones empatadas o de desventaja.
+- Mantiene la mejora mínima de velocidad y la restricción de una sustitución por equipo y partido.
+- La sustitución conserva la posición defensiva compatible y actualiza bases, lineup y registro de cambios.
+- Se añadió una prueba para confirmar que la CPU prioriza al corredor con mayor valor de anotación.
