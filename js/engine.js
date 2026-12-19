@@ -299,15 +299,7 @@ function inferUniqueNewsEntityIds(items,message){
  });
  return [...new Set(matched)];
 }
-function addNews(state,message,metadata={}){");
-  const boundary=new RegExp("(^| )"+escaped+"(?= |$)");
-  if(!boundary.test(text))return;
-  const shadowed=names.some(other=>other.length>name.length&&other.startsWith(name+" ")&&groups.get(other).size===1&&boundaryForNewsName(other).test(text));
-  if(!shadowed)matched.push([...groups.get(name)][0]);
- });
- return [...new Set(matched)];
-}
-function boundaryForNewsName(name){const escaped=name.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\function addNews(state,message,metadata={}){");return new RegExp("(^| )"+escaped+"(?= |$)");}
+function addNews(state,message,metadata={}){");return new RegExp("(^| )"+escaped+"(?= |$)");}
 function addNews(state,message,metadata={}){
  if(!state)return null;if(!Array.isArray(state.news))state.news=[];if(!Array.isArray(state.newsArchive))state.newsArchive=[];
  if(state.news.some(entry=>typeof entry==="string")||state.newsArchive.some(entry=>typeof entry==="string"))normalizeNews(state);
