@@ -75,9 +75,10 @@ for(let t=0;t<20;t++)for(let i=0;i<25;i++){
 }
 prospectCandidates.sort((a,b)=>a.score-b.score);
 const eliteProspects=new Set(prospectCandidates.slice(0,3).map(x=>x.key));
+function stableRatingTeamIndex(teamIndex){const index=Math.trunc(Number(teamIndex)||0);return ((index%20)+20)%20;}
 function potentialFor(teamIndex,playerIndex,age,overall){
  const roll=hash((teamIndex+1)*431+iSeed(playerIndex)+83);
- if(eliteProspects.has(teamIndex+":"+playerIndex))return 90+Math.floor(roll*10);
+ if(eliteProspects.has(stableRatingTeamIndex(teamIndex)+":"+playerIndex))return 90+Math.floor(roll*10);
  if(overall>=90)return Math.min(99,overall+Math.floor(roll*2));
  const bonus=age<=23?10+Math.floor(roll*15):age<=29?2+Math.floor(roll*6):Math.floor(roll*4);
  return Math.max(overall,Math.min(89,overall+bonus));
@@ -133,7 +134,7 @@ function build(team,teamIndex){
   let name=fn[a]+" "+surname,attempt=0;
   while(used.has(name)){a=(a+7)%fn.length;surname=regional?caribbeanLastName(teamIndex,i+attempt+1):ln[(b+11)%ln.length];b=(b+11)%ln.length;name=fn[a]+" "+surname;attempt++;if(attempt>fn.length*80)throw Error("No se pudo generar un nombre único");}
   used.add(name);
-  const overall=ratingPlan.get(teamIndex+":"+i);
+  const overall=ratingPlan.get(ratingTeamIndex+":"+i);
   const spread=[-3,-1,1,3].sort((a,b)=>hash((teamIndex+1)*997+i*31+a)-hash((teamIndex+1)*997+i*31+b));
   const rating=(offset)=>Math.max(0,Math.min(99,overall+spread[(offset-1)%4]));
   const attributes=isPitcher?{velocity:rating(1),control:rating(2),movement:rating(3),stamina:rating(4)}:{contact:rating(1),power:rating(2),speed:rating(3),defense:rating(4)};
