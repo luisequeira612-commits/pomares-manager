@@ -5701,6 +5701,18 @@ test("rivalidades históricas: migra partidas guardadas sin perder el historial 
  assert.equal(e.clubRivalries(loaded,rivalry.teamAId).find(item=>item.rivalId===rivalry.teamBId).historicImportance,9);
 });
 
+test("rosters: las plantillas regeneradas conservan ratings válidos fuera del índice inicial",()=>{
+ const rosters=ratingsModule(),team={id:"club-regression",name:"Club de prueba"};
+ const base=rosters.build(team,3),later=rosters.build(team,3+2028*17);
+ assert.equal(later.length,25);
+ later.forEach((player,index)=>{
+  assert.ok(Number.isFinite(player.overall)&&player.overall>=40&&player.overall<=99,"OVR válido en jugador "+index);
+  assert.ok(Number.isFinite(player.potential)&&player.potential>=player.overall&&player.potential<=99,"potencial válido en jugador "+index);
+  Object.entries(player.attributes).forEach(([key,value])=>assert.ok(Number.isFinite(value)&&value>=0&&value<=99,key+" válido en jugador "+index));
+  assert.equal(player.overall,base[index].overall,"la banda de ratings debe reutilizar el índice estable del equipo");
+ });
+});
+
 test("retiro masivo: un club lleno de veteranos reemplaza toda la plantilla sin perder posiciones ni duplicar IDs",()=>{
  const e=engine(),s=e.newState(),club=s.teams.find(team=>team.id===s.userTeamId);
  s.teams.forEach(team=>team.players.forEach(player=>{player.age=25;player.retirementAge=99;}));
