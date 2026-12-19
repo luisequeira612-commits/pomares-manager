@@ -454,6 +454,37 @@ test("Importación: rechaza IDs de jugador compartidos entre equipos y conserva 
 });
 
 
+
+
+test("Seguridad UI: la posición importada en el bullpen se muestra como texto", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    const payload = '<img src=x onerror="window.__xss=1">';
+    await page.evaluate((value) => {
+      const state = PM_CURRENT_STATE;
+      const pitcher = state.teams.find(team => team.id === state.userTeamId).players.find(player => player.role === "pitcher");
+      pitcher.position = value;
+      localStorage.setItem("pomares-manager-v1",JSON.stringify(state));
+    },payload);
+    await page.reload({waitUntil:"networkidle"});
+    const result = await page.evaluate(() => ({
+      injectedImages:document.querySelectorAll("#bullpen img").length,
+      payloadText:document.querySelector("#bullpen").textContent.includes('<img src=x onerror="window.__xss=1">'),
+      executed:window.__xss===1
+    }));
+    assert.equal(result.injectedImages,0,"la posición importada no debe crear elementos HTML");
+    assert.equal(result.payloadText,true,"la posición debe mostrarse como texto literal");
+    assert.equal(result.executed,false,"el contenido importado no debe ejecutar atributos de evento");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
 test("Seguridad UI: los campos de jugador importados se muestran como texto, no como HTML", {timeout:60000}, async () => {
   const server = await startServer();
   const browser = await chromium.launch({headless:true});
