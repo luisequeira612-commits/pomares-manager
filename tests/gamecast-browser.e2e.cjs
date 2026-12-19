@@ -452,3 +452,33 @@ test("Importación: rechaza IDs de jugador compartidos entre equipos y conserva 
     await new Promise(resolve=>server.close(resolve));
   }
 });
+
+
+test("Seguridad UI: los campos de jugador importados se muestran como texto, no como HTML", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#roster tr").first().waitFor();
+    const payload = '<img src=x onerror="window.__xss=1">';
+    await page.evaluate((value) => {
+      const state = PM_CURRENT_STATE;
+      state.teams.find(team => team.id === state.userTeamId).players[0].potential = value;
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar la partida de seguridad");
+    },payload);
+    await page.reload({waitUntil:"networkidle"});
+    await page.locator("#roster tr").first().waitFor();
+    const result = await page.evaluate(() => ({
+      injectedImages:document.querySelectorAll("#roster img").length,
+      payloadText:document.querySelector("#roster").textContent.includes('<img src=x onerror="window.__xss=1">'),
+      executed:window.__xss===1
+    }));
+    assert.equal(result.injectedImages,0,"el potencial no debe crear elementos HTML");
+    assert.equal(result.payloadText,true,"el contenido debe mostrarse como texto literal");
+    assert.equal(result.executed,false,"el contenido importado no debe ejecutar atributos de evento");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
