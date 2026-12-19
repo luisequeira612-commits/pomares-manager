@@ -466,7 +466,7 @@ test("Seguridad UI: los campos de jugador importados se muestran como texto, no 
     await page.evaluate((value) => {
       const state = PM_CURRENT_STATE;
       state.teams.find(team => team.id === state.userTeamId).players[0].potential = value;
-      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar la partida de seguridad");
+      localStorage.setItem("pomares-manager-v1",JSON.stringify(state));
     },payload);
     await page.reload({waitUntil:"networkidle"});
     await page.locator('[data-view-target="plantilla"]').first().click();
