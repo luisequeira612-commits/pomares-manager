@@ -126,7 +126,7 @@ function printRatingsSummary(teams){
 function build(team,teamIndex){
  const regional=["club-caribe-norte","club-caribe-sur","club-las-minas","club-zelaya-central"].includes(team.id);
  const fn=regional?caribbeanMaleFirst:firstNames,ln=regional?null:lastNames;
- const used=new Set();
+ const used=new Set(),ratingTeamIndex=stableRatingTeamIndex(teamIndex);
  return Array.from({length:25},(_,i)=>{
   const isPitcher=i>=14,slot=isPitcher?i-14:i;
   let a=(teamIndex*29+i*17)%fn.length,b=regional?0:(teamIndex*37+i*23+Math.floor(i/3))%ln.length;
