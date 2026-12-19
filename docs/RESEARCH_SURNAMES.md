@@ -171,16 +171,35 @@ Se localizaron tablas municipales de 2014 para **Matagalpa ciudad** y **Ciudad D
 
 **Pendiente:** recuperar la tabla completa de Río Blanco; consultar tablas municipales de Sébaco, Matiguás, San Ramón, San Isidro, San Dionisio, La Dalia y otros municipios; contrastar los candidatos con Jinotega, Estelí, Boaco y Managua; y revisar qué apellidos de origen leonés ya se reservaron como distintivos para León.
 
+### 11. Jinotega — investigación parcial, banco no aprobado
+
+Esta es una de las investigaciones con mejor diferenciación local hasta ahora: además de las tablas de 2014 de Forebears para Jinotega ciudad y San Rafael del Norte, la propia Alcaldía Municipal publica apellidos asociados a comarcas concretas y menciona familias de La Concordia. Esto permite identificar variación dentro del departamento sin convertir cada municipio en un banco separado.
+
+**Jinotega ciudad — tabla municipal de 2014:** González, Hernández, Herrera, López, Chavarría, Blandón, Castro, Gutiérrez, García, Rizo, Rodríguez, Altamirano, Centeno, Picado, Palacios y Pineda aparecen entre los primeros 16. Entre los candidatos con concentración municipal relativamente alta frente al departamento destacan Altamirano (puesto 12 municipal / 21 departamental; 53.81% de los portadores departamentales ubicados en Jinotega), Picado (14 / 22; 52.87%), Palacios (15 / 18; 46.39%), Estrada (22 / 40; 54.55%), Gadea (32 / 55; 49.28%), Villagra (42 / 59; 43.78%), Sobalvarro (43 / 58; 41.93%), Granados (48 / 71; 45.14%), Alaniz (51 / 65; 41.15%), Valle (55 / 95; 62.53%), Mercado (59 / 85; 45.22%), Amador (64 / 94; 44.40%), Zeas (68 / 121; 58.35%), Sequeira (71 / 115; 54.28%) y Osegueda (75 / 106; 43.47%). Estos porcentajes son la proporción de portadores del apellido del departamento que la tabla atribuye al municipio; no representan el porcentaje de habitantes de Jinotega que llevan ese apellido.
+
+**San Rafael del Norte — tabla municipal de 2014:** Herrera, Úbeda, Lanzas, Blandón, Gutiérrez, Rizo, Cruz, Mairena, Palacios, Pineda, Castro, Chavarría, Rodríguez, López, Centeno y Zeledón aparecen entre los primeros 16. Úbeda ocupa el puesto 2 municipal / 31 departamental y Lanzas el 3 / 40; Mairena el 8 / 30. También aparecen Talavera, Siles, Tinoco, Sevilla, Monzón, Lumbi y Gadea en posiciones posteriores. La tabla confirma que San Rafael tiene una mezcla de apellidos compartidos con el resto del departamento y otros con mayor concentración municipal.
+
+**Comarcas del municipio de Jinotega — referencia de la Alcaldía:** la página municipal señala Castro y Cruz en El Naranjo; Sobalvarro y Duarte en Jocomico; Zeledón y Centeno en Umure y Ocotal Espeso; Chavarría en Llano Grande; Sáenz, Montenegro y Castro en Pacsila. Para San Rafael del Norte menciona Aráuz, Blandón, Pineda y Úbeda; para La Concordia, Tinoco, Zeledón y Rodríguez. La misma fuente destaca Castilblanco, Cantarero y Alburquerque como apellidos propios de la región. Es evidencia local especialmente útil, aunque la página no explica el tamaño de la muestra ni el periodo de observación; no debe leerse como un ranking estadístico.
+
+**Historia de Jinotega:** la Alcaldía recoge referencias históricas a familias de Castro, Gadea, Sobalvarro, Duarte y Altamirano entre los primeros españoles asentados en el área, y ubica asentamientos en valles y comarcas rurales antes del crecimiento de la ciudad. Una investigación de Revista Temas Nicaragüenses también registra Gadea y Sobalvarro en documentos de tierras del siglo XVIII. Son vínculos históricos, no evidencia de exclusividad actual.
+
+**La Concordia — formación y familias:** una reseña histórica explica que el nuevo pueblo se formó con familias trasladadas desde San Rafael del Norte, entre ellas las de Rivera y Zamora. Otra investigación genealógica documenta la familia Rivera en La Concordia desde el siglo XIX y conexiones matrimoniales con Zeledón, Ugarte, Rodríguez, Pineda, Siles y Zelaya. Esto justifica tratar varios de esos apellidos como compartidos entre La Concordia y San Rafael, no como exclusivos de un solo municipio.
+
+**Núcleo provisional para revisar como distintivo de Jinotega:** Castilblanco, Cantarero, Alburquerque, Gadea, Sobalvarro, Altamirano, Picado, Lanzas, Úbeda, Villagra, Alaniz y Osegueda. No todos tienen el mismo tipo de evidencia: Castilblanco/Cantarero/Alburquerque proceden de la referencia local de la Alcaldía; Gadea/Sobalvarro/Altamirano tienen apoyo histórico; Picado, Lanzas y Úbeda destacan en tablas municipales. Aráuz, Blandón, Pineda, Tinoco y Zeledón son fuertes regionales, pero ya aparecen como candidatos en Matagalpa, por lo que deben quedar como compartidos o someterse a la matriz de asignación distintiva.
+
+**Apellidos compartidos/nacionales:** González, Hernández, Herrera, López, Chavarría, Blandón, Castro, Gutiérrez, García, Rizo, Rodríguez, Centeno, Palacios, Pineda, Rivera, Cruz, Mairena, Zeledón, Arauz, Montenegro, Duarte y otros. La lista de 2014 y los registros históricos muestran conexiones con Matagalpa y Estelí; no forzar una separación artificial.
+
+**Pendiente:** investigar con tablas y fuentes locales equivalentes La Concordia, Yalí, Pantasma, Wiwilí, El Cuá y San José de Bocay; comprobar la metodología de los datos de la Alcaldía; y revisar los apellidos compartidos con Matagalpa y Estelí antes de reservar distintivos. La tabla municipal de San Rafael no cubre todos los municipios del departamento.
+
 ## Equipos pendientes de investigación
 
-Los siguientes cinco equipos o grupos aún no tienen una investigación documentada en este archivo:
+Los siguientes cuatro equipos o grupos aún no tienen una investigación documentada en este archivo:
 
-1. Jinotega
-2. Estelí
-3. Nueva Segovia
-4. Madriz
-5. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
-6. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
+1. Estelí
+2. Nueva Segovia
+3. Madriz
+4. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
+5. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
 
 > La lista anterior es una agenda de trabajo, no sustituye la verificación de los 20 equipos y sus departamentos en los datos fuente del proyecto. Antes de finalizar los bancos, confirmar los nombres oficiales y la distribución exacta de los equipos.
 
@@ -226,9 +245,16 @@ Este inventario registra las familias de fuentes consultadas durante la investig
 24. **Revista Temas Nicaragüenses, No. 139 (noviembre de 2019), artículo histórico sobre Matagalpa.** Reproduce referencias documentales de apellidos en 1720 y 1788 y menciona migraciones desde León: https://www.enriquebolanos.org/media/publicacion/RevistaTemasNicaraguenses139noviembre2019.pdf#page=90 .
 25. **Revista Temas Nicaragüenses, No. 143 (marzo de 2020).** Contexto sobre la historia indígena y colonial de Matagalpa y movimientos de población hacia la región: https://www.enriquebolanos.org/media/publicacion/RevistaTemasNicaraguenses143marzo2020.pdf#page=56 .
 
+26. **Forebears — tablas de apellidos de Jinotega ciudad, San Rafael del Norte y el departamento (2014).** Incluyen incidencia, frecuencia y posición municipal/departamental; son datos históricos de una base genealógica, no un censo oficial actual: https://forebears.io/nicaragua/jinotega-department/jinotega , https://forebears.io/nicaragua/jinotega-department/san-rafael-del-norte y https://forebears.io/nicaragua/jinotega-department .
+27. **Alcaldía Municipal de Jinotega — “Municipio de Jinotega”.** Fuente institucional con apellidos asociados a comarcas (El Naranjo, Jocomico, Umure, Ocotal Espeso, Llano Grande y Pacsila), San Rafael del Norte y La Concordia, además de referencias históricas: https://alcaldiajinotega.gob.ni/jinotega/ .
+28. **Revista Temas Nicaragüenses No. 28 (agosto de 2010).** Referencias documentales de tierras de Jinotega en 1760 y 1771 y reseña de familias de Castro, Gadea, Sobalvarro, Duarte y Altamirano: https://enriquebolanos.org/media/publicacion/RevistaTemasNicaraguenses28agosto2010.pdf#page=82 .
+29. **La Prensa — “Historias de La Concordia” (3 de mayo de 2014).** Reseña sobre el traslado de familias desde San Rafael del Norte y la fundación de La Concordia, con referencias a Rivera y Zamora: https://www.laprensani.com/2014/05/03/opinion/192969-historias-de-la-concordia .
+30. **Revista Temas Nicaragüenses No. 19 (noviembre de 2009), estudio genealógico de familias Rivera de La Concordia y San Rafael del Norte.** Documenta enlaces familiares Rivera, Rodríguez, Zeledón, Ugarte, Pineda, Siles y Zelaya: https://www.researchgate.net/publication/348277791_RTN-19-nov-2009 .
+31. **La Gaceta, Diario Oficial, 13 de febrero de 1941.** Registro histórico de personas y apellidos en Jinotega, San Rafael del Norte, La Concordia y Yalí; evidencia de presencia, no de frecuencia: https://sajurin.enriquebolanos.org/docs/G-1941-02-13.pdf#page=2 .
+
 ## Próximos pasos
 
-1. Investigar Jinotega, diferenciando sus municipios y conexiones regionales.
+1. Investigar Estelí, diferenciando la ciudad de los municipios del norte y del corredor hacia Jinotega.
 2. Continuar con Matagalpa, Jinotega, Estelí, Nueva Segovia, Madriz y Managua.
 3. Confirmar la lista oficial de los 16 equipos no caribeños en los datos del proyecto.
 4. Añadir enlaces permanentes y referencias exactas a cada afirmación.
