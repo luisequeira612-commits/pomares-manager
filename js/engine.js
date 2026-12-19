@@ -262,7 +262,7 @@ function normalizeNews(state){
   player.seasonHistory=player.seasonHistory.map(season=>{
    if(!season||typeof season!=="object")return season;
    const compact={...season};
-   delete compact.teamSplits;
+   if(Array.isArray(compact.teamSplits))compact.teamSplits=compact.teamSplits.map(split=>({teamId:split?.teamId||null,teamName:split?.teamName||null}));
    delete compact.teamGames;
    return compact;
   });
