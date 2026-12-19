@@ -108,7 +108,6 @@ La investigación encontró una fuente municipal cuantitativa para **Camoapa** y
 **Otros municipios del departamento:** la lista de 2023 contiene ejemplos de San José de los Remates (Urbina, Blanco, Castrillo), San Lorenzo (Pérez, Torrez, Duarte, Peña, Sandoval, Salazar, Marenco, Castillo, Bravo y Soza) y Camoapa (Gutiérrez, Sandigo, Salazar, Suárez, Urbina, Obando, Arana, Tapia y Marenco).
 
 **Núcleo provisional para seguir contrastando:** Borge, Arroliga, Fargas, Sandigo, Obregón, Aragón, Jirón, Marín, Ampié y Treminio. Se trata de candidatos para uso distintivo dentro del juego, no de una lista final ni de afirmaciones de exclusividad territorial. Algunos pueden aparecer en otros departamentos y se revisarán en la matriz de duplicados.**Contexto histórico:** una crónica de La Prensa describe Camoapa como corredor de población e intercambio, con raíces indígenas chontales y población llegada desde Masaya. Esto aconseja no tratar el banco como un conjunto cerrado ni suponer una única procedencia familiar.
-
 **Pendiente:** encontrar una tabla equivalente para Boaco ciudad, Santa Lucía y Teustepe; verificar la metodología de la fuente de Camoapa y revisar solapamientos con Chontales, Matagalpa y Managua antes de reservar apellidos.
 
 ### 8. Chontales — investigación parcial, banco no aprobado
@@ -218,7 +217,6 @@ La investigación combina tablas municipales de Forebears de 2014 para Ocotal, J
 **Jalapa — tabla municipal de 2014:** López, González, Rodríguez, Cruz, Martínez, García, Hernández, Pérez, Rivera, Gutiérrez, Herrera, Acuña, Ramos, Centeno, Gómez, Sánchez, Ruiz, Díaz, Flores y Peralta aparecen entre los primeros 20. Acuña (12 / 43; 60.47%), Ramos (13 / 49; 64.13%), Osorio (26 / 83; 63.87%), Suárez (27 / 75; 56.04%), Aguirre (28 / 72; 53.30%), Amador (36 / 79; 51.76%) y Rocha (48 / 91; 51.99%) muestran concentración municipal destacada en la tabla. Son candidatos de presencia regional y no deben reservarse automáticamente como exclusivos.
 
 **El Jícaro — tabla municipal de 2014:** López, Rodríguez, Pérez, García, González, Martínez, Herrera, Gutiérrez, Cruz, Hernández, Castillo, Gómez, Blandón, Torrez, Marín, Rayo, Sarantes, Centeno, Moreno y Espinoza aparecen entre los primeros 20. Sarantes (16 / 107; 63.55%), Rayo (16 / 61; 39.05%), Laguna (23 / 113; 49.32%), Rosales (31 / 95; 35.75%), Montiel (35 / 134; 46.19%), Godoy (64 / 203; 59.91%) y Bustillo (45 / 143; 39.86%) son candidatos de concentración local. La tabla de El Jícaro también incluye Merlo, Bellorín y Talavera, apellidos que ya aparecieron en la investigación de Estelí; deben quedar como compartidos regionales, no como distintivos de ambos departamentos.
-
 **Jalapa — formación histórica y migración:** una monografía universitaria recoge que, tras el poblamiento antiguo del valle, la población aumentó con familias migrantes de Honduras y de otras localidades nicaragüenses, incluidas Ocotal, El Jícaro y Mozonte. Menciona expresamente Aguirre, Acuña, Cortaz, Galeanos y Paguaga, señalando que la mayoría procedía de Ocotal. Esto constituye evidencia histórica de circulación familiar entre municipios, no una medición actual de frecuencia.
 
 **Macuelizo — minería y primeros pobladores:** la caracterización histórica reproducida en Revista Temas Nicaragüenses indica que el descubrimiento de minerales preciosos en 1801 impulsó la migración y que los primeros pobladores del casco urbano fueron los Cáceres y Ramírez, llegados desde Honduras y vinculados a la administración de las minas. Cáceres aparece además en la tabla de Ocotal; Ramírez es un apellido de circulación amplia. Deben tratarse como apellidos históricos compartidos, no exclusivos.
@@ -233,12 +231,12 @@ La investigación combina tablas municipales de Forebears de 2014 para Ocotal, J
 
 ## Equipos pendientes de investigación
 
-Los siguientes tres equipos o grupos aún no tienen una investigación documentada en este archivo:
+Los siguientes dos equipos o grupos aún no tienen una investigación documentada en este archivo:
 
-1. Nueva Segovia
-2. Madriz
-3. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
-4. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
+1. Madriz
+2. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
+3. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
+
 > La lista anterior es una agenda de trabajo, no sustituye la verificación de los 20 equipos y sus departamentos en los datos fuente del proyecto. Antes de finalizar los bancos, confirmar los nombres oficiales y la distribución exacta de los equipos.
 
 ## Registro de duplicados y asignación
@@ -291,8 +289,8 @@ Este inventario registra las familias de fuentes consultadas durante la investig
 
 ## Próximos pasos
 
-1. Investigar Nueva Segovia, diferenciando Ocotal, Jalapa, Quilalí, El Jícaro y municipios vecinos.
-2. Continuar con Madriz y Managua, y completar las lagunas municipales de los departamentos ya revisados.
+1. Investigar Madriz, diferenciando Somoto, Yalagüina, Palacagüina, San Juan de Río Coco y municipios vecinos.
+2. Continuar con Managua, incluidos Bóer y Dantos, y completar las lagunas municipales de los departamentos ya revisados.
 3. Confirmar la lista oficial de los 16 equipos no caribeños en los datos del proyecto.
 4. Añadir enlaces permanentes y referencias exactas a cada afirmación.
 5. Consolidar bancos de aproximadamente 75 apellidos, comprobar duplicados y etiquetar cada candidato por evidencia.
