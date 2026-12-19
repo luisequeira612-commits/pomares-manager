@@ -475,7 +475,7 @@ function developPlayer(player,season,trainingLevel=1,managerBonus=0){
  const ceiling=Math.max(before,Math.min(potential-1,Number(player.developmentCeiling)||potential-1)),gap=Math.max(0,ceiling-before),ageFactor=age<=22?1.5:age<=25?1.4:age<=28?1.25:age<=31?1.1:age<=34?.9:0;
  const random=.7+stableRoll(player.id+":"+season+":growth")*.6,managerFactor=1+clamp(Number(managerBonus)||0,0,.15);
  let progress=gap*PM_FACILITY_CONFIG.baseDevelopmentRate*(1+bonus)*ageFactor*random*workEthic*managerFactor;
- if(age>=35){const key=keys[Math.floor(stableRoll(player.id+":"+season+":aging-key")*keys.length)];attrs[key]=Math.max(0,(Number(attrs[key])||0)-(age>=37?2:1));}
+ if(age>=35){const agingKeys=player.role==="pitcher"&&age>=32&&Number.isFinite(Number(attrs.velocity))?keys.filter(key=>key!=="velocity"):keys;const key=agingKeys[Math.floor(stableRoll(player.id+":"+season+":aging-key")*agingKeys.length)];if(key)attrs[key]=Math.max(0,(Number(attrs[key])||0)-(age>=37?2:1));}
  if(player.role==="pitcher"&&Number.isFinite(Number(attrs.velocity))&&age>=32){const decline=age>=36?1.15:age>=34?.8:.45;attrs.velocity=clamp(Number(attrs.velocity)-decline,0,99);}
  if(gap>0){
   const increment=Math.min(gap,progress),stagnantKey=keys[Math.floor(stableRoll(player.id+":"+season+":stagnant")*keys.length)],focus=keys.includes(player.developmentFocus)?player.developmentFocus:null;
