@@ -683,14 +683,18 @@ function aiMarketCandidateCompare(x,y,window,gaps={}){
 }
 function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set(),clubs=state.teams.filter(club=>club.id!==state.userTeamId);
+ // Each club can participate in at most one transaction in this market pass.
+ // Cache standings-derived profiles before trades; usedClubs prevents stale profiles
+ // from being reused after a club's roster changes.
+ const windowProfiles=new Map(clubs.map(club=>[club.id,aiClubWindowProfile(club,state)]));
  clubs.forEach(buyer=>{
   if(usedClubs.has(buyer.id))return;
-  const finance=clubFinanceReady(buyer),window=aiClubWindowProfile(buyer,state),rank=Number(rankByClub[buyer.id]??19),gaps=aiClubRosterGaps(buyer),activity=aiMarketActivityChance(rank,gaps);
+  const finance=clubFinanceReady(buyer),window=windowProfiles.get(buyer.id),rank=Number(rankByClub[buyer.id]??19),gaps=aiClubRosterGaps(buyer),activity=aiMarketActivityChance(rank,gaps);
   if(stableRoll(state.season+":"+buyer.id+":ai-market")>=activity)return;
   const reserve=[...(buyer.bench||[]),...(buyer.bullpen||[])],outgoing=buyer.players.filter(p=>reserve.includes(p.id)&&!(window.window==="contend"&&((gaps.closerGap&&p.position==="CP")||(gaps.rotationGap&&p.position==="SP")))).sort((x,y)=>x.overall-y.overall||x.potential-y.potential),options=[];
   outgoing.forEach(old=>{
    clubs.filter(seller=>seller.id!==buyer.id&&!usedClubs.has(seller.id)).forEach(seller=>{
-    const sellerWindow=aiClubWindowProfile(seller,state),sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
+    const sellerWindow=windowProfiles.get(seller.id),sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
     seller.players.filter(p=>{
      const depth=seller.players.filter(other=>other.id!==p.id&&other.role===p.role&&other.position===p.position);
      const movable=sellerReserve.includes(p.id)||(sellerWindow.window==="rebuild"&&(Number(p.age)||0)>=30&&(Number(p.salary)||0)>=120000&&depth.some(other=>(Number(other.overall)||0)>=(Number(p.overall)||0)-8));
