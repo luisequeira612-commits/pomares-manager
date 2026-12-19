@@ -7,6 +7,8 @@ on:
       - feat/playable-foundation
     paths:
       - "index.html"
+      - "manifest.json"
+      - "sw.js"
       - "css/**"
       - "js/**"
       - "assets/**"
@@ -31,7 +33,7 @@ jobs:
       - name: Prepare static app
         run: |
           mkdir -p _site
-          cp index.html _site/
+          cp index.html manifest.json sw.js _site/
           cp -R css js _site/
           if [ -d assets ]; then cp -R assets _site/; fi
       - name: Configure GitHub Pages
