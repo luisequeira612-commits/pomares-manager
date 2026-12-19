@@ -415,3 +415,28 @@ test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus s
     await new Promise(resolve=>server.close(resolve));
   }
 });
+
+
+test("Dashboard: se actualiza mediante el evento de renderizado sin MutationObserver", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.addInitScript(() => {
+      window.MutationObserver = class {
+        constructor() { throw new Error("MutationObserver no debe utilizarse para refrescar el dashboard"); }
+      };
+    });
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#dashboard-roster-summary").waitFor();
+    await page.evaluate(() => {
+      document.querySelector("#roster-summary").textContent = "Evento de renderizado verificado";
+      window.dispatchEvent(new Event("pomares-state-rendered"));
+    });
+    await page.waitForFunction(() => document.querySelector("#dashboard-roster-summary")?.textContent === "Evento de renderizado verificado");
+    assert.equal(await page.locator("#dashboard-roster-summary").textContent(),"Evento de renderizado verificado");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
