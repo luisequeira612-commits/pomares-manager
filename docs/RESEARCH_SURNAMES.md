@@ -404,3 +404,50 @@ Este archivo es documentación de investigación, no una especificación de impl
 52. **La Prensa — “López y Martínez, los apellidos más comunes en Nicaragua” (26 de agosto de 2016).** Resume datos de Forebears sobre los apellidos de mayor frecuencia nacional; fuente periodística secundaria: https://www.laprensani.com/2016/08/26/nacionales/2088600-lopez-y-martinez-los-apellidos-mas-comunes-en-nicaragua .
 53. **Forebears — tabla departamental de apellidos de Matagalpa (2014).** Permite contrastar apellidos nacionales con su posición y distribución departamental; base genealógica, no censo oficial: https://forebears.io/nicaragua/matagalpa-department .
 54. **Revista Temas Nicaragüenses No. 129 — “Origen Primigenio de los Apellidos Nicaragüenses, segunda parte”.** Fuente genealógica con referencias a familias coloniales y vínculos departamentales; no mide frecuencia municipal actual: https://www.enriquebolanos.org/media/publicacion/RevistaTemasNicaraguenses129enero2019.pdf .
+
+
+## Depuración documental focalizada: León, Chinandega y Rivas
+
+Esta subsección registra una comprobación adicional de candidatos concretos. La fuerza de la evidencia se clasifica por separado de la frecuencia actual: una familia histórica documentada no implica que el apellido sea común hoy, y una tabla de distribución no prueba un origen exclusivo.
+
+### León
+
+- **Peñalba / Peñalva — respaldo histórico alto, grafía pendiente de normalización.** Una genealogía dedicada a la familia sitúa a Francisco Antonio Peñalva en León hacia mediados del siglo XVIII y cita registros del Archivo Histórico Diocesano de la Catedral de León: matrimonio de 1784 y bautismos de 1818–1819. La misma investigación documenta vínculos matrimoniales con las familias Guerra, Robelo, Ortiz y Mayorga. El documento alterna Peñalba y Peñalva; no debemos fusionar automáticamente las variantes sin revisar los asientos originales. Candidato distintivo fuerte para León, sujeto a conservar la variante histórica y comprobar la grafía que debe usar el generador.
+- **Guerra, Robelo, Ortiz y Mayorga — vínculo genealógico documentado, pero compartido.** La fuente anterior los conecta con la descendencia Peñalva/Peñalba en León. No deben etiquetarse como exclusivos del equipo leonés; Mayorga ya aparece en otras zonas del occidente y Managua.
+- **Piloña, Guayara, Tijerino, Tellería, Toruño, Taleno, Colado y Sarria — pendientes.** La búsqueda de esta pasada no encontró documentación primaria o secundaria suficientemente verificable para elevarlos de candidatos preliminares. Se mantienen en observación, sin presentarlos como apellidos probadamente distintivos.
+- **Gavarrete, Dávila, Ulloa y Orozco — compartidos o pendientes de atribución.** No reservar como distintivos de León debido a los cruces ya registrados con Managua, Granada, Rivas y Chontales.
+
+### Chinandega
+
+- **Plazaola — respaldo histórico local moderado.** Los índices genealógicos consultados registran a José María Plazaola, nacido en Chinandega en 1810, y a Rosa Plazaola Gasteazoro, nacida allí en 1850. Es evidencia de presencia familiar en el siglo XIX, no una medición de frecuencia actual. Se conserva como candidato distintivo con etiqueta de evidencia genealógica secundaria.
+- **Eugarrio / Eugarrios — variante no resuelta.** Las páginas de distribución de apellidos muestran ambas formas en Nicaragua, pero la búsqueda no logró confirmar con fuente local fiable que una variante sea característica de Chinandega. No escoger una grafía ni reservarla todavía.
+- **Poveda — evidencia local insuficiente.** Aparecen personas con ese apellido en referencias actuales vinculadas a Chinandega, pero los resultados recuperados no demuestran una familia histórica ni una concentración municipal. Mantener como apellido posible, no distintivo.
+- **Gámez, de la Cerda y Navarro — sin validación adicional en esta pasada.** Permanecen como candidatos preliminares; no elevar su nivel de evidencia por mera asociación con Occidente.
+- **Mayorga y Munguía — compartidos.** No deben considerarse exclusivos de Chinandega: Mayorga ya aparece en León y en referencias históricas de Managua.
+
+### Rivas
+
+- **Bustos — respaldo demográfico departamental fuerte (Forebears 2014).** La tabla sitúa el apellido en el puesto 23 del departamento, con 1,617 registros estimados y una concentración departamental del 38.78% de sus registros nicaragüenses. Es una señal de concentración relativa en Rivas; no significa que el 38.78% de la población de Rivas lleve ese apellido ni que sea exclusivo.
+- **Solís y Cerda — respaldo demográfico departamental.** En la misma tabla aparecen en los puestos 24 y 26, respectivamente. Solís registra 1,522 y Cerda 1,421; ambos son candidatos útiles para el banco por presencia regional, sin convertirlos en apellidos exclusivos.
+- **Obando, Mora, Barrios, Potoy, Gazo, Ugarte, Carrillo y Quintanilla — señales de concentración departamental.** La tabla los sitúa en posiciones destacadas y algunos presentan una proporción alta de sus registros nacionales concentrada en Rivas. Son candidatos de diversidad regional que conviene contrastar con municipios y con la lista de otros bancos antes de asignarlos.
+- **Cabistán y Urcuyo — vínculos históricos con Rivas, pero con conexiones interdepartamentales.** La búsqueda recuperó referencias a Isidro Urtecho Cabistán, nacido en Granada, y a una unión Urcuyo en Rivas en el siglo XX, además de una genealogía de Parodi que vincula a estas familias. Esto aconseja tratarlos como familias con conexiones Granada–Rivas, no como exclusivos de Rivas.
+- **Cieza — no validado como distintivo.** Una fuente secundaria sobre abundancia nacional le atribuye solo dos registros en la tabla citada; no se obtuvo evidencia suficiente de una concentración en Rivas. Retirar de la lista de distintivos provisionales hasta hallar una fuente local.
+- **Padilla, Pineda, Guerra y Parodi — candidatos por comprobar.** La evidencia recuperada en esta pasada no basta para asignarles una etiqueta de frecuencia o exclusividad rivense.
+
+### Decisiones de depuración
+
+1. Subir **Peñalba/Peñalva** a candidato histórico fuerte de León, manteniendo explícita la variante ortográfica.
+2. Subir **Plazaola** a candidato histórico local de Chinandega, sin inferir frecuencia moderna.
+3. Reforzar **Bustos, Solís y Cerda** como candidatos con respaldo de distribución departamental para Rivas; añadir Obando, Mora, Barrios, Potoy, Gazo, Ugarte, Carrillo y Quintanilla a la lista de apellidos regionales a evaluar.
+4. Reclasificar **Cabistán y Urcuyo** como conexiones Granada–Rivas; no adjudicarlos como exclusivos.
+5. Dejar **Eugarrio/Eugarrios, Poveda, Cieza** y varios candidatos históricos anteriores en estado pendiente, hasta obtener registros locales más sólidos.
+6. Mantener intacta la regla: ninguna de estas depuraciones aprueba automáticamente un banco ni autoriza cambios en los nombres generados por el juego.
+
+## Fuentes añadidas para esta depuración
+
+55. **Genealogía de la Familia Peñalba de León, Nicaragua.** Compilación genealógica que cita partidas del Archivo Histórico Diocesano de la Catedral de León y documenta las formas Peñalba/Peñalva y vínculos familiares. Fuente secundaria; requiere cotejo de los asientos originales: https://es.scribd.com/document/451709185/penalba7-pdf .
+56. **Geneanet — registros individuales del apellido Plazaola en Nicaragua.** Índice genealógico con registros de José María Plazaola (nacido en Chinandega en 1810) y Rosa Plazaola Gasteazoro (nacida en Chinandega en 1850); base colaborativa, no estadística poblacional: https://es.geneanet.org/fonds/individus/?country__0__=NIC&go=1&nom=PLAZAOLA&size=50&zonegeo__0__=Nicaragua .
+57. **Forebears — tabla de apellidos del departamento de Rivas (2014).** Incluye incidencia y distribución departamental; base genealógica, no censo oficial contemporáneo: https://forebears.io/nicaragua/rivas-department .
+58. **La Prensa — “Viaje a la raíz familiar: la magia de los Cabistán”.** Reportaje sobre la familia Cabistán y su asociación histórica con Granada; útil para evitar atribuciones exclusivas simplistas a Rivas: https://www.laprensani.com/magazine/reportajes/viaje-a-la-raiz-familiar-la-magia-de-los-cabistan/ .
+59. **Genealogy.com — “Otra anotación sobre la Familia Plazaola”.** Discusión genealógica de la familia Plazaola; fuente colaborativa secundaria que sirve como pista, no como prueba autónoma: https://www.genealogy.com/forum/regional/countries/topics/nicaragua/816/ .
+60. **Forebears — ficha de Eugarrio y Eugarrios.** Permite observar variantes y distribución nacional, pero no confirma por sí sola la asociación específica con Chinandega: https://forebears.io/surnames/eugarrio y https://forebears.io/surnames/eugarrios .
