@@ -286,20 +286,25 @@ function isHistoricNews(event){
  const message=String(event.message||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
  return /campeon|subcampeon|gran final|serie final|playoffs|wild card|semifinal|premio|mvp|guante de oro|record historico|nuevo record|salon de la fama|se retira|retiro de|deja el cargo|manager.*cambia|juego de estrellas|festival de cuadrangulares|campeon de bateo|lider de|pomares u23/.test(message);
 }
-function normalizeNewsEntityName(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function normalizeNewsEntityName(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
 function inferUniqueNewsEntityIds(items,message){
- const text=" "+normalizeNewsEntityName(message)+" ";if(text==="  ")return [];
- const groups=new Map();
- (Array.isArray(items)?items:[]).forEach(item=>{const id=item?.id,name=normalizeNewsEntityName(item?.name);if(!id||!name)return;if(!groups.has(name))groups.set(name,new Set());groups.get(name).add(id);});
- const names=[...groups.keys()],matched=[];
- names.forEach(name=>{
-  if(groups.get(name).size!==1||!text.includes(" "+name+" "))return;
-  const shadowed=names.some(other=>other.length>name.length&&other.startsWith(name+" ")&&groups.get(other).size===1&&text.includes(" "+other+" "));
-  if(!shadowed)matched.push([...groups.get(name)][0]);
+ const normalizedMessage=" "+normalizeNewsEntityName(message)+" ";
+ if(normalizedMessage==="  ")return [];
+ const byName=new Map();
+ (Array.isArray(items)?items:[]).forEach(item=>{
+  const id=item?.id,name=normalizeNewsEntityName(item?.name);
+  if(!id||!name)return;
+  if(!byName.has(name))byName.set(name,new Set());
+  byName.get(name).add(id);
  });
- return [...new Set(matched)];
+ const names=[...byName.keys()],ids=[];
+ for(const name of names){
+  if(byName.get(name).size!==1||!normalizedMessage.includes(" "+name+" "))continue;
+  const longerMatch=names.some(other=>other.length>name.length&&other.startsWith(name+" ")&&byName.get(other).size===1&&normalizedMessage.includes(" "+other+" "));
+  if(!longerMatch)ids.push([...byName.get(name)][0]);
+ }
+ return [...new Set(ids)];
 }
-function addNews(state,message,metadata={}){");return new RegExp("(^| )"+escaped+"(?= |$)");}
 function addNews(state,message,metadata={}){
  if(!state)return null;if(!Array.isArray(state.news))state.news=[];if(!Array.isArray(state.newsArchive))state.newsArchive=[];
  if(state.news.some(entry=>typeof entry==="string")||state.newsArchive.some(entry=>typeof entry==="string"))normalizeNews(state);
