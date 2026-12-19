@@ -1,15 +1,19 @@
-const CACHE_NAME="pomares-manager-static-v3";
+const CACHE_NAME="pomares-manager-static-v4";
 const CORE_ASSETS=[
- "./","./index.html","./manifest.json","./assets/pwa-icon.svg","./assets/team-crests.webp",
- "./css/styles.css","./css/manager-ui.css","./css/gamecast-field.css",
+ "./","./index.html","./manifest.json","./sw.js","./assets/pwa-icon.svg","./assets/team-crests.webp",
+ "./css/styles.css","./css/manager-ui.css","./css/academy-u23.css","./css/staff-ui.css",
+ "./css/staff-delegation.css","./css/inbox.css","./css/gamecast-field.css","./css/modern-refresh.css",
  "./js/config.js","./js/data.js","./js/facilities-config.js","./js/rosters.js",
- "./js/stats.js","./js/engine.js","./js/staff-academy.js","./js/ui.js","./js/manager-navigation.js"
+ "./js/stats.js","./js/engine.js","./js/staff-academy.js","./js/u23-simulation.js",
+ "./js/player-offers.js","./js/staff-market.js","./js/staff-market-outgoing.js","./js/inbox.js",
+ "./js/manager-jobs.js","./js/ui.js","./js/manager-navigation.js","./js/staff-ui.js",
+ "./js/staff-delegation.js","./js/academy-u23-ui.js","./js/inbox-ui.js","./js/dashboard-insights.js"
 ];
 const scopeUrl=new URL(self.registration.scope);
 
 function isStaticRequest(url){
  const path=url.pathname;
- return path===scopeUrl.pathname||path.includes("/css/")||path.includes("/js/")||path.includes("/assets/")||path.endsWith("/manifest.json");
+ return path===scopeUrl.pathname||path.includes("/css/")||path.includes("/js/")||path.includes("/assets/")||path.endsWith("/manifest.json")||path.endsWith("/sw.js");
 }
 
 async function cacheResponse(request,cache){
