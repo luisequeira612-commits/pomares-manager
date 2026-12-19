@@ -460,6 +460,7 @@ test("Seguridad UI: los campos de jugador importados se muestran como texto, no 
   try {
     const page = await browser.newPage();
     await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator('[data-view-target="plantilla"]').first().click();
     await page.locator("#roster tr").first().waitFor();
     const payload = '<img src=x onerror="window.__xss=1">';
     await page.evaluate((value) => {
@@ -468,6 +469,7 @@ test("Seguridad UI: los campos de jugador importados se muestran como texto, no 
       if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar la partida de seguridad");
     },payload);
     await page.reload({waitUntil:"networkidle"});
+    await page.locator('[data-view-target="plantilla"]').first().click();
     await page.locator("#roster tr").first().waitFor();
     const result = await page.evaluate(() => ({
       injectedImages:document.querySelectorAll("#roster img").length,
