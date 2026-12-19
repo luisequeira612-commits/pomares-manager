@@ -6064,7 +6064,7 @@ test("historial: compacta solo los splits pesados de retirados y preserva estad√
  assert.deepEqual(season.stats,{H:150,HR:20});
  assert.deepEqual(season.regularStats,{H:130});
  assert.deepEqual(season.postseasonStats,{H:20});
- assert.equal(season.teamSplits,undefined);
+ assert.deepEqual(season.teamSplits,[{teamId:"team-a",teamName:null}]);
  assert.equal(season.teamGames,undefined);
  assert.deepEqual(archived.postseasonHistory[0].stats,{H:20});
 });
