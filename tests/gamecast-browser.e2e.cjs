@@ -415,3 +415,40 @@ test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus s
     await new Promise(resolve=>server.close(resolve));
   }
 });
+
+
+test("Importación: rechaza IDs de jugador compartidos entre equipos y conserva la partida", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    const fixture = await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      const originalTeam = state.teams[0];
+      const originalPlayer = originalTeam.players[0];
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar la partida de referencia");
+      const imported = JSON.parse(JSON.stringify(state));
+      imported.teams[1].players[0].id = originalPlayer.id;
+      imported.teams[1].players[0].name = originalPlayer.name;
+      return {savedTeamId:state.userTeamId, savedPlayerId:originalPlayer.id, imported};
+    });
+    page.on("dialog", dialog => dialog.accept());
+    await page.locator("#import-save-file").setInputFiles({
+      name:"partida-duplicada.json",
+      mimeType:"application/json",
+      buffer:Buffer.from(JSON.stringify(fixture.imported))
+    });
+    await page.waitForFunction(() => /aparece en más de un equipo/.test(document.querySelector("#game-result")?.textContent||""));
+    const after = await page.evaluate(() => {
+      const loaded = PM_ENGINE.load();
+      return {teamId:loaded.userTeamId, playerId:loaded.teams[0].players[0].id};
+    });
+    assert.equal(after.teamId,fixture.savedTeamId,"la importación inválida no debe reemplazar el equipo guardado");
+    assert.equal(after.playerId,fixture.savedPlayerId,"la importación inválida no debe reemplazar los jugadores guardados");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
