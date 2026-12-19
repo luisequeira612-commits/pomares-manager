@@ -2905,7 +2905,7 @@ test("desarrollo: el potencial se respeta durante varias temporadas consecutivas
   assert.ok(Object.values(p.attributes).every(v=>v>=0&&v<=100));
  }
 });
-test("desarrollo: los veteranos declinan gradualmente y no bajan de la valoración mínima",()=>{
+test("desarrollo: la velocidad del pitcher veterano no recibe doble penalización",()=>{\n const e=engine(),p={id:"veteran-test-0",role:"pitcher",age:35,overall:80,potential:80,developmentCeiling:80,attributes:{control:80,movement:80,velocity:80,stamina:80}};\n e.developPlayer(p,2027,1,0);\n assert.equal(p.attributes.velocity,79.2,"la velocidad solo debe recibir la caída específica de 0.8");\n assert.equal([p.attributes.control,p.attributes.movement,p.attributes.stamina].filter(value=>value===79).length,1,"el desgaste general debe afectar otro atributo una sola vez");\n});\ntest("desarrollo: los veteranos declinan gradualmente y no bajan de la valoración mínima",()=>{
  const e=engine(),s=e.newState(),p=s.teams[0].players[0];
  p.age=35;p.retirementAge=39;p.overall=80;p.potential=90;
  Object.keys(p.attributes).forEach(k=>p.attributes[k]=80);
