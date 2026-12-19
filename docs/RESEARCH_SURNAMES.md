@@ -113,19 +113,38 @@ La investigación encontró una fuente municipal cuantitativa para **Camoapa** y
 
 **Pendiente:** encontrar una tabla equivalente para Boaco ciudad, Santa Lucía y Teustepe; verificar la metodología de la fuente de Camoapa y revisar solapamientos con Chontales, Matagalpa y Managua antes de reservar apellidos.
 
+### 8. Chontales — investigación parcial, banco no aprobado
+
+La investigación confirma una base cuantitativa para **Juigalpa** y **Villa Sandino** mediante las tablas municipales de Forebears de 2014. También se halló evidencia histórica específica de Acoyapa y registros institucionales de nombres en Juigalpa. No se encontró todavía una tabla municipal verificable para Acoyapa, Santo Tomás y La Libertad dentro de esta búsqueda.
+
+**Juigalpa — tabla municipal de 2014:** López, García, Martínez, González, Urbina, Miranda, Hurtado, Amador, Sequeira, Oporta, Pérez, Suárez, Cruz, Duarte y Morales aparecen entre los primeros 15. Entre los apellidos con concentración municipal relativamente alta frente al departamento destacan Hurtado (56.00% de los portadores departamentales de ese apellido en Juigalpa), Cruz (58.14%), Oporta (47.64%), Urbina (41.21%), Amador (38.64%) y Suárez (39.73%). Estas cifras son las proporciones reportadas por la tabla de 2014, no porcentajes de la población total.
+
+**Villa Sandino — tabla municipal de 2014:** López, Martínez, García, González, Hernández, Bravo, Díaz, Gutiérrez, Morales, Reyes, Duarte, Aragón, Sequeira, Orozco y Rodríguez aparecen entre los primeros 15. Bravo (puesto 6 municipal / 37 departamental), Aragón (12 / 38) y Orozco (14 / 47) son candidatos de interés para revisar concentración local. Duarte y Sequeira también aparecen en Juigalpa y en el departamento, por lo que no serían exclusivos.
+
+**Acoyapa — vínculo histórico:** una publicación educativa nicaragüense sobre patrimonio local describe Acoyapa como villa de españoles y ladinos del siglo XVIII y señala que los apellidos Sevilla y Toledo se conservan entre sus familias. Es una referencia histórica concreta, pero no demuestra que hoy sean los apellidos más frecuentes. La misma fuente sitúa el nacimiento de Emiliano Chamorro en Acoyapa; ese dato biográfico no debe confundirse con frecuencia de apellidos.
+
+**Juigalpa — registros públicos de personas:** las listas electorales municipales publicadas en La Gaceta en 2017 y 2022 incluyen, entre otros, Robleto, Mendoza, Espinoza, Jirón, López, Villanueva, Flores, Ortega, Vargas, Zamora, Sequeira, Morales, Castro, Urbina, Amador, Suazo, Barrera, Fernández, Romero, Rivas, Dávila, Centeno y Navarrete. Son muestras de presencia en registros públicos, no un ranking de familias ni una muestra demográfica representativa.
+
+**Contexto histórico regional:** la monografía sociodemográfica de INIDE explica la historia de Juigalpa y su papel como tránsito entre Granada y los distritos mineros de La Libertad y Santo Domingo. Esto respalda tratar Chontales como una región conectada por migraciones y circulación interna, no como un banco aislado de apellidos. Un estudio genealógico de la familia Mena también documenta una rama establecida en Chontales desde una ascendencia vinculada a Granada.
+
+**Núcleo provisional para uso distintivo o regional:** Hurtado, Oporta, Urbina, Amador, Bravo, Aragón, Orozco, Sevilla, Toledo, Robleto, Jirón y Navarrete. No todos son exclusivos ni todos tienen el mismo nivel de evidencia: Sevilla y Toledo cuentan aquí con referencia histórica de Acoyapa; Bravo, Aragón y Orozco destacan en la tabla de Villa Sandino; Hurtado, Oporta y Urbina en Juigalpa. El resto requiere contraste con otros departamentos y con la lista de apellidos de cada equipo.
+
+**Apellidos compartidos o nacionales que pueden completar el banco:** López, García, Martínez, González, Hernández, Pérez, Duarte, Sequeira, Suárez, Morales, Cruz, Mendoza, Espinoza, Flores, Rodríguez y otros de circulación nacional. Deben asignarse como compartidos, no como distintivos chontaleños.
+
+**Pendiente:** buscar y verificar tablas municipales para Acoyapa, Santo Tomás y La Libertad; ampliar la búsqueda a Comalapa, Santo Domingo, San Pedro de Lóvago, Villa Sandino y El Coral; contrastar candidatos con Boaco, Río San Juan, Granada y Managua. Revisar especialmente la asignación de Sevilla y Toledo antes de considerarlos distintivos del banco.
+
 ## Equipos pendientes de investigación
 
-Los siguientes nueve equipos o grupos aún no tienen una investigación documentada en este archivo:
+Los siguientes siete equipos o grupos aún no tienen una investigación documentada en este archivo:
 
-1. Chontales
-2. Río San Juan
-3. Matagalpa
-4. Jinotega
-5. Estelí
-6. Nueva Segovia
-7. Madriz
-8. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
-9. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
+1. Río San Juan
+2. Matagalpa
+3. Jinotega
+4. Estelí
+5. Nueva Segovia
+6. Madriz
+7. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
+8. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
 
 > La lista anterior es una agenda de trabajo, no sustituye la verificación de los 20 equipos y sus departamentos en los datos fuente del proyecto. Antes de finalizar los bancos, confirmar los nombres oficiales y la distribución exacta de los equipos.
 
@@ -156,11 +175,15 @@ Este inventario registra las familias de fuentes consultadas durante la investig
 11. **MINED — Cuadernillo de Lecturas (2013), página con nombres y municipios.** Incluye una referencia de Boaco ciudad (Aguilar/Jarquín) y otra de Santa Lucía (Martínez/Bravo): https://www.mined.gob.ni/biblioteca/wp-content/uploads/2024/09/3-Cuadernillo-de-Lecturas-2013.pdf#page=84 .
 12. **La Gaceta, Diario Oficial, 2012 y 2022 — resultados/listados de autoridades municipales.** Ejemplos de apellidos asociados a Boaco, Santa Lucía y Teustepe; son listas de personas, no estadísticas de frecuencia: https://sajurin.enriquebolanos.org/docs/G-2012-08-27.pdf#page=101 y https://digesto.asamblea.gob.ni/consultas/util/pdf.php?rdd=8mJgGklmxNs%3D&type=rdd#page=89 .
 13. **La Prensa — “Camoapa, tierra de la pita y el mugir del ganado” (2001).** Contexto histórico sobre el origen y los movimientos de población en Camoapa: https://www.laprensani.com/2001/04/28/departamentales/765645-camoapa-tierra-de-la-pita-y-el-mugir-del-ganado .
-14. **Lista de personas por municipio (2023), reproducción en Scribd.** Muestra nombres asociados a varios municipios de Boaco; fuente secundaria y no representativa: https://es.scribd.com/document/677257726/Docentes-Por-Departamento-de-Certificacion-NUCLEANDO-SEPTIEMBRE-2023 .
+14. **Forebears — tablas municipales de apellidos de Juigalpa y Villa Sandino (2014).** Datos de incidencia, frecuencia y posición municipal/departamental; referencia histórica, no censo oficial actual: https://forebears.io/nicaragua/chontales-department/juigalpa y https://forebears.io/nicaragua/chontales-department/villa-sandino .
+15. **MINED Nicaragua — publicación patrimonial sobre Acoyapa.** Referencia histórica a las familias y apellidos Sevilla y Toledo; no es un ranking de frecuencia: https://nicaraguaeduca.mined.gob.ni/wp-content/uploads/2023/03/No.-203-Ernesto-La-Orden-Miracle.pdf#page=33 .
+16. **INIDE — Caracterización sociodemográfica de Chontales, Censo 2005.** Contexto histórico y demográfico departamental: https://www.inide.gob.ni/docu/censos2005/MONOGRAFIASD/CHONTALES.pdf .
+17. **La Gaceta — listas de candidatos municipales de Juigalpa (2017 y 2022).** Ejemplos de apellidos en registros públicos, no estadística de frecuencia: https://sajurin.enriquebolanos.org/docs/G-2017-09-06-6.pdf#page=13 y https://www.pgr.gob.ni/PDF/2022/GACETA/GACETA_13_09_2022_A.pdf#page=20 .
+18. **Lista de personas por municipio (2023), reproducción en Scribd.** Muestra nombres asociados a varios municipios de Boaco; fuente secundaria y no representativa: https://es.scribd.com/document/677257726/Docentes-Por-Departamento-de-Certificacion-NUCLEANDO-SEPTIEMBRE-2023 .
 
 ## Próximos pasos
 
-1. Investigar Chontales y Río San Juan, sin mezclar automáticamente sus historias familiares.
+1. Investigar Río San Juan, sin mezclar automáticamente su historia familiar con Chontales.
 2. Continuar con Matagalpa, Jinotega, Estelí, Nueva Segovia, Madriz y Managua.
 3. Confirmar la lista oficial de los 16 equipos no caribeños en los datos del proyecto.
 4. Añadir enlaces permanentes y referencias exactas a cada afirmación.
