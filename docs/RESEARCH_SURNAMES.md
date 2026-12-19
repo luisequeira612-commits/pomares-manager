@@ -249,14 +249,33 @@ La evidencia cuantitativa más clara encontrada corresponde a las tablas municip
 
 **Pendiente:** conseguir tablas municipales verificables para Palacagüina, Yalagüina, Telpaneca, Totogalpa, San Lucas, Las Sabanas y San José de Cusmapa; identificar fuentes históricas locales con apellidos concretos para Somoto y los municipios rurales; revisar las grafías de Melgara y otros apellidos menos comunes; y comparar los candidatos con Estelí, Nueva Segovia, Jinotega y Managua antes de asignar distintivos.
 
+### 15. Managua — investigación parcial, bancos Bóer y Dantos no aprobados
+
+La investigación combina la tabla municipal de Forebears de 2014, la caracterización demográfica de INIDE basada en el Censo 2005 y fuentes históricas sobre las familias antiguas de Managua. La capital requiere un tratamiento distinto: su población tiene una fuerte movilidad interna y no debe confundirse un apellido presente en la ciudad con un apellido originario exclusivamente de Managua.
+
+**Managua — tabla municipal de 2014:** López, Martínez, García, Hernández, González, Pérez, Rodríguez, Gutiérrez, Sánchez, Morales, Espinoza, Flores, Reyes y Mendoza aparecen entre los primeros 14 puestos. También figuran Ruiz, Castillo, Gómez, Cruz, Ramírez, Urbina, Díaz, Silva, Rivas, Mejía, Rivera, Jarquín, Castro, Orozco y Obando en los primeros puestos siguientes. Son datos de una base genealógica de 2014, no un censo oficial ni una medición actual.
+
+**Familias antiguas de Managua:** el libro *Managua a través de la historia, 1846–1946*, de Gratus Halftermeyer, enumera como familias primitivas/fundadoras a López, Rivas, Solórzano, Martínez, Espinosa, Pérez, Fonseca, Cuadra, Gómez, Gavarrete, Cornavaca, Álvarez, Olivares, Largaespada, Morales, García, Chávez, Moreira y Manzanares. La misma obra distingue apellidos que considera llegados desde otros departamentos, como Zelaya y Robleto (Granada), Pereira, Gamboa y Jerez (León), Mendieta (Diriamba), Alvarado y Velásquez (Masaya), Montealegre y Gasteazoro (Chinandega), y Maliaño (Rivas). Esta clasificación histórica debe tratarse como testimonio de época, no como una taxonomía demográfica moderna.
+
+**Otras referencias históricas de la capital:** el mismo libro menciona familias y vecinos como Cuadra, Zavala, Ruiz, López, Navarrete, Dávila, Picado, Alvarado, Torres, Hernández, Fonseca, Saballos, Bermúdez y Álvarez en sectores antiguos de Managua. Son evidencias de presencia histórica local; no todas tienen el mismo respaldo ni deben convertirse automáticamente en apellidos distintivos.
+
+**Movilidad interna:** INIDE señala que el 19.9% de la población del municipio de Managua había nacido en otro departamento o región autónoma según el Censo 2005. Mateare y Ciudad Sandino registraban proporciones aún mayores de habitantes nacidos en otros municipios (46.2% y 45.4%, respectivamente). La capital es, por tanto, un punto de encuentro de apellidos de todo el país. Los datos de Ciudad Sandino de Forebears 2014 muestran un patrón muy parecido al de Managua ciudad, dominado por apellidos nacionales comunes; no justifican inventar una identidad de apellidos exclusiva para sus barrios.
+
+**Bóer — orientación provisional:** para el banco del Bóer se propone priorizar el conjunto de familias históricas de la capital: Rivas, Solórzano, Fonseca, Cuadra, Gavarrete, Cornavaca, Olivares, Largaespada, Chávez, Moreira y Manzanares. López, Martínez, Espinosa, Pérez, Gómez, Morales y García pueden formar parte del componente compartido/nacional. Esta es una decisión de distribución para el juego basada en el vínculo histórico con Managua, no una afirmación de que esos apellidos pertenezcan únicamente al Bóer.
+
+**Dantos — orientación provisional:** los Dantos tienen una trayectoria institucional distinta: fueron organizados como equipo del Ejército en 1981 y su historia documenta reclutamiento de peloteros fuera de Managua, incluidos jugadores de Chinandega y de la Costa Caribe. Por ello, su banco no debe presentarse como una segunda población genealógica de la capital. Se propone reservar para Dantos un grupo de apellidos managüenses históricos que no se usen como distintivos del Bóer —por ejemplo, Navarrete, Saballos, Bermúdez, Zavala, Picado, Ruiz y Álvarez— y completar con apellidos nacionales compartidos. La historia de los Dantos también permite admitir apellidos de otras regiones del país como parte de un banco nacional amplio, pero no autoriza a reutilizar ni modificar los cuatro bancos caribeños aprobados.
+
+**Candidatos provisionales para revisar como distintivos de Managua:** Gavarrete, Cornavaca, Largaespada, Moreira, Manzanares, Olivares, Solórzano, Fonseca, Cuadra, Navarrete, Saballos, Zavala y Picado. La asignación entre Bóer y Dantos queda como propuesta de diseño para evitar duplicados distintivos, no como separación histórica demostrada. Conviene conservar Rivas y Chávez como candidatos compartidos o revisar su asignación final tras cruzarlos con los bancos de otros departamentos.
+
+**Apellidos compartidos/nacionales:** López, Martínez, García, Hernández, González, Pérez, Rodríguez, Gutiérrez, Sánchez, Morales, Espinoza, Flores, Reyes, Mendoza, Ruiz, Castillo, Gómez, Cruz, Ramírez, Urbina, Díaz, Silva, Rivas, Mejía, Rivera, Jarquín, Castro, Orozco y Obando. La migración interna documentada por INIDE respalda que estos nombres aparezcan en varios equipos.
+
+**Pendiente:** localizar fuentes históricas independientes que permitan contrastar las familias antiguas enumeradas por Halftermeyer; verificar la grafía de Cornavaca y Largaespada; ampliar el contraste con Tipitapa, Mateare, Ciudad Sandino, Ticuantepe y El Crucero; y revisar la matriz de duplicados con Granada, Masaya, Carazo, Chinandega y los demás departamentos. No se han creado todavía dos bancos definitivos de 75 apellidos.
+
 ## Equipos pendientes de investigación
 
-El siguiente equipo o grupo aún no tiene una investigación documentada en este archivo:
+La investigación departamental inicial de los 16 equipos no caribeños ya tiene una sección para cada uno, incluido Managua con sus dos franquicias. Queda pendiente confirmar la lista oficial y la distribución exacta de los 20 equipos en los datos fuente del proyecto antes de cerrar el inventario.
 
-1. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
-2. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
-
-> La lista anterior es una agenda de trabajo, no sustituye la verificación de los 20 equipos y sus departamentos en los datos fuente del proyecto. Antes de finalizar los bancos, confirmar los nombres oficiales y la distribución exacta de los equipos.
+> Esta documentación no sustituye la verificación de los nombres oficiales, la relación equipo/departamento ni la composición de los equipos U23.
 
 ## Registro de duplicados y asignación
 
@@ -312,14 +331,19 @@ Este inventario registra las familias de fuentes consultadas durante la investig
 
 ## Próximos pasos
 
-1. Investigar Managua, diferenciando los apellidos históricos de la capital y las zonas de procedencia de los jugadores de Bóer y Dantos.
-2. Completar las lagunas municipales de los departamentos ya revisados y revisar la matriz de apellidos compartidos.
-3. Confirmar la lista oficial de los 16 equipos no caribeños en los datos del proyecto.
-4. Añadir enlaces permanentes y referencias exactas a cada afirmación.
-5. Consolidar bancos de aproximadamente 75 apellidos, comprobar duplicados y etiquetar cada candidato por evidencia.
-6. Presentar cada banco al usuario para aprobación.
-7. Solo después de la aprobación, implementar los bancos en el generador de jugadores y sus equipos U23, manteniendo intactos los cuatro bancos caribeños aprobados.
+1. Completar las lagunas municipales de los departamentos revisados y revisar la matriz de apellidos compartidos.
+2. Confirmar la lista oficial de los 16 equipos no caribeños en los datos del proyecto y su correspondencia con los 20 equipos.
+3. Añadir enlaces permanentes y referencias exactas a cada afirmación.
+4. Consolidar bancos de aproximadamente 75 apellidos, comprobar duplicados y etiquetar cada candidato por evidencia; para Managua, mantener separados los grupos distintivos propuestos para Bóer y Dantos.
+5. Presentar cada banco al usuario para aprobación.
+6. Solo después de la aprobación, implementar los bancos en el generador de jugadores y sus equipos U23, manteniendo intactos los cuatro bancos caribeños aprobados.
 
 ## Límite de esta fase
 
 Este archivo es documentación de investigación, no una especificación de implementación. Ningún apellido de los seis equipos descritos aquí queda aprobado automáticamente por aparecer en este documento. No se deben modificar rosters, nombres de jugadores ni lógica de generación hasta recibir aprobación expresa.
+45. **Forebears — tablas de apellidos de Managua y Ciudad Sandino (2014).** Incluyen incidencia, frecuencia y posición municipal/departamental; son datos de una base genealógica, no un censo oficial actual: https://forebears.io/nicaragua/managua-department/managua , https://forebears.io/nicaragua/managua-department/ciudad-sandino y https://forebears.io/nicaragua/managua-department/surnames .
+46. **INIDE — Caracterización sociodemográfica del departamento de Managua, Censo 2005.** Datos sobre lugar de nacimiento y migración interna por municipio; no contiene un ranking de apellidos: https://www.inide.gob.ni/docu/censos2005/MONOGRAFIASD/MANAGUA.pdf .
+47. **Gratus Halftermeyer — *Managua a través de la historia, 1846–1946* (1943).** Enumera familias antiguas de Managua y distingue familias que el autor relaciona con otros departamentos; fuente histórica de época, no estadística demográfica: https://enriquebolanos.org/media/publicacion/Managua_a_traves_de_la_historia%2C1846-1946.pdf .
+48. **La Prensa — “Keith Taylor, los Dantos y el general” (10 de julio de 2016).** Documenta la trayectoria de los Dantos, su identidad de equipo del Ejército y el reclutamiento de un integrante desde la Costa Caribe: https://www.laprensani.com/2016/07/10/reportajes-especiales/2065422-keith-taylor-los-dantos-y-el-general .
+49. **La Prensa — “Los Dantos, un poderoso equipo con fecha de caducidad” (7 de septiembre de 2025).** Contexto histórico sobre la fundación de la franquicia y sus dos etapas: https://www.laprensani.com/2025/09/07/suplemento/la-prensa-domingo/3526718-dantos-poderoso-equipo-fecha-caducidad .
+50. **Ejército de Nicaragua — revista institucional, sección “Actividades Deportivas”.** Describe a los Dantos como equipo de béisbol del Ejército integrado por peloteros militares; fuente institucional: https://www.ejercito.mil.ni/contenido/relaciones-publicas/publicaciones/docs/revista-ejercito-ee-33-aniversario.pdf .
