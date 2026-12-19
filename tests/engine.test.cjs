@@ -6040,3 +6040,31 @@ test("engine lifecycle: un hook secundario defectuoso no interrumpe la simulaci�
  assert.equal(s.round,1);
  assert.ok(s.engineHookErrors.some(item=>item.hook==="beforeRound"&&item.message==="fallo de integración"));
 });
+
+test("historial: conserva todos los retirados y managers más allá de 100 entradas",()=>{
+ const e=engine(),s=e.newState();
+ s.retiredPlayers=Array.from({length:125},(_,i)=>({id:"retired-"+i,name:"Retirado "+i,careerStats:{H:i},seasonHistory:[]}));
+ s.managerArchive=Array.from({length:130},(_,i)=>({id:"manager-"+i,name:"Manager "+i,career:{wins:i}}));
+ e.normalizeNews(s);
+ assert.equal(s.retiredPlayers.length,125);
+ assert.equal(s.retiredPlayers[0].id,"retired-0");
+ assert.equal(s.retiredPlayers[124].id,"retired-124");
+ assert.equal(s.managerArchive.length,130);
+ assert.equal(s.managerArchive[0].id,"manager-0");
+});
+
+test("historial: compacta solo los splits pesados de retirados y preserva estadísticas y premios",()=>{
+ const e=engine(),s=e.newState();
+ const player={id:"retired-legend",name:"Leyenda",careerStats:{H:1200,HR:180},awards:[{season:4,label:"MVP"}],seasonHistory:[{season:4,teamId:"team-a",teamName:"Club A",age:31,stats:{H:150,HR:20},regularStats:{H:130},postseasonStats:{H:20},teamSplits:[{teamId:"team-a",H:150}],teamGames:{a:70}}],postseasonHistory:[{season:4,stats:{H:20}}]};
+ s.retiredPlayers=[player];
+ e.normalizeNews(s);
+ const archived=s.retiredPlayers[0],season=archived.seasonHistory[0];
+ assert.equal(archived.careerStats.H,1200);
+ assert.equal(archived.awards[0].label,"MVP");
+ assert.deepEqual(season.stats,{H:150,HR:20});
+ assert.deepEqual(season.regularStats,{H:130});
+ assert.deepEqual(season.postseasonStats,{H:20});
+ assert.equal(season.teamSplits,undefined);
+ assert.equal(season.teamGames,undefined);
+ assert.deepEqual(archived.postseasonHistory[0].stats,{H:20});
+});
