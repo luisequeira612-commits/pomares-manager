@@ -91,20 +91,41 @@
 
 **Pendiente:** validar la tabla y su metodología, distinguir Jinotepe de Diriamba y revisar otros municipios del departamento.
 
+### 7. Boaco — investigación parcial, banco no aprobado
+
+La investigación encontró una fuente municipal cuantitativa para **Camoapa** y fuentes institucionales con nombres asociados a Boaco ciudad, Santa Lucía y Teustepe. Los datos no tienen todos el mismo alcance: la tabla de Camoapa es de 2014; los registros del MINED y de La Gaceta son listas de personas/cargos, no censos de apellidos.
+
+**Camoapa — tabla de apellidos de 2014:** López, Díaz, Pérez, González, García, Duarte, Miranda, Sánchez, Hernández, Sequeira, Flores, Martínez, Borge, Rodríguez, Arroliga, Fargas, Fernández, Ortega, Suárez, Jirón, Murillo, Téllez, Salazar, Gómez, Urbina, Obando, Marín, Mejía, Amador, Espinoza, Mendoza, Aragón, Solano, Marenco, Ojeda, Sandigo, Hurtado, Oporta, Valle, Méndez, Rivera, Sandoval, Toledo, Obregón, Romero, Ríos, Zamorán, Solórzano, Gaitán, Robleto, Picado, Huete, Padilla, Suazo, Guzmán, Masís y Araúz. La tabla consultada presenta para cada apellido incidencia, frecuencia y posición municipal/departamental; no es un censo oficial reciente.
+
+**Candidatos con concentración municipal destacada en Camoapa:** Duarte (puesto 6 municipal / 23 departamental), Borge (13 / 50), Arroliga (15 / 48), Fargas (16 / 57), Jirón (20 / 44), Murillo (20 / 70), Marín (27 / 86), Aragón (32 / 91), Marenco (34 / 47), Ojeda (35 / 88), Sandigo (36 / 103) y Obregón (44 / 130). Son candidatos útiles para dar un matiz local al banco, pero no deben etiquetarse como exclusivos de Boaco.
+
+**Boaco ciudad:** el Cuadernillo de Lecturas del MINED registra Aguilar y Jarquín en una persona identificada con el municipio. La Gaceta, en sus registros electorales municipales, también ofrece ejemplos de los apellidos Obando, Jarquín, Rivera, Castro, Sequeira, Treminio, Méndez, Ampié, Toledo, Oporta, Cantillano, Dávila y Salgado. Son evidencias de presencia, no de frecuencia.
+
+**Santa Lucía:** el MINED registra Martínez y Bravo en una persona del municipio. La Gaceta de 2022 contiene además nombres de autoridades y concejales con apellidos Amador, Soza, Jirón, Sandigo, Henríquez, Alaniz, Sobalvarro, Chavarría, Navarrete, Guido, Oviedo, Vásquez, Ortega, Escoto, Espinoza, Borge, Herrera y Estrada.
+
+**Teustepe:** el registro municipal de La Gaceta de 2022 incluye Luna, Marenco, González, Solano, Espinoza y Madrigal. Una lista de personas por municipio de 2023 también muestra Moraga, Cano, Valle y Jarquín en Teustepe. La lista de 2023 es una muestra de personas, no un ranking.
+
+**Otros municipios del departamento:** la lista de 2023 contiene ejemplos de San José de los Remates (Urbina, Blanco, Castrillo), San Lorenzo (Pérez, Torrez, Duarte, Peña, Sandoval, Salazar, Marenco, Castillo, Bravo y Soza) y Camoapa (Gutiérrez, Sandigo, Salazar, Suárez, Urbina, Obando, Arana, Tapia y Marenco).
+
+**Núcleo provisional para seguir contrastando:** Borge, Arroliga, Fargas, Sandigo, Obregón, Aragón, Jirón, Marín, Ampié y Treminio. Se trata de candidatos para uso distintivo dentro del juego, no de una lista final ni de afirmaciones de exclusividad territorial. Algunos pueden aparecer en otros departamentos y se revisarán en la matriz de duplicados.
+
+**Contexto histórico:** una crónica de La Prensa describe Camoapa como corredor de población e intercambio, con raíces indígenas chontales y población llegada desde Masaya. Esto aconseja no tratar el banco como un conjunto cerrado ni suponer una única procedencia familiar.
+
+**Pendiente:** encontrar una tabla equivalente para Boaco ciudad, Santa Lucía y Teustepe; verificar la metodología de la fuente de Camoapa y revisar solapamientos con Chontales, Matagalpa y Managua antes de reservar apellidos.
+
 ## Equipos pendientes de investigación
 
-Los siguientes 10 equipos aún no tienen una investigación documentada en este archivo:
+Los siguientes nueve equipos o grupos aún no tienen una investigación documentada en este archivo:
 
-1. Boaco
-2. Chontales
-3. Río San Juan
-4. Matagalpa
-5. Jinotega
-6. Estelí
-7. Nueva Segovia
-8. Madriz
-9. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
-10. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
+1. Chontales
+2. Río San Juan
+3. Matagalpa
+4. Jinotega
+5. Estelí
+6. Nueva Segovia
+7. Madriz
+8. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
+9. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
 
 > La lista anterior es una agenda de trabajo, no sustituye la verificación de los 20 equipos y sus departamentos en los datos fuente del proyecto. Antes de finalizar los bancos, confirmar los nombres oficiales y la distribución exacta de los equipos.
 
@@ -130,14 +151,18 @@ Este inventario registra las familias de fuentes consultadas durante la investig
 6. **“Managua a través de la historia, 1846–1946”.** Referencias a familias antiguas de Managua y familias llegadas desde otros departamentos.
 7. **Estudio genealógico de la familia Mejía Bárcenas.** Ramas familiares vinculadas con Oriente, Las Segovias y Chontales.
 8. **Listado de apellidos comunes de Nicaragua (2001).** Referencia nacional histórica; no debe presentarse como ranking actual.
-9. **Tablas municipales/departamentales de apellidos (2014)** consultadas para Rivas, Masaya, Jinotepe y Diriamba. Requieren conservar la URL original, metodología y alcance territorial antes de usarse como evidencia final.
+9. **Tablas municipales/departamentales de apellidos (2014)** consultadas para Rivas, Masaya, Jinotepe, Diriamba y Camoapa. La página de Camoapa muestra incidencia, frecuencia y posición frente al departamento; no equivale a un censo oficial reciente. URL: https://forebears.io/nicaragua/boaco-department/camoapa .
 10. **Registros civiles y genealógicos de FamilySearch para Nicaragua (1809–2014).** Cobertura desigual; útil para corroborar registros individuales, no para derivar frecuencias sin un análisis sistemático.
+11. **MINED — Cuadernillo de Lecturas (2013), página con nombres y municipios.** Incluye una referencia de Boaco ciudad (Aguilar/Jarquín) y otra de Santa Lucía (Martínez/Bravo): https://www.mined.gob.ni/biblioteca/wp-content/uploads/2024/09/3-Cuadernillo-de-Lecturas-2013.pdf#page=84 .
+12. **La Gaceta, Diario Oficial, 2012 y 2022 — resultados/listados de autoridades municipales.** Ejemplos de apellidos asociados a Boaco, Santa Lucía y Teustepe; son listas de personas, no estadísticas de frecuencia: https://sajurin.enriquebolanos.org/docs/G-2012-08-27.pdf#page=101 y https://digesto.asamblea.gob.ni/consultas/util/pdf.php?rdd=8mJgGklmxNs%3D&type=rdd#page=89 .
+13. **La Prensa — “Camoapa, tierra de la pita y el mugir del ganado” (2001).** Contexto histórico sobre el origen y los movimientos de población en Camoapa: https://www.laprensani.com/2001/04/28/departamentales/765645-camoapa-tierra-de-la-pita-y-el-mugir-del-ganado .
+14. **Lista de personas por municipio (2023), reproducción en Scribd.** Muestra nombres asociados a varios municipios de Boaco; fuente secundaria y no representativa: https://es.scribd.com/document/677257726/Docentes-Por-Departamento-de-Certificacion-NUCLEANDO-SEPTIEMBRE-2023 .
 
 ## Próximos pasos
 
-1. Investigar Boaco y sus municipios, diferenciando Boaco ciudad, Camoapa, Teustepe y Santa Lucía.
-2. Continuar con Chontales y Río San Juan, sin mezclar automáticamente sus historias familiares.
-3. Completar los otros equipos y confirmar la lista oficial de los 16 equipos no caribeños en el proyecto.
+1. Investigar Chontales y Río San Juan, sin mezclar automáticamente sus historias familiares.
+2. Continuar con Matagalpa, Jinotega, Estelí, Nueva Segovia, Madriz y Managua.
+3. Confirmar la lista oficial de los 16 equipos no caribeños en los datos del proyecto.
 4. Añadir enlaces permanentes y referencias exactas a cada afirmación.
 5. Consolidar bancos de aproximadamente 75 apellidos, comprobar duplicados y etiquetar cada candidato por evidencia.
 6. Presentar cada banco al usuario para aprobación.
