@@ -4456,15 +4456,15 @@ test("prensa: migra noticias antiguas sin inventar temporada y conserva su orden
  assert.ok(loaded.news[0].createdOrder>loaded.news[1].createdOrder);assert.notEqual(loaded.news[0].id,loaded.news[1].id);
 });
 test("prensa: solo infiere nombres completos y únicos de equipos y jugadores",()=>{
- const e=engine(),s=e.newState(),club=s.teams[0],other=s.teams[1],player=club.players[0],duplicate={...player,id:"duplicate-player-id"};
+ const e=engine(),s=e.newState(),club=s.teams[0],other=s.teams[1],player=club.players[0],duplicate={...player,id:"duplicate-player-id",name:"Nombre Compartido"};
  other.players.push(duplicate);
  const short={...player,id:"short-name-id",name:"Juan Perez"},long={...player,id:"long-name-id",name:"Juan Perez Jr."};
  club.players.push(short,long);
  const duplicateEvent=e.addNews(s,"Juan Perez Jr. aparece en el reporte de "+club.name+".",{category:"club"});
  assert.ok(!duplicateEvent.playerIds.includes("short-name-id"));
- assert.ok(!duplicateEvent.playerIds.includes("long-name-id"));
+ assert.ok(duplicateEvent.playerIds.includes("long-name-id"));
  assert.ok(!duplicateEvent.playerIds.includes(player.id));
- const unique=e.addNews(s,"Reporte individual: "+player.name+".",{category:"club"});
+ const ambiguous=e.addNews(s,"Reporte de Nombre Compartido.",{category:"club"});\n assert.deepEqual(JSON.parse(JSON.stringify(ambiguous.playerIds)),[]);\n const unique=e.addNews(s,"Reporte individual: "+player.name+".",{category:"club"});
  assert.ok(unique.playerIds.includes(player.id));
  assert.ok(!unique.playerIds.includes("duplicate-player-id"));
 });
