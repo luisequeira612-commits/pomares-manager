@@ -250,11 +250,9 @@
     if (rosterSummary) rosterSummary.textContent = rosterText;
     seasonSync();
   };
-  const observer = new MutationObserver(refreshDashboard);
-  ["#press-feed","#club-finances","#roster-summary","#record","#season"].forEach(sel => {
-    const node = $(sel);
-    if (node) observer.observe(node,{childList:true,subtree:true,characterData:true});
-  });
+  // ui.js dispatches this event after each complete render; avoid observing
+  // multiple subtrees and triggering redundant dashboard refreshes mid-render.
+  window.addEventListener("pomares-state-rendered",refreshDashboard);
   refreshDashboard();
 
   const mobileNav = document.createElement("nav");
