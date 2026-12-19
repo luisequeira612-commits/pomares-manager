@@ -2951,6 +2951,16 @@ test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Gu
  assert.ok(hitter.awards.length>0||pitcher.awards.length>0);
  assert.equal(s.awardsHistory.length,1);
 });
+test("premios: MVP y Novato comparan el rendimiento relativo dentro de cada rol",()=>{
+ const e=engine(),s=e.newState(),positionPlayers=s.teams.flatMap(team=>team.players.filter(p=>p.role==="position")),pitchers=s.teams.flatMap(team=>team.players.filter(p=>p.role==="pitcher"));
+ const hitters=positionPlayers.slice(0,3),arms=pitchers.slice(0,3);
+ const setStats=(player,stats)=>{const owner=s.teams.find(team=>team.players.some(p=>p.id===player.id));Object.assign(owner.playerStats[player.id],stats);};
+ hitters.forEach((player,index)=>{player.proDebutSeason=s.season;setStats(player,{PA:300,AB:260,H:[100,98,20][index],HR:index===2?2:20,RBI:index===2?15:60,R:index===2?15:50,BB:20,SO:30});});
+ arms.forEach((player,index)=>{player.proDebutSeason=s.season;setStats(player,{IPouts:300,ER:[25,27,60][index],W:[10,9,2][index],SO_pitch:[100,95,30][index],BB_allowed:20,SV:0});});
+ const awards=e.calculateSeasonAwards(s),mvp=awards.find(item=>item.category==="mvp"),rookie=awards.find(item=>item.category==="rookie");
+ assert.equal(mvp.playerId,arms[0].id,"el mejor lanzador relativo debe superar a bateadores cuyos puntajes absolutos no son comparables");
+ assert.equal(rookie.playerId,arms[0].id,"Novato usa la misma normalización entre roles");
+});
 test("premios: los jugadores iniciales no se consideran novatos por carecer de historial guardado",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],hitter=club.players.find(p=>p.role==="position"),pitcher=club.players.find(p=>p.role==="pitcher");
  Object.assign(club.playerStats[hitter.id],{G:40,PA:120,AB:100,H:30});Object.assign(club.playerStats[pitcher.id],{G:20,IPouts:120,ER:10,SO_pitch:40});
