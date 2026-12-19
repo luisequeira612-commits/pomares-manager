@@ -107,7 +107,7 @@ test("un retiro se cubre con un prospecto U23 de la misma posición",()=>{
 });
 
 test("los cuatro clubes caribeños usan sus bancos aprobados en profesionales y U23",()=>{
- const context=(()=>{const c={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};for(const file of ["js/data.js","js/facilities-config.js","js/caribbean-roster-names.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js"]){vm.runInNewContext(fs.readFileSync(file,"utf8"),c,{filename:file});if(file==="js/data.js")c.PM_DATA=c.window.PM_DATA;}return c;})();
+ const context=(()=>{const c={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};for(const file of ["js/data.js","js/facilities-config.js","js/caribbean-roster-names.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js"]){vm.runInNewContext(fs.readFileSync(file,"utf8"),c,{filename:file});if(file==="js/data.js")c.PM_DATA=c.window.PM_DATA;if(file==="js/rosters.js")c.PM_ROSTERS=c.window.PM_ROSTERS;if(file==="js/stats.js")c.PM_STATS=c.window.PM_STATS;}return c;})();
  const state=context.window.PM_ENGINE.newState();
  const banks=context.window.PM_CARIBBEAN_NAMES.banks;
  const regional=["club-caribe-norte","club-caribe-sur","club-las-minas","club-zelaya-central"];
