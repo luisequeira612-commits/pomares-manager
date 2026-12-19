@@ -184,6 +184,7 @@ function evaluateBoardExpectation(club,rankIndex,state){
  if(title?.championId===club.id)delta+=8;else if(title?.runnerUpId===club.id)delta+=3;
  const after=clamp(before+delta,0,100),evaluation={season:state.season,targetRank:target,finalRank,confidenceBefore:before,confidenceAfter:after,delta:after-before,result:title?.championId===club.id?"Campeón":title?.runnerUpId===club.id?"Subcampeón":gap<=0?"Objetivo cumplido":gap===1?"Cerca del objetivo":"Objetivo incumplido"};
  club.boardConfidence=after;club.boardHistory.push(evaluation);club.boardHistory=club.boardHistory.slice(-10);
+ runLifecycleHooks("afterBoardEvaluation",state,club,evaluation);
  return evaluation;
 }
 function boardExpectationData(state,teamId){
@@ -755,7 +756,7 @@ function newSeason(state){
  state.teams.forEach(club=>{ensureJerseyNumbers(club);club.scoutingReports=(Array.isArray(club.scoutingReports)?club.scoutingReports:[]).filter(report=>state.season-Number(report.season)<=2).slice(-30);club.recentPitcherUsage={};});
  const awards=calculateSeasonAwards(state);
  const rankByClub=aiCompetitiveRankIndices(state);
- state.teams.forEach(club=>{const evaluation=evaluateBoardExpectation(club,standings(state,club.group).findIndex(item=>item.id===club.id),state);runLifecycleHooks("afterBoardEvaluation",state,club,evaluation);});
+ state.teams.forEach(club=>evaluateBoardExpectation(club,standings(state,club.group).findIndex(item=>item.id===club.id),state));
  evaluateManagerChangesWithHooks(state,"preseason");
  state.teams.forEach(club=>updateClubPopularity(club,rankByClub[club.id],state));
  state.teams.forEach(club=>{
