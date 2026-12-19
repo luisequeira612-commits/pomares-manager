@@ -443,3 +443,92 @@ test("Dashboard: se actualiza mediante el evento de renderizado sin MutationObse
     await new Promise(resolve=>server.close(resolve));
   }
 });
+
+
+test("Importación: rechaza IDs de jugador compartidos entre equipos y conserva la partida", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    const fixture = await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      const originalTeam = state.teams[0];
+      const originalPlayer = originalTeam.players[0];
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar la partida de referencia");
+      const imported = JSON.parse(JSON.stringify(state));
+      imported.teams[1].players[0].id = originalPlayer.id;
+      imported.teams[1].players[0].name = originalPlayer.name;
+      return {savedTeamId:state.userTeamId, savedPlayerId:originalPlayer.id, imported};
+    });
+    page.on("dialog", dialog => dialog.accept());
+    await page.locator("#import-save-file").setInputFiles({
+      name:"partida-duplicada.json",
+      mimeType:"application/json",
+      buffer:Buffer.from(JSON.stringify(fixture.imported))
+    });
+    await page.waitForFunction(() => /aparece en más de un equipo/.test(document.querySelector("#game-result")?.textContent||""));
+    const after = await page.evaluate(() => {
+      const loaded = PM_ENGINE.load();
+      return {teamId:loaded.userTeamId, playerId:loaded.teams[0].players[0].id};
+    });
+    assert.equal(after.teamId,fixture.savedTeamId,"la importación inválida no debe reemplazar el equipo guardado");
+    assert.equal(after.playerId,fixture.savedPlayerId,"la importación inválida no debe reemplazar los jugadores guardados");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
+
+
+
+test("Seguridad UI: los campos importados del bullpen y plantilla se renderizan como texto", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    const payload = '<img src=x onerror="window.__xss=1">';
+    const fixture = await page.evaluate((value) => {
+      const state = PM_ENGINE.newState();
+      const club = state.teams.find(team => team.id === state.userTeamId);
+      const pitcher = club.players.find(player => player.role === "pitcher");
+      const batter = club.players.find(player => player.role === "position");
+      if (!pitcher || !batter) throw new Error("La plantilla de prueba necesita un lanzador y un bateador");
+      club.bullpen = [pitcher.id];
+      pitcher.position = value;
+      batter.potential = value;
+      return state;
+    },payload);
+    page.on("dialog", dialog => dialog.accept());
+    await page.locator("#import-save-file").setInputFiles({
+      name:"partida-xss.json",
+      mimeType:"application/json",
+      buffer:Buffer.from(JSON.stringify(fixture))
+    });
+    await page.waitForFunction(() => /Partida importada correctamente/.test(document.querySelector("#game-result")?.textContent||""));
+    const bullpen = await page.evaluate(() => ({
+      injectedImages:document.querySelectorAll("#bullpen img").length,
+      payloadText:document.querySelector("#bullpen").textContent.includes('<img src=x onerror="window.__xss=1">'),
+      executed:window.__xss===1
+    }));
+    assert.equal(bullpen.injectedImages,0,"la posición importada no debe crear elementos HTML");
+    assert.equal(bullpen.payloadText,true,"la posición importada debe mostrarse como texto literal");
+    assert.equal(bullpen.executed,false,"la posición importada no debe ejecutar atributos de evento");
+    await page.locator('[data-view-target="plantilla"]').first().click();
+    const roster = await page.evaluate(() => ({
+      injectedImages:document.querySelectorAll("#roster img").length,
+      payloadText:document.querySelector("#roster").textContent.includes('<img src=x onerror="window.__xss=1">'),
+      executed:window.__xss===1
+    }));
+    assert.equal(roster.injectedImages,0,"el potencial importado no debe crear elementos HTML");
+    assert.equal(roster.payloadText,true,"el potencial importado debe mostrarse como texto literal");
+    assert.equal(roster.executed,false,"el potencial importado no debe ejecutar atributos de evento");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});

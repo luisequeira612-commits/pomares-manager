@@ -34,7 +34,7 @@ function showTeamRoster(teamId){
  const renderRows=()=>{
   const query=(root.querySelector("#team-roster-search")?.value||"").trim().toLocaleLowerCase("es");
   const filtered=players.filter(p=>(activeTeamRosterFilter==="all"||(activeTeamRosterFilter==="pitchers"?p.role==="pitcher":p.role!=="pitcher"))&&(!query||(String(p.name||"")+" "+String(p.position||"")).toLocaleLowerCase("es").includes(query)));
-  root.querySelector("#team-roster-rows").innerHTML=filtered.map(p=>{const report=scoutingReportFor(p.id),potential=ownTeam?(p.potential??"—"):report?report.potentialLow+"–"+report.potentialHigh+" est.":"Sin explorar",scout=ownTeam?"":'<button type="button" class="secondary" data-scout-player="'+esc(p.id)+'">'+(report&&report.season===state.season?"Informe":"Scoutear · "+PM_ENGINE.formatCordobas(25000+Math.round((Number(p.overall)||50)*250)))+'</button>';return '<tr><td><button type="button" class="player-link" data-player-profile="'+esc(p.id)+'">'+esc(p.name)+'</button></td><td>'+esc(p.position||"—")+'</td><td>'+(p.age??"—")+'</td><td><b>'+(p.overall??"—")+'</b></td><td>'+potential+'</td><td>'+injuryBadge(p)+'</td><td>'+scout+'</td></tr>';}).join("")||(query?'<tr><td colspan="7" class="muted">No se encontraron jugadores con esa búsqueda.</td></tr>':'<tr><td colspan="7" class="muted">No hay jugadores en esta categoría.</td></tr>');
+  root.querySelector("#team-roster-rows").innerHTML=filtered.map(p=>{const report=scoutingReportFor(p.id),potential=ownTeam?(p.potential??"—"):report?report.potentialLow+"–"+report.potentialHigh+" est.":"Sin explorar",scout=ownTeam?"":'<button type="button" class="secondary" data-scout-player="'+esc(p.id)+'">'+(report&&report.season===state.season?"Informe":"Scoutear · "+PM_ENGINE.formatCordobas(25000+Math.round((Number(p.overall)||50)*250)))+'</button>';return '<tr><td><button type="button" class="player-link" data-player-profile="'+esc(p.id)+'">'+esc(p.name)+'</button></td><td>'+esc(p.position||"—")+'</td><td>'+esc(p.age??"—")+'</td><td><b>'+esc(p.overall??"—")+'</b></td><td>'+esc(potential)+'</td><td>'+injuryBadge(p)+'</td><td>'+scout+'</td></tr>';}).join("")||(query?'<tr><td colspan="7" class="muted">No se encontraron jugadores con esa búsqueda.</td></tr>':'<tr><td colspan="7" class="muted">No hay jugadores en esta categoría.</td></tr>');
   root.querySelectorAll("[data-roster-filter]").forEach(button=>{const active=button.dataset.rosterFilter===activeTeamRosterFilter;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
   root.querySelector("#team-roster-count").textContent=filtered.length+" resultados · "+players.length+" jugadores en plantilla";
  };
@@ -433,10 +433,10 @@ function render(){
  const starterSelect=$("starter-select");
  if(starterSelect){starterSelect.innerHTML=(m.rotation||[]).map(id=>{const p=byId[id];return p?'<option value="'+esc(id)+'" '+(p.injury&&p.injury.gamesRemaining>0?"disabled":"")+'>'+esc(p.name)+' · '+p.overall+' OVR'+(p.injury&&p.injury.gamesRemaining>0?" · LESIONADO":"")+'</option>':"";}).join("");starterSelect.value=m.rotation?.[(m.nextStarter||0)%Math.max(1,m.rotation.length)]||"";}
 
- $("bullpen").innerHTML=(m.bullpen||[]).map(id=>{const p=byId[id];return p?"<li>"+esc(p.name)+" · "+p.position+" <small>"+p.overall+" OVR</small> "+injuryBadge(p)+"</li>":"";}).join("");
+ $("bullpen").innerHTML=(m.bullpen||[]).map(id=>{const p=byId[id];return p?"<li>"+esc(p.name)+" · "+esc(p.position)+" <small>"+esc(p.overall)+" OVR</small> "+injuryBadge(p)+"</li>":"";}).join("");
  $("bench").innerHTML=(m.bench||[]).map(id=>{const p=byId[id];return p?esc(p.name)+" "+(p.injury&&p.injury.gamesRemaining>0?'<small class="injury-status">Lesionado · '+p.injury.gamesRemaining+' fecha(s)</small>':""):"";}).filter(Boolean).join(", ");
  $("roster-summary").textContent=players.length+" jugadores · "+players.filter(p=>p.role==="position").length+" de posición · "+players.filter(p=>p.role==="pitcher").length+" lanzadores";
- $("roster").innerHTML=players.map(p=>{const options=PM_ENGINE.playerDevelopmentFocusOptions(p),selected=p.developmentFocus||"",focusSelect="<select class=\"development-focus-select\" data-development-focus=\""+esc(p.id)+"\" "+(roundActive?"disabled":"")+">"+options.map(option=>"<option value=\""+esc(option.value)+"\" "+(option.value===selected?"selected":"")+">"+esc(option.label)+"</option>").join("")+"</select>";return "<tr><td>"+(p.number||"—")+"</td><td><button class=\"player-link\" data-player-profile=\""+esc(p.id)+"\">"+esc(p.name)+"</button></td><td>"+p.position+"</td><td>"+p.age+"</td><td>"+p.overall+"</td><td>"+p.potential+"</td><td>"+injuryBadge(p)+"</td><td>"+focusSelect+"</td></tr>";}).join("");
+ $("roster").innerHTML=players.map(p=>{const options=PM_ENGINE.playerDevelopmentFocusOptions(p),selected=p.developmentFocus||"",focusSelect="<select class=\"development-focus-select\" data-development-focus=\""+esc(p.id)+"\" "+(roundActive?"disabled":"")+">"+options.map(option=>"<option value=\""+esc(option.value)+"\" "+(option.value===selected?"selected":"")+">"+esc(option.label)+"</option>").join("")+"</select>";return "<tr><td>"+esc(p.number||"—")+"</td><td><button class=\"player-link\" data-player-profile=\""+esc(p.id)+"\">"+esc(p.name)+"</button></td><td>"+esc(p.position)+"</td><td>"+esc(p.age)+"</td><td>"+esc(p.overall)+"</td><td>"+esc(p.potential)+"</td><td>"+injuryBadge(p)+"</td><td>"+focusSelect+"</td></tr>";}).join("");
  $("club-name").textContent=m.name;$("record").textContent=m.wins+"–"+m.losses;
  const popularity=PM_ENGINE.clubPopularityScore(m);$("club-popularity").textContent="Popularidad de la afición: "+popularity+"/100 · "+(popularity>=80?"Muy alta":popularity>=60?"Alta":popularity>=40?"Moderada":popularity>=20?"Baja":"Muy baja");
 
@@ -668,7 +668,7 @@ function validateImportedSave(save){
  if(!Number.isInteger(Number(save.season))||Number(save.season)<2027)throw new Error("La temporada del archivo no es válida.");
  if(save.round!==undefined&&(!Number.isInteger(save.round)||save.round<0||save.round>window.PM_CONFIG.GAMES_PER_SEASON))throw new Error("La jornada actual de la partida no es válida.");
  if(!Array.isArray(save.teams)||save.teams.length!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La partida debe contener exactamente "+window.PM_CONFIG.TOTAL_TEAMS+" equipos.");
- const teamIds=new Set();
+ const teamIds=new Set(),globalPlayerIds=new Set();
  save.teams.forEach((club,index)=>{
   if(!club||typeof club!=="object"||Array.isArray(club)||typeof club.id!=="string"||!club.id.trim()||typeof club.name!=="string"||!club.name.trim())throw new Error("El equipo "+(index+1)+" está incompleto.");
   if(teamIds.has(club.id))throw new Error("Hay equipos duplicados en el archivo.");
@@ -678,7 +678,8 @@ function validateImportedSave(save){
   club.players.forEach(player=>{
    if(!player||typeof player!=="object"||Array.isArray(player)||typeof player.id!=="string"||!player.id.trim()||typeof player.name!=="string"||!player.name.trim())throw new Error("Hay un jugador incompleto en "+club.name+".");
    if(playerIds.has(player.id))throw new Error("Hay jugadores duplicados en "+club.name+".");
-   playerIds.add(player.id);
+   if(globalPlayerIds.has(player.id))throw new Error("El jugador "+player.name+" aparece en más de un equipo.");
+   playerIds.add(player.id);globalPlayerIds.add(player.id);
   });
  });
  if(!teamIds.has(save.userTeamId))throw new Error("El equipo seleccionado no existe en el archivo.");
