@@ -279,13 +279,65 @@ La investigación departamental inicial de los 16 equipos no caribeños ya tiene
 
 ## Registro de duplicados y asignación
 
-Aún no hay asignaciones definitivas. Al completar cada investigación, actualizar esta tabla:
+**Primera auditoría de solapamientos — preliminar, no aprobada.** Esta matriz cruza los candidatos distintivos y regionales ya anotados en las 15 secciones departamentales. No pretende ser una lista exhaustiva de todas las coincidencias: identifica los cruces que conviene resolver antes de cerrar bancos de aproximadamente 75 apellidos. La presencia en dos departamentos no es un error; el control se aplica a la reserva de uso **distintivo**, no a la aparición compartida.
 
-| Apellido | Equipo con uso distintivo | Otros equipos donde puede aparecer como compartido | Evidencia | Estado |
-|---|---|---|---|---|
-| (pendiente) | (pendiente) | (pendiente) | (A/B/C/D) | Por revisar |
+### Cruces que requieren decisión de distintivo
 
-**Regla:** un apellido puede aparecer en más de un banco como apellido compartido/nacional. Lo que se evita es reservar el mismo apellido como distintivo principal de varios equipos, salvo que el usuario apruebe expresamente una excepción.
+| Apellido | Secciones donde ya aparece | Tratamiento recomendado |
+|---|---|---|
+| Dávila | León, Granada, Masaya, Estelí, Chontales (registros públicos) | Compartido; no reservarlo como distintivo de varios equipos. |
+| Narváez | León, Carazo | Mantener como candidato de Carazo por su señal municipal en Jinotepe; compartido en León. |
+| Mayorga | León, Chinandega; referencias históricas de Managua como familia llegada desde León | Compartido occidental; no reservar en Managua. |
+| Ulloa | León, Rivas | Compartido; revisar la señal municipal de Rivas antes de asignar. |
+| Orozco | León, Chontales, Río San Juan, Nueva Segovia | Compartido del centro-norte; no duplicar como distintivo. |
+| Jirón | Boaco, Chontales, Río San Juan | Compartido regional; la evidencia municipal de El Castillo y Camoapa debe compararse antes de reservar. |
+| Sequeira | Boaco, Chontales, Río San Juan, Jinotega | Compartido; aparece en varias tablas municipales/departamentales. |
+| Amador | Boaco, Chontales, Río San Juan, Jinotega, Nueva Segovia | Compartido; no exclusivo de un departamento. |
+| Hurtado | Boaco, Chontales, Río San Juan | Compartido centro-sur; comparar señales de Juigalpa y Río San Juan. |
+| Oporta | Boaco, Chontales, Río San Juan | Compartido; no reservar en tres bancos. |
+| Aragón | Boaco, Chontales | Compartido; puede mantenerse como candidato regional de ambos. |
+| Marenco | Boaco, Granada/Masaya (vínculo genealógico regional) | Compartido; verificar antes de reservar. |
+| Blandón | Matagalpa, Jinotega, Estelí, Nueva Segovia | Compartido segoviano-norteño; no distintivo exclusivo sin evidencia adicional. |
+| Chavarría | Matagalpa, Jinotega, Nueva Segovia | Compartido del norte; mantener como regional. |
+| Zeledón | Matagalpa, Jinotega | Compartido; candidato de identidad regional, no exclusivo. |
+| Centeno | Matagalpa, Jinotega, Madriz, Chontales (registros públicos) | Compartido; señal municipal en San Juan del Río Coco, pero también extendido en el norte. |
+| Mairena | Matagalpa, Jinotega, Estelí | Compartido del corredor norte. |
+| Rizo | Matagalpa, Jinotega, Estelí | Compartido del corredor norte. |
+| Talavera | Estelí, Madriz | Compartido; mantener presente en ambos si se necesita. |
+| Acuña | Estelí, Nueva Segovia | Compartido; revisar concentración en Jalapa y Pueblo Nuevo. |
+| Bellorín | Estelí, Nueva Segovia | Compartido segoviano; no asignar distintivo doble. |
+| Merlo | Estelí, Nueva Segovia | Compartido; revisar fuentes locales. |
+| Vílchez | Rivas, Estelí, Nueva Segovia | Compartido; no reservar a una sola localidad por ahora. |
+| Pineda | Rivas, Jinotega, Nueva Segovia | Compartido; mantener como nacional/regional. |
+| Rivera | Rivas, Granada/Masaya (historia regional), Jinotega, Estelí, Madriz, Managua | Compartido nacional; no distintivo. |
+| Zelaya | Granada/Masaya, Jinotega, Nueva Segovia, Managua (familia llegada desde Granada) | Compartido; diferenciar las referencias históricas de la frecuencia actual. |
+| Cuadra | Granada, Masaya, Managua | Compartido histórico del eje Granada-Managua; reservar como distintivo en un solo banco como máximo. |
+| Bolaños | Granada, Masaya | Compartido histórico entre ambas ciudades. |
+| Bendaña | Granada, Masaya | Compartido histórico; no reservar doble. |
+| Solórzano | Granada, Managua | Compartido histórico; posible distintivo de un solo banco, sujeto a decisión. |
+| Gavarrete | León, Managua | Resolver en matriz final; Managua lo propone para Bóer, León lo conserva como candidato histórico. |
+| Fonseca | Managua y referencias nacionales | Candidato managüense histórico; validar cruces con bancos no capitalinos. |
+| Largaespada | Managua | Candidato histórico de la capital; verificar grafía y fuentes independientes. |
+| Parrales | Carazo | Candidato local; no hay por ahora cruce fuerte documentado en las otras secciones. |
+| Valerio / Medal | Carazo | Candidatos históricos de Carazo; verificar antes de reservar. |
+| Piloña / Guayara / Peñalba / Tellería / Toruño / Taleno / Colado / Sarria | León | Candidatos leoneses con pocos cruces detectados; mantener como posibles distintivos, no como exclusividad probada. |
+| Agurcia / Rubio / Sarantes / Rayo / Paguaga / Galeanos / Cortaz | Nueva Segovia | Candidatos segovianos; requieren validación ortográfica y contraste municipal. |
+| Melgara | Madriz | Candidato de San Juan del Río Coco; revisar la grafía y evitar asumir exclusividad. |
+
+### Apellidos de circulación nacional: no reservar como distintivos
+
+López, Martínez, García, Hernández, González, Pérez, Rodríguez, Gutiérrez, Sánchez, Espinoza, Flores, Ruiz, Mendoza, Reyes, Cruz, Castillo, Díaz, Gómez, Rivera, Morales, Ramírez, Herrera, Castro, Rivas, Chavarría, Blandón, Centeno, Urbina, Jarquín y Dávila deben tratarse inicialmente como apellidos nacionales o ampliamente compartidos. Las fuentes nacionales y departamentales consultadas muestran su presencia extendida; pueden aparecer en muchos bancos para completar plantillas sin consumir plazas distintivas. La lista no es cerrada.
+
+### Reglas de asignación propuestas para la siguiente pasada
+
+1. Cada apellido tendrá una sola reserva distintiva principal entre los equipos no caribeños; otros equipos podrán usarlo como compartido cuando exista respaldo regional o nacional.
+2. Los apellidos con evidencia histórica de una ciudad y presencia moderna en otros municipios no se declararán exclusivos.
+3. No se forzará un número fijo de apellidos únicos por equipo: la variedad debe salir de evidencia local, no de inventar exclusividad.
+4. Bóer y Dantos se tratarán como dos plantillas distintas dentro de Managua. La propuesta actual separa sus candidatos históricos, pero no se considera definitiva hasta cruzarla con la lista completa de los 16 equipos.
+5. Los cuatro bancos caribeños aprobados permanecen fuera de esta matriz de cambios y no se alteran.
+6. Antes de construir los bancos finales, revisar grafías, tildes, variantes y apellidos compuestos; no fusionar variantes sin respaldo.
+
+**Estado:** auditoría inicial de solapamientos. Ningún equipo ni apellido queda aprobado para implementación por aparecer aquí.
 
 ## Fuentes consultadas hasta ahora
 
@@ -347,3 +399,8 @@ Este archivo es documentación de investigación, no una especificación de impl
 48. **La Prensa — “Keith Taylor, los Dantos y el general” (10 de julio de 2016).** Documenta la trayectoria de los Dantos, su identidad de equipo del Ejército y el reclutamiento de un integrante desde la Costa Caribe: https://www.laprensani.com/2016/07/10/reportajes-especiales/2065422-keith-taylor-los-dantos-y-el-general .
 49. **La Prensa — “Los Dantos, un poderoso equipo con fecha de caducidad” (7 de septiembre de 2025).** Contexto histórico sobre la fundación de la franquicia y sus dos etapas: https://www.laprensani.com/2025/09/07/suplemento/la-prensa-domingo/3526718-dantos-poderoso-equipo-fecha-caducidad .
 50. **Ejército de Nicaragua — revista institucional, sección “Actividades Deportivas”.** Describe a los Dantos como equipo de béisbol del Ejército integrado por peloteros militares; fuente institucional: https://www.ejercito.mil.ni/contenido/relaciones-publicas/publicaciones/docs/revista-ejercito-ee-33-aniversario.pdf .
+
+51. **Academia de Genealogía de la Diáspora Nicaragüense — “Estadísticas”.** Presenta un listado nacional de apellidos y advierte sobre variantes ortográficas en bases genealógicas; útil como referencia secundaria para distinguir apellidos nacionales compartidos, no como censo oficial contemporáneo: https://www.diasporanica.com/efemerides/estadisticas/ .
+52. **La Prensa — “López y Martínez, los apellidos más comunes en Nicaragua” (26 de agosto de 2016).** Resume datos de Forebears sobre los apellidos de mayor frecuencia nacional; fuente periodística secundaria: https://www.laprensani.com/2016/08/26/nacionales/2088600-lopez-y-martinez-los-apellidos-mas-comunes-en-nicaragua .
+53. **Forebears — tabla departamental de apellidos de Matagalpa (2014).** Permite contrastar apellidos nacionales con su posición y distribución departamental; base genealógica, no censo oficial: https://forebears.io/nicaragua/matagalpa-department .
+54. **Revista Temas Nicaragüenses No. 129 — “Origen Primigenio de los Apellidos Nicaragüenses, segunda parte”.** Fuente genealógica con referencias a familias coloniales y vínculos departamentales; no mide frecuencia municipal actual: https://www.enriquebolanos.org/media/publicacion/RevistaTemasNicaraguenses129enero2019.pdf .
