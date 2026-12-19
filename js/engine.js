@@ -257,8 +257,16 @@ function newsCategory(message){
 function newsType(category){return ({injuries:"injury",transfers:"transfer",management:"manager",results:"result",league:"league",club:"club"})[category]||"club";}
 function normalizeNews(state){
  if(!state||typeof state!=="object")return [];
- if(Array.isArray(state.retiredPlayers))state.retiredPlayers=state.retiredPlayers.slice(-APP_CONFIG.MAX_ARCHIVE_ENTRIES);
- if(Array.isArray(state.managerArchive))state.managerArchive=state.managerArchive.slice(-APP_CONFIG.MAX_ARCHIVE_ENTRIES);
+ if(Array.isArray(state.retiredPlayers))state.retiredPlayers.forEach(player=>{
+  if(!player||typeof player!=="object"||!Array.isArray(player.seasonHistory))return;
+  player.seasonHistory=player.seasonHistory.map(season=>{
+   if(!season||typeof season!=="object")return season;
+   const compact={...season};
+   if(Array.isArray(compact.teamSplits))compact.teamSplits=compact.teamSplits.map(split=>({teamId:split?.teamId||null,teamName:split?.teamName||null}));
+   delete compact.teamGames;
+   return compact;
+  });
+ });
  const normalizeEntry=(entry,index,prefix="news",fallbackOrder=index+1)=>{
   if(typeof entry==="string"){const category=newsCategory(entry);return {id:prefix+"-legacy-"+fallbackOrder,type:newsType(category),category,season:null,round:null,stage:null,teamIds:[],playerIds:[],message:entry,createdOrder:fallbackOrder,legacy:true};}
   const message=String(entry?.message??entry?.headline??""),category=entry?.category||newsCategory(message),createdOrder=Number.isInteger(entry?.createdOrder)?entry.createdOrder:fallbackOrder;
