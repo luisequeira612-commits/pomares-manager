@@ -212,13 +212,12 @@ La investigación combina tablas municipales de Forebears de 2014 para Estelí, 
 
 ## Equipos pendientes de investigación
 
-Los siguientes cuatro equipos o grupos aún no tienen una investigación documentada en este archivo:
+Los siguientes tres equipos o grupos aún no tienen una investigación documentada en este archivo:
 
-1. Estelí
-2. Nueva Segovia
-3. Madriz
-4. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
-5. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
+1. Nueva Segovia
+2. Madriz
+3. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
+4. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
 
 > La lista anterior es una agenda de trabajo, no sustituye la verificación de los 20 equipos y sus departamentos en los datos fuente del proyecto. Antes de finalizar los bancos, confirmar los nombres oficiales y la distribución exacta de los equipos.
 
@@ -272,8 +271,8 @@ Este inventario registra las familias de fuentes consultadas durante la investig
 
 ## Próximos pasos
 
-1. Investigar Estelí, diferenciando la ciudad de los municipios del norte y del corredor hacia Jinotega.
-2. Continuar con Matagalpa, Jinotega, Estelí, Nueva Segovia, Madriz y Managua.
+1. Investigar Nueva Segovia, diferenciando Ocotal, Jalapa, Quilalí, El Jícaro y municipios vecinos.
+2. Continuar con Madriz y Managua, y completar las lagunas municipales de los departamentos ya revisados.
 3. Confirmar la lista oficial de los 16 equipos no caribeños en los datos del proyecto.
 4. Añadir enlaces permanentes y referencias exactas a cada afirmación.
 5. Consolidar bancos de aproximadamente 75 apellidos, comprobar duplicados y etiquetar cada candidato por evidencia.
