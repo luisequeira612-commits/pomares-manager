@@ -1,9 +1,10 @@
-name: Engine tests
+name: Engine tests and ratings report
 on:
   workflow_dispatch:
   pull_request:
-  push:
     branches: ["main"]
+  push:
+    branches: ["main", "fix/ratings-and-regional-roster-names"]
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -11,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Check PWA and engine JavaScript syntax
         run: |
           node --check sw.js
@@ -33,14 +34,14 @@ jobs:
         run: node --check js/manager-navigation.js
       - name: Check UI syntax
         run: node --check js/ui.js
-      - name: Run delegated staff tests
-        run: node --test tests/staff-delegation.test.cjs
-      - name: Run sporting director market tests
-        run: node --test tests/staff-market.test.cjs tests/manager-jobs.test.cjs tests/staff-market-outgoing.test.cjs
+      # PRs run the broad suite but skip only the two expensive 10-season
+      # simulation cases; the full suite (including those cases) runs on main
+      # and on manual dispatch.
       - name: Run focused tests on pull requests
         if: github.event_name == 'pull_request'
         run: node --test --test-name-pattern="^(?!.*(?:potencial legendario no garantiza|potencial se respeta durante varias temporadas)).*"
-
       - name: Run full test suite on main or manual dispatch
         if: github.event_name != 'pull_request'
         run: node --test
+      - name: Print real league ratings distribution and team averages
+        run: node scripts/ratings-report.cjs
