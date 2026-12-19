@@ -130,9 +130,9 @@ function build(team,teamIndex){
  return Array.from({length:25},(_,i)=>{
   const isPitcher=i>=14,slot=isPitcher?i-14:i;
   let a=(teamIndex*29+i*17)%fn.length,b=regional?0:(teamIndex*37+i*23+Math.floor(i/3))%ln.length;
-  let surname=regional?caribbeanLastName(teamIndex,i):ln[b];
+  let surname=regional?window.PM_CARIBBEAN_NAMES.surname(team.id,team.id+":"+i):ln[b];
   let name=fn[a]+" "+surname,attempt=0;
-  while(used.has(name)){a=(a+7)%fn.length;surname=regional?caribbeanLastName(teamIndex,i+attempt+1):ln[(b+11)%ln.length];b=(b+11)%ln.length;name=fn[a]+" "+surname;attempt++;if(attempt>fn.length*80)throw Error("No se pudo generar un nombre único");}
+  while(used.has(name)){a=(a+7)%fn.length;surname=regional?window.PM_CARIBBEAN_NAMES.surname(team.id,team.id+":"+(i+attempt+1)):ln[(b+11)%ln.length];b=(b+11)%ln.length;name=fn[a]+" "+surname;attempt++;if(attempt>fn.length*80)throw Error("No se pudo generar un nombre único");}
   used.add(name);
   const overall=ratingPlan.get(ratingTeamIndex+":"+i);
   const spread=[-3,-1,1,3].sort((a,b)=>hash((teamIndex+1)*997+i*31+a)-hash((teamIndex+1)*997+i*31+b));
