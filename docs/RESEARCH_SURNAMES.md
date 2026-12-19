@@ -151,17 +151,36 @@ La evidencia cuantitativa disponible más útil es la tabla departamental de For
 
 **Pendiente:** buscar tablas municipales para San Carlos, San Miguelito, Morrito, El Almendro y San Juan de Nicaragua; identificar registros locales confiables de El Castillo y San Carlos; contrastar los candidatos con Chontales, Boaco, Chinandega y la Costa Caribe Sur. Revisar en particular Maradiaga como apellido de migración documentada desde Chinandega, no como distintivo exclusivo.
 
+### 10. Matagalpa — investigación parcial, banco no aprobado
+
+Se localizaron tablas municipales de 2014 para **Matagalpa ciudad** y **Ciudad Darío**, además de una tabla departamental. También se halló una tabla de Río Blanco, aunque por ahora solo se pudo recuperar con claridad su comienzo. La evidencia permite distinguir algunos perfiles municipales sin asumir que todo el departamento comparte la misma distribución.
+
+**Matagalpa ciudad — tabla de 2014:** López, Hernández, Martínez, García y González encabezan la lista. Entre los apellidos que ofrecen más identidad local o concentración relativa destacan Blandón (8.º municipal / 13.º departamental), Castro (6.º / 8.º), Arauz (12.º / 20.º), Chavarría (13.º / 22.º), Zeledón (16.º / 29.º), Montenegro (19.º / 36.º), Centeno (21.º / 15.º), Aguilar (22.º / 30.º), Granados (37.º / 53.º), Rizo (33.º / 48.º), Mairena (35.º / 38.º), Palacios (41.º / 61.º), Tinoco (43.º / 63.º), Pineda (45.º / 88.º), Sáenz (58.º / 90.º), Zelaya (61.º / 100.º) y Rostrán (64.º / 84.º). Las posiciones son las publicadas por Forebears para 2014; no constituyen un censo oficial actual.
+
+**Ciudad Darío — tabla de 2014:** Ruiz (1.º municipal / 18.º departamental), Treminio (2.º / 44.º), Torres (3.º / 43.º), Martínez (4.º / 2.º), Matamoros (5.º / 50.º), Mendoza (6.º / 7.º), Urbina (7.º / 21.º), Gutiérrez (8.º / 16.º), Orozco (9.º / 17.º), Vega (10.º / 72.º), Valle (11.º / 31.º), Balmaceda (14.º / 102.º), Ríos (14.º / 55.º), Vallejos (16.º / 94.º), Artola (21.º / 83.º), Delgadillo (29.º / 140.º), Trujillo (31.º / 121.º), Juárez (49.º / 172.º), Corea (52.º / 175.º), Manzanares (51.º / 119.º) y Cardoza (56.º / 115.º) son candidatos a revisar. Treminio, Matamoros, Vega, Balmaceda y Vallejos muestran una concentración municipal especialmente marcada en esa tabla. Algunos, como Treminio, también aparecen en la investigación de Boaco, así que deben registrarse como regionales compartidos y no reservarse automáticamente para dos equipos.
+
+**Departamento — tabla de 2014:** entre los primeros puestos aparecen López, Martínez, Hernández, García, González, Pérez, Mendoza, Castro, Rodríguez, Díaz, Jarquín, Sánchez, Blandón, Flores y Centeno. También destacan Arauz, Orozco, Ruiz, Cruz, Urbina, Chavarría, Torrez, Soza, Zeledón, Montenegro, Mairena, Rizo, Treminio, Matamoros y Granados. El departamento presenta varios apellidos de alta presencia regional que conviene considerar en el grupo compartido, no como distintivos exclusivos de la ciudad.
+
+**Río Blanco — tabla municipal de 2014:** la consulta recuperada confirma que López, Martínez, González y Jarquín están entre los primeros cuatro. Jarquín ocupa el puesto 4 municipal y el 11 departamental. Como la extracción disponible quedó incompleta, no se incorporan más nombres de esa tabla hasta verificarla directamente.
+
+**Referencias históricas de Matagalpa:** un artículo de investigación histórica publicado en Revista Temas Nicaragüenses recoge registros de 1720 con López de Cantarero, Arauz, Morales, Baldizón y Rodríguez. Para 1788 enumera Arauz, Zeledón, Chavarría, Sobalvarro, Centeno, Barrera, González, Blandón, Zamora, Vega, Herrera, Pérez, López, Mairena, Tinoco, Castillo, García, Ramos, Castelblanco y Rostrán. El mismo texto documenta llegadas posteriores desde León, con apellidos como Somarriba, Orúe, Buitrago, Delgado, Guevara, Montes y Donaire. Es evidencia de presencia histórica y movilidad familiar, no de frecuencia contemporánea.
+
+**Núcleo provisional para revisar como distintivo de Matagalpa ciudad:** Blandón, Arauz, Chavarría, Zeledón, Montenegro, Centeno, Granados, Rizo, Mairena, Tinoco, Rostrán y Castelblanco. Castro y Aguilar también son fuertes en la tabla local, pero son apellidos de circulación más amplia. Para Ciudad Darío, los candidatos más diferenciados son Treminio, Matamoros, Vega, Balmaceda, Vallejos, Artola, Delgadillo, Trujillo, Juárez, Corea, Manzanares y Cardoza. No se propone crear dos bancos distintos dentro del juego: estas diferencias sirven para seleccionar y ponderar el banco departamental.
+
+**Apellidos compartidos/nacionales:** López, Martínez, Hernández, García, González, Pérez, Mendoza, Rodríguez, Díaz, Sánchez, Flores, Gutiérrez, Ruiz, Cruz, Urbina, Jarquín, Orozco, Torrez y otros. Deben distribuirse con criterio regional y con la matriz de duplicados.
+
+**Pendiente:** recuperar la tabla completa de Río Blanco; consultar tablas municipales de Sébaco, Matiguás, San Ramón, San Isidro, San Dionisio, La Dalia y otros municipios; contrastar los candidatos con Jinotega, Estelí, Boaco y Managua; y revisar qué apellidos de origen leonés ya se reservaron como distintivos para León.
+
 ## Equipos pendientes de investigación
 
-Los siguientes seis equipos o grupos aún no tienen una investigación documentada en este archivo:
+Los siguientes cinco equipos o grupos aún no tienen una investigación documentada en este archivo:
 
-1. Matagalpa
-2. Jinotega
-3. Estelí
-4. Nueva Segovia
-5. Madriz
-6. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
-7. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
+1. Jinotega
+2. Estelí
+3. Nueva Segovia
+4. Madriz
+5. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
+6. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
 
 > La lista anterior es una agenda de trabajo, no sustituye la verificación de los 20 equipos y sus departamentos en los datos fuente del proyecto. Antes de finalizar los bancos, confirmar los nombres oficiales y la distribución exacta de los equipos.
 
@@ -203,9 +222,13 @@ Este inventario registra las familias de fuentes consultadas durante la investig
 21. **UNAN-Managua — “San Carlos: Municipio feliz de Río San Juan. Itinerario de buen gobierno municipal”.** Recoge el testimonio de la familia Maradiaga, llegada desde Cinco Pinos, Chinandega a San Carlos en 1971: https://repositorio.unan.edu.ni/id/eprint/16051/1/16051.pdf .
 22. **Historia de Río San Juan y San Carlos — portal histórico local.** Contexto sobre la creación del departamento y la ruta histórica del río: https://www.riosanjuan.com.ni/historia/ y https://www.riosanjuan.com.ni/san-carlos/ .
 
+23. **Forebears — tablas municipales/departamentales de Matagalpa, Ciudad Darío y Río Blanco (2014).** Presentan incidencia, frecuencia y posición municipal/departamental; son estimaciones de una base genealógica, no un censo oficial actual: https://forebears.io/nicaragua/matagalpa-department/matagalpa , https://forebears.io/nicaragua/matagalpa-department/ciudad-dario , https://forebears.io/nicaragua/matagalpa-department/rio-blanco y https://forebears.io/nicaragua/matagalpa-department .
+24. **Revista Temas Nicaragüenses, No. 139 (noviembre de 2019), artículo histórico sobre Matagalpa.** Reproduce referencias documentales de apellidos en 1720 y 1788 y menciona migraciones desde León: https://www.enriquebolanos.org/media/publicacion/RevistaTemasNicaraguenses139noviembre2019.pdf#page=90 .
+25. **Revista Temas Nicaragüenses, No. 143 (marzo de 2020).** Contexto sobre la historia indígena y colonial de Matagalpa y movimientos de población hacia la región: https://www.enriquebolanos.org/media/publicacion/RevistaTemasNicaraguenses143marzo2020.pdf#page=56 .
+
 ## Próximos pasos
 
-1. Investigar Matagalpa y Jinotega, diferenciando sus municipios y conexiones regionales.
+1. Investigar Jinotega, diferenciando sus municipios y conexiones regionales.
 2. Continuar con Matagalpa, Jinotega, Estelí, Nueva Segovia, Madriz y Managua.
 3. Confirmar la lista oficial de los 16 equipos no caribeños en los datos del proyecto.
 4. Añadir enlaces permanentes y referencias exactas a cada afirmación.
