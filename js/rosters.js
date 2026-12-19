@@ -109,8 +109,8 @@ function printRatingsSummary(teams){
  return report;
 }
 function build(team,teamIndex){
- const regional=["club-caribe-norte","club-caribe-sur","club-las-minas","club-zelaya-central"].includes(team.id);
- const fn=regional?caribbeanMaleFirst:firstNames,ln=regional?null:lastNames;
+ const regional=window.PM_CARIBBEAN_NAMES?.isRegional(team.id)||false;
+ const fn=regional?window.PM_CARIBBEAN_NAMES.firstNames:firstNames,ln=regional?null:lastNames;
  const used=new Set(),ratingTeamIndex=stableRatingTeamIndex(teamIndex);
  return Array.from({length:25},(_,i)=>{
   const isPitcher=i>=14,slot=isPitcher?i-14:i;
