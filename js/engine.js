@@ -499,12 +499,21 @@ function calculateSeasonAwards(state){
  const battingScore=x=>(x.stats.H||0)*1.1+(x.stats.HR||0)*2.5+(x.stats.RBI||0)*.65+(x.stats.R||0)*.35+(x.stats.SB||0)*.5+(x.stats.BB||0)*.25-(x.stats.SO||0)*.08;
  const pitchingScore=x=>(x.stats.IPouts||0)*.08+(x.stats.W||0)*2+(x.stats.SO_pitch||0)*.12+(x.stats.SV||0)*1.5-(x.stats.ER||0)*.8-(x.stats.BB_allowed||0)*.12;
  const ranked=(list,score)=>list.slice().sort((a,b)=>score(b)-score(a)||a.player.name.localeCompare(b.player.name,"es"));
- const mvpCandidates=[...batters.map(x=>({...x,score:battingScore(x)})),...pitchers.map(x=>({...x,score:pitchingScore(x)}))];
- add("mvp","Jugador Más Valioso",ranked(mvpCandidates,x=>x.score)[0]);
+ const normalizeWithinRole=(list,score)=>{
+  if(!list.length)return [];
+  const values=list.map(score),mean=values.reduce((sum,value)=>sum+value,0)/values.length;
+  const variance=values.reduce((sum,value)=>sum+Math.pow(value-mean,2),0)/values.length;
+  const deviation=Math.sqrt(variance);
+  return list.map((item,index)=>({...item,score:deviation>0?(values[index]-mean)/deviation:0}));
+ };
+ const normalizedBatters=normalizeWithinRole(batters,battingScore),normalizedPitchers=normalizeWithinRole(pitchers,pitchingScore);
+ add("mvp","Jugador Más Valioso",ranked([...normalizedBatters,...normalizedPitchers],x=>x.score)[0]);
  add("best-pitcher","Mejor Lanzador",ranked(pitchers,pitchingScore)[0]);
  const rookies=players.filter(x=>Number(x.player.proDebutSeason)===Number(state.season));
- const rookieCandidates=rookies.filter(x=>x.player.role==="position"?(x.stats.PA||0)>=100:(x.stats.IPouts||0)>=90);
- add("rookie","Novato del Año",ranked(rookieCandidates,x=>x.player.role==="position"?battingScore(x):pitchingScore(x))[0]);
+ const rookieBatters=rookies.filter(x=>x.player.role==="position"&&(x.stats.PA||0)>=100);
+ const rookiePitchers=rookies.filter(x=>x.player.role==="pitcher"&&(x.stats.IPouts||0)>=90);
+ const normalizedRookies=[...normalizeWithinRole(rookieBatters,battingScore),...normalizeWithinRole(rookiePitchers,pitchingScore)];
+ add("rookie","Novato del Año",ranked(normalizedRookies,x=>x.score)[0]);
  const battingQualified=players.filter(x=>{const teamGames=Object.values(playerSeasonTeamGames(state,x.player.id,x.player)).reduce((total,games)=>total+games,0);return x.player.role==="position"&&(x.stats.PA||0)>=Math.ceil(teamGames*3.1)&&(x.stats.AB||0)>0;});
  add("batting-champion","Campeón de Bateo",ranked(battingQualified,x=>(x.stats.H||0)/x.stats.AB)[0]);
  const homerCandidates=players.filter(x=>x.player.role==="position"&&(x.stats.HR||0)>0);
