@@ -13,12 +13,7 @@ function runLifecycleHooks(name,state,...args){
   if(state&&typeof state==="object"){state.engineHookErrors=Array.isArray(state.engineHookErrors)?state.engineHookErrors:[];state.engineHookErrors.push({hook:name,message:String(error?.message||error),season:Number(state.season)||0,round:Number(state.round)||0});state.engineHookErrors=state.engineHookErrors.slice(-20);}
  }});
 }
-function evaluateManagerChangesWithHooks(state,stage){
- runLifecycleHooks("beforeManagerChanges",state,stage);
- const changes=evaluateManagerChanges(state,stage);
- runLifecycleHooks("afterManagerChanges",state,stage,changes);
- return changes;
-}
+function evaluateManagerChangesWithHooks(state,stage){return evaluateManagerChanges(state,stage);}
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const PM_FACILITY_CONFIG=window.PM_FACILITY_CONFIG||APP_CONFIG.FACILITIES||{
@@ -308,6 +303,7 @@ function replaceManager(state,club,reason,appointedSeason=state.season){
 }
 function evaluateManagerChanges(state,stage="midseason"){
  if(!state||!Array.isArray(state.teams))return [];
+ runLifecycleHooks("beforeManagerChanges",state,stage);
  const changes=[];
  state.teams.forEach(club=>{
   const manager=managerReady(club,state.season);
@@ -325,6 +321,7 @@ function evaluateManagerChanges(state,stage="midseason"){
   }
   if(reason){replaceManager(state,club,reason,stage==="preseason"?state.season+1:state.season);changes.push({clubId:club.id,reason,rank,target});}
  });
+ runLifecycleHooks("afterManagerChanges",state,stage,changes);
  return changes;
 }
 function managerCareerHistory(state){
