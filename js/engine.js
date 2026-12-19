@@ -288,13 +288,18 @@ function isHistoricNews(event){
 }
 function normalizeNewsEntityName(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
 function inferUniqueNewsEntityIds(items,message){
- const text=normalizeNewsEntityName(message);if(!text)return [];
+ const text=" "+normalizeNewsEntityName(message)+" ";if(text==="  ")return [];
  const groups=new Map();
  (Array.isArray(items)?items:[]).forEach(item=>{const id=item?.id,name=normalizeNewsEntityName(item?.name);if(!id||!name)return;if(!groups.has(name))groups.set(name,new Set());groups.get(name).add(id);});
  const names=[...groups.keys()],matched=[];
  names.forEach(name=>{
-  if(groups.get(name).size!==1)return;
-  const escaped=name.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\function addNews(state,message,metadata={}){");
+  if(groups.get(name).size!==1||!text.includes(" "+name+" "))return;
+  const shadowed=names.some(other=>other.length>name.length&&other.startsWith(name+" ")&&groups.get(other).size===1&&text.includes(" "+other+" "));
+  if(!shadowed)matched.push([...groups.get(name)][0]);
+ });
+ return [...new Set(matched)];
+}
+function addNews(state,message,metadata={}){");
   const boundary=new RegExp("(^| )"+escaped+"(?= |$)");
   if(!boundary.test(text))return;
   const shadowed=names.some(other=>other.length>name.length&&other.startsWith(name+" ")&&groups.get(other).size===1&&boundaryForNewsName(other).test(text));
