@@ -120,10 +120,6 @@ function process(state){
  if(Object.values(result).some(value=>value!==null&&value!==0&&value!==false))engine.save(state);
  return {processed:true,result};
 }
-const original=engine.simulateRound;
-if(typeof original==="function"&&!original.__staffMarketWrapped){
- const wrapped=function(state,...args){process(state);return original.call(this,state,...args);};
- wrapped.__staffMarketWrapped=true;engine.simulateRound=wrapped;
-}
+engine.registerLifecycleHook("beforeRound",state=>process(state));
 window.PM_STAFF_MARKET={process,runScouting,runSigning,runRenewal,runSales};
 })();
