@@ -120,6 +120,6 @@ function process(state){
  if(Object.values(result).some(value=>value!==null&&value!==0&&value!==false))engine.save(state);
  return {processed:true,result};
 }
-engine.registerLifecycleHook("beforeRound",state=>process(state));
+engine.registerLifecycleHook("beforeRound",state=>window.PM_STAFF_MARKET.process(state));
 window.PM_STAFF_MARKET={process,runScouting,runSigning,runRenewal,runSales};
 })();
