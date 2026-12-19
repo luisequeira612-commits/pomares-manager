@@ -4835,7 +4835,7 @@ test("liga: organiza clasificación compacta en dos grupos y elimina secciones d
  assert.ok(html.includes('id="standings-a"'));assert.ok(html.includes('id="standings-b"'));
  assert.ok(html.includes('id="league-leaders"'));assert.ok(html.includes('id="season-awards-current"'));assert.ok(html.includes('id="league-palmares"'));
  assert.ok(html.includes('id="postseason-panel"'));
- assert.doesNotMatch(html,/event-history|hall-of-fame|retired-players/);
+ assert.ok(html.includes('id="hall-of-fame"'));assert.ok(html.includes('id="retired-players"'));assert.ok(html.includes('id="retired-search"'));assert.doesNotMatch(html,/id="event-history"/);
  assert.ok(ui.includes('data-leader-group'));assert.ok(ui.includes('data-leader-metric'));assert.ok(ui.includes('slice(0,10)'));
  assert.ok(ui.includes('renderLeaguePalmares();renderAwards();'));assert.ok(ui.includes("is-user-team"));assert.ok(ui.includes('standings-"+group.toLowerCase()'));
  assert.ok(css.includes(".league-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"));assert.ok(css.includes('.league-tab-panel[hidden]'));
@@ -4845,7 +4845,8 @@ test("liga: organiza clasificación compacta en dos grupos y elimina secciones d
 test("liga: los manejadores toleran paneles retirados del HTML",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
  new vm.Script(ui,{filename:"js/ui.js"});
- for(const id of ["retired-search","retired-count","retired-players","hall-of-fame","event-history"])assert.doesNotMatch(html,new RegExp('id="'+id+'"'));
+ for(const id of ["retired-search","retired-count","retired-players","hall-of-fame"])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.doesNotMatch(html,/id="event-history"/);
  assert.ok(ui.includes('if(!$("retired-search")||!$("retired-count")||!$("retired-players")||!$("hall-of-fame"))return;'));
  assert.ok(ui.includes('const root=$("midseason-event");if(!root)return;'));
  for(const id of ["retired-search","retired-players","hall-of-fame","event-history","midseason-event"])assert.ok(ui.includes('$("'+id+'")?.addEventListener'));
@@ -6064,7 +6065,7 @@ test("historial: compacta solo los splits pesados de retirados y preserva estad�
  assert.deepEqual(season.stats,{H:150,HR:20});
  assert.deepEqual(season.regularStats,{H:130});
  assert.deepEqual(season.postseasonStats,{H:20});
- assert.deepEqual(season.teamSplits,[{teamId:"team-a",teamName:"Club A"}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(season.teamSplits)),[{teamId:"team-a",teamName:"Club A"}]);
  assert.equal(season.teamGames,undefined);
  assert.deepEqual(archived.postseasonHistory[0].stats,{H:20});
 });
