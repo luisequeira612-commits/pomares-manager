@@ -3,22 +3,7 @@
 (() => {
 const firstNames=["Adrián","Ángel","Brandon","Carlos","Cristian","Daniel","David","Eduardo","Emmanuel","Erick","Esteban","Fernando","Francisco","Gabriel","Gerald","Henry","Isaac","Javier","Johan","Jonathan","José","Juan","Kevin","Luis","Manuel","Marcos","Mario","Miguel","Noel","Óscar","Pablo","Pedro","Rafael","Ramón","Ricardo","Roberto","Samuel","Sergio","Wilber","William","Abel","Alberto","Andrés","Anthony","Bryan","César","Dilan","Elias","Emanuel","Fabio","Gerson","Joel","Jorge","Josué","Leonel","Melvin","Orlando","René","Saúl","Víctor"];
 const lastNames=["Acuña","Aguilar","Alvarado","Blandón","Brenes","Calero","Castillo","Cruz","Dávila","Delgado","Díaz","Espinoza","Flores","García","Gómez","González","Gutiérrez","Hernández","López","Luna","Martínez","Medina","Mendoza","Méndez","Morales","Moreno","Navarro","Obando","Ortega","Pérez","Ramírez","Reyes","Rivera","Rodríguez","Ruiz","Sánchez","Santos","Suárez","Torres","Vargas","Vásquez","Zamora","Barrera","Cáceres","Chavarría","Escobar","Galeano","Jarquín","Mairena","Pineda","Ramos","Ríos","Salazar","Téllez","Urbina","Valle","Zelaya","Castro"];
-// Nombres masculinos para los cuatro clubes caribeños. Bancos ficticios
-// inspirados en comunidades locales; no asignan etnia a jugadores.
-const caribbeanMaleFirst=["William","George","James","John","Robert","Charles","Edward","Thomas","Henry","Patrick","Sean","Ian","Winston","Leroy","Calvin","Nathaniel","Malcolm","Jamal","Jermaine","Kendrick","Marvin","Alvin","Denzel","Wayne","Marlon","Roderick","Aubrey","Lester","Owen","Randy","Elvin","Jared","Shawn","Tyrone","Darian","Ariel","Osman","Yader","Jairo","Leonel","Melvin","Noel","Anthony","Kevin","Daniel","David","Samuel","Rafael","Elias","Joel","Jorge","Adrian","Eric","Ruben","Fresh","Elister","Wilbert","Andrew","Peter","Michael","Francis","Joseph"];
-const caribbeanAngloLast=["Downs","Jackson","Williams","McDonald","Hodgson","Wilson","Hooker","Smith","Campbell","Forbes","McLean","Britton","Jameson","Archbold","Watson","Green","Dixon","Jones","Wallace","Faint","Aston","Sambola","Bennett","Bowie","Robinson","Thompson","Davis","Powell","Allen","Cunningham","Miller","Taylor","Patterson","Brown","Gordon","Livingston","Peters","Grant","Reid","Morris"];
-const caribbeanGermanLast=["Brautingam","Knutsen","Vogel","Renner","Pfeiffer","Reinke","Grünewald","Mayer","Stockmann","Siegert","Neuhans","Staudinger","Wolff","Fuchs","Geyer","Jaenschke"];
-const caribbeanIrishLast=["O'Brien","O'Reardon","McCarthy","Sullivan","Murphy","Kelly","Doyle","Ryan","O'Connor","Walsh"];
-// Apellidos chinos documentados en genealogía nicaragüense; nunca son nombres
-// de pila. El banco neerlandés/flamenco es pequeño por la evidencia limitada.
-const caribbeanChineseLast=["Leyton","Chow","Quant","Chang","Lau","Wong","Woo","Kuan","Lee","Law","Fong","Siu","Sujo","Samcam","Cheng","How","Chau","Tom","Wang","Ow"];
-const caribbeanDutchLast=["De Vries","Van Houten","Van Dijk","Janssen","Bakker"];
-const caribbeanLocalLast=["Zelaya","Mairena","Obando","Galeano","Ríos","Cruz","Blandón","Álvarez","Castillo","Lacayo","Pineda","Mendoza"];
-function caribbeanLastName(teamIndex,i){
- const roll=hash((teamIndex+1)*997+i*37+73);
- const pool=roll<.56?caribbeanAngloLast:roll<.75?caribbeanLocalLast:roll<.85?caribbeanGermanLast:roll<.92?caribbeanIrishLast:roll<.96?caribbeanDutchLast:caribbeanChineseLast;
- return pool[Math.floor(hash((teamIndex+1)*431+i*61+19)*pool.length)];
-}
+// Los bancos caribeños se cargan desde caribbean-roster-names.js.
 const fieldPositions=["C","1B","2B","3B","SS","OF","OF","OF","OF","C","1B","2B","3B","SS"];
 const pitchers=["SP","SP","SP","SP","SP","RP","RP","RP","RP","RP","CP"];
 const hash=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
