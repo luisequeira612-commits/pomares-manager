@@ -6020,3 +6020,23 @@ test("IA ofensiva: el bateador emergente debe poder cubrir la posición defensiv
  const noFit={id:"cpu-no-fit",lineup:[starter.id],battingCursor:0,players:[starter,wrong],fielding:{SS:starter.id},bench:[wrong.id],removedPlayers:[],currentManager:{skills:{offensiveStrategy:100}}};
  assert.equal(e.maybeUseCpuPinchHitter(noFit,pitcher,{...context,pinchHitState:{pinchHitSlots:[]}}),null,"si no hay bateador compatible debe conservar al titular");
 });
+
+test("engine lifecycle: ejecuta hooks antes y después de simular una jornada y antes de iniciar Gamecast",()=>{
+ const e=engine(),calls=[];
+ e.registerLifecycleHook("beforeRound",(state,mode)=>calls.push("before:"+mode+":"+state.round));
+ e.registerLifecycleHook("afterRound",(state,results,mode)=>calls.push("after:"+mode+":"+state.round+":"+results.length));
+ const automatic=e.newState();
+ e.simulateRound(automatic);
+ assert.deepEqual(calls,["before:simulation:0","after:simulation:1:10"]);
+ const gamecast=e.newState();
+ e.startGameSession(gamecast,gamecast.schedule[0][0]);
+ assert.equal(calls[2],"before:gamecast:0");
+});
+
+test("engine lifecycle: un hook secundario defectuoso no interrumpe la simulación",()=>{
+ const e=engine(),s=e.newState();
+ e.registerLifecycleHook("beforeRound",()=>{throw new Error("fallo de integración");});
+ assert.doesNotThrow(()=>e.simulateRound(s));
+ assert.equal(s.round,1);
+ assert.ok(s.engineHookErrors.some(item=>item.hook==="beforeRound"&&item.message==="fallo de integración"));
+});
