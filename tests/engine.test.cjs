@@ -4455,6 +4455,25 @@ test("prensa: migra noticias antiguas sin inventar temporada y conserva su orden
  assert.ok(loaded.news.every(item=>item.legacy&&item.season===null&&item.round===null));
  assert.ok(loaded.news[0].createdOrder>loaded.news[1].createdOrder);assert.notEqual(loaded.news[0].id,loaded.news[1].id);
 });
+test("prensa: la inferencia exige nombres completos y no ambiguos",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],other=s.teams[1];
+ const short={...club.players[0],id:"news-short",name:"Juan Perez"};
+ const long={...club.players[0],id:"news-long",name:"Juan Perez Jr."};
+ const duplicate={...club.players[0],id:"news-duplicate",name:"Nombre Compartido"};
+ const duplicate2={...other.players[0],id:"news-duplicate-2",name:"Nombre Compartido"};
+ club.players.push(short,long,duplicate);other.players.push(duplicate2);
+ const suffix=e.addNews(s,"Juan Perez Jr. aparece en el reporte.",{category:"club"});
+ assert.ok(!suffix.playerIds.includes("news-short"));
+ assert.ok(suffix.playerIds.includes("news-long"));
+ const ambiguous=e.addNews(s,"Reporte de Nombre Compartido.",{category:"club"});
+ assert.deepEqual(JSON.parse(JSON.stringify(ambiguous.playerIds)),[]);
+});
+test("prensa: IDs explícitos prevalecen incluso cuando están vacíos",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],other=s.teams[1],player=club.players[0];
+ const event=e.addNews(s,club.name+" "+player.name,{teamIds:[other.id],playerIds:[]});
+ assert.deepEqual(JSON.parse(JSON.stringify(event.teamIds)),[other.id]);
+ assert.deepEqual(JSON.parse(JSON.stringify(event.playerIds)),[]);
+});
 test("prensa: los nuevos eventos registran categoría, temporada, jornada y participantes",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[0];
  const event=e.addNews(s,"Jornada completada: "+club.name+" ganó el encuentro con "+player.name+".",{teamIds:[club.id],playerIds:[player.id],round:7});
