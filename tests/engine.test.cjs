@@ -4455,6 +4455,25 @@ test("prensa: migra noticias antiguas sin inventar temporada y conserva su orden
  assert.ok(loaded.news.every(item=>item.legacy&&item.season===null&&item.round===null));
  assert.ok(loaded.news[0].createdOrder>loaded.news[1].createdOrder);assert.notEqual(loaded.news[0].id,loaded.news[1].id);
 });
+test("prensa: solo infiere nombres completos y únicos de equipos y jugadores",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],other=s.teams[1],player=club.players[0],duplicate={...player,id:"duplicate-player-id"};
+ other.players.push(duplicate);
+ const short={...player,id:"short-name-id",name:"Juan Perez"},long={...player,id:"long-name-id",name:"Juan Perez Jr."};
+ club.players.push(short,long);
+ const duplicateEvent=e.addNews(s,"Juan Perez Jr. aparece en el reporte de "+club.name+".",{category:"club"});
+ assert.ok(!duplicateEvent.playerIds.includes("short-name-id"));
+ assert.ok(!duplicateEvent.playerIds.includes("long-name-id"));
+ assert.ok(!duplicateEvent.playerIds.includes(player.id));
+ const unique=e.addNews(s,"Reporte individual: "+player.name+".",{category:"club"});
+ assert.ok(unique.playerIds.includes(player.id));
+ assert.ok(!unique.playerIds.includes("duplicate-player-id"));
+});
+test("prensa: IDs explícitos prevalecen sobre inferencia, incluso listas vacías",()=>{
+ const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[0];
+ const exact=e.addNews(s,""+club.name+" y "+player.name,{teamIds:[s.teams[1].id],playerIds:[]});
+ assert.deepEqual(JSON.parse(JSON.stringify(exact.teamIds)),[s.teams[1].id]);
+ assert.deepEqual(JSON.parse(JSON.stringify(exact.playerIds)),[]);
+});
 test("prensa: los nuevos eventos registran categoría, temporada, jornada y participantes",()=>{
  const e=engine(),s=e.newState(),club=s.teams[0],player=club.players[0];
  const event=e.addNews(s,"Jornada completada: "+club.name+" ganó el encuentro con "+player.name+".",{teamIds:[club.id],playerIds:[player.id],round:7});
