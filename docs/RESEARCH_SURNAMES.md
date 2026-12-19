@@ -133,18 +133,35 @@ La investigación confirma una base cuantitativa para **Juigalpa** y **Villa San
 
 **Pendiente:** buscar y verificar tablas municipales para Acoyapa, Santo Tomás y La Libertad; ampliar la búsqueda a Comalapa, Santo Domingo, San Pedro de Lóvago, Villa Sandino y El Coral; contrastar candidatos con Boaco, Río San Juan, Granada y Managua. Revisar especialmente la asignación de Sevilla y Toledo antes de considerarlos distintivos del banco.
 
+### 9. Río San Juan — investigación parcial, banco no aprobado
+
+La evidencia cuantitativa disponible más útil es la tabla departamental de Forebears de 2014 y la tabla municipal de **El Castillo**. Para San Carlos, San Miguelito, Morrito, El Almendro y San Juan de Nicaragua todavía falta conseguir tablas municipales equivalentes verificables. No se deben rellenar esos vacíos extrapolando la tabla departamental.
+
+**Departamento — tabla de 2014:** López, Martínez, González, García, Rodríguez, Espinoza, Hernández, Sequeira, Reyes, Pérez, Díaz, Ramírez, Sánchez, Mendoza y Orozco ocupan los primeros 15 puestos. La posición departamental frente a la nacional señala algunos candidatos de concentración relativa: Sequeira (8.º departamental / 44.º nacional), Orozco (15.º / 39.º), Amador (16.º / 49.º), Sevilla (20.º / 56.º), Miranda (21.º / 38.º), Lazo (33.º / 160.º), Jirón (30.º / 79.º), Gaitán (35.º / 66.º), Oporta (43.º / 113.º), Hurtado (45.º / 109.º), Serrano (51.º / 240.º), Lira (60.º / 130.º), Mairena (57.º / 68.º), Maradiaga (78.º / 133.º), Corea (98.º / 124.º), Zeas (105.º / 356.º), Ugarte (110.º / 334.º), Tenorio (112.º / 345.º) y Góngora (142.º / 470.º). Estos rangos indican posición relativa en la base de Forebears, no una medición censal oficial ni una prueba de origen exclusivo.
+
+**El Castillo — tabla municipal de 2014:** López, González, Martínez, García, Díaz, Pérez, Hernández, Rodríguez y Espinoza aparecen entre los primeros nueve. Jirón ocupa el puesto 10 municipal / 30 departamental y el 45.69% de los portadores del apellido registrados en el departamento se ubican en El Castillo según la tabla; Amador ocupa el puesto 11 / 16 (32.82%); Gómez el 13 / 22 (34.67%); Sequeira el 14 / 8 (17.73%); Mendoza el 15 / 14 (25.52%). Esta es una señal municipal interesante para Jirón, aunque el apellido también aparece en otros municipios y departamentos.
+
+**San Carlos — historia de poblamiento:** una monografía universitaria sobre la migración hacia San Carlos recoge el testimonio de una familia Maradiaga originaria de Cinco Pinos, Chinandega, que se trasladó a San Carlos en 1971. Otra obra sobre la historia municipal recuerda la llegada de familias de distintas partes del país durante el crecimiento de San Carlos. Esto respalda un banco con apellidos de procedencias variadas y compartidas, no una supuesta tradición de apellidos cerrada.
+
+**Contexto histórico:** Río San Juan se constituyó como departamento en el siglo XX a partir de territorios antes vinculados a Chontales y Zelaya. La ruta del lago y el río, el antiguo fuerte de El Castillo y el tránsito hacia el Caribe son parte central de su historia. Por eso no conviene asignar automáticamente apellidos coloniales de Granada o Chontales como si fueran exclusivos de Río San Juan.
+
+**Núcleo provisional para revisar como distintivo departamental:** Sequeira, Lazo, Serrano, Zeas, Ugarte, Tenorio, Góngora, Lira, Jirón, Oporta, Hurtado y Maradiaga. Los primeros ocho destacan por su posición departamental comparada con la nacional; Jirón tiene señal municipal fuerte en El Castillo; Oporta y Hurtado también aparecen en la tabla departamental. No son todos exclusivos ni están aprobados como banco.
+
+**Apellidos compartidos/nacionales:** López, Martínez, González, García, Rodríguez, Espinoza, Hernández, Reyes, Pérez, Díaz, Ramírez, Sánchez, Mendoza, Flores, Gutiérrez, Miranda, Amador, Sevilla y otros. Se pueden distribuir entre equipos como apellidos comunes o regionales compartidos, cuidando que los distintivos principales no se dupliquen sin aprobación.
+
+**Pendiente:** buscar tablas municipales para San Carlos, San Miguelito, Morrito, El Almendro y San Juan de Nicaragua; identificar registros locales confiables de El Castillo y San Carlos; contrastar los candidatos con Chontales, Boaco, Chinandega y la Costa Caribe Sur. Revisar en particular Maradiaga como apellido de migración documentada desde Chinandega, no como distintivo exclusivo.
+
 ## Equipos pendientes de investigación
 
-Los siguientes siete equipos o grupos aún no tienen una investigación documentada en este archivo:
+Los siguientes seis equipos o grupos aún no tienen una investigación documentada en este archivo:
 
-1. Río San Juan
-2. Matagalpa
-3. Jinotega
-4. Estelí
-5. Nueva Segovia
-6. Madriz
-7. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
-8. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
+1. Matagalpa
+2. Jinotega
+3. Estelí
+4. Nueva Segovia
+5. Madriz
+6. Managua (incluidos Bóer y Dantos, coordinando para evitar duplicar los apellidos distintivos)
+7. Confirmar la lista oficial de los 16 equipos no caribeños contra los datos del juego antes de cerrar el inventario.
 
 > La lista anterior es una agenda de trabajo, no sustituye la verificación de los 20 equipos y sus departamentos en los datos fuente del proyecto. Antes de finalizar los bancos, confirmar los nombres oficiales y la distribución exacta de los equipos.
 
@@ -181,9 +198,14 @@ Este inventario registra las familias de fuentes consultadas durante la investig
 17. **La Gaceta — listas de candidatos municipales de Juigalpa (2017 y 2022).** Ejemplos de apellidos en registros públicos, no estadística de frecuencia: https://sajurin.enriquebolanos.org/docs/G-2017-09-06-6.pdf#page=13 y https://www.pgr.gob.ni/PDF/2022/GACETA/GACETA_13_09_2022_A.pdf#page=20 .
 18. **Lista de personas por municipio (2023), reproducción en Scribd.** Muestra nombres asociados a varios municipios de Boaco; fuente secundaria y no representativa: https://es.scribd.com/document/677257726/Docentes-Por-Departamento-de-Certificacion-NUCLEANDO-SEPTIEMBRE-2023 .
 
+19. **Forebears — tablas de apellidos de Río San Juan y El Castillo (2014).** La tabla departamental y la municipal muestran incidencia, frecuencia y posiciones relativas; son datos históricos de una base genealógica, no un censo oficial: https://forebears.io/nicaragua/r%C3%ADo-san-juan-department y https://forebears.io/nicaragua/r%C3%ADo-san-juan-department/el-castillo .
+20. **UNAN-Managua — “Causas y consecuencias socioeconómicas de la migración de las familias del campo a la ciudad en el municipio de San Carlos, Río San Juan” (2012).** Incluye reseña histórica y testimonios de poblamiento/migración: https://repositorio.unan.edu.ni/id/eprint/699/12/699.pdf .
+21. **UNAN-Managua — “San Carlos: Municipio feliz de Río San Juan. Itinerario de buen gobierno municipal”.** Recoge el testimonio de la familia Maradiaga, llegada desde Cinco Pinos, Chinandega a San Carlos en 1971: https://repositorio.unan.edu.ni/id/eprint/16051/1/16051.pdf .
+22. **Historia de Río San Juan y San Carlos — portal histórico local.** Contexto sobre la creación del departamento y la ruta histórica del río: https://www.riosanjuan.com.ni/historia/ y https://www.riosanjuan.com.ni/san-carlos/ .
+
 ## Próximos pasos
 
-1. Investigar Río San Juan, sin mezclar automáticamente su historia familiar con Chontales.
+1. Investigar Matagalpa y Jinotega, diferenciando sus municipios y conexiones regionales.
 2. Continuar con Matagalpa, Jinotega, Estelí, Nueva Segovia, Madriz y Managua.
 3. Confirmar la lista oficial de los 16 equipos no caribeños en los datos del proyecto.
 4. Añadir enlaces permanentes y referencias exactas a cada afirmación.
