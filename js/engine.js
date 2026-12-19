@@ -683,18 +683,21 @@ function aiMarketCandidateCompare(x,y,window,gaps={}){
 }
 function aiPlayerMarket(state,rankByClub={}){
  const signed=[],usedClubs=new Set(),clubs=state.teams.filter(club=>club.id!==state.userTeamId);
- // Each club can participate in at most one transaction in this market pass.
- // Cache standings-derived profiles before trades; usedClubs prevents stale profiles
- // from being reused after a club's roster changes.
- const windowProfiles=new Map(clubs.map(club=>[club.id,aiClubWindowProfile(club,state)]));
+ // Cache profiles lazily: clubs with no market activity need no standings scan.
+ // A club can participate in at most one transaction, so its cached profile is
+ // never reused after its roster changes.
+ const windowProfiles=new Map(),windowProfile=club=>{
+  if(!windowProfiles.has(club.id))windowProfiles.set(club.id,aiClubWindowProfile(club,state));
+  return windowProfiles.get(club.id);
+ };
  clubs.forEach(buyer=>{
   if(usedClubs.has(buyer.id))return;
-  const finance=clubFinanceReady(buyer),window=windowProfiles.get(buyer.id),rank=Number(rankByClub[buyer.id]??19),gaps=aiClubRosterGaps(buyer),activity=aiMarketActivityChance(rank,gaps);
+  const finance=clubFinanceReady(buyer),window=windowProfile(buyer),rank=Number(rankByClub[buyer.id]??19),gaps=aiClubRosterGaps(buyer),activity=aiMarketActivityChance(rank,gaps);
   if(stableRoll(state.season+":"+buyer.id+":ai-market")>=activity)return;
   const reserve=[...(buyer.bench||[]),...(buyer.bullpen||[])],outgoing=buyer.players.filter(p=>reserve.includes(p.id)&&!(window.window==="contend"&&((gaps.closerGap&&p.position==="CP")||(gaps.rotationGap&&p.position==="SP")))).sort((x,y)=>x.overall-y.overall||x.potential-y.potential),options=[];
   outgoing.forEach(old=>{
    clubs.filter(seller=>seller.id!==buyer.id&&!usedClubs.has(seller.id)).forEach(seller=>{
-    const sellerWindow=windowProfiles.get(seller.id),sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
+    const sellerWindow=windowProfile(seller),sellerReserve=[...(seller.bench||[]),...(seller.bullpen||[])];
     seller.players.filter(p=>{
      const depth=seller.players.filter(other=>other.id!==p.id&&other.role===p.role&&other.position===p.position);
      const movable=sellerReserve.includes(p.id)||(sellerWindow.window==="rebuild"&&(Number(p.age)||0)>=30&&(Number(p.salary)||0)>=120000&&depth.some(other=>(Number(other.overall)||0)>=(Number(p.overall)||0)-8));
@@ -727,7 +730,7 @@ function aiPlayerMarket(state,rankByClub={}){
  const freeAgents=Array.isArray(state.freeAgents)?state.freeAgents:[];
  clubs.forEach(buyer=>{
   if(usedClubs.has(buyer.id)||(buyer.players||[]).length>=35)return;
-  const window=aiClubWindowProfile(buyer,state),rank=Number(rankByClub[buyer.id]??19),gaps=aiClubRosterGaps(buyer),activity=aiFreeAgentActivityChance(rank,gaps);
+  const window=windowProfile(buyer),rank=Number(rankByClub[buyer.id]??19),gaps=aiClubRosterGaps(buyer),activity=aiFreeAgentActivityChance(rank,gaps);
   if(stableRoll(state.season+":"+buyer.id+":ai-free-agent-market")>=activity)return;
   const finance=clubFinanceReady(buyer),options=[];
   freeAgents.filter(p=>p?.freeAgent===true&&p.status==="free-agent"&&(Number(p.age)||18)<=(window.window==="rebuild"?27:32)&&(Number(p.overall)||0)>=45&&!state.teams.some(c=>(c.players||[]).some(existing=>existing.id===p.id))).forEach(player=>{
