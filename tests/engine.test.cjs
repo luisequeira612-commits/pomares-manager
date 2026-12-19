@@ -2958,6 +2958,13 @@ test("Guantes de Oro: cuenta una sola aparición por partido para cada defensor 
  e.advanceGameSession(s);active.forEach(id=>assert.equal(defense.playerStats[id].DG,1));
 });
 
+test("Guantes de Oro: cuenta una sola aparición por partido para cada defensor activo",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId),session=e.startGameSession(s,g);
+ const defense=s.teams.find(team=>team.id===session.homeId),active=Object.values(defense.fielding||{}).filter(Boolean);
+ e.advanceGameSession(s);active.forEach(id=>assert.equal(defense.playerStats[id].DG,1));
+ e.advanceGameSession(s);active.forEach(id=>assert.equal(defense.playerStats[id].DG,1));
+});
+
 test("premios: MVP y Novato comparan el rendimiento relativo dentro de cada rol",()=>{
  const e=engine(),s=e.newState(),positionPlayers=s.teams.flatMap(team=>team.players.filter(p=>p.role==="position")),pitchers=s.teams.flatMap(team=>team.players.filter(p=>p.role==="pitcher"));
  const hitters=positionPlayers.slice(0,3),arms=pitchers.slice(0,3);
