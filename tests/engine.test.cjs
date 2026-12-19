@@ -6055,7 +6055,7 @@ test("historial: conserva todos los retirados y managers más allá de 100 entra
 
 test("historial: compacta solo los splits pesados de retirados y preserva estadísticas y premios",()=>{
  const e=engine(),s=e.newState();
- const player={id:"retired-legend",name:"Leyenda",careerStats:{H:1200,HR:180},awards:[{season:4,label:"MVP"}],seasonHistory:[{season:4,teamId:"team-a",teamName:"Club A",age:31,stats:{H:150,HR:20},regularStats:{H:130},postseasonStats:{H:20},teamSplits:[{teamId:"team-a",H:150}],teamGames:{a:70}}],postseasonHistory:[{season:4,stats:{H:20}}]};
+ const player={id:"retired-legend",name:"Leyenda",careerStats:{H:1200,HR:180},awards:[{season:4,label:"MVP"}],seasonHistory:[{season:4,teamId:"team-a",teamName:"Club A",age:31,stats:{H:150,HR:20},regularStats:{H:130},postseasonStats:{H:20},teamSplits:[{teamId:"team-a",teamName:"Club A",H:150}],teamGames:{a:70}}],postseasonHistory:[{season:4,stats:{H:20}}]};
  s.retiredPlayers=[player];
  e.normalizeNews(s);
  const archived=s.retiredPlayers[0],season=archived.seasonHistory[0];
@@ -6064,7 +6064,7 @@ test("historial: compacta solo los splits pesados de retirados y preserva estad�
  assert.deepEqual(season.stats,{H:150,HR:20});
  assert.deepEqual(season.regularStats,{H:130});
  assert.deepEqual(season.postseasonStats,{H:20});
- assert.deepEqual(season.teamSplits,[{teamId:"team-a",teamName:null}]);
+ assert.deepEqual(season.teamSplits,[{teamId:"team-a",teamName:"Club A"}]);
  assert.equal(season.teamGames,undefined);
  assert.deepEqual(archived.postseasonHistory[0].stats,{H:20});
 });
