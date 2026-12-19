@@ -2943,7 +2943,7 @@ test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Gu
  const hs=club.playerStats[hitter.id],ps=club.playerStats[pitcher.id];
  rookie.proDebutSeason=s.season;
  const rs=club.playerStats[rookie.id];Object.assign(rs,{G:40,PA:120,AB:105,H:32,HR:4,RBI:18,R:20,BB:10,SO:25});
- Object.assign(hs,{G:70,PA:300,AB:260,H:100,HR:25,RBI:80,R:75,SB:10,BB:30,SO:35,PO:90,A:25,E:1});
+ Object.assign(hs,{G:70,DG:30,PA:300,AB:260,H:100,HR:25,RBI:80,R:75,SB:10,BB:30,SO:35,PO:90,A:25,E:1});
  Object.assign(ps,{G:30,IPouts:300,ER:25,W:15,SO_pitch:100,BB_allowed:20,SV:5});
  const awards=e.calculateSeasonAwards(s),labels=awards.map(a=>a.label);
  for(const label of ["Jugador Más Valioso","Mejor Lanzador","Novato del Año","Campeón de Bateo","Líder de Jonrones"])assert.ok(labels.includes(label),label);
@@ -2951,6 +2951,13 @@ test("premios de temporada: reconoce MVP, lanzador, novato, bateo, jonrones y Gu
  assert.ok(hitter.awards.length>0||pitcher.awards.length>0);
  assert.equal(s.awardsHistory.length,1);
 });
+test("Guantes de Oro: cuenta una sola aparición por partido para cada defensor activo",()=>{
+ const e=engine(),s=e.newState(),g=s.schedule[0].find(item=>item.home===s.userTeamId||item.away===s.userTeamId),session=e.startGameSession(s,g);
+ const defense=s.teams.find(team=>team.id===session.homeId),active=Object.values(defense.fielding||{}).filter(Boolean);
+ e.advanceGameSession(s);active.forEach(id=>assert.equal(defense.playerStats[id].DG,1));
+ e.advanceGameSession(s);active.forEach(id=>assert.equal(defense.playerStats[id].DG,1));
+});
+
 test("premios: MVP y Novato comparan el rendimiento relativo dentro de cada rol",()=>{
  const e=engine(),s=e.newState(),positionPlayers=s.teams.flatMap(team=>team.players.filter(p=>p.role==="position")),pitchers=s.teams.flatMap(team=>team.players.filter(p=>p.role==="pitcher"));
  const hitters=positionPlayers.slice(0,3),arms=pitchers.slice(0,3);
