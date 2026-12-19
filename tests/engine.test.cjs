@@ -3650,13 +3650,20 @@ test("los 20 equipos usan exactamente los 19 estadios y aforos de referencia",()
  assert.strictEqual(boer.stadium,dantos.stadium);
  assert.equal(new Set(s.teams.map(c=>c.stadium.name)).size,19);
 });
-test("la ampliación conserva el aforo base de un estadio superior a 5,000 y el recinto compartido",()=>{
+test("la ampliación conserva el aforo base y sincroniza las finanzas del estadio compartido",()=>{
  const e=engine(),s=e.newState(),boer=s.teams.find(c=>c.id==="club-boer"),dantos=s.teams.find(c=>c.id==="club-dantos");
  s.userTeamId=boer.id;
  const upgrade=e.facilityUpgrade(s,"stadium");
  assert.equal(upgrade.capacity,16000);
  assert.equal(boer.stadium.capacity,16000);
  assert.equal(dantos.stadium.capacity,16000);
+ assert.strictEqual(boer.stadium,dantos.stadium);
+ for(const club of [boer,dantos]){
+  assert.equal(club.finance.stadiumLevel,1);
+  assert.equal(club.finance.capacity,16000);
+ }
+ assert.equal(boer.finance.cash,1300000);
+ assert.equal(dantos.finance.cash,2500000);
 });
 test("las partidas guardadas antiguas migran los estadios sin perder el nivel de ampliación",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
