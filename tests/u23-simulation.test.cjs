@@ -111,7 +111,7 @@ test("los cuatro clubes caribeños usan sus bancos aprobados en profesionales y 
  const state=context.window.PM_ENGINE.newState();
  const banks=context.window.PM_CARIBBEAN_NAMES.banks;
  const regional=["club-caribe-norte","club-caribe-sur","club-las-minas","club-zelaya-central"];
- assert.deepEqual(regional.map(id=>banks[id].length),[65,75,65,55]);
+ assert.equal(banks[regional[0]].length,65);assert.equal(banks[regional[1]].length,75);assert.equal(banks[regional[2]].length,65);assert.equal(banks[regional[3]].length,55);
  for(const id of regional){
   const club=state.teams.find(team=>team.id===id);
   assert.ok(club,"debe existir el club profesional "+id);
