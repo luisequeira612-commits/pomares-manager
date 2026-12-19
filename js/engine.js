@@ -286,12 +286,29 @@ function isHistoricNews(event){
  const message=String(event.message||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
  return /campeon|subcampeon|gran final|serie final|playoffs|wild card|semifinal|premio|mvp|guante de oro|record historico|nuevo record|salon de la fama|se retira|retiro de|deja el cargo|manager.*cambia|juego de estrellas|festival de cuadrangulares|campeon de bateo|lider de|pomares u23/.test(message);
 }
+function normalizeNewsEntityName(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function inferUniqueNewsEntityIds(items,message){
+ const text=normalizeNewsEntityName(message);if(!text)return [];
+ const groups=new Map();
+ (Array.isArray(items)?items:[]).forEach(item=>{const id=item?.id,name=normalizeNewsEntityName(item?.name);if(!id||!name)return;if(!groups.has(name))groups.set(name,new Set());groups.get(name).add(id);});
+ const names=[...groups.keys()],matched=[];
+ names.forEach(name=>{
+  if(groups.get(name).size!==1)return;
+  const escaped=name.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\function addNews(state,message,metadata={}){");
+  const boundary=new RegExp("(^| )"+escaped+"(?= |$)");
+  if(!boundary.test(text))return;
+  const shadowed=names.some(other=>other.length>name.length&&other.startsWith(name+" ")&&groups.get(other).size===1&&boundaryForNewsName(other).test(text));
+  if(!shadowed)matched.push([...groups.get(name)][0]);
+ });
+ return [...new Set(matched)];
+}
+function boundaryForNewsName(name){const escaped=name.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\function addNews(state,message,metadata={}){");return new RegExp("(^| )"+escaped+"(?= |$)");}
 function addNews(state,message,metadata={}){
  if(!state)return null;if(!Array.isArray(state.news))state.news=[];if(!Array.isArray(state.newsArchive))state.newsArchive=[];
  if(state.news.some(entry=>typeof entry==="string")||state.newsArchive.some(entry=>typeof entry==="string"))normalizeNews(state);
  const text=String(message??""),category=metadata.category||newsCategory(text),createdOrder=Math.max(Number(state.newsSequence)||0,...state.news.map(entry=>Number(entry?.createdOrder)||0),...state.newsArchive.map(entry=>Number(entry?.createdOrder)||0))+1;
- const allTeams=Array.isArray(state.teams)?state.teams:[],teamIds=Array.isArray(metadata.teamIds)?metadata.teamIds:[...new Set(allTeams.filter(team=>team?.name&&text.includes(team.name)).map(team=>team.id))];
- const allPlayers=[...allTeams.flatMap(team=>Array.isArray(team.players)?team.players:[]),...(Array.isArray(state.retiredPlayers)?state.retiredPlayers:[])],playerIds=Array.isArray(metadata.playerIds)?metadata.playerIds:[...new Set(allPlayers.filter(player=>player?.name&&text.includes(player.name)).map(player=>player.id))];
+ const allTeams=Array.isArray(state.teams)?state.teams:[],teamIds=Array.isArray(metadata.teamIds)?metadata.teamIds.slice():inferUniqueNewsEntityIds(allTeams,text);
+ const allPlayers=[...allTeams.flatMap(team=>Array.isArray(team.players)?team.players:[]),...(Array.isArray(state.retiredPlayers)?state.retiredPlayers:[])],playerIds=Array.isArray(metadata.playerIds)?metadata.playerIds.slice():inferUniqueNewsEntityIds(allPlayers,text);
  const round=Object.prototype.hasOwnProperty.call(metadata,"round")?metadata.round:(Number.isInteger(state.round)&&state.round>0?state.round:null);
  const event={id:"news-"+(Number.isInteger(metadata.season)?metadata.season:(Number.isInteger(state.season)?state.season:"archive"))+"-"+createdOrder,type:metadata.type||newsType(category),category,season:Number.isInteger(metadata.season)?metadata.season:(Number.isInteger(state.season)?state.season:null),round:Number.isInteger(round)?round:null,stage:metadata.stage||null,teamIds,playerIds,message:text,createdOrder,legacy:false};
  state.news.unshift(event);
