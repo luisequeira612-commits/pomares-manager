@@ -4464,7 +4464,9 @@ test("prensa: solo infiere nombres completos y únicos de equipos y jugadores",(
  assert.ok(!duplicateEvent.playerIds.includes("short-name-id"));
  assert.ok(duplicateEvent.playerIds.includes("long-name-id"));
  assert.ok(!duplicateEvent.playerIds.includes(player.id));
- const ambiguous=e.addNews(s,"Reporte de Nombre Compartido.",{category:"club"});\n assert.deepEqual(JSON.parse(JSON.stringify(ambiguous.playerIds)),[]);\n const unique=e.addNews(s,"Reporte individual: "+player.name+".",{category:"club"});
+ const ambiguous=e.addNews(s,"Reporte de Nombre Compartido.",{category:"club"});
+ assert.deepEqual(JSON.parse(JSON.stringify(ambiguous.playerIds)),[]);
+ const unique=e.addNews(s,"Reporte individual: "+player.name+".",{category:"club"});
  assert.ok(unique.playerIds.includes(player.id));
  assert.ok(!unique.playerIds.includes("duplicate-player-id"));
 });
@@ -5190,7 +5192,9 @@ test("récords: se actualizan al cerrar la temporada y solo se anuncian nuevas m
 
 
 test("Gamecast: las etiquetas distinguen jonrones, dobles y triples con carreras",()=>{
- const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf("function gamecastPlayLabel(p){"),end=ui.indexOf("\n}\nwindow.PM_GAMECAST_PLAY_LABEL",start);
+ const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf("function gamecastPlayLabel(p){"),end=ui.indexOf("
+}
+window.PM_GAMECAST_PLAY_LABEL",start);
  assert.ok(start>=0&&end>start,"La función pura gamecastPlayLabel debe estar disponible en ui.js");
  const label=vm.runInNewContext(ui.slice(start,end+2)+";gamecastPlayLabel",{});
  assert.equal(label({outcome:"HR",runsScored:1}),"¡JONRÓN!");
@@ -5273,7 +5277,8 @@ test("Gamecast: restaura la alineación y la defensa al finalizar el partido",()
 function liveSubstitutionHarness(){
  const ui=fs.readFileSync("js/ui.js","utf8");
  const start=ui.indexOf("function applyLiveGameChange(change){");
- const end=ui.indexOf("\nfunction relieve()",start);
+ const end=ui.indexOf("
+function relieve()",start);
  assert.ok(start>=0&&end>start,"applyLiveGameChange debe existir en la interfaz");
  const source=ui.slice(start,end).trim();
  const events=[],timeouts=[],elements={"game-result":{textContent:""},"changes-sheet":{close(){events.push("close");}}};
@@ -5609,7 +5614,8 @@ test("simular una fecha actualiza finanzas y la interfaz persiste el resultado",
  assert.notEqual(finance.cash,before,"la fecha debe mover la caja del club");
  assert.equal(s.round,1);
  assert.equal(storage.value,null,"el motor no debe saltarse la protección de guardado de la interfaz");
- const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf('$("simulate-day").addEventListener("click"'),end=ui.indexOf('\n$("club-finances")',start);
+ const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf('$("simulate-day").addEventListener("click"'),end=ui.indexOf('
+$("club-finances")',start);
  assert.ok(start>=0&&end>start&&ui.slice(start,end).includes("persistState()"));
 });
 
@@ -5621,7 +5627,8 @@ test("iniciar la siguiente temporada suma el premio y la interfaz persiste el ba
  assert.equal(s.season,2028);
  assert.ok(finance.cash>before,"el premio deportivo debe sumarse al efectivo");
  assert.equal(storage.value,null,"newSeason no debe escribir fuera de la protección de la interfaz");
- const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf('$("postseason-panel")?.addEventListener("click"'),end=ui.indexOf('\n$("autoplay-toggle")',start);
+ const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf('$("postseason-panel")?.addEventListener("click"'),end=ui.indexOf('
+$("autoplay-toggle")',start);
  const handler=ui.slice(start,end);assert.ok(handler.includes("PM_ENGINE.newSeason(state)"));assert.ok(handler.includes("persistState();render();"));
 });
 
