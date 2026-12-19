@@ -668,7 +668,7 @@ function validateImportedSave(save){
  if(!Number.isInteger(Number(save.season))||Number(save.season)<2027)throw new Error("La temporada del archivo no es válida.");
  if(save.round!==undefined&&(!Number.isInteger(save.round)||save.round<0||save.round>window.PM_CONFIG.GAMES_PER_SEASON))throw new Error("La jornada actual de la partida no es válida.");
  if(!Array.isArray(save.teams)||save.teams.length!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La partida debe contener exactamente "+window.PM_CONFIG.TOTAL_TEAMS+" equipos.");
- const teamIds=new Set();
+ const teamIds=new Set(),globalPlayerIds=new Set();
  save.teams.forEach((club,index)=>{
   if(!club||typeof club!=="object"||Array.isArray(club)||typeof club.id!=="string"||!club.id.trim()||typeof club.name!=="string"||!club.name.trim())throw new Error("El equipo "+(index+1)+" está incompleto.");
   if(teamIds.has(club.id))throw new Error("Hay equipos duplicados en el archivo.");
@@ -678,7 +678,8 @@ function validateImportedSave(save){
   club.players.forEach(player=>{
    if(!player||typeof player!=="object"||Array.isArray(player)||typeof player.id!=="string"||!player.id.trim()||typeof player.name!=="string"||!player.name.trim())throw new Error("Hay un jugador incompleto en "+club.name+".");
    if(playerIds.has(player.id))throw new Error("Hay jugadores duplicados en "+club.name+".");
-   playerIds.add(player.id);
+   if(globalPlayerIds.has(player.id))throw new Error("El jugador "+player.name+" aparece en más de un equipo.");
+   playerIds.add(player.id);globalPlayerIds.add(player.id);
   });
  });
  if(!teamIds.has(save.userTeamId))throw new Error("El equipo seleccionado no existe en el archivo.");
