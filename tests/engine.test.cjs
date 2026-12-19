@@ -6088,3 +6088,10 @@ test("historial: compacta solo los splits pesados de retirados y preserva estadÃ
  assert.equal(season.teamGames,undefined);
  assert.deepEqual(archived.postseasonHistory[0].stats,{H:20});
 });
+
+
+test("benchmark: tamaÃ±o JSON de una partida nueva",()=>{
+ const e=engine(),state=e.newState(),serialized=JSON.stringify(state),bytes=Buffer.byteLength(serialized,"utf8");
+ assert.ok(bytes>0,"la partida debe producir un guardado serializable");
+ console.log("[save-size] partida nueva: "+bytes+" bytes ("+(bytes/1024).toFixed(1)+" KiB), "+state.teams.length+" equipos, "+state.teams.reduce((sum,club)=>sum+club.players.length,0)+" jugadores, "+state.schedule.length+" jornadas");
+});
