@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 function setup(){
  const context={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};
- for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js","js/u23-simulation.js"]){
+ for(const file of ["js/data.js","js/facilities-config.js","js/caribbean-roster-names.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js","js/u23-simulation.js"]){
   vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
   if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
   if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
@@ -104,4 +104,23 @@ test("un retiro se cubre con un prospecto U23 de la misma posición",()=>{
  assert.equal(result.promoted.length,1);
  assert.ok(club.players.some(player=>player.id===prospect.id&&player.position==="SS"&&player.promotedFromAcademy));
  assert.ok(!data.academy.roster.some(player=>player.id===prospect.id));
+});
+
+test("los cuatro clubes caribeños usan sus bancos aprobados en profesionales y U23",()=>{
+ const context=(()=>{const c={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};for(const file of ["js/data.js","js/facilities-config.js","js/caribbean-roster-names.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js"]){vm.runInNewContext(fs.readFileSync(file,"utf8"),c,{filename:file});if(file==="js/data.js")c.PM_DATA=c.window.PM_DATA;if(file==="js/rosters.js")c.PM_ROSTERS=c.window.PM_ROSTERS;if(file==="js/stats.js")c.PM_STATS=c.window.PM_STATS;}return c;})();
+ const state=context.window.PM_ENGINE.newState();
+ const banks=context.window.PM_CARIBBEAN_NAMES.banks;
+ const regional=["club-caribe-norte","club-caribe-sur","club-las-minas","club-zelaya-central"];
+ assert.equal(banks[regional[0]].length,65);assert.equal(banks[regional[1]].length,75);assert.equal(banks[regional[2]].length,65);assert.equal(banks[regional[3]].length,55);
+ for(const id of regional){
+  const club=state.teams.find(team=>team.id===id);
+  assert.ok(club,"debe existir el club profesional "+id);
+  const allowed=new Set(banks[id]);
+  assert.ok(club.players.every(player=>allowed.has(player.name.split(" ").slice(-1)[0])),"el roster profesional debe usar solo apellidos de su banco");
+  const academy=state.staffSystem.clubs[id].academy.roster;
+  assert.equal(academy.length,18);
+  assert.ok(academy.every(player=>allowed.has(player.name.split(" ").slice(-1)[0])),"el roster U23 debe usar solo apellidos de su banco");
+ }
+ const nonRegional=state.teams.find(team=>!regional.includes(team.id));
+ assert.ok(nonRegional.players.some(player=>!banks[nonRegional.id]),"los otros clubes mantienen el generador general");
 });
