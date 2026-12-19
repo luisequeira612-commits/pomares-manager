@@ -5702,8 +5702,8 @@ test("rivalidades históricas: migra partidas guardadas sin perder el historial 
 });
 
 test("rosters: las plantillas regeneradas conservan ratings válidos fuera del índice inicial",()=>{
- const rosters=ratingsModule(),team={id:"club-regression",name:"Club de prueba"};
- const base=rosters.build(team,3),later=rosters.build(team,3+2028*17);
+ const rosters=ratingsModule(),team={id:"club-regression",name:"Club de prueba"},seasonIndex=3+2028*17;
+ const base=rosters.build(team,seasonIndex%20),later=rosters.build(team,seasonIndex);
  assert.equal(later.length,25);
  later.forEach((player,index)=>{
   assert.ok(Number.isFinite(player.overall)&&player.overall>=40&&player.overall<=99,"OVR válido en jugador "+index);
