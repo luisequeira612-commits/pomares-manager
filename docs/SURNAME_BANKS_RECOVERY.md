@@ -157,7 +157,7 @@ Estas transcripciones se guardan ahora para que no se pierdan entre sesiones. Lo
 73. Macanche
 74. Pupiro
 
-**Pendiente:** la transcripción contiene 74 entradas, aunque el registro anterior declaraba 75. La discrepancia queda abierta.
+**Estado de aprobación recuperado:** el usuario aprobó explícitamente el Banco 3 de Rivas como un banco de 75 apellidos. La transcripción conservada en este documento solo permite verificar 74 posiciones; la búsqueda del historial confirma la aprobación y recupera la lista numerada hasta la posición 51, pero no devolvió las posiciones 52–75 completas en esta consulta. Se conserva la lista de 74 sin inventar la entrada faltante. La sustitución Parodi → Crovetto figura en la memoria de trabajo como aprobada, pero la posición exacta de Crovetto debe cotejarse con el mensaje original antes de reordenar la lista.
 
 
 ### Granada — 75 entradas
