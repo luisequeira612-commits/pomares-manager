@@ -1257,7 +1257,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 74. Naborío
 75. Ñurinda
 
-### Carazo — 75 apellidos aprobados
+### Carazo — propuesta de 75 entradas; aprobación no verificada
 
 1. Gutiérrez
 2. López
@@ -1335,7 +1335,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 74. Macanche
 75. Hondoy
 
-**Aprobación:** el usuario aprobó explícitamente esta propuesta completa con «Apruebo» el 19 de diciembre de 2026. Esta es la lista literal numerada recuperada; no se han aplicado sustituciones posteriores no documentadas.
+**Estado corregido:** no se ha recuperado evidencia fiable de aprobación explícita del usuario para esta lista. No tratarla como banco aprobado ni usarla en la implementación final. La lista de 75 que se había presentado anteriormente fue reconstruida y no está respaldada por una aprobación literal verificable. Mantenerla solo como propuesta provisional; no aplicar cambios ni inferir aprobación.
 
 ### Chinandega — 63 entradas transcritas
 
