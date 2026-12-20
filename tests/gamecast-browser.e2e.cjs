@@ -663,3 +663,42 @@ test("Franquicia: permite elegir otro equipo al iniciar una nueva carrera", {tim
     await new Promise(resolve=>server.close(resolve));
   }
 });
+
+
+test("Importación: un fallo de almacenamiento no bloquea los guardados posteriores", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar la partida inicial");
+      window.__originalSetItem = Storage.prototype.setItem;
+      window.__failNextSave = true;
+      Storage.prototype.setItem = function(key,value) {
+        if (key === "pomares-manager-v1" && window.__failNextSave) {
+          window.__failNextSave = false;
+          throw new DOMException("Quota exceeded","QuotaExceededError");
+        }
+        return window.__originalSetItem.call(this,key,value);
+      };
+    });
+    page.on("dialog", dialog => dialog.accept());
+    await page.locator("#import-save-file").setInputFiles({
+      name:"partida-valida.json",mimeType:"application/json",
+      buffer:Buffer.from(await page.evaluate(() => JSON.stringify(PM_ENGINE.newState())))
+    });
+    await page.waitForFunction(() => /No se pudo guardar la importación/.test(document.querySelector("#game-result")?.textContent||""));
+    await page.evaluate(() => { Storage.prototype.setItem = window.__originalSetItem; });
+    const before = await page.evaluate(() => PM_ENGINE.load().round);
+    await page.locator("#simulate-day").click();
+    await page.waitForFunction(previous => PM_ENGINE.load()?.round === previous + 1,before);
+    assert.equal(await page.evaluate(() => PM_ENGINE.load().round),before+1,
+      "un fallo puntual al importar no debe bloquear el guardado de acciones posteriores");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
