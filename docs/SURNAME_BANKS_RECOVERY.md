@@ -1934,3 +1934,12 @@ Esta sección es la referencia vigente para el estado global. Las frases anterio
 La búsqueda de historial conversacional recuperó un dato adicional: el usuario respondió «Apruebo» a la propuesta original completa de Nueva Segovia a las 00:13:28 UTC. Después, a las 00:13:35 UTC, se propusieron las sustituciones Herrera → Aguirre y Espinoza → Cabrera, y el usuario respondió «Sí» a las 00:13:49 UTC. A las 00:13:53 UTC se confirmó que el banco quedaba cerrado con 75 apellidos distintos.
 
 Esto confirma aprobación de la propuesta original y aprobación de ambas sustituciones. Sin embargo, no se recuperó un mensaje que enumere la lista final corregida posición por posición, ni que precise si cada sustitución afectó a una o a todas las apariciones duplicadas. Por eso, la transcripción 1–75 conservada en este documento no debe certificarse como orden final corregido: las posiciones 12, 15, 64 y 67 de la propuesta original eran precisamente las afectadas por duplicados, y no se debe deducir su distribución final solo a partir de resúmenes posteriores.
+
+
+## Estado consolidado vigente — recuperación de Chinandega (2026-12-20)
+
+La lista corregida completa de Chinandega se recuperó y se incorporó arriba. El historial de las 23:32:27 UTC contiene el tramo corregido 45–55 y las posiciones 56–75; la aprobación del usuario («Apruebo») a las 23:57:08 UTC cubrió la propuesta corregida. Chinandega deja de estar pendiente.
+
+**19 de 20 bancos están recuperados/implementados con aprobación documentada.** El único banco que sigue pendiente de cierre literal es **Nueva Segovia**: están confirmadas la aprobación de la propuesta original y las sustituciones Herrera → Aguirre y Espinoza → Cabrera, pero no se ha recuperado la lista final numerada ni la distribución exacta de esas sustituciones. No reconstruirla por inferencia.
+
+No abrir el PR final de implementación de los 20 bancos hasta certificar la secuencia corregida de Nueva Segovia.
