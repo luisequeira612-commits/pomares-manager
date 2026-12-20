@@ -698,6 +698,18 @@ function validateImportedSave(save){
   });
   if(participants.size!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La jornada "+(index+1)+" no incluye exactamente una vez a cada equipo.");
  });
+ const expectedGamesPerPair=save.schedule.length===76?4:8;
+ const expectedHomeGamesPerPair=expectedGamesPerPair/2;
+ const matchupCounts=new Map();
+ save.schedule.forEach(games=>games.forEach(game=>{
+  const key=[game.home,game.away].sort().join("|");
+  const counts=matchupCounts.get(key)||{total:0,home:new Map()};
+  counts.total++;
+  counts.home.set(game.home,(counts.home.get(game.home)||0)+1);
+  matchupCounts.set(key,counts);
+ }));
+ const expectedPairs=window.PM_CONFIG.TOTAL_TEAMS*(window.PM_CONFIG.TOTAL_TEAMS-1)/2;
+ if(matchupCounts.size!==expectedPairs||[...matchupCounts.values()].some(counts=>counts.total!==expectedGamesPerPair||[...counts.home.values()].some(count=>count!==expectedHomeGamesPerPair)))throw new Error("El calendario no mantiene el equilibrio de enfrentamientos y localías de la temporada.");
  return true;
 }
 $("import-save-file")?.addEventListener("change",async e=>{
