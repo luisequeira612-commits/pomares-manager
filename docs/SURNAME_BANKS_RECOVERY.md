@@ -1337,76 +1337,40 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 
 **Estado corregido:** no se ha recuperado evidencia fiable de aprobación explícita del usuario para esta lista. No tratarla como banco aprobado ni usarla en la implementación final. La lista de 75 que se había presentado anteriormente fue reconstruida y no está respaldada por una aprobación literal verificable. Mantenerla solo como propuesta provisional; no aplicar cambios ni inferir aprobación.
 
-### Chinandega — 63 entradas transcritas
+### Chinandega — aprobación recuperada; tramo final literal recuperado
 
-1. Martínez
-2. García
-3. López
-4. Pérez
-5. Hernández
-6. Mendoza
-7. Rodríguez
-8. Romero
-9. González
-10. Reyes
-11. Gómez
-12. Espinoza
-13. Rivera
-14. Sánchez
-15. Ramírez
-16. Morales
-17. Castillo
-18. Ríos
-19. Flores
-20. Gutiérrez
-21. Méndez
-22. Ruiz
-23. Torres
-24. Navarro
-25. Mayorga
-26. Munguía
-27. Varela
-28. Zepeda
-29. Maradiaga
-30. Laínez
-31. Espinal
-32. Betanco
-33. Poveda
-34. Gámez
-35. Zapata
-36. Venerio
-37. Gasteazoro
-38. Plazaola
-39. Seydel
-40. Baca
-41. Montealegre
-42. Dubón
-43. Robelo
-44. Trelles
-45. Rivas
-46. De la Cerda
-47. Eugarrio
-48. Eugarrios
-49. Berríos
-50. Morazán
-51. Ulloa
-52. Lacayo
-53. Guirola
-54. Callejas
-55. Balladares
-56. Emmes
-57. Eisenstuck
-58. Negly
-59. Fischer
-60. Schmidt
-61. Berendson
-62. Fraigneaud
-63. Jaquillon
+**Estado:** el usuario aprobó explícitamente el banco el 19 de diciembre de 2026. La estructura aprobada fue 35 comunes, 20 regionales, 12 europeos y 8 autóctonos. Se recuperó de nuevo el tramo final corregido, posiciones 52–75:
 
-**Aprobación recuperada:** el usuario aprobó explícitamente el banco completo de Chinandega el 19 de diciembre de 2026. La versión aprobada se describió con 75 posiciones distribuidas en 35 comunes, 20 regionales, 12 europeos y 8 autóctonos. Esta transcripción de 63 entradas corresponde a una versión previa y NO debe confundirse con la lista final aprobada. La propuesta final integró la corrección de duplicados de Gasteazoro/Venerio e incorporó Guirola, Callejas y Balladares. El historial recuperado confirma aprobación y estructura, pero no devuelve las posiciones 52–75 ni el listado final literal completo; no se inventan esos elementos.
+52. Ulloa
+53. Lacayo
+54. Guirola
+55. Callejas
+56. Balladares
+57. Emmes
+58. Eisenstuck
+59. Negly
+60. Fischer
+61. Schmidt
+62. Berendson
+63. Fraigneaud
+64. Jaquillon
+65. Lefebre
+66. Schubert
+67. Manning
+68. Frixione
+69. Potoy
+70. Ticay
+71. Potosme
+72. Ñurinda
+73. Ñamendi
+74. Hondoy
+75. Macanche
 
+**Primer tramo (posiciones 1–51):** la transcripción anterior conserva una propuesta de 1–51, pero no se ha podido demostrar que sea exactamente la versión final aprobada. No se mezcla automáticamente con el tramo final recuperado. El registro previo contiene Gasteazoro y Venerio en esa propuesta; las notas de corrección indican que hubo una revisión de duplicados, por lo que se requiere recuperar el primer tramo definitivo antes de certificar el banco literal completo.
 
-**Notas de investigación separadas del banco aprobado:** Seydel/Seidel (variante pendiente de resolver), Bahlke, Altmann, Lefebre, Deshon, Swan, Bautz y Bridge. Otros nombres ya presentes en la transcripción o en las notas de investigación: Venerio, Baca, Emmes, Eisenstuck, Negly, Fischer, Schmidt, Fraigneaud, Jaquillon, Schubert y Manning. No se encontró una lista literal adicional que permita completar las 75 posiciones ni una aprobación explícita del banco final. Los candidatos Farach, Frech y Zarruk se documentaron como investigación para Occidente, pero no tienen asignación aprobada a León o Chinandega.
+**Corrección confirmada:** la versión final del tramo 52–75 incorpora Guirola, Callejas y Balladares; no usar la variante previa que ubicaba estos nombres de otra manera. La aprobación del banco está confirmada, pero la secuencia literal completa 1–75 sigue pendiente de cotejo.
+
+**Notas de investigación separadas:** Seydel/Seidel (variante pendiente), Bahlke, Altmann, Deshon, Swan, Bautz y Bridge son candidatos de investigación, no adiciones aprobadas.
 
 
 ### Boaco — 75 entradas transcritas
