@@ -1817,22 +1817,27 @@ Con las recuperaciones cotejadas hasta este commit:
 - **Bóer:** queda cerrado documentalmente con sus 75 posiciones recuperadas.
 
 
-### Chinandega — corrección parcial recuperada (posiciones 45–51)
+### Chinandega — corrección recuperada (posiciones 45–55)
 
-Una búsqueda adicional recuperó el tramo corregido de la propuesta final hasta la posición 51. La secuencia verificada es:
+Una búsqueda de conversaciones anteriores recuperó el bloque corregido 45–55 de la propuesta aprobada. El orden literal es:
 
-45. Guirola  
-46. Callejas  
-47. Balladares  
-48. Rivas  
-49. De la Cerda  
-50. Eugarrio  
-51. Eugarrios
+45. Rivas  
+46. De la Cerda  
+47. Eugarrio  
+48. Eugarrios  
+49. Berríos  
+50. Morazán  
+51. Ulloa  
+52. Lacayo  
+53. Guirola  
+54. Callejas  
+55. Balladares
 
-Esto confirma que la versión final corregida no coincide con la lista original en las posiciones 45–51. **Las posiciones 52–75 siguen sin respaldo primario suficiente.** Una transcripción secundaria anterior asignó nombres a ese tramo, pero después fue expresamente retractada por falta de evidencia; no reutilizarla ni completar el banco por inferencia.
+Esta secuencia sustituye la transcripción secundaria anterior que ubicaba Guirola, Callejas y Balladares en 45–47. Esa ubicación anterior era incorrecta y no debe reutilizarse. La búsqueda recuperó también el bloque inicial 1–51 del mensaje del 19 de diciembre de 2026 a las 23:32:27 UTC; las posiciones 1–44 corresponden a la propuesta original con Venerio una vez en 36 y Gasteazoro una vez en 37, seguidos por Plazaola, Seydel, Baca, Montealegre, Dubón, Robelo y Trelles en 38–44.
+
+**Las posiciones 56–75 siguen sin respaldo primario suficiente.** La transcripción secundaria que anteriormente asignó nombres a ese tramo fue expresamente retractada por falta de evidencia; no reutilizarla ni completar el banco por inferencia.
 
 La aprobación del usuario («Apruebo», 19 de diciembre de 2026, 23:57:08 UTC) sigue confirmada para la propuesta corregida de 75 apellidos. Lo pendiente es recuperar el orden literal completo, no volver a solicitar la aprobación.
-
 
 ### Fuente contrastada: PR #313 / docs/RESEARCH_SURNAMES.md
 
