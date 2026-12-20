@@ -1319,6 +1319,9 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 **Estado:** en depuración; la transcripción tiene 63 entradas, no 75. Gasteazoro y Venerio deben aparecer una sola vez cada uno; las adiciones registradas no completan el banco.
 
 
+**Candidatos de investigación recuperados de conversaciones anteriores (no aprobados ni incorporados al banco):** Seydel/Seidel (variante pendiente de resolver), Bahlke, Altmann, Lefebre, Deshon, Swan, Bautz y Bridge. Otros nombres ya presentes en la transcripción o en las notas de investigación: Venerio, Baca, Emmes, Eisenstuck, Negly, Fischer, Schmidt, Fraigneaud, Jaquillon, Schubert y Manning. No se encontró una lista literal adicional que permita completar las 75 posiciones ni una aprobación explícita del banco final. Los candidatos Farach, Frech y Zarruk se documentaron como investigación para Occidente, pero no tienen asignación aprobada a León o Chinandega.
+
+
 ### Boaco — 75 entradas transcritas
 
 1. López
