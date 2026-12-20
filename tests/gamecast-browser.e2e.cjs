@@ -417,6 +417,54 @@ test("Navegación: el menú inferior no duplica Más y Equipo U23 contiene sus s
 });
 
 
+test("Navegación: vistas exclusivas y paneles de Finanzas/Mercado estables tras renderizar", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror",error=>errors.push(error.message));
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    await page.evaluate(() => {
+      const state=PM_ENGINE.newState();
+      if(!state.userTeamId)state.userTeamId=state.teams[0].id;
+      PM_ENGINE.economyReady(state);
+      if(!PM_ENGINE.save(state))throw new Error("No se pudo guardar la partida de navegación");
+    });
+    await page.reload({waitUntil:"networkidle"});
+
+    const activeViews=()=>page.locator(".app-view.active").evaluateAll(items=>items.map(item=>item.dataset.view));
+    await page.locator('.app-nav [data-view-target="equipo-u23"]').click();
+    assert.deepEqual(await activeViews(),["equipo-u23"],"Equipo U23 debe ser la única vista activa");
+
+    await page.locator('.app-nav [data-view-target="finanzas"]').click();
+    assert.deepEqual(await activeViews(),["finanzas"],"Finanzas debe desactivar también las vistas dinámicas");
+    await page.locator(".app-view[data-view='finanzas'] .finance-balance").waitFor({state:"visible"});
+    assert.equal(await page.locator(".app-view[data-view='finanzas'] .app-market-card").isVisible(),false,"el mercado no debe aparecer en Finanzas");
+
+    await page.locator('.app-nav [data-view-target="mercado"]').click();
+    assert.deepEqual(await activeViews(),["mercado"],"Mercado debe ser la única vista activa");
+    const marketCard=page.locator(".app-view[data-view='mercado'] .app-market-card");
+    await marketCard.waitFor({state:"visible"});
+    const marketFilter=page.locator("#market-position-filter");
+    await marketFilter.waitFor({state:"visible"});
+    await marketFilter.selectOption("SP");
+    assert.equal(await marketFilter.inputValue(),"SP","el filtro de posición debe conservar su selección al reconstruir el panel");
+    await marketCard.waitFor({state:"visible"});
+    assert.equal(await page.locator(".app-view[data-view='mercado'] .finance-balance").isVisible(),false,"el mercado no debe mostrar el balance financiero");
+
+    await page.locator('.app-nav [data-view-target="finanzas"]').click();
+    assert.deepEqual(await activeViews(),["finanzas"],"volver a Finanzas debe apagar Mercado");
+    await page.locator(".app-view[data-view='finanzas'] .finance-balance").waitFor({state:"visible"});
+    assert.equal(await page.locator(".app-view[data-view='finanzas'] .app-market-card").isVisible(),false,"el mercado debe seguir oculto al regresar a Finanzas");
+    assert.deepEqual(errors,[],"la navegación y los renderizados no deben producir errores JavaScript");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
 test("Dashboard: se actualiza mediante el evento de renderizado sin MutationObserver", {timeout:60000}, async () => {
   const server = await startServer();
   const browser = await chromium.launch({headless:true});
