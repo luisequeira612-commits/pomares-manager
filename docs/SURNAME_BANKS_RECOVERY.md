@@ -1860,3 +1860,10 @@ Esta sección es la referencia vigente para el estado global. Las frases anterio
 2. **Nueva Segovia:** propuesta original de 75 aprobada y sustituciones Herrera → Aguirre y Espinoza → Cabrera aceptadas. Falta recuperar la secuencia final corregida para certificar las posiciones exactas; no reconstruirla desde la lista original ni desde resúmenes contradictorios.
 
 **Resultado:** 18/20 bancos tienen lista completa recuperada/implementada con aprobación documentada; 2/20 requieren recuperar el orden final corregido. No se necesita volver a pedir aprobación de Carazo, Jinotega o Chinandega. No abrir todavía el PR final de implementación de los 20 bancos hasta cerrar Chinandega y Nueva Segovia.
+
+
+### Aclaración de evidencia primaria — Nueva Segovia (2026-12-20)
+
+La búsqueda de historial conversacional recuperó un dato adicional: el usuario respondió «Apruebo» a la propuesta original completa de Nueva Segovia a las 00:13:28 UTC. Después, a las 00:13:35 UTC, se propusieron las sustituciones Herrera → Aguirre y Espinoza → Cabrera, y el usuario respondió «Sí» a las 00:13:49 UTC. A las 00:13:53 UTC se confirmó que el banco quedaba cerrado con 75 apellidos distintos.
+
+Esto confirma aprobación de la propuesta original y aprobación de ambas sustituciones. Sin embargo, no se recuperó un mensaje que enumere la lista final corregida posición por posición, ni que precise si cada sustitución afectó a una o a todas las apariciones duplicadas. Por eso, la transcripción 1–75 conservada en este documento no debe certificarse como orden final corregido: las posiciones 12, 15, 64 y 67 de la propuesta original eran precisamente las afectadas por duplicados, y no se debe deducir su distribución final solo a partir de resúmenes posteriores.
