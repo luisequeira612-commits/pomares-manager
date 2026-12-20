@@ -54,3 +54,23 @@
 ## Referencias del repositorio
 - PR #312: bancos caribeños implementados en `js/caribbean-roster-names.js`.
 - PR #313: investigación regional; contiene candidatos y fuentes, no sustituye la aprobación de los bancos.
+
+
+## Corrección de auditoría (2026-12-20)
+- **Carazo NO está confirmado como banco aprobado.** Una lista de 75 que apareció en una respuesta conversacional no tiene respaldo suficiente de aprobación literal. No usarla como fuente ni copiarla al banco definitivo. Estado correcto: investigación/depuración; lista aprobada no recuperada.
+- **León y Chinandega NO estaban cerrados como bancos definitivos** en el historial revisado: seguían en depuración. Las cifras de 75 mencionadas en resúmenes no sustituyen la aprobación del listado literal.
+- **Matagalpa, Jinotega y Nueva Segovia** seguían en investigación/propuesta respecto de los apellidos extranjeros y no tenían banco definitivo verificable en el historial consultado. Mantener sus correcciones puntuales aprobadas, pero no marcar el banco entero como cerrado.
+- La transcripción anterior de este documento que marcaba como “banco aprobado” Carazo, León o Chinandega debe interpretarse corregida por esta auditoría. No reutilizar listas reconstruidas.
+
+## Bancos cuyo listado completo sí está recuperado en el registro de trabajo
+Los siguientes listados de 75 se conservan en el resumen de trabajo como bancos aprobados. Se debe trasladar su contenido literal al documento final sin cambiar grafías ni orden:
+- Rivas (con Crovetto en lugar de Parodi).
+- Granada (con Vallecillo como sustitución del López duplicado).
+- Masaya (con Vega como sustitución del Abaunza duplicado; “Salomon” sin tilde).
+- Chontales (sin Borge).
+- Río San Juan.
+- Estelí (con Asher y Hüpper; sin los apellidos irlandeses descartados).
+- Madriz.
+
+## Regla de estado
+No marcar un equipo como “aprobado completo” basándose solo en una cantidad declarada, un resumen automático o una lista reconstruida. Se requiere el listado literal completo y evidencia de aprobación del usuario.
