@@ -4688,7 +4688,7 @@ test("UI: valida estructura de importación y respalda la partida antes de reemp
  assert.match(source,/games\.length!==10/);
  assert.match(source,/pomares-manager-import-backup-v1/);
  assert.match(source,/localStorage\.setItem\(backupKey,JSON\.stringify\(\{savedAt:new Date\(\)\.toISOString\(\),state:previousState\}\)\)/);
- assert.match(source,/state=previousState;saveBlocked=true;throw new Error/);
+ assert.match(source,/state=previousState;saveBlocked=previousSaveBlocked;throw new Error/);
 });
 test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
