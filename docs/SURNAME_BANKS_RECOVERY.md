@@ -80,7 +80,7 @@ No marcar un equipo como “aprobado completo” basándose solo en una cantidad
 
 Estas transcripciones se guardan ahora para que no se pierdan entre sesiones. Los conteos se calcularon automáticamente sobre las entradas separadas por coma. No se añadieron apellidos para cuadrar cantidades.
 
-### Rivas — 74 entradas
+### Rivas — 75 apellidos aprobados
 
 1. López
 2. Rodríguez
@@ -143,22 +143,22 @@ Estas transcripciones se guardan ahora para que no se pierdan entre sesiones. Lo
 59. Thompson
 60. Danglar
 61. Cross
-62. Manning
-63. Frixione
-64. Pellas
-65. Hoffmann
-66. Solari
-67. Potoy
-68. Ticay
-69. Potosme
-70. Ñurinda
-71. Ñamendi
-72. Nicoya
-73. Macanche
-74. Pupiro
+62. Crovetto
+63. Manning
+64. Frixione
+65. Pellas
+66. Hoffmann
+67. Solari
+68. Potoy
+69. Ticay
+70. Potosme
+71. Ñurinda
+72. Ñamendi
+73. Nicoya
+74. Macanche
+75. Pupiro
 
-**Estado de aprobación recuperado:** el usuario aprobó explícitamente el Banco 3 de Rivas como un banco de 75 apellidos. La transcripción conservada en este documento solo permite verificar 74 posiciones; la búsqueda del historial confirma la aprobación y recupera la lista numerada hasta la posición 51, pero no devolvió las posiciones 52–75 completas en esta consulta. Se conserva la lista de 74 sin inventar la entrada faltante. La sustitución Parodi → Crovetto figura en la memoria de trabajo como aprobada, pero la posición exacta de Crovetto debe cotejarse con el mensaje original antes de reordenar la lista.
-
+**Aprobación recuperada:** el usuario aprobó explícitamente el Banco 3 de Rivas el 19 de diciembre de 2026. La lista literal aprobada contenía Parodi en la posición 62; después de la aprobación se registró la corrección editorial Parodi → Crovetto. Esta transcripción aplica esa sustitución en la posición 62 y conserva el Crovetto de la posición 41 tal como figuraba en el banco original.
 
 ### Granada — 75 entradas
 
