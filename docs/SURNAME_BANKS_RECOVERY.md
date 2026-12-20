@@ -1799,3 +1799,17 @@ La consulta de historial recuperó directamente las posiciones 69–75 de la pro
 75. Ñurinda
 
 **Corrección documental:** donde una transcripción secundaria decía «Pupuro», la propuesta original dice **Pupiro**. Se conserva Pupiro.
+
+
+## Recuento de cierre documental actualizado
+
+Con las recuperaciones cotejadas hasta este commit:
+- **16 equipos** tienen una lista completa de 75 posiciones recuperada o derivada directamente de cambios aprobados, o bien un banco caribeño implementado con su tamaño aprobado.
+- **4 equipos** siguen necesitando una acción concreta antes de cerrar el paquete:
+  - **Chinandega:** recuperar la secuencia numerada final posterior a las correcciones ya aprobadas.
+  - **Carazo:** recuperar una aprobación explícita; la lista actual sigue siendo propuesta.
+  - **Nueva Segovia:** certificar la secuencia final después de las sustituciones Herrera → Aguirre y Espinoza → Cabrera.
+  - **Jinotega:** recuperar aprobación explícita de la propuesta completa de 75.
+- **Dantos:** la lista operativa de 75 está construida aplicando las nueve sustituciones aprobadas; no se exige deduplicación adicional.
+- **León:** queda cerrado documentalmente con las 75 posiciones y aprobación cotejadas.
+- **Bóer:** queda cerrado documentalmente con sus 75 posiciones recuperadas.
