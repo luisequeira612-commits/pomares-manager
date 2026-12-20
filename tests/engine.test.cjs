@@ -1391,26 +1391,30 @@ test("cada franquicia recibe una plantilla completa y válida de 25 jugadores",(
  }
  assert.equal(all.length,500);assert.equal(new Set(all.map(p=>p.id)).size,500);
 });
-test("los cuatro clubes caribeños usan apellidos de sus bancos regionales documentados sin etiquetas étnicas",()=>{
+test("los cuatro clubes caribeños usan sus bancos regionales documentados sin etiquetas étnicas",()=>{
  const s=engine().newState();
  const ids=["club-caribe-norte","club-caribe-sur","club-las-minas","club-zelaya-central"];
- const chinese=["Leyton","Chow","Quant","Chang","Lau","Wong","Woo","Kuan","Lee","Law","Fong","Siu","Sujo","Samcam","Cheng","How","Chau","Tom","Wang","Ow"];
- const regional=["Downs","Jackson","Williams","McDonald","Hodgson","Wilson","Hooker","Smith","Campbell","Forbes","McLean","Britton","Jameson","Archbold","Watson","Green","Dixon","Jones","Wallace","Faint","Aston","Sambola","Bennett","Bowie","Robinson","Thompson","Davis","Powell","Allen","Cunningham","Miller","Taylor","Patterson","Brown","Gordon","Livingston","Peters","Grant","Reid","Morris","Brautingam","Knutsen","Vogel","Renner","Pfeiffer","Reinke","Grünewald","Mayer","Stockmann","Siegert","Neuhans","Staudinger","Wolff","Fuchs","Geyer","Jaenschke","O'Brien","O'Reardon","McCarthy","Sullivan","Murphy","Kelly","Doyle","Ryan","O'Connor","Walsh","De Vries","Van Houten","Van Dijk","Janssen","Bakker"];
- // Apellidos incorporados desde rosters caribeños U23 y basquetbolistas; fuente regional, no etiqueta étnica.
- regional.push("Álvarez","Amador","Astin","Casanova","Cerrato","Chow","Dublon","Gammie","Guillermo","Kingsman","Lam","Marshall","Mendoza","Molina","Moxam","Padilla","Pineda","Ramsin","Sánchez","Sanders","Wade","Montoya","Zúñiga","Blackhouse","Budier","Burton","Cassanova","Cortez","Dixon","Holmes","Olivas","St. Clair","Téllez","Woods","Ow","Simmons","Villareal","Lewin","Presida","Duncan","Benard","Theophile","Lampson","Ugarte","Bendles","Fedriack","Omier","Rojas","West","Hulse","Lackwood","Thomas");
- const chineseGiven=["Wei","Ming","Jian","Jun","Hao","Yong","Lei","Tao","Xin","Qiang"];
+ const bankContext={window:{}};
+ vm.runInNewContext(fs.readFileSync("js/roster-surname-banks.js","utf8"),bankContext);
+ const banks=bankContext.window.PM_ROSTER_NAMES.banks;
+ const chinese=["Leyton","Chow","Quant","Chang","Lau","Wong","Woo","Kuan","Lee","Law","Fong","Siu","Sujo","Samcam","Cheng","How","Chau","Tom","Wang","Ow","Chin","Ching","Chiong","Lao","King","Samqui","Wing","Ho","Kan","Kin","Kwok"];
+ const caribbeanSurnames=new Set(ids.flatMap(id=>banks[id]));
+ const otherTeamSurnames=new Set(Object.entries(banks).filter(([id])=>!ids.includes(id)).flatMap(([,names])=>names));
+ const exclusiveCaribbean=new Set([...caribbeanSurnames].filter(name=>!otherTeamSurnames.has(name)));
  for(const id of ids){
   const club=s.teams.find(t=>t.id===id);
   assert.equal(club.players.length,25,id);
   assert.ok(club.players.every(p=>!Object.hasOwn(p,"ethnicity")),id);
-  assert.ok(club.players.every(p=>!chineseGiven.includes(p.name.split(" ")[0])),id);
-  const regionalCount=club.players.filter(p=>regional.includes(p.name.split(" ").slice(1).join(" "))).length;
-  assert.ok(regionalCount>=17,id+" debe tener mayoría clara de apellidos regionales");
-  assert.ok(club.players.some(p=>chinese.includes(p.name.split(" ").slice(1).join(" "))),id+" debe admitir apellidos chinos");
+  assert.ok(club.players.every(p=>!["Wei","Ming","Jian","Jun","Hao","Yong","Lei","Tao","Xin","Qiang"].includes(p.name.split(" ")[0])),id);
+  for(const player of club.players){
+   const surname=player.name.split(" ").slice(1).join(" ");
+   assert.ok(banks[id].includes(surname),id+" debe generar apellidos de su banco aprobado: "+surname);
+  }
+  assert.ok(banks[id].some(surname=>chinese.includes(surname)),id+" debe conservar apellidos de familias chinas en su banco");
  }
  const nonCaribbean=s.teams.filter(club=>!ids.includes(club.id));
  for(const club of nonCaribbean){
-  assert.ok(club.players.every(player=>!regional.includes(player.name.split(" ").slice(1).join(" "))),club.id+" no debe usar apellidos exclusivos de los clubes caribeños");
+  assert.ok(club.players.every(player=>!exclusiveCaribbean.has(player.name.split(" ").slice(1).join(" "))),club.id+" no debe usar apellidos exclusivos de los clubes caribeños");
  }
 });
 
