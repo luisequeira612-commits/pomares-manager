@@ -1176,7 +1176,7 @@ Fuente: `js/caribbean-roster-names.js` en la rama `feature/caribbean-roster-surn
 
 Se conservan para no perder el trabajo, pero no deben cargarse al juego ni tratarse como listas cerradas. Las cantidades son las entradas transcritas, incluidos duplicados internos.
 
-### León — 68 entradas transcritas
+### León — 75 apellidos aprobados
 
 1. Martínez
 2. López
@@ -1247,8 +1247,15 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 67. Pellas
 68. Ochomogo
 
-**Estado:** en depuración; la transcripción tiene 68 entradas, no 75. Los candidatos regionales señalados en el historial no constituyen aprobación del banco completo.
+**Aprobación recuperada:** el usuario aprobó explícitamente el banco completo de León el 19 de diciembre de 2026, después de la propuesta de 75 apellidos. La lista conservada de 68 posiciones se completa con los siete nombres adicionales que aparecen en el resumen de aquella propuesta. La búsqueda actual recuperó la aprobación y los nombres, pero no el mensaje íntegro con el orden original de las 75 posiciones; por transparencia, se preserva el orden de las 68 posiciones transcritas y se añaden aquí los siete elementos recuperados, sin afirmar que este sea el orden literal original.
 
+69. Norori
+70. Hondoy
+71. Macanche
+72. Ñamendi
+73. Pupiro
+74. Naborío
+75. Ñurinda
 
 ### Chinandega — 63 entradas transcritas
 
