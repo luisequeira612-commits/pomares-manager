@@ -21,7 +21,7 @@ function staffAnnualSalary(person){
  return Math.min(250000,Math.round((base+reputation*1000+skill*600)/1000)*1000);
 }
 const pick=(items,seed)=>items[Math.floor(roll(seed)*items.length)];
-const uniqueName=(seed,clubId=null)=>{const regional=window.PM_CARIBBEAN_NAMES?.isRegional(clubId);return (regional?window.PM_CARIBBEAN_NAMES.first(seed):pick(FIRST_NAMES,seed+":first"))+" "+(regional?window.PM_CARIBBEAN_NAMES.surname(clubId,seed):pick(LAST_NAMES,seed+":last"));};
+const uniqueName=(seed,clubId=null)=>{const banked=window.PM_ROSTER_NAMES?.isBanked(clubId),caribbean=window.PM_ROSTER_NAMES?.isCaribbean(clubId);return (caribbean?window.PM_ROSTER_NAMES.first(seed):pick(FIRST_NAMES,seed+":first"))+" "+(banked?window.PM_ROSTER_NAMES.surname(clubId,seed):pick(LAST_NAMES,seed+":last"));};
 function employee(club,season,role,index){
  const seed=club.id+":"+season+":"+role+":"+index,skills={};
  ["leadership","negotiation","talentEvaluation","playerDevelopment","offensiveStrategy","bullpenManagement","defensiveCoaching","recruitment"].forEach(key=>skills[key]=35+Math.floor(roll(seed+":"+key)*61));
