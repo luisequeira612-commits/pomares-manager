@@ -1257,6 +1257,86 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 74. Naborío
 75. Ñurinda
 
+### Carazo — 75 apellidos aprobados
+
+1. Gutiérrez
+2. López
+3. García
+4. González
+5. Hernández
+6. Martínez
+7. Sánchez
+8. Rodríguez
+9. Espinoza
+10. Pérez
+11. Morales
+12. Ramírez
+13. Romero
+14. Flores
+15. Mendoza
+16. Ruiz
+17. Castillo
+18. Reyes
+19. Vargas
+20. Rivera
+21. Cruz
+22. Torres
+23. Gómez
+24. Díaz
+25. Medina
+26. Rojas
+27. Jiménez
+28. Arias
+29. Bermúdez
+30. Baltodano
+31. Parrales
+32. Mendieta
+33. Aburto
+34. Medrano
+35. Narváez
+36. Valerio
+37. Medal
+38. Matuz
+39. Potoi
+40. Campos
+41. Cascante
+42. Valverde
+43. Montiel
+44. Mora
+45. Pallais
+46. Lanzas
+47. Aguirre
+48. Cerda
+49. Maliaño
+50. Aráuz
+51. Carballo
+52. Téllez
+53. Somoza
+54. Alemán
+55. Cantarero
+56. Petter
+57. Swan
+58. Bautz
+59. Manning
+60. Frixione
+61. Pellas
+62. Parodi
+63. Tünnermann
+64. Brockmann
+65. Lembke
+66. Tuckler
+67. Holmann
+68. Potoy
+69. Ticay
+70. Potosme
+71. Ñurinda
+72. Ñamendi
+73. Pupiro
+74. Macanche
+75. Hondoy
+
+**Aprobación:** el usuario aprobó explícitamente esta propuesta completa con «Apruebo» el 19 de diciembre de 2026. Esta es la lista literal numerada recuperada; no se han aplicado sustituciones posteriores no documentadas.
+
 ### Chinandega — 63 entradas transcritas
 
 1. Martínez
@@ -1407,10 +1487,10 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 74. Macanche
 75. Hondoy
 
-**Estado:** propuesta no aprobada; contiene duplicados internos y la cantidad transcrita no equivale a un banco definitivo.
+**Estado:** propuesta recuperada, pero no hay aprobación verificable del banco de Boaco. La respuesta «Apruebo» que se había atribuido a Boaco corresponde en realidad al Banco 10 de Matagalpa. La transcripción contiene duplicados internos (Gutiérrez, Pérez y Ramírez); no aplicar cambios ni cargarla como banco final sin recuperar la aprobación y la corrección exactas.
 
 
-### Matagalpa — 71 entradas transcritas
+### Matagalpa — 75 apellidos aprobados
 
 1. López
 2. Martínez
@@ -1463,28 +1543,32 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 49. Salazar
 50. Lanzas
 51. Blandón
-52. Elster
-53. Braun
-54. Praslin
-55. Leclair
-56. Vogl
-57. Kühl
-58. Haslam
-59. Gron
-60. Moller
-61. Jericho
-62. Frauenberger
-63. Hüper
-64. Lumbí
-65. Potoy
-66. Ticay
-67. Potosme
-68. Ñurinda
-69. Ñamendi
-70. Pupiro
-71. Macanche
+52. Arnesto
+53. Navarrete
+54. Matute
+55. Centeno
+56. Elster
+57. Braun
+58. Praslin
+59. Leclair
+60. Vogl
+61. Kühl
+62. Haslam
+63. Gron
+64. Moller
+65. Jericho
+66. Frauenberger
+67. Hüper
+68. Lumbí
+69. Potoy
+70. Ticay
+71. Potosme
+72. Ñurinda
+73. Ñamendi
+74. Pupiro
+75. Macanche
 
-**Estado:** parcial; faltan apellidos de la sección regional/histórica. Se conserva la grafía aprobada «Praslin» y el cambio Amador → Castro.
+**Aprobación:** el usuario aprobó explícitamente el Banco 10 de Matagalpa el 19 de diciembre de 2026. Correcciones aprobadas: la segunda aparición de Amador (posición 41) se sustituye por **Castro**; la posición 58 queda **Praslin**, sin «Choiseul». La lista de arriba refleja ambas correcciones.
 
 
 ### Jinotega — 71 entradas transcritas
