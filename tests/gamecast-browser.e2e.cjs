@@ -58,6 +58,12 @@ test("PWA: la aplicación y la partida guardada abren sin conexión", {timeout:9
     assert.equal(offline.saveStatus,"valid","la partida debe seguir siendo legible sin conexión");
     assert.equal(offline.teamId,saved.teamId,"debe conservarse el equipo de la partida guardada");
     assert.ok(offline.teamOptions>0,"la interfaz debe reconstruir la selección de equipo");
+    const offlineNameBanks = await page.evaluate(() => ({
+      loaded:!!window.PM_ROSTER_NAMES,
+      boerBanked:window.PM_ROSTER_NAMES?.isBanked("club-boer")===true,
+      caribbeanBanked:window.PM_ROSTER_NAMES?.isCaribbean("club-caribe-norte")===true
+    }));
+    assert.deepEqual(offlineNameBanks,{loaded:true,boerBanked:true,caribbeanBanked:true},"los bancos de nombres aprobados deben estar disponibles sin conexión");
     assert.deepEqual(errors,[],"no deben aparecer errores de JavaScript al iniciar sin conexión");
   } finally {
     await context.close();
