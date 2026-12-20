@@ -1337,40 +1337,15 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 
 **Estado corregido:** no se ha recuperado evidencia fiable de aprobación explícita del usuario para esta lista. No tratarla como banco aprobado ni usarla en la implementación final. La lista de 75 que se había presentado anteriormente fue reconstruida y no está respaldada por una aprobación literal verificable. Mantenerla solo como propuesta provisional; no aplicar cambios ni inferir aprobación.
 
-### Chinandega — aprobación recuperada; tramo final literal recuperado
+### Chinandega — banco aprobado; lista literal final no recuperada
 
-**Estado:** el usuario aprobó explícitamente el banco el 19 de diciembre de 2026. La estructura aprobada fue 35 comunes, 20 regionales, 12 europeos y 8 autóctonos. Se recuperó de nuevo el tramo final corregido, posiciones 52–75:
+**Aprobación:** el usuario aprobó explícitamente el banco completo el 19 de diciembre de 2026. La estructura aprobada fue 35 comunes, 20 regionales, 12 europeos y 8 autóctonos.
 
-52. Ulloa
-53. Lacayo
-54. Guirola
-55. Callejas
-56. Balladares
-57. Emmes
-58. Eisenstuck
-59. Negly
-60. Fischer
-61. Schmidt
-62. Berendson
-63. Fraigneaud
-64. Jaquillon
-65. Lefebre
-66. Schubert
-67. Manning
-68. Frixione
-69. Potoy
-70. Ticay
-71. Potosme
-72. Ñurinda
-73. Ñamendi
-74. Hondoy
-75. Macanche
+**Transcripción disponible, no certificada como versión final:** la lista anterior de 63 entradas (con Martínez, García, López, Pérez, Hernández, Mendoza, Rodríguez, Romero, González, Reyes, Gómez, Espinoza, Rivera, Sánchez, Ramírez, Morales, Castillo, Ríos, Flores, Gutiérrez, Méndez, Ruiz, Torres, Navarro, Mayorga, Munguía, Varela, Zepeda, Maradiaga, Laínez, Espinal, Betanco, Poveda, Gámez, Zapata, Venerio, Gasteazoro, Plazaola, Seydel, Baca, Montealegre, Dubón, Robelo, Trelles, Rivas, De la Cerda, Eugarrio, Eugarrios, Berríos, Morazán, Ulloa, Lacayo, Guirola, Callejas, Balladares, Emmes, Eisenstuck, Negly, Fischer, Schmidt, Berendson, Fraigneaud y Jaquillon) pertenece a una transcripción previa y no debe presentarse como la lista final aprobada.
 
-**Primer tramo (posiciones 1–51):** la transcripción anterior conserva una propuesta de 1–51, pero no se ha podido demostrar que sea exactamente la versión final aprobada. No se mezcla automáticamente con el tramo final recuperado. El registro previo contiene Gasteazoro y Venerio en esa propuesta; las notas de corrección indican que hubo una revisión de duplicados, por lo que se requiere recuperar el primer tramo definitivo antes de certificar el banco literal completo.
+**Correcciones documentadas:** el usuario aprobó la eliminación de la duplicación de Gasteazoro/Venerio e incorporó Guirola, Callejas y Balladares. No se recuperó la secuencia exacta de las 75 posiciones ni la ubicación final de esos cambios. Los nombres que se habían añadido en un supuesto tramo 52–75 en una actualización posterior carecen de evidencia primaria recuperable y quedan expresamente invalidados; no deben usarse para implementar el banco.
 
-**Corrección confirmada:** la versión final del tramo 52–75 incorpora Guirola, Callejas y Balladares; no usar la variante previa que ubicaba estos nombres de otra manera. La aprobación del banco está confirmada, pero la secuencia literal completa 1–75 sigue pendiente de cotejo.
-
-**Notas de investigación separadas:** Seydel/Seidel (variante pendiente), Bahlke, Altmann, Deshon, Swan, Bautz y Bridge son candidatos de investigación, no adiciones aprobadas.
+**Notas de investigación separadas:** Seydel/Seidel (variante pendiente), Bahlke, Altmann, Lefebre, Deshon, Swan, Bautz y Bridge son candidatos de investigación, no adiciones aprobadas.
 
 
 ### Boaco — 75 entradas transcritas
