@@ -111,7 +111,7 @@ function printRatingsSummary(teams){
 function build(team,teamIndex){
  const banked=window.PM_ROSTER_NAMES?.isBanked(team.id)||false;
  const caribbean=window.PM_ROSTER_NAMES?.isCaribbean(team.id)||false;
- const fn=caribbean?window.PM_ROSTER_NAMES.firstNames:firstNames,ln=banked?null:lastNames;
+ const fn=caribbean?window.PM_ROSTER_NAMES.firstNames:firstNames,ln=lastNames;
  const used=new Set(),ratingTeamIndex=stableRatingTeamIndex(teamIndex);
  return Array.from({length:25},(_,i)=>{
   const isPitcher=i>=14,slot=isPitcher?i-14:i;
