@@ -1947,3 +1947,102 @@ La lista corregida completa de Chinandega se recuperó y se incorporó arriba. E
 **19 de 20 bancos están recuperados/implementados con aprobación documentada.** El único banco que sigue pendiente de cierre literal es **Nueva Segovia**: están confirmadas la aprobación de la propuesta original y las sustituciones Herrera → Aguirre y Espinoza → Cabrera, pero no se ha recuperado la lista final numerada ni la distribución exacta de esas sustituciones. No reconstruirla por inferencia.
 
 No abrir el PR final de implementación de los 20 bancos hasta certificar la secuencia corregida de Nueva Segovia.
+
+
+## Nueva Segovia — cierre aprobado y reconstrucción final (2026-12-20)
+
+El usuario aprobó la reconstrucción base de 75 posiciones y, posteriormente, aprobó expresamente ocho sustituciones para incorporar apellidos con respaldo histórico regional. Esta secuencia es la versión final de trabajo aprobada; no se presenta como transcripción literal del mensaje histórico perdido.
+
+**Sustituciones aprobadas en esta revisión:**
+- 50 Osorio → Gadea
+- 51 Suárez → Mantilla
+- 52 Rocha → Calderón
+- 53 Rosales → Lobo
+- 54 Godoy → Lovo
+- 58 Merlo → Moncada
+- 61 Laguna → Sandle
+- 66 Valle → Altschul
+
+Se mantienen las correcciones aprobadas previamente Herrera → Aguirre y Espinoza → Cabrera. La reconstrucción asigna Aguirre a la posición 64 y Cabrera a la 67; esta distribución se conserva como reconstrucción aprobada, no como recuperación literal del mensaje final original.
+
+### Lista final — Nueva Segovia (75 apellidos)
+
+1. López
+2. Rodríguez
+3. González
+4. Pérez
+5. Gómez
+6. Hernández
+7. Martínez
+8. García
+9. Sánchez
+10. Cruz
+11. Gutiérrez
+12. Espinoza
+13. Mejía
+14. Ruiz
+15. Herrera
+16. Rivera
+17. Mendoza
+18. Ramírez
+19. Díaz
+20. Flores
+21. Castillo
+22. Moreno
+23. Jarquín
+24. Rivas
+25. Morales
+26. Reyes
+27. Torres
+28. Vargas
+29. Romero
+30. Medina
+31. Pineda
+32. Duarte
+33. Amador
+34. Centeno
+35. Blandón
+36. Agurcia
+37. Rubio
+38. Ponce
+39. Zelaya
+40. Sarantes
+41. Rayo
+42. Montiel
+43. Bustillo
+44. Paguaga
+45. Galeanos
+46. Cortaz
+47. Cáceres
+48. Castellón
+49. Casco
+50. Gadea
+51. Mantilla
+52. Calderón
+53. Lobo
+54. Lovo
+55. Acuña
+56. Ramos
+57. Peralta
+58. Moncada
+59. Talavera
+60. Bellorín
+61. Sandle
+62. Vílchez
+63. Marín
+64. Aguirre
+65. Miranda
+66. Altschul
+67. Cabrera
+68. Lumbí
+69. Yaguare
+70. Potoy
+71. Ticay
+72. Potosme
+73. Ñurinda
+74. Ñamendi
+75. Pupiro
+
+**Validación:** 75 entradas; 75 apellidos distintos; se preservan los apellidos indígenas y regionales de la lista base. Se incorporan ocho candidatos históricos aprobados. La lista anterior de Nueva Segovia queda supersedida por esta sección.
+
+**Estado consolidado:** Nueva Segovia queda cerrada en este registro. Los 20 bancos cuentan ahora con su estado de recuperación/implementación documentado. Este documento sigue siendo un registro de recuperación; no constituye por sí mismo la implementación de los bancos en los rosters del juego.
