@@ -127,6 +127,10 @@
     strategyLabel?.classList.add("app-strategy-label");
   }
   move(sectionFor("club-finances"), financeView);
+  move(sectionFor("board-expectations"), dashboard);
+  move(sectionFor("club-museum"), leagueView);
+  move(sectionFor("club-rivalries"), leagueView);
+  move(sectionFor("club-scouting"), marketView);
   move($(".press-room",mainCol), newsView);
 
   ["postseason-title","standings","league-leaders","season-awards","event-history","league-palmares","hall-of-fame"].forEach(id => move(sectionFor(id), leagueView));
