@@ -119,8 +119,11 @@ test("los 20 clubes usan sus bancos aprobados en profesionales y academias U23",
   assert.ok(club,"debe existir el club profesional "+id);
   assert.equal(club.players.length,25);
   assert.ok(club.players.every(player=>hasBankSurname(player.name,banks[id])),"el roster profesional debe usar solo apellidos del banco de "+id);
-  const academy=state.staffSystem.clubs[id].academy.roster;
-  assert.equal(academy.length,18);
-  assert.ok(academy.every(player=>hasBankSurname(player.name,banks[id])),"el roster U23 debe usar solo apellidos del banco de "+id);
+  const academyData=state.staffSystem.clubs[id].academy;
+  const intake=academyData.annualIntakes.find(item=>item.season===state.season);
+  const signedIntakeCount=Number(intake?.signedCount)||0;
+  assert.equal(academyData.roster.length,18+signedIntakeCount,"la academia debe conservar sus 18 prospectos iniciales más los fichajes de la captación anual");
+  assert.ok(signedIntakeCount>=3&&signedIntakeCount<=8,"la captación anual debe incorporar entre 3 y 8 prospectos");
+  assert.ok(academyData.roster.every(player=>hasBankSurname(player.name,banks[id])),"el roster U23 debe usar solo apellidos del banco de "+id);
  }
 });
