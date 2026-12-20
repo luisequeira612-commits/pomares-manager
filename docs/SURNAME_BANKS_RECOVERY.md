@@ -914,3 +914,178 @@ Fuente: `js/caribbean-roster-names.js` en la rama `feature/caribbean-roster-surn
 54. Moses
 55. James
 
+
+
+## Managua: Bóer y Dantos — recuperación literal del historial
+
+### Bóer — 75 apellidos
+
+1. Rivas
+2. Solórzano
+3. Fonseca
+4. Cuadra
+5. Gavarrete
+6. Cornavaca
+7. Olivares
+8. Largaespada
+9. Chávez
+10. Moreira
+11. Manzanares
+12. López
+13. Espinosa
+14. Gómez
+15. Morales
+16. García
+17. Álvarez
+18. Navarrete
+19. Dávila
+20. Bermúdez
+21. Khatib
+22. Hassan
+23. Shihab
+24. Frech
+25. Dajer
+26. Daboub
+27. Damha
+28. Samara
+29. Abdalah
+30. Salomón
+31. Zogaib
+32. Farach
+33. Karam
+34. Aquel
+35. Zarruk
+36. Tünnermann
+37. Lang
+38. Künnecke
+39. Zappata
+40. Dambach
+41. Martínez
+42. Hernández
+43. González
+44. Pérez
+45. Rodríguez
+46. Gutiérrez
+47. Sánchez
+48. Reyes
+49. Mendoza
+50. Ruiz
+51. Castillo
+52. Cruz
+53. Ramírez
+54. Urbina
+55. Díaz
+56. Silva
+57. Mejía
+58. Rivera
+59. Jarquín
+60. Castro
+61. Orozco
+62. Obando
+63. Pineda
+64. Romero
+65. Vargas
+66. Medina
+67. Rojas
+68. Jiménez
+69. Duarte
+70. Mena
+71. Amador
+72. Sequeira
+73. Navas
+74. Ponce
+75. Maradiaga
+
+**Estado:** lista numerada recuperada del historial. El banco original fue aprobado. No añadir ni sustituir elementos.
+
+### Dantos — lista original de 75 apellidos
+
+1. Saballos
+2. Zavala
+3. Picado
+4. Ruiz
+5. Robleto
+6. Gasteazoro
+7. Maliaño
+8. Pereira
+9. Gamboa
+10. Jerez
+11. Mendieta
+12. Alvarado
+13. Velásquez
+14. Montealegre
+15. Cornelio
+16. Re
+17. Pascualini
+18. Schusseil
+19. Geyer
+20. Frixione
+21. Giusto
+22. Lempke
+23. Müller
+24. Schiftberger
+25. Spingel
+26. Flores
+27. Espinoza
+28. Torres
+29. Vargas
+30. Medina
+31. Rojas
+32. Jiménez
+33. Mena
+34. Orozco
+35. Pineda
+36. Amador
+37. Oporta
+38. Centeno
+39. Téllez
+40. Salazar
+41. Marín
+42. Obregón
+43. Aragón
+44. Solano
+45. Miranda
+46. Borge
+47. Arroliga
+48. Fargas
+49. Jirón
+50. Murillo
+51. Sandigo
+52. Hurtado
+53. Valle
+54. Méndez
+55. Toledo
+56. Zamora
+57. Suárez
+58. Gaitán
+59. Huete
+60. Treminio
+61. Ampié
+62. Cantillano
+63. Salgado
+64. Oviedo
+65. Escoto
+66. Alaniz
+67. Bravo
+68. Castrillo
+69. Blanco
+70. Lazo
+71. Serrano
+72. Ugarte
+73. Tenorio
+74. Góngora
+75. Zeas
+
+**Sustituciones aprobadas por el usuario:**
+
+- Ruiz → Torres
+- Vargas → Hernández
+- Medina → Dávila
+- Rojas → Castillo
+- Jiménez → Cruz
+- Mena → Ramírez
+- Orozco → Silva
+- Pineda → Rivera
+- Amador → Jarquín
+
+**Estado de la versión final:** las nueve sustituciones fueron aprobadas. Sin embargo, el historial recuperado no conserva una transcripción final inequívoca de los 75 elementos después de aplicarlas. Una auditoría posterior detectó ocho apellidos aún compartidos con Bóer (Castillo, Cruz, Dávila, Hernández, Jarquín, Ramírez, Rivera y Silva) y una repetición interna de Torres. Por tanto, se preserva la lista original y el registro exacto de sustituciones, pero no se inventa una lista final ni se afirma que los cruces hayan quedado resueltos.
