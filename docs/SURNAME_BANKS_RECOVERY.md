@@ -1323,10 +1323,10 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 62. Fraigneaud
 63. Jaquillon
 
-**Estado:** en depuración; la transcripción tiene 63 entradas, no 75. Gasteazoro y Venerio deben aparecer una sola vez cada uno; las adiciones registradas no completan el banco.
+**Aprobación recuperada:** el usuario aprobó explícitamente el banco completo de Chinandega el 19 de diciembre de 2026. La versión aprobada se describió con 75 posiciones distribuidas en 35 comunes, 20 regionales, 12 europeos y 8 autóctonos. Esta transcripción de 63 entradas corresponde a una versión previa y NO debe confundirse con la lista final aprobada. La propuesta final integró la corrección de duplicados de Gasteazoro/Venerio e incorporó Guirola, Callejas y Balladares. El historial recuperado confirma aprobación y estructura, pero no devuelve las posiciones 52–75 ni el listado final literal completo; no se inventan esos elementos.
 
 
-**Candidatos de investigación recuperados de conversaciones anteriores (no aprobados ni incorporados al banco):** Seydel/Seidel (variante pendiente de resolver), Bahlke, Altmann, Lefebre, Deshon, Swan, Bautz y Bridge. Otros nombres ya presentes en la transcripción o en las notas de investigación: Venerio, Baca, Emmes, Eisenstuck, Negly, Fischer, Schmidt, Fraigneaud, Jaquillon, Schubert y Manning. No se encontró una lista literal adicional que permita completar las 75 posiciones ni una aprobación explícita del banco final. Los candidatos Farach, Frech y Zarruk se documentaron como investigación para Occidente, pero no tienen asignación aprobada a León o Chinandega.
+**Notas de investigación separadas del banco aprobado:** Seydel/Seidel (variante pendiente de resolver), Bahlke, Altmann, Lefebre, Deshon, Swan, Bautz y Bridge. Otros nombres ya presentes en la transcripción o en las notas de investigación: Venerio, Baca, Emmes, Eisenstuck, Negly, Fischer, Schmidt, Fraigneaud, Jaquillon, Schubert y Manning. No se encontró una lista literal adicional que permita completar las 75 posiciones ni una aprobación explícita del banco final. Los candidatos Farach, Frech y Zarruk se documentaron como investigación para Occidente, pero no tienen asignación aprobada a León o Chinandega.
 
 
 ### Boaco — 75 entradas transcritas
