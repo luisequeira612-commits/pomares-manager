@@ -288,7 +288,7 @@
     if (id === "finanzas" && financePanel && financePanel.parentElement !== financeView) financeView.append(financePanel);
     financePanel?.classList.toggle("market-mode-panel",market);
     if (id === "finanzas" || id === "mercado") { window.PM_RENDER_CLUB_FINANCE?.(); syncFinanceViews(); }
-    $(".app-views > .app-view").forEach(view => view.classList.toggle("active",view.dataset.view===id));
+    $$(".app-views > .app-view").forEach(view => view.classList.toggle("active",view.dataset.view===id));
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
     });
