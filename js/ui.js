@@ -707,10 +707,10 @@ $("import-save-file")?.addEventListener("change",async e=>{
   validateImportedSave(imported);
   PM_ENGINE.migrateSchedule(imported);
   if(!confirm("¿Importar esta partida? Reemplazará el progreso actual de este navegador. Se guardará una copia de seguridad del progreso actual antes de continuar."))return;
-  const previousState=state,backupKey="pomares-manager-import-backup-v1";
+  const previousState=state,previousSaveBlocked=saveBlocked,backupKey="pomares-manager-import-backup-v1";
   localStorage.setItem(backupKey,JSON.stringify({savedAt:new Date().toISOString(),state:previousState}));
   try{stopAutoplay();state=imported;saveBlocked=false;if(!persistState())throw new Error("El navegador rechazó el guardado.");}
-  catch(saveError){state=previousState;saveBlocked=true;throw new Error("No se pudo guardar la importación. El progreso anterior se conservó: "+saveError.message);}
+  catch(saveError){state=previousState;saveBlocked=previousSaveBlocked;throw new Error("No se pudo guardar la importación. El progreso anterior se conservó: "+saveError.message);}
   careerStarted=true;commentary.length=0;render();$("game-result").textContent="Partida importada correctamente. Se conservó una copia de seguridad del progreso anterior.";
  }catch(err){$("game-result").textContent="No se pudo importar: "+err.message;}finally{e.target.value="";}
 });
