@@ -1929,6 +1929,10 @@ Esta sección es la referencia vigente para el estado global. Las frases anterio
 **Resultado:** 18/20 bancos tienen lista completa recuperada/implementada con aprobación documentada; 2/20 requieren recuperar el orden final corregido. No se necesita volver a pedir aprobación de Carazo, Jinotega o Chinandega. No abrir todavía el PR final de implementación de los 20 bancos hasta cerrar Chinandega y Nueva Segovia.
 
 
+### Deducción de conteo, sin asignación de posiciones (2026-12-20)
+
+Se verificó mecánicamente la secuencia original transcrita en este documento: contiene 75 entradas y sus únicos apellidos repetidos son **Espinoza** (posiciones 12 y 67) y **Herrera** (posiciones 15 y 64). El cierre comunicado a las 00:13:53 UTC afirmó que la versión corregida tenía **75 apellidos distintos**. En consecuencia, el resultado final tuvo que eliminar una aparición duplicada de cada uno de esos dos apellidos, incorporando una vez Aguirre y una vez Cabrera. Esto permite establecer el conteo final (75/75 distintos), pero **no identifica cuál de las dos posiciones de Herrera ni cuál de las dos de Espinoza fue sustituida**. No asignar posiciones por analogía con otros bancos ni utilizar la transcripción inconsistente anterior como prueba.
+
 ### Aclaración de evidencia primaria — Nueva Segovia (2026-12-20)
 
 La búsqueda de historial conversacional recuperó un dato adicional: el usuario respondió «Apruebo» a la propuesta original completa de Nueva Segovia a las 00:13:28 UTC. Después, a las 00:13:35 UTC, se propusieron las sustituciones Herrera → Aguirre y Espinoza → Cabrera, y el usuario respondió «Sí» a las 00:13:49 UTC. A las 00:13:53 UTC se confirmó que el banco quedaba cerrado con 75 apellidos distintos.
