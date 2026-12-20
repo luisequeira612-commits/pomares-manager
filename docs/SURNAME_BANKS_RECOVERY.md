@@ -1832,3 +1832,8 @@ Una búsqueda adicional recuperó el tramo corregido de la propuesta final hasta
 Esto confirma que la versión final corregida no coincide con la lista original en las posiciones 45–51. **Las posiciones 52–75 siguen sin respaldo primario suficiente.** Una transcripción secundaria anterior asignó nombres a ese tramo, pero después fue expresamente retractada por falta de evidencia; no reutilizarla ni completar el banco por inferencia.
 
 La aprobación del usuario («Apruebo», 19 de diciembre de 2026, 23:57:08 UTC) sigue confirmada para la propuesta corregida de 75 apellidos. Lo pendiente es recuperar el orden literal completo, no volver a solicitar la aprobación.
+
+
+### Fuente contrastada: PR #313 / docs/RESEARCH_SURNAMES.md
+
+Se revisó también la rama docs/research-surnames y el documento de investigación creado en PR #313. Ese archivo es un registro de candidatos regionales y metodología, no contiene las listas finales numeradas aprobadas de Chinandega ni Nueva Segovia. Por tanto, no permite completar las posiciones pendientes ni certificar las sustituciones finales. Se conserva como fuente de investigación, no como sustituto del historial de aprobación de los bancos.
