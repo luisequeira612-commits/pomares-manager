@@ -1339,15 +1339,69 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 
 ### Chinandega — banco aprobado; lista literal final no recuperada
 
-**Aprobación:** el usuario aprobó explícitamente el banco completo el 19 de diciembre de 2026. La estructura aprobada fue 35 comunes, 20 regionales, 12 europeos y 8 autóctonos.
+**Aprobación:** el usuario aprobó explícitamente la propuesta de Chinandega el 19 de diciembre de 2026 a las 23:57:08 UTC. La aprobación fue posterior a la corrección descrita abajo. La estructura aprobada fue 35 comunes, 20 regionales, 12 europeos y 8 autóctonos.
 
-**Transcripción disponible, no certificada como versión final:** la lista anterior de 63 entradas (con Martínez, García, López, Pérez, Hernández, Mendoza, Rodríguez, Romero, González, Reyes, Gómez, Espinoza, Rivera, Sánchez, Ramírez, Morales, Castillo, Ríos, Flores, Gutiérrez, Méndez, Ruiz, Torres, Navarro, Mayorga, Munguía, Varela, Zepeda, Maradiaga, Laínez, Espinal, Betanco, Poveda, Gámez, Zapata, Venerio, Gasteazoro, Plazaola, Seydel, Baca, Montealegre, Dubón, Robelo, Trelles, Rivas, De la Cerda, Eugarrio, Eugarrios, Berríos, Morazán, Ulloa, Lacayo, Guirola, Callejas, Balladares, Emmes, Eisenstuck, Negly, Fischer, Schmidt, Berendson, Fraigneaud y Jaquillon) pertenece a una transcripción previa y no debe presentarse como la lista final aprobada.
+**Propuesta numerada recuperada, posiciones 1–51 (transcripción anterior a la aprobación):**
 
-**Correcciones documentadas:** el usuario aprobó la eliminación de la duplicación de Gasteazoro/Venerio e incorporó Guirola, Callejas y Balladares. No se recuperó la secuencia exacta de las 75 posiciones ni la ubicación final de esos cambios. Los nombres que se habían añadido en un supuesto tramo 52–75 en una actualización posterior carecen de evidencia primaria recuperable y quedan expresamente invalidados; no deben usarse para implementar el banco.
+1. Martínez
+2. García
+3. López
+4. Pérez
+5. Hernández
+6. Mendoza
+7. Rodríguez
+8. Romero
+9. González
+10. Reyes
+11. Gómez
+12. Espinoza
+13. Rivera
+14. Sánchez
+15. Ramírez
+16. Morales
+17. Castillo
+18. Ríos
+19. Flores
+20. Gutiérrez
+21. Méndez
+22. Ruiz
+23. Torres
+24. Navarro
+25. Mayorga
+26. Munguía
+27. Varela
+28. Zepeda
+29. Maradiaga
+30. Laínez
+31. Espinal
+32. Betanco
+33. Poveda
+34. Gámez
+35. Zapata
+36. Venerio
+37. Gasteazoro
+38. Plazaola
+39. Seydel
+40. Baca
+41. Montealegre
+42. Dubón
+43. Robelo
+44. Trelles
+45. Gasteazoro
+46. Rivas
+47. De la Cerda
+48. Eugarrio
+49. Eugarrios
+50. Berríos
+51. Morazán
+
+**Correcciones aprobadas antes del «Apruebo»:** Gasteazoro debía aparecer una sola vez; Venerio debía aparecer una sola vez; se incorporaron Guirola, Callejas y Balladares. La aprobación del usuario cubrió la propuesta ya corregida, pero no se recuperó una secuencia literal completa posterior a esos cambios.
+
+**Transcripción previa de 63 nombres:** Martínez, García, López, Pérez, Hernández, Mendoza, Rodríguez, Romero, González, Reyes, Gómez, Espinoza, Rivera, Sánchez, Ramírez, Morales, Castillo, Ríos, Flores, Gutiérrez, Méndez, Ruiz, Torres, Navarro, Mayorga, Munguía, Varela, Zepeda, Maradiaga, Laínez, Espinal, Betanco, Poveda, Gámez, Zapata, Venerio, Gasteazoro, Plazaola, Seydel, Baca, Montealegre, Dubón, Robelo, Trelles, Rivas, De la Cerda, Eugarrio, Eugarrios, Berríos, Morazán, Ulloa, Lacayo, Guirola, Callejas, Balladares, Emmes, Eisenstuck, Negly, Fischer, Schmidt, Berendson, Fraigneaud y Jaquillon. Esta transcripción no es una lista final certificada.
+
+**Límite de recuperación:** el supuesto tramo 52–75 que se presentó en una actualización posterior fue invalidado por falta de respaldo primario y no debe reutilizarse. No completar las posiciones restantes ni inferir el orden de las sustituciones a partir de candidatos o transcripciones parciales.
 
 **Notas de investigación separadas:** Seydel/Seidel (variante pendiente), Bahlke, Altmann, Lefebre, Deshon, Swan, Bautz y Bridge son candidatos de investigación, no adiciones aprobadas.
-
-
 ### Boaco — 75 entradas transcritas
 
 1. López
