@@ -26,7 +26,7 @@
 | Chontales | Lista recuperada (75) | Banco aprobado. No añadir Borge. |
 | Río San Juan | Lista recuperada (75) | Banco aprobado. |
 | Matagalpa | Parcial | Faltan cuatro apellidos del tramo regional; Praslin es la grafía aprobada. Castro reemplazó Amador. |
-| Jinotega | Parcial | Tramo autóctono recuperado solo parcialmente; faltan cuatro entradas. |
+| Jinotega | Propuesta completa recuperada (75); aprobación pendiente | Se recuperó la propuesta completa, incluidos los ocho nombres finales; no se recuperó evidencia de aprobación explícita del banco. |
 | Estelí | Lista recuperada (75) | Banco aprobado. Grafías Asher y Hüpper; no reintroducir apellidos irlandeses eliminados. |
 | Nueva Segovia | Parcial | Banco aprobado recordado; cambios aprobados Herrera → Aguirre y Espinoza → Cabrera. Falta la lista literal completa. |
 | Madriz | Lista recuperada (75) | Banco aprobado. |
@@ -1510,7 +1510,9 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 **Aprobación:** el usuario aprobó explícitamente el Banco 10 de Matagalpa el 19 de diciembre de 2026. Correcciones aprobadas: la segunda aparición de Amador (posición 41) se sustituye por **Castro**; la posición 58 queda **Praslin**, sin «Choiseul». La lista de arriba refleja ambas correcciones.
 
 
-### Jinotega — 71 entradas transcritas
+### Jinotega — propuesta completa de 75 entradas; aprobación pendiente
+
+**Propuesta recuperada del historial (75 posiciones):**
 
 1. López
 2. Martínez
@@ -1583,8 +1585,12 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 69. Yaguare
 70. Potoy
 71. Ticay
+72. Potosme
+73. Ñurinda
+74. Ñamendi
+75. Pupiro
 
-**Estado:** parcial; faltan cuatro apellidos de la sección autóctona. No marcar aprobado.
+**Estado:** se recuperó la propuesta completa, incluidos los cuatro nombres que faltaban en la transcripción anterior (Potosme, Ñurinda, Ñamendi y Pupiro). La búsqueda no recuperó una aprobación explícita del usuario para el banco completo; por tanto, sigue siendo propuesta y no debe cargarse ni marcarse como aprobada.
 
 
 ### Nueva Segovia — banco aprobado; recuperación literal parcial
