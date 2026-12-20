@@ -1817,10 +1817,54 @@ Con las recuperaciones cotejadas hasta este commit:
 - **Bóer:** queda cerrado documentalmente con sus 75 posiciones recuperadas.
 
 
-### Chinandega — corrección recuperada (posiciones 45–55)
+### Chinandega — lista corregida completa recuperada (75 apellidos)
 
-Una búsqueda de conversaciones anteriores recuperó el bloque corregido 45–55 de la propuesta aprobada. El orden literal es:
+La consulta del historial de conversación recuperó la propuesta de Chinandega publicada el 19 de diciembre de 2026 a las 23:32:27 UTC. El mismo registro contiene tanto el tramo corregido 45–55 como las posiciones 56–75 de esa propuesta. Se conserva el tramo final sin desplazar ni renumerar entradas.
 
+1. Martínez  
+2. García  
+3. López  
+4. Pérez  
+5. Hernández  
+6. Mendoza  
+7. Rodríguez  
+8. Romero  
+9. González  
+10. Reyes  
+11. Gómez  
+12. Espinoza  
+13. Rivera  
+14. Sánchez  
+15. Ramírez  
+16. Morales  
+17. Castillo  
+18. Ríos  
+19. Flores  
+20. Gutiérrez  
+21. Méndez  
+22. Ruiz  
+23. Torres  
+24. Navarro  
+25. Mayorga  
+26. Munguía  
+27. Varela  
+28. Zepeda  
+29. Maradiaga  
+30. Laínez  
+31. Espinal  
+32. Betanco  
+33. Poveda  
+34. Gámez  
+35. Zapata  
+36. Venerio  
+37. Gasteazoro  
+38. Plazaola  
+39. Seydel  
+40. Baca  
+41. Montealegre  
+42. Dubón  
+43. Robelo  
+44. Trelles  
 45. Rivas  
 46. De la Cerda  
 47. Eugarrio  
@@ -1831,13 +1875,31 @@ Una búsqueda de conversaciones anteriores recuperó el bloque corregido 45–55
 52. Lacayo  
 53. Guirola  
 54. Callejas  
-55. Balladares
+55. Balladares  
+56. Emmes  
+57. Eisenstuck  
+58. Negly  
+59. Fischer  
+60. Schmidt  
+61. Berendson  
+62. Fraigneaud  
+63. Jaquillon  
+64. Lefebre  
+65. Schubert  
+66. Manning  
+67. Frixione  
+68. Potoy  
+69. Ticay  
+70. Potosme  
+71. Ñurinda  
+72. Ñamendi  
+73. Hondoy  
+74. Macanche  
+75. Pupiro
 
-Esta secuencia sustituye la transcripción secundaria anterior que ubicaba Guirola, Callejas y Balladares en 45–47. Esa ubicación anterior era incorrecta y no debe reutilizarse. La búsqueda recuperó también el bloque inicial 1–51 del mensaje del 19 de diciembre de 2026 a las 23:32:27 UTC; las posiciones 1–44 corresponden a la propuesta original con Venerio una vez en 36 y Gasteazoro una vez en 37, seguidos por Plazaola, Seydel, Baca, Montealegre, Dubón, Robelo y Trelles en 38–44.
+**Correcciones aplicadas antes de la aprobación del usuario:** Gasteazoro aparece una sola vez y Venerio aparece una sola vez; se incorporaron Guirola, Callejas y Balladares. El tramo corregido 45–55 fue recuperado literalmente. Las posiciones 56–75 aparecen en el mismo registro de la propuesta original de las 23:32:27 UTC y se conservan en su orden; no corresponden al fragmento secundario posterior que fue retractado.
 
-**Las posiciones 56–75 siguen sin respaldo primario suficiente.** La transcripción secundaria que anteriormente asignó nombres a ese tramo fue expresamente retractada por falta de evidencia; no reutilizarla ni completar el banco por inferencia.
-
-La aprobación del usuario («Apruebo», 19 de diciembre de 2026, 23:57:08 UTC) sigue confirmada para la propuesta corregida de 75 apellidos. Lo pendiente es recuperar el orden literal completo, no volver a solicitar la aprobación.
+**Aprobación:** el usuario respondió «Apruebo» el 19 de diciembre de 2026 a las 23:57:08 UTC a la propuesta corregida. Con la secuencia completa recuperada, Chinandega queda cerrado documentalmente.
 
 ### Fuente contrastada: PR #313 / docs/RESEARCH_SURNAMES.md
 
