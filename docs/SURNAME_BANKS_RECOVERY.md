@@ -2059,7 +2059,7 @@ La lista procede de la nómina que el usuario compartió para Caribe Norte U23 2
 
 ### Caribe Sur — 30 apellidos añadidos
 
-Blackause, Budier, Burton, Cassanova, Cortez, Dixon, Holmes, Olivas, St. Clair, Téllez, Woods, Ow, Simmons, Villareal, Lewin, Presida, Duncan, Benard, Theophile, Lampson, Ugarte, Bendles, Fedriack, Omier, Rojas, West, Casanova, Hulse, Lackwood, Thomas.
+Blackhouse, Budier, Burton, Cassanova, Cortez, Dixon, Holmes, Olivas, St. Clair, Téllez, Woods, Ow, Simmons, Villareal, Lewin, Presida, Duncan, Benard, Theophile, Lampson, Ugarte, Bendles, Fedriack, Omier, Rojas, West, Casanova, Hulse, Lackwood, Thomas.
 
 La procedencia se divide entre la plantilla U23 de Caribe Sur y los nombres de baloncestistas recopilados durante la investigación. La lista pública de SRP Sports para Caribe Sur incluye, entre otros, Henry Burton, Darren Britton, Andrew Budier, Justin Dixon, Donovan Holmes, Mikel Hooker, Marbell Olivas, José Taylor, Luciano Téllez y Lochman Woods: https://srpsports.com/pomares-u23/equipos . La recopilación anterior de la plantilla WBSC aporta los apellidos Lewin, Presida, Simmons, Hebbert, Duncan, Benard, Theophile, Lampson, Webster, Bendles y Fedriack; los que ya estaban en el banco no se duplicaron.
 
