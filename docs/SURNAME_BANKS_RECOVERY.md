@@ -4,10 +4,10 @@
 
 ## Reglas acordadas
 - 20 clubes: 16 no caribeños y 4 caribeños.
-- Objetivo de 75 apellidos para los equipos no caribeños; los cuatro bancos caribeños conservan sus tamaños aprobados (65/75/65/55).
+- Objetivo de 75 apellidos para los equipos no caribeños. Los cuatro bancos caribeños conservan íntegros sus listados base aprobados; Caribe Norte y Caribe Sur recibieron ampliaciones documentadas el 20 de diciembre de 2026 (88 y 105 entradas, respectivamente). Las Minas y Zelaya Central permanecen en 65 y 55.
 - Se permiten coincidencias entre equipos. No hacer nuevas sustituciones para forzar exclusividad global.
 - No inventar apellidos para completar cupos ni cambiar grafías o listas aprobadas.
-- Los cuatro bancos caribeños implementados en `js/caribbean-roster-names.js` (PR #312) deben permanecer intactos.
+- La ampliación parte de los cuatro bancos caribeños ya implementados en `js/roster-surname-banks.js` (PR #312): no reemplaza ni elimina ninguna entrada de las listas base.
 - Este trabajo documental no cambia código, rosters ni partidas guardadas.
 
 ## Estado por equipo
@@ -30,10 +30,10 @@
 | Estelí | Lista recuperada (75) | Banco aprobado. Grafías Asher y Hüpper; no reintroducir apellidos irlandeses eliminados. |
 | Nueva Segovia | Original aprobado; correcciones aprobadas | Se recuperó la secuencia original de 75 y las sustituciones Herrera → Aguirre y Espinoza → Cabrera. Falta certificar qué ocurrencias exactas se sustituyeron en la secuencia final. |
 | Madriz | Lista recuperada (75) | Banco aprobado. |
-| Caribe Norte | Implementado | Lista fuente: `js/caribbean-roster-names.js`, clave `club-caribe-norte`; 65 apellidos. No duplicar ni modificar aquí. |
-| Caribe Sur | Implementado | Lista fuente: `js/caribbean-roster-names.js`, clave `club-caribe-sur`; 75 apellidos. No duplicar ni modificar aquí. |
-| Las Minas | Implementado | Lista fuente: `js/caribbean-roster-names.js`, clave `club-las-minas`; 65 apellidos. No duplicar ni modificar aquí. |
-| Zelaya Central | Implementado | Lista fuente: `js/caribbean-roster-names.js`, clave `club-zelaya-central`; 55 apellidos. No duplicar ni modificar aquí. |
+| Caribe Norte | Ampliado | Lista base de 65 preservada; 23 apellidos añadidos desde el roster U23 2026; total operativo: 88. |
+| Caribe Sur | Ampliado | Lista base de 75 preservada; 30 apellidos añadidos desde el roster U23 y candidatos del baloncesto; total operativo: 105. |
+| Las Minas | Implementado | Lista base preservada en `js/roster-surname-banks.js`, clave `club-las-minas`; 65 apellidos. |
+| Zelaya Central | Implementado | Lista base preservada en `js/roster-surname-banks.js`, clave `club-zelaya-central`; 55 apellidos. |
 
 ## Sustituciones y grafías aprobadas que deben preservarse
 - Bóer/Dantos: nombres propios Managua aprobados se mantienen sin cambios.
@@ -2046,3 +2046,44 @@ Se mantienen las correcciones aprobadas previamente Herrera → Aguirre y Espino
 **Validación:** 75 entradas; 75 apellidos distintos; se preservan los apellidos indígenas y regionales de la lista base. Se incorporan ocho candidatos históricos aprobados. La lista anterior de Nueva Segovia queda supersedida por esta sección.
 
 **Estado consolidado:** Nueva Segovia queda cerrada en este registro. Los 20 bancos cuentan ahora con su estado de recuperación/implementación documentado. Este documento sigue siendo un registro de recuperación; no constituye por sí mismo la implementación de los bancos en los rosters del juego.
+
+## Ampliación caribeña — rosters U23 2026 y baloncesto (2026-12-20)
+
+Esta actualización documenta cambios realizados en PR #312. Las listas base aprobadas se conservan en el mismo orden; las nuevas entradas se agregan al final de los bancos correspondientes. No se modifica el banco de Las Minas ni el de Zelaya Central.
+
+### Caribe Norte — 23 apellidos añadidos
+
+Álvarez, Amador, Astin, Casanova, Cerrato, Chow, Dublon, Gammie, Guillermo, Kingsman, Lam, Marshall, Mendoza, Molina, Moxam, Padilla, Pineda, Ramsin, Sánchez, Sanders, Wade, Montoya, Zúñiga.
+
+La lista procede de la nómina que el usuario compartió para Caribe Norte U23 2026 y se contrastó con las estadísticas oficiales del equipo. La fuente estadística muestra, entre otros, Alvarez, Amador, Astin, Cerrato, Gammie, Guillermo, Ramsin, Casanova, Chow, Wade, Dublon, Padilla, Molina, Kingsman, Webster y Pineda. Se mantiene la lista entregada por el usuario como fuente principal para la extracción de los 25 nombres: https://beisbolgpo.net/u23stats/CARIBE%20NORTE.pdf
+
+### Caribe Sur — 30 apellidos añadidos
+
+Blackhouse, Budier, Burton, Cassanova, Cortez, Dixon, Holmes, Olivas, St. Clair, Téllez, Woods, Ow, Simmons, Villareal, Lewin, Presida, Duncan, Benard, Theophile, Lampson, Ugarte, Bendles, Fedriack, Omier, Rojas, West, Casanova, Hulse, Lackwood, Thomas.
+
+La procedencia se divide entre la plantilla U23 de Caribe Sur y los nombres de baloncestistas recopilados durante la investigación. La lista pública de SRP Sports para Caribe Sur incluye, entre otros, Henry Burton, Darren Britton, Andrew Budier, Justin Dixon, Donovan Holmes, Mikel Hooker, Marbell Olivas, José Taylor, Luciano Téllez y Lochman Woods: https://nuevaya.com.ni/deportes-ya/roster-del-pomares-2026/ . La recopilación anterior de la plantilla WBSC aporta los apellidos Lewin, Presida, Simmons, Hebbert, Duncan, Benard, Theophile, Lampson, Webster, Bendles y Fedriack; los que ya estaban en el banco no se duplicaron.
+
+Entre los basquetbolistas, Omier y Hulse/Lackwood tienen vínculos biográficos documentados con Bluefields; Elijah Allen aparece con sus apellidos Allen Lackwood y Jaydon Hulse Forbes. Joost West Casanova y Nishon Thomas se incorporan como candidatos de la lista de baloncesto indicada para el banco, sin afirmar que la fuente consultada pruebe su lugar de nacimiento. Fuentes: https://www.fiba.basketball/es/news/norchad-omier-keeps-nicaragua-s-basketball-dreams-alive ; https://www.laprensani.com/2019/08/03/suplemento/la-prensa-domingo/2575403-elijah-allen-el-blufileno-que-vivio-y-murio-jugando-baloncesto ; https://www.laprensani.com/2022/06/23/deportes/3012268-el-bluefileno-de-15-anos-que-buscara-impresionar-en-un-campamento-de-baloncesto-en-miami ; https://www.vostv.com.ni/deportes/53196-joost-west-y-shannen-peralta-son-nombrados-atletas/ .
+
+### Banco de nombres masculinos — 64 incorporaciones
+
+Se amplía el arreglo compartido `firstNames` de `js/roster-surname-banks.js` de 108 a 172 entradas. Este arreglo se consume como banco de nombres propios para los cuatro equipos caribeños; los equipos no caribeños mantienen su arreglo propio en `js/rosters.js`.
+
+Nuevos nombres incorporados:
+
+Larry, Esner, Tishan, Ralph, Ender, Kadeem, Manny, Denzell, Tishane, Wilton, Rowan, Yamall, Dielsin, Bresnep, Jair, Álvaro, Robin, Sharlone, Bayardo, Hernán, Jerker, Yosketh, Debbrie, Jarly, Darren, Andrew, Kenword, Dennis, Shelion, Jhosmar, Justin, Lloyd, Guyson, Donovan, Mikel, Marbell, Gean, Lochman, Jormie, Ezequiel, Kenyon, Rashad, Gerson, Kreyson, Dave, Jeyser, Leyron, Joshawn, Jesmar, Josdany, Keshwell, Leeton, Kreyshon, Kennyion, Wesley, Alec, Shorvys, Norchad, Bascom, Joost, Jason, Elijah, Nishon y Jaydon.
+
+Se conservan los nombres ya existentes, incluidas sus repeticiones deliberadas, y se agregan únicamente formas no presentes previamente. No se agregan nombres chinos tradicionales ni apellidos neerlandeses.
+
+### Recuento y pruebas
+
+- Caribe Norte: 65 + 23 = 88 apellidos.
+- Caribe Sur: 75 + 30 = 105 apellidos.
+- Las Minas: 65, sin cambios.
+- Zelaya Central: 55, sin cambios.
+- Nombres masculinos: 108 + 64 = 172 entradas.
+
+La prueba de bancos U23 actualiza los tamaños esperados de Caribe Norte y Caribe Sur; las comprobaciones de pertenencia de apellidos para rosters profesionales y academias siguen aplicándose a los 20 equipos.
+
+**Nota de procedencia:** las nóminas U23 son evidencia de uso de esos nombres en los equipos, no prueba automática de la identidad étnica de cada jugador. Los candidatos de baloncesto sin lugar de origen documentado se conservan como candidatos onomásticos, no como personas de origen caribeño confirmado.
+
