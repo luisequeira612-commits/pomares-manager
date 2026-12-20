@@ -1254,7 +1254,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 70. Hondoy
 71. Macanche
 72. Ñamendi
-73. Pupuro
+73. Pupiro
 74. Naborío
 75. Ñurinda
 
@@ -1784,3 +1784,18 @@ La búsqueda específica de historial no encontró ninguna aprobación explícit
 
 
 **León — cotejo adicional de posiciones:** el mensaje original de propuesta del 19 de diciembre de 2026 a las 23:31:07 UTC confirma literalmente las posiciones 53–68: 53 Valdivia, 54 Cardenal, 55 Portocarrero, 56 Riemann, 57 Pratz, 58 Fries, 59 Kauffmann, 60 Grone, 61 Schubert, 62 Heyden, 63 Hochendorffer, 64 Manning, 65 DeBayle, 66 Frixione, 67 Pellas y 68 Ochomogo. La transcripción de posiciones 69–75 se mantiene según el registro anterior, pero todavía no se ha cotejado en el fragmento original recuperado. La aprobación «Sí, apruebo» de las 23:32:09 UTC sigue confirmada.
+
+
+### León — posiciones finales cotejadas
+
+La consulta de historial recuperó directamente las posiciones 69–75 de la propuesta original aprobada el 19 de diciembre de 2026 a las 23:32:09 UTC:
+
+69. Norori  
+70. Hondoy  
+71. Macanche  
+72. Ñamendi  
+73. Pupiro  
+74. Naborío  
+75. Ñurinda
+
+**Corrección documental:** donde una transcripción secundaria decía «Pupuro», la propuesta original dice **Pupiro**. Se conserva Pupiro.
