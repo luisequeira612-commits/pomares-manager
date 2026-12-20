@@ -1,5 +1,5 @@
 (() => {
-const $=id=>document.getElementById(id);const initialSaveStatus=PM_ENGINE.saveStatus();const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();Object.defineProperty(window,"PM_CURRENT_STATE",{get:()=>state});let careerStarted=!!loadedState;let saveBlocked=!loadedState&&initialSaveStatus.status!=="empty";const persistState=()=>saveBlocked?false:PM_ENGINE.save(state);
+const $=id=>document.getElementById(id);const initialSaveStatus=PM_ENGINE.saveStatus();const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();Object.defineProperty(window,"PM_CURRENT_STATE",{get:()=>state});let careerStarted=!!loadedState;let selectingNewTeam=false;let saveBlocked=!loadedState&&initialSaveStatus.status!=="empty";const persistState=()=>saveBlocked?false:PM_ENGINE.save(state);
 const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal",changesWasRunning=false,manualAdvanceRunning=false,keyPauseEnabled=false;const keyPauseSeen=new Set();const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
 const team=id=>state.teams.find(t=>t.id===id)||state.gamecastTeams?.find(t=>t.id===id),gamecastTeam=id=>state.gamecastTeams?.find(t=>t.id===id)||state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const crestMarkup=(club,size=32)=>{
@@ -392,14 +392,14 @@ function setSelectOptions(select,markup){
 function render(){
  const m=me();
  const sel=$("team-select");if(!sel.options.length)sel.innerHTML=state.teams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
- if(careerStarted&&state.userTeamId){sel.hidden=true;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=true;const clubName=$("selected-club-name");if(clubName){clubName.hidden=false;clubName.textContent=me()?.name||"";}}else{sel.hidden=false;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=false;const clubName=$("selected-club-name");if(clubName)clubName.hidden=true;}if(state.userTeamId)sel.value=state.userTeamId;$("season").textContent=state.season;
+ if(careerStarted&&state.userTeamId&&!selectingNewTeam){sel.hidden=true;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=true;const clubName=$("selected-club-name");if(clubName){clubName.hidden=false;clubName.textContent=me()?.name||"";}}else{sel.hidden=false;const label=sel.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=false;const clubName=$("selected-club-name");if(clubName)clubName.hidden=true;}if(state.userTeamId&&!selectingNewTeam)sel.value=state.userTeamId;$("season").textContent=state.season;
  renderMidseason();renderPostseason();const activeView=document.querySelector('.app-view.active');if(!activeView||['finanzas','mercado'].includes(activeView.dataset.view))renderClubFinance();renderClubMuseum();renderBoardExpectations();renderClubRivalries();renderClubScouting();renderLeaguePalmares();renderAwards();renderLegends();const g=next(),seriesNo=Math.floor(state.round/4)+1,gameNo=state.round%4+1;
  $("game-title").textContent=g?"Serie "+seriesNo+" · Juego "+gameNo+" · "+formatGameDate(g)+" · "+formatGameTime(g.startTime):(state.midseasonBreak&&!state.midseasonBreak.completed?"Pausa de mitad de temporada":"Temporada regular finalizada");
  $("play-game").disabled=!g;$("simulate-day").disabled=!g;
  $("matchup").innerHTML=g?'<div>'+esc(team(g.away).name)+'<small>VISITANTE</small></div><b>VS</b><div>'+esc(team(g.home).name)+'<small>LOCAL</small></div>':(state.midseasonBreak&&!state.midseasonBreak.completed?'Eventos especiales en curso':'Temporada completada');
  const session=state.gameSession&&!state.gameSession.result?state.gameSession:null,specialEventPending=!!state.midseasonBreak&&!state.midseasonBreak.completed,specialGameActive=["all-star","postseason","derby"].includes(state.gamecastEvent),sessionPending=!!((state.roundSessions?.some(item=>!item.result)||state.gameSession&&!state.gameSession.result)&&!roundHasStarted()),roundActive=specialEventPending||specialGameActive||!!((state.roundSessions?.some(item=>!item.result)||(state.gameSession&&!state.gameSession.result))&&roundHasStarted());
  $("team-strategy").value=m.strategy||"balanced";$("team-strategy").disabled=roundActive;
- $("team-select").disabled=roundActive;$("set-starter").disabled=roundActive;
+ $("team-select").disabled=roundActive&&!selectingNewTeam;$("set-starter").disabled=roundActive;
  $("play-game").disabled=!g||roundActive;$("play-game").textContent=roundActive?"Jornada en curso":"Iniciar partido";
  $("simulate-day").disabled=!g||roundActive||sessionPending;
  $("autoplay-status").textContent=roundActive?(autoplayRunning?"Partido en juego · simulación automática":"Partido detenido para cambios"):"La simulación automática está lista.";
@@ -714,8 +714,28 @@ $("import-save-file")?.addEventListener("change",async e=>{
   careerStarted=true;commentary.length=0;render();$("game-result").textContent="Partida importada correctamente. Se conservó una copia de seguridad del progreso anterior.";
  }catch(err){$("game-result").textContent="No se pudo importar: "+err.message;}finally{e.target.value="";}
 });
-$("team-select").addEventListener("change",()=>{});
-$("new-game").addEventListener("click",()=>{const selectedTeamId=$("team-select").value,selectedTeam=state.teams.find(t=>t.id===selectedTeamId);if(!selectedTeam)return;if(confirm("¿Empezar una nueva carrera con "+selectedTeam.name+"? Se borrará la partida actual de este navegador y comenzará una liga nueva en 2027. Se reiniciarán resultados, plantillas, estadísticas, premios, noticias y todo el progreso. Esta acción no se puede deshacer.")){try{stopAutoplay();const previousState=state,wasBlocked=saveBlocked;state=PM_ENGINE.newState(selectedTeamId);saveBlocked=false;if(!persistState()){state=previousState;saveBlocked=wasBlocked;throw new Error("No se pudo guardar la nueva partida. El progreso anterior se conservó.");}careerStarted=true;commentary.length=0;setGamecastMode(false);$("game-result").textContent="Nueva carrera iniciada con "+selectedTeam.name+". La liga comienza en 2027.";render();}catch(err){$("game-result").textContent=err.message;}}});
+$("team-select").addEventListener("change",()=>{if(selectingNewTeam){const selected=state.teams.find(team=>team.id===$("team-select").value);$("new-game").textContent=selected?"Iniciar con "+selected.name:"Iniciar nueva carrera";}});
+$("new-game").addEventListener("click",()=>{
+ const selector=$("team-select"),button=$("new-game");
+ if(careerStarted&&!selectingNewTeam){
+  selectingNewTeam=true;selector.hidden=false;selector.disabled=false;
+  const label=selector.previousElementSibling;if(label?.tagName==="LABEL")label.hidden=false;
+  const clubName=$("selected-club-name");if(clubName)clubName.hidden=true;
+  selector.value=state.userTeamId;
+  const selected=state.teams.find(team=>team.id===selector.value);
+  button.textContent=selected?"Iniciar con "+selected.name:"Iniciar nueva carrera";
+  $("game-result").textContent="Elige la nueva franquicia y pulsa «Iniciar con…» para confirmar. Tu partida actual no se reemplazará hasta que confirmes.";
+  return;
+ }
+ const selectedTeamId=selector.value,selectedTeam=state.teams.find(t=>t.id===selectedTeamId);if(!selectedTeam)return;
+ if(confirm("¿Empezar una nueva carrera con "+selectedTeam.name+"? Se borrará la partida actual de este navegador y comenzará una liga nueva en 2027. Se reiniciarán resultados, plantillas, estadísticas, premios, noticias y todo el progreso. Esta acción no se puede deshacer.")){
+  try{
+   stopAutoplay();const previousState=state,wasBlocked=saveBlocked;state=PM_ENGINE.newState(selectedTeamId);saveBlocked=false;
+   if(!persistState()){state=previousState;saveBlocked=wasBlocked;throw new Error("No se pudo guardar la nueva partida. El progreso anterior se conservó.");}
+   careerStarted=true;selectingNewTeam=false;commentary.length=0;setGamecastMode(false);$("game-result").textContent="Nueva carrera iniciada con "+selectedTeam.name+". La liga comienza en 2027.";render();
+  }catch(err){$("game-result").textContent=err.message;}
+ }
+});
 const leagueHub=$("league-hub");if(leagueHub){leagueHub.addEventListener("input",e=>{if(e.target.id==="retired-search")renderLegends();});leagueHub.addEventListener("click",e=>{const player=e.target.closest("[data-player-profile]");if(player){showPlayerProfile(player.dataset.playerProfile);return;}const tab=e.target.closest("[data-league-tab]");if(tab){setLeagueTab(tab.dataset.leagueTab);return;}const group=e.target.closest("[data-leader-group]");if(group){activeLeaderGroup=group.dataset.leaderGroup;activeLeaderMetric=({batting:"AVG",pitching:"ERA",defense:"E"})[activeLeaderGroup];renderLeagueStats();return;}const metric=e.target.closest("[data-leader-metric]");if(metric){activeLeaderMetric=metric.dataset.leaderMetric;renderLeagueStats();}});}
 setLeagueTab(activeLeagueTab);
 mountGamecastScreen();
