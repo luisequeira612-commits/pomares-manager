@@ -16,7 +16,7 @@
 |---|---|---|
 | Bóer | Lista literal recuperada (75) | Banco aprobado; la lista numerada completa está transcrita más abajo. |
 | Dantos | Lista operativa derivada (75) | Lista original recuperada y nueve sustituciones aprobadas aplicadas mecánicamente; no se deduplican repeticiones. |
-| León | Parcial | Aprobación de 75 recordada; transcripción disponible contiene 68. No completar por inferencia. |
+| León | Aprobación confirmada; secuencia de 75 transcrita con orden original parcialmente cotejado | El usuario aprobó explícitamente la propuesta el 19 de diciembre de 2026 a las 23:32:09 UTC. Se recuperó el mensaje de propuesta 1–52; el tramo 53–75 de la transcripción conservada requiere cotejo con el mensaje completo. |
 | Chinandega | Parcial | Aprobación recordada; transcripción disponible no permite verificar 75 entradas tras correcciones. |
 | Rivas | Lista recuperada (75) | Corrección aprobada: Parodi → Crovetto. Usar la versión con Crovetto, no añadir ambos sin confirmación. |
 | Granada | Lista recuperada (75) | Banco aprobado. Duplicado López corregido por Vallecillo. |
@@ -1248,7 +1248,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 67. Pellas
 68. Ochomogo
 
-**Aprobación recuperada:** el usuario aprobó explícitamente el banco completo de León el 19 de diciembre de 2026, después de la propuesta de 75 apellidos. La lista conservada de 68 posiciones se completa con los siete nombres adicionales que aparecen en el resumen de aquella propuesta. La búsqueda actual recuperó la aprobación y los nombres, pero no el mensaje íntegro con el orden original de las 75 posiciones; por transparencia, se preserva el orden de las 68 posiciones transcritas y se añaden aquí los siete elementos recuperados, sin afirmar que este sea el orden literal original.
+**Aprobación recuperada:** el usuario respondió «Sí, apruebo» el 19 de diciembre de 2026 a las 23:32:09 UTC, después de la propuesta de 75 apellidos publicada a las 23:31:07 UTC. La búsqueda de historial recuperó directamente las posiciones 1–52 de esa propuesta; las posiciones 53–75 de esta transcripción proceden del registro de recuperación previo y aún requieren cotejo con el mensaje íntegro. La aprobación del banco sí está confirmada; la incertidumbre restante es el orden literal de las últimas 23 posiciones.
 
 69. Norori
 70. Hondoy
@@ -1770,3 +1770,12 @@ Esta actualización supersede los estados contradictorios de las primeras seccio
 75. Macanche
 
 **Límite:** conservar este tramo para cotejo; no certificarlo como orden final original hasta recuperar el mensaje de propuesta posterior a las correcciones de Gasteazoro/Venerio.
+
+
+### León — precisión de procedencia
+
+El historial recuperado confirma que la propuesta numerada de 75 se publicó el 19 de diciembre de 2026 a las 23:31:07 UTC y que el usuario respondió «Sí, apruebo» a las 23:32:09 UTC. La consulta actual devolvió literalmente las posiciones 1–52. Las posiciones 53–75 que figuran en la transcripción de este documento ya estaban conservadas en el registro de recuperación, pero no fueron reproducidas por la consulta actual; se mantienen para no perderlas, con la salvedad de que su orden debe cotejarse con el mensaje íntegro. No hay evidencia de que el usuario rechazara o modificara la propuesta de León antes de aprobarla.
+
+### Carazo — estado de aprobación
+
+La búsqueda específica de historial no encontró ninguna aprobación explícita del usuario para el banco de Carazo. La lista de 75 que aparece en este documento sigue siendo una propuesta provisional, no un banco aprobado.
