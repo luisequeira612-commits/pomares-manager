@@ -1648,7 +1648,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 **Estado:** parcial; faltan cuatro apellidos de la sección autóctona. No marcar aprobado.
 
 
-### Nueva Segovia — 67 entradas transcritas
+### Nueva Segovia — banco aprobado; recuperación literal parcial
 
 1. López
 2. Rodríguez
@@ -1664,7 +1664,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 12. Espinoza
 13. Mejía
 14. Ruiz
-15. Herrera
+15. Aguirre
 16. Rivera
 17. Mendoza
 18. Ramírez
@@ -1713,10 +1713,18 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 61. Laguna
 62. Vílchez
 63. Marín
-64. Herrera
+64. Aguirre
 65. Miranda
 66. Valle
-67. Espinoza
+67. Cabrera
 
-**Estado:** transcripción incompleta y con repeticiones; aplicar únicamente las correcciones aprobadas Herrera → Aguirre y Espinoza → Cabrera cuando se recupere la lista final completa.
+68. Lumbí
+69. Yaguare
+70. Potoy
+71. Ticay
+72. Potosme
+73. Ñurinda
+74. Ñamendi
+75. Pupiro
 
+**Aprobación y correcciones:** el usuario confirmó explícitamente «Sí» a las dos sustituciones Herrera → Aguirre y Espinoza → Cabrera el 20 de diciembre de 2026. La conversación posterior dio el banco por cerrado con 75 apellidos distintos. Las posiciones 68–75 se recuperaron de la propuesta: Lumbí, Yaguare, Potoy, Ticay, Potosme, Ñurinda, Ñamendi y Pupiro. La lista literal completa y el orden final de todas las posiciones no quedaron conservados en el contexto recuperable; las posiciones 1–67 de arriba son la transcripción disponible con las correcciones aplicadas. No inventar ni completar otras posiciones.
