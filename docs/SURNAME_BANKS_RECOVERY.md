@@ -21,12 +21,12 @@
 | Rivas | Lista recuperada (75) | Corrección aprobada: Parodi → Crovetto. Usar la versión con Crovetto, no añadir ambos sin confirmación. |
 | Granada | Lista recuperada (75) | Banco aprobado. Duplicado López corregido por Vallecillo. |
 | Masaya | Lista recuperada (75) | Banco aprobado. Duplicado Abaunza corregido por Vega. Grafía Salomon (sin tilde). |
-| Carazo | Pendiente de cotejo | Existe una transcripción posterior de 75, pero no se dispone aquí de evidencia primaria suficiente para certificarla como lista final aprobada. |
+| Carazo | Lista de 75 aprobada | Aprobación explícita recuperada: «Apruebo», 20 de diciembre de 2026 a las 00:01:01 UTC, en respuesta a la pregunta sobre el banco completo de Carazo (75 apellidos). |
 | Boaco | Lista de 75 aprobada | El usuario respondió «Apruebo» el 20 de diciembre de 2026 a las 00:02:15 UTC, después de la propuesta de sustituir la segunda aparición de López por Cáceres. La lista literal aparece más abajo. |
 | Chontales | Lista recuperada (75) | Banco aprobado. No añadir Borge. |
 | Río San Juan | Lista recuperada (75) | Banco aprobado. |
 | Matagalpa | Lista recuperada (75) | Banco aprobado; la lista literal completa aparece más abajo. Correcciones: Amador → Castro y Praslin (sin «Choiseul»). |
-| Jinotega | Propuesta completa recuperada (75); aprobación pendiente | Se recuperó la propuesta completa, incluidos los ocho nombres finales; no se recuperó evidencia de aprobación explícita del banco. |
+| Jinotega | Lista de 75 aprobada | Aprobación explícita recuperada: «Apruebo», 20 de diciembre de 2026 a las 00:06:43 UTC, en respuesta a la pregunta sobre aprobar el banco completo de Jinotega. |
 | Estelí | Lista recuperada (75) | Banco aprobado. Grafías Asher y Hüpper; no reintroducir apellidos irlandeses eliminados. |
 | Nueva Segovia | Original aprobado; correcciones aprobadas | Se recuperó la secuencia original de 75 y las sustituciones Herrera → Aguirre y Espinoza → Cabrera. Falta certificar qué ocurrencias exactas se sustituyeron en la secuencia final. |
 | Madriz | Lista recuperada (75) | Banco aprobado. |
@@ -1258,7 +1258,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 74. Naborío
 75. Ñurinda
 
-### Carazo — propuesta de 75 entradas; aprobación no verificada
+### Carazo — banco completo de 75 entradas aprobado
 
 1. Gutiérrez
 2. López
@@ -1336,7 +1336,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 74. Macanche
 75. Hondoy
 
-**Estado corregido:** no se ha recuperado evidencia fiable de aprobación explícita del usuario para esta lista. No tratarla como banco aprobado ni usarla en la implementación final. La lista de 75 que se había presentado anteriormente fue reconstruida y no está respaldada por una aprobación literal verificable. Mantenerla solo como propuesta provisional; no aplicar cambios ni inferir aprobación.
+**Aprobación recuperada:** el usuario respondió «Apruebo» el 20 de diciembre de 2026 a las 00:01:01 UTC, en respuesta directa a la pregunta «¿Apruebas el banco de Carazo...?», que se refería a la propuesta completa del Banco 6: Carazo, con 75 apellidos. La lista queda aprobada; conservar sus grafías y orden sin deduplicaciones no autorizadas.
 
 ### Chinandega — banco aprobado; lista literal final no recuperada
 
@@ -1565,7 +1565,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 **Aprobación:** el usuario aprobó explícitamente el Banco 10 de Matagalpa el 19 de diciembre de 2026. Correcciones aprobadas: la segunda aparición de Amador (posición 41) se sustituye por **Castro**; la posición 58 queda **Praslin**, sin «Choiseul». La lista de arriba refleja ambas correcciones.
 
 
-### Jinotega — propuesta completa de 75 entradas; aprobación pendiente
+### Jinotega — banco completo de 75 entradas aprobado
 
 **Propuesta recuperada del historial (75 posiciones):**
 
@@ -1645,7 +1645,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 74. Ñamendi
 75. Pupiro
 
-**Estado:** se recuperó la propuesta completa, incluidos los cuatro nombres que faltaban en la transcripción anterior (Potosme, Ñurinda, Ñamendi y Pupiro). La búsqueda no recuperó una aprobación explícita del usuario para el banco completo; por tanto, sigue siendo propuesta y no debe cargarse ni marcarse como aprobada.
+**Aprobación recuperada:** el usuario respondió «Apruebo» el 20 de diciembre de 2026 a las 00:06:43 UTC, en respuesta directa a «¿Apruebas el banco de Jinotega o quieres modificar alguno?». La aprobación cubre el banco completo de 75 apellidos transcrito arriba. Mantener la lista y su orden; no deduplicar ni modificar sin autorización.
 
 
 ### Nueva Segovia — banco original aprobado; aplicación final de correcciones pendiente de cotejo
