@@ -548,6 +548,39 @@ test("Importación: rechaza IDs de jugador compartidos entre equipos y conserva 
 
 
 
+test("Importación: rechaza calendarios desequilibrados y conserva la partida", {timeout:60000}, async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto("http://127.0.0.1:"+server.address().port,{waitUntil:"networkidle"});
+    await page.locator("#team-select").waitFor();
+    const fixture = await page.evaluate(() => {
+      const state = PM_ENGINE.newState();
+      if (!PM_ENGINE.save(state)) throw new Error("No se pudo guardar la partida de referencia");
+      const imported = JSON.parse(JSON.stringify(state));
+      const first = imported.schedule[0][0], second = imported.schedule[0][1];
+      const away = first.away;
+      first.away = second.away;
+      second.away = away;
+      return {savedTeamId:state.userTeamId, imported};
+    });
+    page.on("dialog", dialog => dialog.accept());
+    await page.locator("#import-save-file").setInputFiles({
+      name:"partida-calendario-desequilibrado.json",
+      mimeType:"application/json",
+      buffer:Buffer.from(JSON.stringify(fixture.imported))
+    });
+    await page.waitForFunction(() => /equilibrio de enfrentamientos y localías/.test(document.querySelector("#game-result")?.textContent||""));
+    const after = await page.evaluate(() => PM_ENGINE.load().userTeamId);
+    assert.equal(after,fixture.savedTeamId,"un calendario inválido no debe reemplazar la partida guardada");
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
+
 test("Seguridad UI: los campos importados del bullpen y plantilla se renderizan como texto", {timeout:60000}, async () => {
   const server = await startServer();
   const browser = await chromium.launch({headless:true});
