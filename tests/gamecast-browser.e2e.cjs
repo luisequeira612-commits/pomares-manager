@@ -443,10 +443,20 @@ test("Navegación: vistas exclusivas y paneles de Finanzas/Mercado estables tras
     await page.locator(".app-view[data-view='finanzas'] .finance-balance").waitFor({state:"visible"});
     assert.equal(await page.locator(".app-view[data-view='finanzas'] .app-market-card").isVisible(),false,"el mercado no debe aparecer en Finanzas");
 
+    await page.locator('.app-nav [data-view-target="inicio"]').click();
+    assert.deepEqual(await activeViews(),["inicio"],"Inicio debe ser la única vista activa");
+    await page.locator(".app-view[data-view='inicio'] #board-expectations").waitFor({state:"visible"});
+
+    await page.locator('.app-nav [data-view-target="liga"]').click();
+    assert.deepEqual(await activeViews(),["liga"],"Liga debe ser la única vista activa");
+    await page.locator(".app-view[data-view='liga'] #club-museum").waitFor({state:"visible"});
+    await page.locator(".app-view[data-view='liga'] #club-rivalries").waitFor({state:"visible"});
+
     await page.locator('.app-nav [data-view-target="mercado"]').click();
     assert.deepEqual(await activeViews(),["mercado"],"Mercado debe ser la única vista activa");
     const marketCard=page.locator(".app-view[data-view='mercado'] .app-market-card");
     await marketCard.waitFor({state:"visible"});
+    await page.locator(".app-view[data-view='mercado'] #club-scouting").waitFor({state:"visible"});
     const marketFilter=page.locator("#market-position-filter");
     await marketFilter.waitFor({state:"visible"});
     await marketFilter.selectOption("SP");
