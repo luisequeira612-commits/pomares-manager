@@ -1089,3 +1089,459 @@ Fuente: `js/caribbean-roster-names.js` en la rama `feature/caribbean-roster-surn
 - Amador → Jarquín
 
 **Estado de la versión final:** las nueve sustituciones fueron aprobadas. Sin embargo, el historial recuperado no conserva una transcripción final inequívoca de los 75 elementos después de aplicarlas. Una auditoría posterior detectó ocho apellidos aún compartidos con Bóer (Castillo, Cruz, Dávila, Hernández, Jarquín, Ramírez, Rivera y Silva) y una repetición interna de Torres. Por tanto, se preserva la lista original y el registro exacto de sustituciones, pero no se inventa una lista final ni se afirma que los cruces hayan quedado resueltos.
+
+
+## Transcripciones parciales recuperadas — no son bancos finales aprobados
+
+Se conservan para no perder el trabajo, pero no deben cargarse al juego ni tratarse como listas cerradas. Las cantidades son las entradas transcritas, incluidos duplicados internos.
+
+### León — 68 entradas transcritas
+
+1. Martínez
+2. López
+3. Hernández
+4. García
+5. Reyes
+6. Pérez
+7. Mendoza
+8. González
+9. Ruiz
+10. Espinoza
+11. Ramírez
+12. Castillo
+13. Rodríguez
+14. Rojas
+15. Sánchez
+16. Morales
+17. Rivera
+18. Flores
+19. Gutiérrez
+20. Silva
+21. Mayorga
+22. Velásquez
+23. Vargas
+24. Medina
+25. Centeno
+26. Munguía
+27. Téllez
+28. Juárez
+29. Salgado
+30. Moreno
+31. Guido
+32. Rivas
+33. Romero
+34. Delgado
+35. Méndez
+36. Piloña
+37. Guayara
+38. Taleno
+39. Colado
+40. Sarria
+41. Peñalba
+42. Tellería
+43. Toruño
+44. Tijerino
+45. Narváez
+46. Somarriba
+47. Montalvo
+48. Navas
+49. Nóvoa
+50. Omaña
+51. Terán
+52. Tercero
+53. Valdivia
+54. Cardenal
+55. Portocarrero
+56. Riemann
+57. Pratz
+58. Fries
+59. Kauffmann
+60. Grone
+61. Schubert
+62. Heyden
+63. Hochendorffer
+64. Manning
+65. DeBayle
+66. Frixione
+67. Pellas
+68. Ochomogo
+
+**Estado:** en depuración; la transcripción tiene 68 entradas, no 75. Los candidatos regionales señalados en el historial no constituyen aprobación del banco completo.
+
+
+### Chinandega — 63 entradas transcritas
+
+1. Martínez
+2. García
+3. López
+4. Pérez
+5. Hernández
+6. Mendoza
+7. Rodríguez
+8. Romero
+9. González
+10. Reyes
+11. Gómez
+12. Espinoza
+13. Rivera
+14. Sánchez
+15. Ramírez
+16. Morales
+17. Castillo
+18. Ríos
+19. Flores
+20. Gutiérrez
+21. Méndez
+22. Ruiz
+23. Torres
+24. Navarro
+25. Mayorga
+26. Munguía
+27. Varela
+28. Zepeda
+29. Maradiaga
+30. Laínez
+31. Espinal
+32. Betanco
+33. Poveda
+34. Gámez
+35. Zapata
+36. Venerio
+37. Gasteazoro
+38. Plazaola
+39. Seydel
+40. Baca
+41. Montealegre
+42. Dubón
+43. Robelo
+44. Trelles
+45. Rivas
+46. De la Cerda
+47. Eugarrio
+48. Eugarrios
+49. Berríos
+50. Morazán
+51. Ulloa
+52. Lacayo
+53. Guirola
+54. Callejas
+55. Balladares
+56. Emmes
+57. Eisenstuck
+58. Negly
+59. Fischer
+60. Schmidt
+61. Berendson
+62. Fraigneaud
+63. Jaquillon
+
+**Estado:** en depuración; la transcripción tiene 64 entradas, no 75. Gasteazoro y Venerio deben aparecer una sola vez cada uno; las adiciones registradas no completan el banco.
+
+
+### Boaco — 75 entradas transcritas
+
+1. López
+2. Martínez
+3. García
+4. González
+5. Hernández
+6. Pérez
+7. Rodríguez
+8. Gutiérrez
+9. Sánchez
+10. Ramírez
+11. Morales
+12. Flores
+13. Romero
+14. Mendoza
+15. Ruiz
+16. Reyes
+17. Castillo
+18. Rivera
+19. Espinoza
+20. Gómez
+21. Torres
+22. Cruz
+23. Vargas
+24. Díaz
+25. Medina
+26. Rojas
+27. Jiménez
+28. Duarte
+29. Cáceres
+30. Mena
+31. Orozco
+32. Amador
+33. Navas
+34. Sequeira
+35. Guadamuz
+36. Incer
+37. Sobalvarro
+38. Barquero
+39. Fajardo
+40. Suárez
+41. Varela
+42. Espinosa
+43. Rocha
+44. Mairena
+45. Tijerino
+46. Robleto
+47. Olivar
+48. Castrillo
+49. Toledo
+50. Gutiérrez
+51. Buitrago
+52. Rostrán
+53. Pérez
+54. Ramírez
+55. Valverde
+56. Negly
+57. Eisenstuck
+58. Fries
+59. Riemann
+60. Schubert
+61. Kauffmann
+62. Frixione
+63. Pellas
+64. Manning
+65. Tefel
+66. Jacobi
+67. Tuckler
+68. Potoy
+69. Ticay
+70. Potosme
+71. Ñurinda
+72. Ñamendi
+73. Pupiro
+74. Macanche
+75. Hondoy
+
+**Estado:** propuesta no aprobada; contiene duplicados internos y la cantidad transcrita no equivale a un banco definitivo.
+
+
+### Matagalpa — 71 entradas transcritas
+
+1. López
+2. Martínez
+3. García
+4. González
+5. Hernández
+6. Pérez
+7. Rodríguez
+8. Sánchez
+9. Ramírez
+10. Gutiérrez
+11. Morales
+12. Flores
+13. Romero
+14. Mendoza
+15. Ruiz
+16. Reyes
+17. Castillo
+18. Rivera
+19. Espinoza
+20. Gómez
+21. Torres
+22. Cruz
+23. Vargas
+24. Díaz
+25. Medina
+26. Rojas
+27. Jiménez
+28. Duarte
+29. Mena
+30. Amador
+31. Sequeira
+32. Orozco
+33. Navas
+34. Pineda
+35. Vílchez
+36. Zeledón
+37. Chavarría
+38. Cantarero
+39. Baldizón
+40. Castellón
+41. Castro
+42. Somarriba
+43. Aráuz
+44. Fajardo
+45. Orúe
+46. Molinares
+47. Mairena
+48. Sierra
+49. Salazar
+50. Lanzas
+51. Blandón
+52. Elster
+53. Braun
+54. Praslin
+55. Leclair
+56. Vogl
+57. Kühl
+58. Haslam
+59. Gron
+60. Moller
+61. Jericho
+62. Frauenberger
+63. Hüper
+64. Lumbí
+65. Potoy
+66. Ticay
+67. Potosme
+68. Ñurinda
+69. Ñamendi
+70. Pupiro
+71. Macanche
+
+**Estado:** parcial; faltan apellidos de la sección regional/histórica. Se conserva la grafía aprobada «Praslin» y el cambio Amador → Castro.
+
+
+### Jinotega — 71 entradas transcritas
+
+1. López
+2. Martínez
+3. García
+4. González
+5. Hernández
+6. Pérez
+7. Rodríguez
+8. Sánchez
+9. Ramírez
+10. Gutiérrez
+11. Morales
+12. Flores
+13. Romero
+14. Mendoza
+15. Ruiz
+16. Reyes
+17. Castillo
+18. Rivera
+19. Espinoza
+20. Gómez
+21. Torres
+22. Cruz
+23. Vargas
+24. Díaz
+25. Medina
+26. Rojas
+27. Jiménez
+28. Duarte
+29. Mena
+30. Amador
+31. Sequeira
+32. Orozco
+33. Navas
+34. Maradiaga
+35. Vílchez
+36. Sobalvarro
+37. Zeledón
+38. Chavarría
+39. Sáenz
+40. Montenegro
+41. Aráuz
+42. Blandón
+43. Úbeda
+44. Tinoco
+45. Castilblanco
+46. Cantarero
+47. Alburquerque
+48. Gadea
+49. Altamirano
+50. Palacios
+51. Siles
+52. Herdocia
+53. Vaca
+54. Loásiga
+55. Centeno
+56. Frenzel
+57. Dallatorre
+58. Stadthagen
+59. Puschendorf
+60. Jenkins
+61. Durieux
+62. Zarruk
+63. Eslaquit
+64. Sauning
+65. Kuan
+66. Chiang
+67. Wong
+68. Lumbí
+69. Yaguare
+70. Potoy
+71. Ticay
+
+**Estado:** parcial; faltan cuatro apellidos de la sección autóctona. No marcar aprobado.
+
+
+### Nueva Segovia — 67 entradas transcritas
+
+1. López
+2. Rodríguez
+3. González
+4. Pérez
+5. Gómez
+6. Hernández
+7. Martínez
+8. García
+9. Sánchez
+10. Cruz
+11. Gutiérrez
+12. Espinoza
+13. Mejía
+14. Ruiz
+15. Herrera
+16. Rivera
+17. Mendoza
+18. Ramírez
+19. Díaz
+20. Flores
+21. Castillo
+22. Moreno
+23. Jarquín
+24. Rivas
+25. Morales
+26. Reyes
+27. Torres
+28. Vargas
+29. Romero
+30. Medina
+31. Pineda
+32. Duarte
+33. Amador
+34. Centeno
+35. Blandón
+36. Agurcia
+37. Rubio
+38. Ponce
+39. Zelaya
+40. Sarantes
+41. Rayo
+42. Montiel
+43. Bustillo
+44. Paguaga
+45. Galeanos
+46. Cortaz
+47. Cáceres
+48. Castellón
+49. Casco
+50. Osorio
+51. Suárez
+52. Rocha
+53. Rosales
+54. Godoy
+55. Acuña
+56. Ramos
+57. Peralta
+58. Talavera
+59. Merlo
+60. Bellorín
+61. Laguna
+62. Vílchez
+63. Marín
+64. Herrera
+65. Miranda
+66. Valle
+67. Espinoza
+
+**Estado:** transcripción incompleta y con repeticiones; aplicar únicamente las correcciones aprobadas Herrera → Aguirre y Espinoza → Cabrera cuando se recupere la lista final completa.
+
