@@ -611,12 +611,13 @@ test("Franquicia: permite elegir otro equipo al iniciar una nueva carrera", {tim
     await page.waitForFunction(() => document.querySelector("#team-select")?.hidden === false);
     await selector.selectOption({index:7});
     const chosenTeam = await selector.inputValue();
+    const chosenTeamName = await selector.locator("option:checked").innerText();
     assert.notEqual(chosenTeam,originalTeam,"la prueba debe seleccionar una franquicia distinta");
     page.once("dialog",dialog=>dialog.accept());
     await page.locator("#new-game").click();
     await page.waitForFunction(id => window.PM_CURRENT_STATE?.userTeamId === id,chosenTeam);
     assert.equal(await selector.isHidden(),true,"el selector debe volver a ocultarse al iniciar la carrera");
-    assert.equal(await page.locator("#selected-club-name").innerText(),await page.locator("#selected-club-name").innerText());
+    assert.equal(await page.locator("#selected-club-name").innerText(),chosenTeamName,"la interfaz debe mostrar la franquicia elegida");
     assert.equal(await page.evaluate(()=>PM_CURRENT_STATE.round),0,"la nueva carrera debe comenzar sin partidos jugados");
   } finally {
     await browser.close();
