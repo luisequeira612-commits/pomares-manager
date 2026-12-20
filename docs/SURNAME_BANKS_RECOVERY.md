@@ -1593,7 +1593,11 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 **Estado:** se recuperó la propuesta completa, incluidos los cuatro nombres que faltaban en la transcripción anterior (Potosme, Ñurinda, Ñamendi y Pupiro). La búsqueda no recuperó una aprobación explícita del usuario para el banco completo; por tanto, sigue siendo propuesta y no debe cargarse ni marcarse como aprobada.
 
 
-### Nueva Segovia — banco aprobado; recuperación literal parcial
+### Nueva Segovia — banco original aprobado; aplicación final de correcciones pendiente de cotejo
+
+La propuesta original de 75 posiciones fue aprobada por el usuario el 20 de diciembre de 2026. La secuencia original tenía Herrera en las posiciones 15 y 64, y Espinoza en las posiciones 12 y 67. El usuario confirmó «Sí» a las sustituciones Herrera → Aguirre y Espinoza → Cabrera. Sin embargo, la transcripción corregida que se conservó en este documento no permite asegurar de forma fiable qué ocurrencias se sustituyeron: muestra Aguirre repetido y mantiene una aparición de Espinoza. Por eso, no se debe tratar la secuencia corregida anterior como una lista final verificada ni modificarla por inferencia.
+
+**Secuencia original recuperada (75 posiciones, antes de aplicar las correcciones):**
 
 1. López
 2. Rodríguez
@@ -1609,7 +1613,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 12. Espinoza
 13. Mejía
 14. Ruiz
-15. Aguirre
+15. Herrera
 16. Rivera
 17. Mendoza
 18. Ramírez
@@ -1658,11 +1662,10 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 61. Laguna
 62. Vílchez
 63. Marín
-64. Aguirre
+64. Herrera
 65. Miranda
 66. Valle
-67. Cabrera
-
+67. Espinoza
 68. Lumbí
 69. Yaguare
 70. Potoy
@@ -1672,4 +1675,4 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 74. Ñamendi
 75. Pupiro
 
-**Aprobación y correcciones:** el usuario confirmó explícitamente «Sí» a las dos sustituciones Herrera → Aguirre y Espinoza → Cabrera el 20 de diciembre de 2026. La conversación posterior dio el banco por cerrado con 75 apellidos distintos. Las posiciones 68–75 se recuperaron de la propuesta: Lumbí, Yaguare, Potoy, Ticay, Potosme, Ñurinda, Ñamendi y Pupiro. La lista literal completa y el orden final de todas las posiciones no quedaron conservados en el contexto recuperable; las posiciones 1–67 de arriba son la transcripción disponible con las correcciones aplicadas. No inventar ni completar otras posiciones.
+**Correcciones aprobadas:** Herrera → Aguirre; Espinoza → Cabrera. La secuencia corregida exacta debe cotejarse con el mensaje donde se aplicaron las sustituciones antes de incorporarla al paquete final.
