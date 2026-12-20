@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 function setup(){
  const context={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};
- for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js","js/u23-simulation.js"]){
+ for(const file of ["js/data.js","js/facilities-config.js","js/roster-surname-banks.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js","js/u23-simulation.js"]){
   vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
   if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
   if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
@@ -104,4 +104,26 @@ test("un retiro se cubre con un prospecto U23 de la misma posición",()=>{
  assert.equal(result.promoted.length,1);
  assert.ok(club.players.some(player=>player.id===prospect.id&&player.position==="SS"&&player.promotedFromAcademy));
  assert.ok(!data.academy.roster.some(player=>player.id===prospect.id));
+});
+
+test("los 20 clubes usan sus bancos aprobados en profesionales y academias U23",()=>{
+ const context=(()=>{const c={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};for(const file of ["js/data.js","js/facilities-config.js","js/roster-surname-banks.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js"]){vm.runInNewContext(fs.readFileSync(file,"utf8"),c,{filename:file});if(file==="js/data.js")c.PM_DATA=c.window.PM_DATA;if(file==="js/rosters.js")c.PM_ROSTERS=c.window.PM_ROSTERS;if(file==="js/stats.js")c.PM_STATS=c.window.PM_STATS;}return c;})();
+ const state=context.window.PM_ENGINE.newState();
+ const banks=context.window.PM_ROSTER_NAMES.banks;
+ const expected={"club-boer":75,"club-dantos":75,"club-leon":75,"club-chinandega":75,"club-rivas":75,"club-granada":75,"club-masaya":75,"club-carazo":75,"club-boaco":75,"club-chontales":75,"club-rio-san-juan":75,"club-matagalpa":75,"club-jinotega":75,"club-esteli":75,"club-nueva-segovia":75,"club-madriz":75,"club-caribe-norte":88,"club-caribe-sur":105,"club-las-minas":65,"club-zelaya-central":55};
+ const hasBankSurname=(name,list)=>list.some(surname=>name.endsWith(" "+surname));
+ assert.deepEqual(Object.keys(banks).sort(),Object.keys(expected).sort(),"deben existir exactamente los 20 bancos aprobados");
+ for(const [id,count] of Object.entries(expected)){
+  assert.equal(banks[id].length,count,id+" debe conservar el tamaño aprobado");
+  const club=state.teams.find(team=>team.id===id);
+  assert.ok(club,"debe existir el club profesional "+id);
+  assert.equal(club.players.length,25);
+  assert.ok(club.players.every(player=>hasBankSurname(player.name,banks[id])),"el roster profesional debe usar solo apellidos del banco de "+id);
+  const academyData=state.staffSystem.clubs[id].academy;
+  const intake=academyData.annualIntakes.find(item=>item.season===state.season);
+  const signedIntakeCount=Number(intake?.signedCount)||0;
+  assert.equal(academyData.roster.length,18+signedIntakeCount,"la academia debe conservar sus 18 prospectos iniciales más los fichajes de la captación anual");
+  assert.ok(signedIntakeCount>=3&&signedIntakeCount<=8,"la captación anual debe incorporar entre 3 y 8 prospectos");
+  assert.ok(academyData.roster.every(player=>hasBankSurname(player.name,banks[id])),"el roster U23 debe usar solo apellidos del banco de "+id);
+ }
 });

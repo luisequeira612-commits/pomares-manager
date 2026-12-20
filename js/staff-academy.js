@@ -21,7 +21,7 @@ function staffAnnualSalary(person){
  return Math.min(250000,Math.round((base+reputation*1000+skill*600)/1000)*1000);
 }
 const pick=(items,seed)=>items[Math.floor(roll(seed)*items.length)];
-const uniqueName=seed=>pick(FIRST_NAMES,seed+":first")+" "+pick(LAST_NAMES,seed+":last");
+const uniqueName=(seed,clubId=null)=>{const banked=window.PM_ROSTER_NAMES?.isBanked(clubId),caribbean=window.PM_ROSTER_NAMES?.isCaribbean(clubId);return (caribbean?window.PM_ROSTER_NAMES.first(seed):pick(FIRST_NAMES,seed+":first"))+" "+(banked?window.PM_ROSTER_NAMES.surname(clubId,seed):pick(LAST_NAMES,seed+":last"));};
 function employee(club,season,role,index){
  const seed=club.id+":"+season+":"+role+":"+index,skills={};
  ["leadership","negotiation","talentEvaluation","playerDevelopment","offensiveStrategy","bullpenManagement","defensiveCoaching","recruitment"].forEach(key=>skills[key]=35+Math.floor(roll(seed+":"+key)*61));
@@ -39,7 +39,7 @@ function makeProspect(club,season,index,age,kind="intake"){
  const seed=club.id+":"+season+":"+kind+":"+index,position=pick(POSITIONS,seed+":position"),pitcher=["SP","RP"].includes(position),overall=25+Math.floor(roll(seed+":overall")*39),ceiling=Math.min(99,overall+12+Math.floor(roll(seed+":ceiling")*42)),elite=roll(seed+":elite")<.025;
  const potential=elite?Math.max(ceiling,88+Math.floor(roll(seed+":elite-potential")*10)):ceiling;
  const attributes=pitcher?{velocity:clamp(overall+Math.floor(roll(seed+":v")*19)-9,15,99),control:clamp(overall+Math.floor(roll(seed+":c")*19)-9,15,99),movement:clamp(overall+Math.floor(roll(seed+":m")*19)-9,15,99),stamina:clamp(overall+Math.floor(roll(seed+":s")*19)-9,15,99)}:{contact:clamp(overall+Math.floor(roll(seed+":contact")*19)-9,15,99),power:clamp(overall+Math.floor(roll(seed+":power")*19)-9,15,99),speed:clamp(overall+Math.floor(roll(seed+":speed")*19)-9,15,99),defense:clamp(overall+Math.floor(roll(seed+":defense")*19)-9,15,99)};
- return {id:"u23-"+club.id+"-"+season+"-"+kind+"-"+index,name:uniqueName(seed),age,position,role:pitcher?"pitcher":"position",overall,potential,attributes,bats:roll(seed+":bats")>.5?"D":"Z",throws:pitcher&&roll(seed+":throws")>.86?"Z":"D",status:"academy",signedSeason:kind==="intake"?null:season,joinedSeason:season,development:{focus:null,lastOverall:overall,history:[]},stats:{G:0,PA:0,AB:0,H:0,HR:0,RBI:0,BB:0,SO:0,SB:0,IPouts:0,ER:0,HA:0,SO_pitch:0,W:0,L:0,SV:0},seasonStats:{G:0,PA:0,AB:0,H:0,HR:0,RBI:0,BB:0,SO:0,SB:0,IPouts:0,ER:0,HA:0,SO_pitch:0,W:0,L:0,SV:0},isElite:elite};
+ return {id:"u23-"+club.id+"-"+season+"-"+kind+"-"+index,name:uniqueName(seed,club.id),age,position,role:pitcher?"pitcher":"position",overall,potential,attributes,bats:roll(seed+":bats")>.5?"D":"Z",throws:pitcher&&roll(seed+":throws")>.86?"Z":"D",status:"academy",signedSeason:kind==="intake"?null:season,joinedSeason:season,development:{focus:null,lastOverall:overall,history:[]},stats:{G:0,PA:0,AB:0,H:0,HR:0,RBI:0,BB:0,SO:0,SB:0,IPouts:0,ER:0,HA:0,SO_pitch:0,W:0,L:0,SV:0},seasonStats:{G:0,PA:0,AB:0,H:0,HR:0,RBI:0,BB:0,SO:0,SB:0,IPouts:0,ER:0,HA:0,SO_pitch:0,W:0,L:0,SV:0},isElite:elite};
 }
 function initialAcademy(club,season){
  const roster=Array.from({length:18},(_,i)=>makeProspect(club,season,i,15+Math.floor(roll(club.id+":initial-age:"+i)*9),"initial"));
