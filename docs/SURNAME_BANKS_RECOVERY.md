@@ -1813,3 +1813,20 @@ Con las recuperaciones cotejadas hasta este commit:
 - **Dantos:** la lista operativa de 75 está construida aplicando las nueve sustituciones aprobadas; no se exige deduplicación adicional.
 - **León:** queda cerrado documentalmente con las 75 posiciones y aprobación cotejadas.
 - **Bóer:** queda cerrado documentalmente con sus 75 posiciones recuperadas.
+
+
+### Chinandega — corrección parcial recuperada (posiciones 45–51)
+
+Una búsqueda adicional recuperó el tramo corregido de la propuesta final hasta la posición 51. La secuencia verificada es:
+
+45. Guirola  
+46. Callejas  
+47. Balladares  
+48. Rivas  
+49. De la Cerda  
+50. Eugarrio  
+51. Eugarrios
+
+Esto confirma que la versión final corregida no coincide con la lista original en las posiciones 45–51. **Las posiciones 52–75 siguen sin respaldo primario suficiente.** Una transcripción secundaria anterior asignó nombres a ese tramo, pero después fue expresamente retractada por falta de evidencia; no reutilizarla ni completar el banco por inferencia.
+
+La aprobación del usuario («Apruebo», 19 de diciembre de 2026, 23:57:08 UTC) sigue confirmada para la propuesta corregida de 75 apellidos. Lo pendiente es recuperar el orden literal completo, no volver a solicitar la aprobación.
