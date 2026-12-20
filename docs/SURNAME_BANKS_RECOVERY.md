@@ -1732,6 +1732,8 @@ La propuesta original de 75 posiciones fue aprobada por el usuario el 20 de dici
 
 **Correcciones aprobadas:** Herrera → Aguirre; Espinoza → Cabrera. La secuencia corregida exacta debe cotejarse con el mensaje donde se aplicaron las sustituciones antes de incorporarla al paquete final.
 
+**Cotejo adicional del historial (20 de diciembre de 2026):** se recuperó una respuesta del asistente de las 00:13:53 UTC que declaró el banco «cerrado con 75 apellidos distintos» y afirmó que ambas sustituciones estaban aplicadas. Sin embargo, esa respuesta no incluyó la lista final numerada. Un registro posterior, a las 03:15:27 UTC, advirtió expresamente que no debía reconstruirse el orden por discrepancias entre resúmenes. Por tanto, esta declaración histórica respalda que las sustituciones fueron aplicadas y que se consideró cerrado el banco, pero **no certifica qué ocurrencias exactas cambiaron ni permite reconstruir la secuencia final de 75 posiciones**. No asignar posiciones 12/15/64/67 a los nuevos apellidos sin recuperar la lista literal.
+
 
 ## Actualización de recuperación — 2026-12-20 (cotejo de historial)
 
