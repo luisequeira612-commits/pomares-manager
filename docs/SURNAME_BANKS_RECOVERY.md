@@ -1253,7 +1253,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 70. Hondoy
 71. Macanche
 72. Ñamendi
-73. Pupiro
+73. Pupuro
 74. Naborío
 75. Ñurinda
 
