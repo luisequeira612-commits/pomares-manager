@@ -1088,7 +1088,7 @@ Fuente: `js/caribbean-roster-names.js` en la rama `feature/caribbean-roster-surn
 - Pineda → Rivera
 - Amador → Jarquín
 
-**Estado de la versión final:** las nueve sustituciones fueron aprobadas. Sin embargo, el historial recuperado no conserva una transcripción final inequívoca de los 75 elementos después de aplicarlas. Una auditoría posterior detectó ocho apellidos aún compartidos con Bóer (Castillo, Cruz, Dávila, Hernández, Jarquín, Ramírez, Rivera y Silva) y una repetición interna de Torres. Por tanto, se preserva la lista original y el registro exacto de sustituciones, pero no se inventa una lista final ni se afirma que los cruces hayan quedado resueltos.
+**Estado:** las nueve sustituciones fueron aprobadas y la transcripción operativa de 75 posiciones que aparece a continuación se obtiene aplicándolas, en orden, a la lista original. No se han hecho cambios adicionales. La auditoría detecta una repetición interna de Torres y ocho apellidos compartidos con Bóer (Castillo, Cruz, Dávila, Hernández, Jarquín, Ramírez, Rivera y Silva); se conservan porque no se autorizó deduplicar ni imponer exclusividad entre equipos.
 
 **Transcripción operativa derivada de las nueve sustituciones aprobadas (75 posiciones):**
 
