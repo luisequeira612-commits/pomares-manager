@@ -22,7 +22,7 @@
 | Granada | Lista recuperada (75) | Banco aprobado. Duplicado López corregido por Vallecillo. |
 | Masaya | Lista recuperada (75) | Banco aprobado. Duplicado Abaunza corregido por Vega. Grafía Salomon (sin tilde). |
 | Carazo | Pendiente de cotejo | Existe una transcripción posterior de 75, pero no se dispone aquí de evidencia primaria suficiente para certificarla como lista final aprobada. |
-| Boaco | Propuesta recuperada; aprobación final pendiente | Se recuerda propuesta de 75 y cambio López → Cáceres; no certificar como aprobada sin confirmación. |
+| Boaco | Lista de 75 aprobada | El usuario respondió «Apruebo» el 20 de diciembre de 2026 a las 00:02:15 UTC, después de la propuesta de sustituir la segunda aparición de López por Cáceres. |
 | Chontales | Lista recuperada (75) | Banco aprobado. No añadir Borge. |
 | Río San Juan | Lista recuperada (75) | Banco aprobado. |
 | Matagalpa | Parcial | Faltan cuatro apellidos del tramo regional; Praslin es la grafía aprobada. Castro reemplazó Amador. |
@@ -1402,7 +1402,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 **Límite de recuperación:** el supuesto tramo 52–75 que se presentó en una actualización posterior fue invalidado por falta de respaldo primario y no debe reutilizarse. No completar las posiciones restantes ni inferir el orden de las sustituciones a partir de candidatos o transcripciones parciales.
 
 **Notas de investigación separadas:** Seydel/Seidel (variante pendiente), Bahlke, Altmann, Lefebre, Deshon, Swan, Bautz y Bridge son candidatos de investigación, no adiciones aprobadas.
-### Boaco — 75 entradas transcritas
+### Boaco — 75 apellidos aprobados
 
 1. López
 2. Martínez
@@ -1480,7 +1480,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 74. Macanche
 75. Hondoy
 
-**Estado:** propuesta recuperada, pero no hay aprobación verificable del banco de Boaco. La respuesta «Apruebo» que se había atribuido a Boaco corresponde en realidad al Banco 10 de Matagalpa. La transcripción contiene duplicados internos (Gutiérrez, Pérez y Ramírez); no aplicar cambios ni cargarla como banco final sin recuperar la aprobación y la corrección exactas.
+**Aprobación recuperada:** el usuario respondió «Apruebo» el 20 de diciembre de 2026 a las 00:02:15 UTC. La propuesta inmediatamente anterior incluía López dos veces y el asistente propuso sustituir la segunda aparición por Cáceres; la aprobación fue posterior a esa propuesta. La lista de arriba refleja López en la posición 1 y Cáceres en la 29. Se conservan las demás repeticiones internas (Gutiérrez, Pérez y Ramírez): no se documentó autorización para cambiarlas.
 
 
 ### Matagalpa — 75 apellidos aprobados
