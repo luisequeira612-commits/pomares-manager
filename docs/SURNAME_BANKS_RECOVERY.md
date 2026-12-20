@@ -1742,34 +1742,36 @@ Esta actualización supersede los estados contradictorios de las primeras seccio
 - **Nueva Segovia:** la propuesta original completa de 75 fue aprobada el 20 de diciembre de 2026 a las 00:13:49 UTC; el usuario aceptó las sustituciones Herrera → Aguirre y Espinoza → Cabrera. La lista original aparece más abajo. No se ha recuperado una transcripción fiable que permita certificar qué posiciones se sustituyeron en la versión final, por lo que no se fabrica una lista corregida.
 - **Chinandega:** se recuperó en una respuesta anterior del asistente (20 de diciembre de 2026, 02:50:10 UTC) el siguiente tramo de posiciones 52–75. Se conserva como transcripción secundaria del historial, no como cotejo directo del mensaje original. La aprobación del banco completo fue explícita el 19 de diciembre de 2026 a las 23:57:08 UTC. Las posiciones 1–51 disponibles corresponden a una versión anterior a las correcciones; por tanto, no se afirma que la concatenación de ambos tramos sea la secuencia final exacta de 75.
 
-### Chinandega — tramo 52–75 recuperado de una transcripción secundaria
+### Chinandega — tramo original 52–75, anterior a las correcciones
+
+La búsqueda de conversaciones recuperó la propuesta original del 19 de diciembre de 2026 a las 23:32:27 UTC. El tramo literal era:
 
 52. Ulloa  
 53. Lacayo  
-54. Guirola  
-55. Callejas  
-56. Balladares  
-57. Emmes  
-58. Eisenstuck  
-59. Negly  
-60. Fischer  
-61. Schmidt  
-62. Berendson  
-63. Fraigneaud  
-64. Jaquillon  
-65. Lefebre  
-66. Schubert  
-67. Manning  
-68. Frixione  
-69. Potoy  
-70. Ticay  
-71. Potosme  
-72. Ñurinda  
-73. Ñamendi  
-74. Hondoy  
-75. Macanche
+54. Gasteazoro  
+55. Venerio  
+56. Emmes  
+57. Eisenstuck  
+58. Negly  
+59. Fischer  
+60. Schmidt  
+61. Berendson  
+62. Fraigneaud  
+63. Jaquillon  
+64. Lefebre  
+65. Schubert  
+66. Manning  
+67. Frixione  
+68. Potoy  
+69. Ticay  
+70. Potosme  
+71. Ñurinda  
+72. Ñamendi  
+73. Hondoy  
+74. Macanche  
+75. Pupiro
 
-**Límite:** conservar este tramo para cotejo; no certificarlo como orden final original hasta recuperar el mensaje de propuesta posterior a las correcciones de Gasteazoro/Venerio.
+**Corrección aprobada antes del «Apruebo» del 19 de diciembre a las 23:57:08 UTC:** Gasteazoro y Venerio debían aparecer una sola vez; se incorporaron Guirola, Callejas y Balladares. La respuesta de aprobación confirma la propuesta corregida, pero la búsqueda no recuperó la secuencia numerada íntegra posterior a esos cambios. Por ello, esta lista se conserva como original anterior a la corrección, no como la lista final aprobada. No reutilizar la transcripción secundaria que colocaba Guirola, Callejas y Balladares en posiciones concretas como si fuera el orden original final.
 
 
 ### León — precisión de procedencia
@@ -1779,3 +1781,6 @@ El historial recuperado confirma que la propuesta numerada de 75 se publicó el 
 ### Carazo — estado de aprobación
 
 La búsqueda específica de historial no encontró ninguna aprobación explícita del usuario para el banco de Carazo. La lista de 75 que aparece en este documento sigue siendo una propuesta provisional, no un banco aprobado.
+
+
+**León — cotejo adicional de posiciones:** el mensaje original de propuesta del 19 de diciembre de 2026 a las 23:31:07 UTC confirma literalmente las posiciones 53–68: 53 Valdivia, 54 Cardenal, 55 Portocarrero, 56 Riemann, 57 Pratz, 58 Fries, 59 Kauffmann, 60 Grone, 61 Schubert, 62 Heyden, 63 Hochendorffer, 64 Manning, 65 DeBayle, 66 Frixione, 67 Pellas y 68 Ochomogo. La transcripción de posiciones 69–75 se mantiene según el registro anterior, pero todavía no se ha cotejado en el fragmento original recuperado. La aprobación «Sí, apruebo» de las 23:32:09 UTC sigue confirmada.
