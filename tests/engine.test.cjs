@@ -11,6 +11,7 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/data.js","utf8"),context);
   context.PM_DATA=context.window.PM_DATA;
   vm.runInNewContext(fs.readFileSync("js/facilities-config.js","utf8"),context);
+  vm.runInNewContext(fs.readFileSync("js/roster-surname-banks.js","utf8"),context);
   vm.runInNewContext(fs.readFileSync("js/rosters.js","utf8"),context);
   context.PM_ROSTERS=context.window.PM_ROSTERS;
   vm.runInNewContext(fs.readFileSync("js/stats.js","utf8"),context);
