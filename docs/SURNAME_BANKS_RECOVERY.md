@@ -1090,6 +1090,87 @@ Fuente: `js/caribbean-roster-names.js` en la rama `feature/caribbean-roster-surn
 
 **Estado de la versión final:** las nueve sustituciones fueron aprobadas. Sin embargo, el historial recuperado no conserva una transcripción final inequívoca de los 75 elementos después de aplicarlas. Una auditoría posterior detectó ocho apellidos aún compartidos con Bóer (Castillo, Cruz, Dávila, Hernández, Jarquín, Ramírez, Rivera y Silva) y una repetición interna de Torres. Por tanto, se preserva la lista original y el registro exacto de sustituciones, pero no se inventa una lista final ni se afirma que los cruces hayan quedado resueltos.
 
+**Transcripción operativa derivada de las nueve sustituciones aprobadas (75 posiciones):**
+
+1. Saballos
+2. Zavala
+3. Picado
+4. Torres
+5. Robleto
+6. Gasteazoro
+7. Maliaño
+8. Pereira
+9. Gamboa
+10. Jerez
+11. Mendieta
+12. Alvarado
+13. Velásquez
+14. Montealegre
+15. Cornelio
+16. Re
+17. Pascualini
+18. Schusseil
+19. Geyer
+20. Frixione
+21. Giusto
+22. Lempke
+23. Müller
+24. Schiftberger
+25. Spingel
+26. Flores
+27. Espinoza
+28. Torres
+29. Hernández
+30. Dávila
+31. Castillo
+32. Cruz
+33. Ramírez
+34. Silva
+35. Rivera
+36. Jarquín
+37. Oporta
+38. Centeno
+39. Téllez
+40. Salazar
+41. Marín
+42. Obregón
+43. Aragón
+44. Solano
+45. Miranda
+46. Borge
+47. Arroliga
+48. Fargas
+49. Jirón
+50. Murillo
+51. Sandigo
+52. Hurtado
+53. Valle
+54. Méndez
+55. Toledo
+56. Zamora
+57. Suárez
+58. Gaitán
+59. Huete
+60. Treminio
+61. Ampié
+62. Cantillano
+63. Salgado
+64. Oviedo
+65. Escoto
+66. Alaniz
+67. Bravo
+68. Castrillo
+69. Blanco
+70. Lazo
+71. Serrano
+72. Ugarte
+73. Tenorio
+74. Góngora
+75. Zeas
+
+**Auditoría de esta versión:** conserva las 75 posiciones aplicando exactamente los nueve cambios aprobados, sin deduplicar ni introducir sustituciones nuevas. Torres aparece dos veces (posiciones 4 y 28); también permanecen ocho apellidos compartidos con el banco Bóer recuperado: Castillo, Cruz, Dávila, Hernández, Jarquín, Ramírez, Rivera y Silva. Como el usuario permitió conservar repeticiones entre equipos, esos cruces no se alteran automáticamente. La lista es una aplicación mecánica de los cambios aprobados, no una nueva aprobación de cada elemento.
+
+
 
 ## Transcripciones parciales recuperadas — no son bancos finales aprobados
 
