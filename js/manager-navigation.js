@@ -127,6 +127,10 @@
     strategyLabel?.classList.add("app-strategy-label");
   }
   move(sectionFor("club-finances"), financeView);
+  move(sectionFor("board-expectations"), dashboard);
+  move(sectionFor("club-museum"), leagueView);
+  move(sectionFor("club-rivalries"), leagueView);
+  move(sectionFor("club-scouting"), marketView);
   move($(".press-room",mainCol), newsView);
 
   ["postseason-title","standings","league-leaders","season-awards","event-history","league-palmares","hall-of-fame"].forEach(id => move(sectionFor(id), leagueView));
@@ -215,15 +219,18 @@
     const reportTitle=block("report-title"),reportSummary=block("report-summary"),reportBreakdown=block("report-breakdown"),lifetime=block("lifetime");
     const postseason=block("postseason");
     const contracts=block("contracts"),marketTitle=block("market-title"),marketList=block("market-list"),explanation=block("explanation");
-    if (!balance || !stadium || !gate || !ticket || !facilities || !contracts || !marketTitle || !marketList) return;
+    const marketFilters=[...financeRoot.querySelectorAll('[data-finance-block="market-filter"]')];
+    if (!balance || !stadium || !gate || !ticket || !facilities || !contracts || !marketTitle || !marketList || marketFilters.length===0) return;
     const facilitiesDetails=document.createElement("details");facilitiesDetails.className="app-finance-details";facilitiesDetails.open=true;facilitiesDetails.innerHTML="<summary>Taquilla e instalaciones</summary>";
     const facilitiesBody=document.createElement("div");facilitiesBody.className="app-finance-details-body";[stadium,gate,ticket,facilities].forEach(node=>node&&facilitiesBody.append(node));facilitiesDetails.append(facilitiesBody);
     const reportDetails=document.createElement("details");reportDetails.className="app-finance-details";reportDetails.innerHTML="<summary>Balance e historial económico</summary>";
     const reportBody=document.createElement("div");reportBody.className="app-finance-details-body";[reportTitle,reportSummary,reportBreakdown,lifetime].forEach(node=>node&&reportBody.append(node));reportDetails.append(reportBody);
     financeRoot.replaceChildren(...[balance,facilitiesDetails,reportDetails,postseason,contracts].filter(Boolean));
-    marketCard.querySelectorAll("h3,.market-list").forEach(node=>node.remove());marketCard.append(marketTitle,marketList);financeRoot.append(marketCard);if(explanation){const help=document.createElement("details");help.className="app-finance-details app-finance-help";help.innerHTML="<summary>Cómo funcionan las instalaciones</summary>";help.append(explanation);financeRoot.append(help);}
+    marketCard.querySelectorAll("h3,.market-list,[data-finance-block=\"market-filter\"]").forEach(node=>node.remove());marketCard.append(marketTitle,...marketFilters,marketList);financeRoot.append(marketCard);if(explanation){const help=document.createElement("details");help.className="app-finance-details app-finance-help";help.innerHTML="<summary>Cómo funcionan las instalaciones</summary>";help.append(explanation);financeRoot.append(help);}
 
   };
+
+  financePanel?.addEventListener("change",event=>{if(event.target?.id==="market-position-filter")syncFinanceViews();});
 
   const refreshDashboard = () => {
     syncFinanceViews();
@@ -280,8 +287,8 @@
     if (market && financePanel && financePanel.parentElement !== marketView) marketView.append(financePanel);
     if (id === "finanzas" && financePanel && financePanel.parentElement !== financeView) financeView.append(financePanel);
     financePanel?.classList.toggle("market-mode-panel",market);
-    if (id === "finanzas" || id === "mercado") window.PM_RENDER_CLUB_FINANCE?.();
-    Object.entries(viewMap).forEach(([key,view]) => view.classList.toggle("active",key===id));
+    if (id === "finanzas" || id === "mercado") { window.PM_RENDER_CLUB_FINANCE?.(); syncFinanceViews(); }
+    $$(".app-views > .app-view").forEach(view => view.classList.toggle("active",view.dataset.view===id));
     $$(".app-nav [data-view-target],.app-mobile-nav [data-view-target]").forEach(button => {
       button.classList.toggle("active",button.dataset.viewTarget===id);
     });
