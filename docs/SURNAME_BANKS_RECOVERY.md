@@ -1235,7 +1235,7 @@ Se conservan para no perder el trabajo, pero no deben cargarse al juego ni trata
 62. Fraigneaud
 63. Jaquillon
 
-**Estado:** en depuración; la transcripción tiene 64 entradas, no 75. Gasteazoro y Venerio deben aparecer una sola vez cada uno; las adiciones registradas no completan el banco.
+**Estado:** en depuración; la transcripción tiene 63 entradas, no 75. Gasteazoro y Venerio deben aparecer una sola vez cada uno; las adiciones registradas no completan el banco.
 
 
 ### Boaco — 75 entradas transcritas
