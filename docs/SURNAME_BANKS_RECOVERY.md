@@ -1837,3 +1837,26 @@ La aprobación del usuario («Apruebo», 19 de diciembre de 2026, 23:57:08 UTC) 
 ### Fuente contrastada: PR #313 / docs/RESEARCH_SURNAMES.md
 
 Se revisó también la rama docs/research-surnames y el documento de investigación creado en PR #313. Ese archivo es un registro de candidatos regionales y metodología, no contiene las listas finales numeradas aprobadas de Chinandega ni Nueva Segovia. Por tanto, no permite completar las posiciones pendientes ni certificar las sustituciones finales. Se conserva como fuente de investigación, no como sustituto del historial de aprobación de los bancos.
+
+
+## Estado consolidado vigente — corrección de contradicciones (2026-12-20)
+
+Esta sección es la referencia vigente para el estado global. Las frases anteriores que contradigan este recuento —en particular el bloque «Recuento de cierre documental actualizado» que deja a Carazo y Jinotega pendientes— quedan supersedidas por las aprobaciones explícitas recuperadas y registradas arriba.
+
+### 18 de 20 bancos recuperados
+
+**14 bancos no caribeños con lista completa recuperada y aprobación/correcciones documentadas:** Bóer, Dantos, León, Rivas, Granada, Masaya, Carazo, Boaco, Chontales, Río San Juan, Matagalpa, Jinotega, Estelí y Madriz.
+
+- Dantos: lista operativa de 75 derivada mecánicamente de la lista original mediante las nueve sustituciones aprobadas; se preservan repeticiones internas.
+- Carazo: lista literal de 75 y aprobación explícita «Apruebo» recuperadas (20-12-2026, 00:01:01 UTC). No mantenerlo como pendiente.
+- Jinotega: lista literal de 75 y aprobación explícita «Apruebo» recuperadas (20-12-2026, 00:06:43 UTC). No mantenerlo como pendiente.
+- León: lista literal de 75 y aprobación explícita recuperadas; las posiciones 69–75 fueron cotejadas y Pupiro es la grafía correcta.
+
+**4 bancos caribeños ya implementados y preservados:** Caribe Norte (65), Caribe Sur (75), Las Minas (65) y Zelaya Central (55). Sus fuentes siguen siendo las listas de js/caribbean-roster-names.js en PR #312; no modificarlas.
+
+### 2 bancos pendientes de cierre literal
+
+1. **Chinandega:** aprobación de la propuesta corregida recuperada (19-12-2026, 23:57:08 UTC), pero falta recuperar el orden literal completo posterior a las correcciones. Solo está cotejado el tramo corregido 45–51; no inferir 52–75.
+2. **Nueva Segovia:** propuesta original de 75 aprobada y sustituciones Herrera → Aguirre y Espinoza → Cabrera aceptadas. Falta recuperar la secuencia final corregida para certificar las posiciones exactas; no reconstruirla desde la lista original ni desde resúmenes contradictorios.
+
+**Resultado:** 18/20 bancos tienen lista completa recuperada/implementada con aprobación documentada; 2/20 requieren recuperar el orden final corregido. No se necesita volver a pedir aprobación de Carazo, Jinotega o Chinandega. No abrir todavía el PR final de implementación de los 20 bancos hasta cerrar Chinandega y Nueva Segovia.
