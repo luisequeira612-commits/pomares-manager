@@ -14,21 +14,21 @@
 
 | Equipo | Estado de recuperación | Nota |
 |---|---|---|
-| Bóer | Incompleto en la transcripción disponible | Banco aprobado de 75; se conservan 74 entradas recuperadas. Falta recuperar la entrada 75 literal. No insertar “Urbina” sin evidencia. |
-| Dantos | Parcial | Banco aprobado de 75 y nueve sustituciones posteriores aprobadas; falta cotejar la lista final exacta y posibles duplicados internos. |
+| Bóer | Lista literal recuperada (75) | Banco aprobado; la lista numerada completa está transcrita más abajo. |
+| Dantos | Lista operativa derivada (75) | Lista original recuperada y nueve sustituciones aprobadas aplicadas mecánicamente; no se deduplican repeticiones. |
 | León | Parcial | Aprobación de 75 recordada; transcripción disponible contiene 68. No completar por inferencia. |
 | Chinandega | Parcial | Aprobación recordada; transcripción disponible no permite verificar 75 entradas tras correcciones. |
 | Rivas | Lista recuperada (75) | Corrección aprobada: Parodi → Crovetto. Usar la versión con Crovetto, no añadir ambos sin confirmación. |
 | Granada | Lista recuperada (75) | Banco aprobado. Duplicado López corregido por Vallecillo. |
 | Masaya | Lista recuperada (75) | Banco aprobado. Duplicado Abaunza corregido por Vega. Grafía Salomon (sin tilde). |
 | Carazo | Pendiente de cotejo | Existe una transcripción posterior de 75, pero no se dispone aquí de evidencia primaria suficiente para certificarla como lista final aprobada. |
-| Boaco | Lista de 75 aprobada | El usuario respondió «Apruebo» el 20 de diciembre de 2026 a las 00:02:15 UTC, después de la propuesta de sustituir la segunda aparición de López por Cáceres. |
+| Boaco | Lista de 75 aprobada | El usuario respondió «Apruebo» el 20 de diciembre de 2026 a las 00:02:15 UTC, después de la propuesta de sustituir la segunda aparición de López por Cáceres. La lista literal aparece más abajo. |
 | Chontales | Lista recuperada (75) | Banco aprobado. No añadir Borge. |
 | Río San Juan | Lista recuperada (75) | Banco aprobado. |
-| Matagalpa | Parcial | Faltan cuatro apellidos del tramo regional; Praslin es la grafía aprobada. Castro reemplazó Amador. |
+| Matagalpa | Lista recuperada (75) | Banco aprobado; la lista literal completa aparece más abajo. Correcciones: Amador → Castro y Praslin (sin «Choiseul»). |
 | Jinotega | Propuesta completa recuperada (75); aprobación pendiente | Se recuperó la propuesta completa, incluidos los ocho nombres finales; no se recuperó evidencia de aprobación explícita del banco. |
 | Estelí | Lista recuperada (75) | Banco aprobado. Grafías Asher y Hüpper; no reintroducir apellidos irlandeses eliminados. |
-| Nueva Segovia | Parcial | Banco aprobado recordado; cambios aprobados Herrera → Aguirre y Espinoza → Cabrera. Falta la lista literal completa. |
+| Nueva Segovia | Original aprobado; correcciones aprobadas | Se recuperó la secuencia original de 75 y las sustituciones Herrera → Aguirre y Espinoza → Cabrera. Falta certificar qué ocurrencias exactas se sustituyeron en la secuencia final. |
 | Madriz | Lista recuperada (75) | Banco aprobado. |
 | Caribe Norte | Implementado | Lista fuente: `js/caribbean-roster-names.js`, clave `club-caribe-norte`; 65 apellidos. No duplicar ni modificar aquí. |
 | Caribe Sur | Implementado | Lista fuente: `js/caribbean-roster-names.js`, clave `club-caribe-sur`; 75 apellidos. No duplicar ni modificar aquí. |
@@ -44,12 +44,13 @@
 - Matagalpa: Amador → Castro; Praslin (no “Choiseul-Praslin”).
 - Nueva Segovia: Herrera → Aguirre; Espinoza → Cabrera.
 - Chinandega: eliminar duplicación interna de Gasteazoro/Venerio según la versión aprobada; verificar el listado final antes de cerrar.
-- Boaco: propuesta de cambio López → Cáceres, pendiente de confirmación inequívoca.
+- Boaco: la segunda aparición de López se sustituyó por Cáceres antes de la aprobación explícita del 20 de diciembre de 2026 a las 00:02:15 UTC.
 
 ## Próximos pasos de recuperación
-1. Recuperar las listas literales faltantes: Bóer, Dantos, León, Chinandega, Carazo, Boaco, Matagalpa, Jinotega y Nueva Segovia.
+1. Recuperar/cotejar las secuencias finales literales pendientes: León, Chinandega, Carazo y Nueva Segovia; verificar también la secuencia operativa de Dantos.
 2. Cotejar cada lista con su aprobación y contar entradas sin deduplicar silenciosamente.
-3. Cuando los 20 bancos estén completos y verificados, ampliar este documento con las listas exactas de los 20 equipos y abrir un PR final claramente separado de este registro de recuperación.
+3. Jinotega sigue siendo propuesta sin aprobación recuperada.
+4. Cuando los 20 bancos estén completos y verificados, abrir un PR final claramente separado de este registro de recuperación.
 
 ## Referencias del repositorio
 - PR #312: bancos caribeños implementados en `js/caribbean-roster-names.js`.
@@ -1730,3 +1731,42 @@ La propuesta original de 75 posiciones fue aprobada por el usuario el 20 de dici
 75. Pupiro
 
 **Correcciones aprobadas:** Herrera → Aguirre; Espinoza → Cabrera. La secuencia corregida exacta debe cotejarse con el mensaje donde se aplicaron las sustituciones antes de incorporarla al paquete final.
+
+
+## Actualización de recuperación — 2026-12-20 (cotejo de historial)
+
+Esta actualización supersede los estados contradictorios de las primeras secciones y de la auditoría inicial cuando existe evidencia posterior más precisa. No elimina las notas históricas: aclara qué quedó confirmado y qué sigue sin certificarse.
+
+- **Matagalpa:** se recuperó la secuencia completa de 75 que aparece en este documento. La aprobación del Banco 10 fue explícita el 19 de diciembre de 2026. Se mantienen las correcciones aprobadas: Amador → Castro en la posición 41 y Praslin en la 58. Los cuatro nombres Arnesto, Navarrete, Matute y Centeno aparecen en la transcripción recuperada, en las posiciones 52–55; no son un tramo pendiente.
+- **Boaco:** la aprobación explícita «Apruebo» del 20 de diciembre de 2026 a las 00:02:15 UTC ocurrió después de la propuesta que sustituía la segunda aparición de López por Cáceres. La lista de 75 que aparece más abajo refleja Cáceres en la posición 29. Se mantienen las demás repeticiones internas.
+- **Nueva Segovia:** la propuesta original completa de 75 fue aprobada el 20 de diciembre de 2026 a las 00:13:49 UTC; el usuario aceptó las sustituciones Herrera → Aguirre y Espinoza → Cabrera. La lista original aparece más abajo. No se ha recuperado una transcripción fiable que permita certificar qué posiciones se sustituyeron en la versión final, por lo que no se fabrica una lista corregida.
+- **Chinandega:** se recuperó en una respuesta anterior del asistente (20 de diciembre de 2026, 02:50:10 UTC) el siguiente tramo de posiciones 52–75. Se conserva como transcripción secundaria del historial, no como cotejo directo del mensaje original. La aprobación del banco completo fue explícita el 19 de diciembre de 2026 a las 23:57:08 UTC. Las posiciones 1–51 disponibles corresponden a una versión anterior a las correcciones; por tanto, no se afirma que la concatenación de ambos tramos sea la secuencia final exacta de 75.
+
+### Chinandega — tramo 52–75 recuperado de una transcripción secundaria
+
+52. Ulloa  
+53. Lacayo  
+54. Guirola  
+55. Callejas  
+56. Balladares  
+57. Emmes  
+58. Eisenstuck  
+59. Negly  
+60. Fischer  
+61. Schmidt  
+62. Berendson  
+63. Fraigneaud  
+64. Jaquillon  
+65. Lefebre  
+66. Schubert  
+67. Manning  
+68. Frixione  
+69. Potoy  
+70. Ticay  
+71. Potosme  
+72. Ñurinda  
+73. Ñamendi  
+74. Hondoy  
+75. Macanche
+
+**Límite:** conservar este tramo para cotejo; no certificarlo como orden final original hasta recuperar el mensaje de propuesta posterior a las correcciones de Gasteazoro/Venerio.
