@@ -16,7 +16,7 @@
 |---|---|---|
 | Bóer | Lista literal recuperada (75) | Banco aprobado; la lista numerada completa está transcrita más abajo. |
 | Dantos | Lista operativa derivada (75) | Lista original recuperada y nueve sustituciones aprobadas aplicadas mecánicamente; no se deduplican repeticiones. |
-| León | Aprobación confirmada; secuencia de 75 transcrita con orden original parcialmente cotejado | El usuario aprobó explícitamente la propuesta el 19 de diciembre de 2026 a las 23:32:09 UTC. Se recuperó el mensaje de propuesta 1–52; el tramo 53–75 de la transcripción conservada requiere cotejo con el mensaje completo. |
+| León | Lista de 75 recuperada y aprobada | Propuesta aprobada explícitamente el 19 de diciembre de 2026 a las 23:32:09 UTC. Las posiciones 69–75 ya están cotejadas; grafía correcta: Pupiro. |
 | Chinandega | Parcial | Aprobación recordada; transcripción disponible no permite verificar 75 entradas tras correcciones. |
 | Rivas | Lista recuperada (75) | Corrección aprobada: Parodi → Crovetto. Usar la versión con Crovetto, no añadir ambos sin confirmación. |
 | Granada | Lista recuperada (75) | Banco aprobado. Duplicado López corregido por Vallecillo. |
