@@ -268,7 +268,8 @@ test("saveStatus y load rechazan halfState malformado sin exigirlo en guardados 
    session=>{session.halfState={outs:0,bases:"no-es-un-array",unearnedRunners:[]};},
    session=>{session.halfState={outs:0,bases:[null,null,null],unearnedRunners:{}};},
    session=>{session.halfState={outs:0,bases:[null,{id:""},null],unearnedRunners:[]};},
-   session=>{session.halfState=[];}
+   session=>{session.halfState=[];},
+   session=>{session.halfState={outs:0,unearnedRunners:[]};}
   ];
   for(const corrupt of corruptions){
    const s=makeState();
