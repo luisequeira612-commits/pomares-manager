@@ -683,6 +683,7 @@ function validateImportedSave(save){
   });
  });
  if(!teamIds.has(save.userTeamId))throw new Error("El equipo seleccionado no existe en el archivo.");
+ if(!PM_ENGINE.validateGameSessions(save))throw new Error("Hay una sesión Gamecast incompleta o dañada en el archivo.");
  if(!Array.isArray(save.schedule)||![76,window.PM_CONFIG.GAMES_PER_SEASON].includes(save.schedule.length))throw new Error("El calendario debe contener 76 jornadas (partida antigua) o "+window.PM_CONFIG.GAMES_PER_SEASON+" jornadas.");
  save.schedule.forEach((games,index)=>{
   if(!Array.isArray(games)||games.length!==10)throw new Error("La jornada "+(index+1)+" no contiene sus 10 partidos.");
