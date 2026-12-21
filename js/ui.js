@@ -687,10 +687,10 @@ function validateImportedSave(save){
  if(!Array.isArray(save.schedule)||![76,window.PM_CONFIG.GAMES_PER_SEASON].includes(save.schedule.length))throw new Error("El calendario debe contener 76 jornadas (partida antigua) o "+window.PM_CONFIG.GAMES_PER_SEASON+" jornadas.");
  save.schedule.forEach((games,index)=>{
   if(!Array.isArray(games)||games.length!==10)throw new Error("La jornada "+(index+1)+" no contiene sus 10 partidos.");
-  const participants=new Set(),matchups=new Set();
+  const participants=new Set(),matchups=new Set(),homeTeams=new Set();
   games.forEach(game=>{
    if(!game||typeof game!=="object"||Array.isArray(game)||!teamIds.has(game.home)||!teamIds.has(game.away)||game.home===game.away)throw new Error("Hay un partido con equipos inválidos en la jornada "+(index+1)+".");
-   participants.add(game.home);participants.add(game.away);
+   participants.add(game.home);participants.add(game.away);homeTeams.add(game.home);
    const matchup=JSON.stringify([game.home,game.away].sort());
    if(matchups.has(matchup))throw new Error("Hay un enfrentamiento duplicado en la jornada "+(index+1)+".");
    matchups.add(matchup);
@@ -698,6 +698,7 @@ function validateImportedSave(save){
    if(game.startTime!==undefined&&!(typeof game.startTime==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(game.startTime)))throw new Error("Hay un horario inválido en la jornada "+(index+1)+".");
   });
   if(participants.size!==window.PM_CONFIG.TOTAL_TEAMS)throw new Error("La jornada "+(index+1)+" no incluye exactamente una vez a cada equipo.");
+  if(homeTeams.has("club-boer")&&homeTeams.has("club-dantos"))throw new Error("Bóer y Dantos no pueden jugar como locales el mismo día (jornada "+(index+1)+").");
  });
  const expectedGamesPerPair=save.schedule.length===76?4:8;
  const expectedHomeGamesPerPair=expectedGamesPerPair/2;
