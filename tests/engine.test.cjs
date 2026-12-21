@@ -4890,11 +4890,18 @@ test("UI: valida estructura de importación y respalda la partida antes de reemp
  assert.match(source,/localStorage\.setItem\(backupKey,JSON\.stringify\(\{savedAt:new Date\(\)\.toISOString\(\),state:previousState\}\)\)/);
  assert.match(source,/state=previousState;saveBlocked=previousSaveBlocked;throw new Error/);
 });
-test("UI: rechaza importaciones con Bóer y Dantos como locales el mismo día",()=>{
- const source=fs.readFileSync("js/ui.js","utf8");
- assert.match(source,/const participants=new Set\(\),matchups=new Set\(\),homeTeams=new Set\(\)/);
- assert.match(source,/homeTeams\.add\(game\.home\)/);
- assert.match(source,/homeTeams\.has\("club-boer"\)&&homeTeams\.has\("club-dantos"\)/);
+test("UI: rechaza funcionalmente importaciones con Bóer y Dantos como locales el mismo día",()=>{
+ const e=engine(),save=e.newState("club-boer"),source=fs.readFileSync("js/ui.js","utf8");
+ const start=source.indexOf("function validateImportedSave("),end=source.indexOf('\\n$("import-save-file")',start);
+ assert.notEqual(start,-1);assert.notEqual(end,-1);
+ const validate=vm.runInNewContext("("+source.slice(start,end)+"\\n)",{window:{PM_CONFIG:{TOTAL_TEAMS:20,GAMES_PER_SEASON:152}},PM_ENGINE:e,Date,Set,Map,JSON});
+ assert.equal(validate(save),true);
+ const conflict=JSON.parse(JSON.stringify(save));
+ const round=conflict.schedule.find(games=>games.some(game=>game.home==="club-boer")&&games.some(game=>game.away==="club-dantos"));
+ assert.ok(round,"Debe existir una jornada con Bóer local y Dantos visitante");
+ const dantosGame=round.find(game=>game.away==="club-dantos"),previousHome=dantosGame.home;
+ dantosGame.home=dantosGame.away;dantosGame.away=previousHome;
+ assert.throws(()=>validate(conflict),/Bóer y Dantos no pueden jugar como locales el mismo día/);
 });
 
 test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=>{
