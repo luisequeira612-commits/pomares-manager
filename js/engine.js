@@ -3008,6 +3008,11 @@ function validateGameSessions(saved){
   if(!Array.isArray(saved.roundSessions)||saved.roundSessions.some(session=>!validSession(session)))return false;
  }
  if("gameSession" in saved&&saved.gameSession!==null&&!validSession(saved.gameSession))return false;
+ // load() reattaches the primary session to roundSessions by its home/away IDs.
+ // Reject orphaned primary sessions instead of loading a Gamecast that cannot advance.
+ if(saved.gameSession&&Array.isArray(saved.roundSessions)&&saved.roundSessions.length){
+  if(!saved.roundSessions.some(session=>session.homeId===saved.gameSession.homeId&&session.awayId===saved.gameSession.awayId))return false;
+ }
  return true;
 }
 function saveStatus(){
