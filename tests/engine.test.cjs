@@ -196,6 +196,14 @@ test("saveStatus detecta equipos, jugadores y calendarios malformados antes de p
  storage.value=JSON.stringify(s);
  assert.equal(e.saveStatus().status,"invalid-structure","no debe aceptar IDs de jugador duplicados entre plantillas");
  s=e.newState();
+ s.userTeamId="club-inexistente";storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","no debe aceptar una franquicia seleccionada que no existe");
+ assert.equal(e.load(),null);
+ s=e.newState();
+ delete s.userTeamId;storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","una partida sin franquicia seleccionada debe considerarse dañada");
+ assert.equal(e.load(),null,"el cargador también debe rechazar una partida sin franquicia seleccionada");
+ s=e.newState();
  s.schedule[0][0].home="club-inexistente";
  storage.value=JSON.stringify(s);
  assert.equal(e.saveStatus().status,"invalid-structure","no debe aceptar partidos que referencian equipos inexistentes");
