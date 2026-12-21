@@ -4890,6 +4890,13 @@ test("UI: valida estructura de importación y respalda la partida antes de reemp
  assert.match(source,/localStorage\.setItem\(backupKey,JSON\.stringify\(\{savedAt:new Date\(\)\.toISOString\(\),state:previousState\}\)\)/);
  assert.match(source,/state=previousState;saveBlocked=previousSaveBlocked;throw new Error/);
 });
+test("UI: rechaza importaciones con Bóer y Dantos como locales el mismo día",()=>{
+ const source=fs.readFileSync("js/ui.js","utf8");
+ assert.match(source,/const participants=new Set\(\),matchups=new Set\(\),homeTeams=new Set\(\)/);
+ assert.match(source,/homeTeams\.add\(game\.home\)/);
+ assert.match(source,/homeTeams\.has\("club-boer"\)&&homeTeams\.has\("club-dantos"\)/);
+});
+
 test("UI: la barra principal ofrece Nueva partida y elimina Nueva temporada",()=>{
  const html=fs.readFileSync("index.html","utf8"),ui=fs.readFileSync("js/ui.js","utf8");
  assert.match(html,/<button id="new-game"[^>]*>Nueva partida<\/button>/);
