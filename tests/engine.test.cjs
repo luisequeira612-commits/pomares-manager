@@ -257,6 +257,37 @@ test("saveStatus y load rechazan sesiones Gamecast malformadas y aceptan sesione
  s.midseasonBreak.allStar.session={...s.gameSession,homeId:"allstar-A",awayId:"allstar-B"};
  assert.equal(e.validateGameSessions(s),false,"la sesión anidada no puede discrepar de la sesión activa del All-Star");
 });
+test("saveStatus y load validan snapshots de alineación sin romper guardados legacy",()=>{
+  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+  const e=engine(storage),makeSession=()=>{
+   const s=e.newState();
+   e.startGameSession(s,s.schedule[0][0]);
+   return s;
+  };
+  const corruptions=[
+   session=>{delete session.lineupSnapshots[session.homeId];},
+   session=>{session.lineupSnapshots[session.homeId].lineup={};},
+   session=>{const lineup=session.lineupSnapshots[session.homeId].lineup;lineup[1]=lineup[0];},
+   session=>{session.lineupSnapshots[session.awayId].fielding=[];},
+   session=>{const fielding=session.lineupSnapshots[session.homeId].fielding;fielding[Object.keys(fielding)[0]]="";}
+  ];
+  for(const corrupt of corruptions){
+   const s=makeSession();
+   corrupt(s.gameSession);
+   storage.value=JSON.stringify(s);
+   assert.equal(e.validateGameSessions(s),false,"un snapshot de alineación malformado debe rechazarse");
+   assert.equal(e.saveStatus().status,"invalid-structure","saveStatus debe detectar snapshots malformados");
+   assert.equal(e.load(),null,"load no debe restaurar snapshots malformados");
+  }
+  const legacy=makeSession();
+  legacy.roundSessions.forEach(session=>{delete session.lineupSnapshots;});
+  delete legacy.gameSession.lineupSnapshots;
+  storage.value=JSON.stringify(legacy);
+  assert.equal(e.validateGameSessions(legacy),true,"los guardados antiguos sin snapshots deben seguir siendo válidos");
+  assert.equal(e.saveStatus().status,"valid");
+  assert.ok(e.load(),"las partidas legacy deben seguir cargando");
+ });
+ 
 test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
  const e=engine(storage),s=e.newState();
