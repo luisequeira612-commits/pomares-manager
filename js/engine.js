@@ -2999,7 +2999,30 @@ function saveStatus(){
   if(raw===null)return {status:"empty"};
   let saved;
   try{saved=JSON.parse(raw);}catch(error){return {status:"corrupt-json",message:"El archivo guardado no contiene JSON válido."};}
-  if(!saved||typeof saved!=="object"||saved.version!==2||!Array.isArray(saved.teams)||saved.teams.length!==APP_CONFIG.TOTAL_TEAMS||!Array.isArray(saved.schedule)||![76,APP_CONFIG.GAMES_PER_SEASON].includes(saved.schedule.length))return {status:"invalid-structure",message:"La partida guardada tiene una estructura incompleta o no compatible."};
+  const invalid=()=>({status:"invalid-structure",message:"La partida guardada tiene una estructura incompleta o no compatible."});
+  if(!saved||typeof saved!=="object"||saved.version!==2||!Array.isArray(saved.teams)||saved.teams.length!==APP_CONFIG.TOTAL_TEAMS||!Array.isArray(saved.schedule)||![76,APP_CONFIG.GAMES_PER_SEASON].includes(saved.schedule.length))return invalid();
+  const teamIds=new Set();
+  const playerIds=new Set();
+  for(const team of saved.teams){
+   if(!team||typeof team!=="object"||Array.isArray(team)||typeof team.id!=="string"||!team.id.trim()||teamIds.has(team.id))return invalid();
+   teamIds.add(team.id);
+   if("players" in team){
+    if(!Array.isArray(team.players)||team.players.length===0)return invalid();
+    for(const player of team.players){
+     if(!player||typeof player!=="object"||Array.isArray(player)||typeof player.id!=="string"||!player.id.trim()||playerIds.has(player.id))return invalid();
+     playerIds.add(player.id);
+    }
+   }
+  }
+  for(const round of saved.schedule){
+   if(!Array.isArray(round)||round.length!==APP_CONFIG.TOTAL_TEAMS/2)return invalid();
+   const scheduledTeams=new Set();
+   for(const game of round){
+    if(!game||typeof game!=="object"||!teamIds.has(game.home)||!teamIds.has(game.away)||game.home===game.away||scheduledTeams.has(game.home)||scheduledTeams.has(game.away))return invalid();
+    scheduledTeams.add(game.home);scheduledTeams.add(game.away);
+   }
+   if(scheduledTeams.size!==APP_CONFIG.TOTAL_TEAMS)return invalid();
+  }
   return {status:"valid"};
  }catch(error){return {status:"unavailable",message:"No se pudo leer el almacenamiento local: "+(error?.message||String(error))};}
 }

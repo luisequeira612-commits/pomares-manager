@@ -173,6 +173,37 @@ test("el calendario usa el año de cada nueva temporada",()=>{
  assert.ok(s.schedule.flat().every(game=>[2,3,4,5].includes(new Date(game.date+"T00:00:00Z").getUTCDay())),"la temporada 2029 también debe jugarse de martes a viernes");
 });
 
+test("saveStatus detecta equipos, jugadores y calendarios malformados antes de permitir reemplazar un guardado",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage);let s=e.newState();
+ s.teams[4]=null;storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure");
+ assert.equal(e.load(),null);
+ s.teams[4]=s.teams[3];storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure");
+ s.teams[4]=JSON.parse(JSON.stringify(s.teams[3]));
+ s.teams[4].id="duplicate-team";
+ s.teams[4].players[0]=null;
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","una plantilla con un jugador nulo debe proteger el guardado");
+ assert.equal(e.load(),null);
+ s=e.newState();
+ s.teams[0].players=[];
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","una plantilla vacía no debe considerarse un guardado válido");
+ s=e.newState();
+ s.teams[0].players[0].id=s.teams[1].players[0].id;
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","no debe aceptar IDs de jugador duplicados entre plantillas");
+ s=e.newState();
+ s.schedule[0][0].home="club-inexistente";
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","no debe aceptar partidos que referencian equipos inexistentes");
+ s=e.newState();
+ s.schedule[0][1].home=s.schedule[0][0].home;
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","cada equipo debe aparecer una sola vez por jornada");
+});
 test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
  const e=engine(storage),s=e.newState();
