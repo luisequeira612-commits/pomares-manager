@@ -3014,6 +3014,7 @@ function saveStatus(){
     }
    }
   }
+  if(typeof saved.userTeamId!=="string"||!teamIds.has(saved.userTeamId))return invalid();
   for(const round of saved.schedule){
    if(!Array.isArray(round)||round.length!==APP_CONFIG.TOTAL_TEAMS/2)return invalid();
    const scheduledTeams=new Set();
