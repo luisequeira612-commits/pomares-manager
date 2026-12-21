@@ -246,6 +246,16 @@ test("saveStatus y load rechazan sesiones Gamecast malformadas y aceptan sesione
  storage.value=JSON.stringify(s);
  assert.equal(e.saveStatus().status,"invalid-structure","una sesión principal huérfana debe invalidar el guardado");
  assert.equal(e.load(),null,"el cargador no debe restaurar una sesión principal que no puede avanzar");
+ s=e.newState();
+ e.startGameSession(s,s.schedule[0][0]);
+ s.gamecastEvent="all-star";
+ s.midseasonBreak={allStar:{session:{...s.gameSession,pitchingState:null},teams:[]}};
+ assert.equal(e.validateGameSessions(s),false,"la sesión anidada del Juego de Estrellas también debe validarse");
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure");
+ assert.equal(e.load(),null,"load no debe reemplazar la sesión principal por una sesión anidada malformada");
+ s.midseasonBreak.allStar.session={...s.gameSession,homeId:"allstar-A",awayId:"allstar-B"};
+ assert.equal(e.validateGameSessions(s),false,"la sesión anidada no puede discrepar de la sesión activa del All-Star");
 });
 test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
