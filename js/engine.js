@@ -3001,6 +3001,19 @@ function validateGameSessions(saved){
    if(!pitching||typeof pitching!=="object"||Array.isArray(pitching))return false;
    if(Object.values(pitching).some(teamState=>!teamState||typeof teamState!=="object"||Array.isArray(teamState)))return false;
   }
+  // Older saves may not contain lineup snapshots; validate them strictly when present.
+  if("lineupSnapshots" in session){
+   const snapshots=session.lineupSnapshots;
+   if(!snapshots||typeof snapshots!=="object"||Array.isArray(snapshots))return false;
+   for(const teamId of [session.homeId,session.awayId]){
+    const snapshot=snapshots[teamId];
+    if(!snapshot||typeof snapshot!=="object"||Array.isArray(snapshot)||!Array.isArray(snapshot.lineup))return false;
+    if(!snapshot.lineup.length||snapshot.lineup.some(id=>typeof id!=="string"||!id.trim())||new Set(snapshot.lineup).size!==snapshot.lineup.length)return false;
+    const fielding=snapshot.fielding;
+    if(!fielding||typeof fielding!=="object"||Array.isArray(fielding)||!Object.keys(fielding).length)return false;
+    if(Object.entries(fielding).some(([position,id])=>!position.trim()||typeof id!=="string"||!id.trim()))return false;
+   }
+  }
   return true;
  };
  if("roundSessions" in saved){
