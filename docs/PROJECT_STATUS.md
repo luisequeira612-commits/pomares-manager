@@ -24,6 +24,38 @@
 - La capa de rediseño no modifica el motor de partidos ni el esquema de guardado.
 - CI y validación real en Android pendientes. La publicación principal no se cambia hasta revisión y aprobación.
 
+# Estado vigente del proyecto — 20 de diciembre de 2026
+
+Este resumen prevalece sobre las descripciones históricas que aparecen más abajo. Las secciones fechadas documentan decisiones y estados anteriores; no deben interpretarse como especificación vigente si contradicen este apartado o `docs/WORK_STATE.md`.
+
+## Formato vigente de la liga
+- 20 franquicias, distribuidas en dos grupos de diez.
+- Temporada regular de 152 partidos por equipo, con 76 como local y 76 como visitante.
+- Cada rival se enfrenta en dos series de cuatro juegos: una en cada estadio.
+- Pausa de mitad de temporada después de la jornada 76 para el Festival de Cuadrangulares y el Juego de Estrellas.
+- Clasifican a playoffs los cuatro mejores equipos de cada grupo; la final enfrenta a los campeones de ambos grupos.
+- La temporada inicial del modo carrera es 2027.
+- Bóer y Dantos no deben jugar como locales el mismo día.
+
+## Criterios técnicos vigentes
+- Aplicación JavaScript vanilla, sin framework, npm ni proceso de compilación.
+- Se conserva la clave localStorage `pomares-manager-v1` y la compatibilidad/migración de partidas anteriores.
+- Los cambios se entregan en PR pequeñas, con pruebas de regresión y CI antes de fusionar.
+- No implementar funciones nuevas sin aprobación expresa.
+- La prueba automatizada no sustituye la comprobación manual en Android.
+
+## Estado de la auditoría
+- PR #315: separación de vistas y corrección de navegación/finanzas/mercado, integrada.
+- PR #316: corrección del selector de franquicia para iniciar otra carrera, integrada.
+- PR #317: bancos de nombres disponibles en caché offline, integrada.
+- PR #318: recuperación del estado tras fallar la escritura de una importación, integrada.
+- PR #319: validación del equilibrio de calendarios importados de 76 y 152 jornadas, integrada.
+- PR #320: detección de guardados con equipos, jugadores o calendarios malformados, integrada.
+- PR #321: validación de la franquicia seleccionada en guardados, integrada en `main` tras completar CI.
+- Siguiente corrección identificada: validar sesiones Gamecast en guardados locales e importaciones, admitiendo sesiones de liga, Juego de Estrellas y playoffs.
+
+---
+
 # Estado del proyecto — Pomares Manager
 
 Última actualización: 2026-12-11
