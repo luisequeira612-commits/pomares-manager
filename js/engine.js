@@ -3005,7 +3005,7 @@ function validateGameSessions(saved){
   if("halfState" in session){
    const half=session.halfState;
    if(!half||typeof half!=="object"||Array.isArray(half))return false;
-   if("bases" in half&&(!Array.isArray(half.bases)||half.bases.length!==3||half.bases.some(runner=>runner!==null&&(!runner||typeof runner!=="object"||Array.isArray(runner)||typeof runner.id!=="string"||!runner.id.trim()))))return false;
+   if(!Array.isArray(half.bases)||half.bases.length!==3||half.bases.some(runner=>runner!==null&&(!runner||typeof runner!=="object"||Array.isArray(runner)||typeof runner.id!=="string"||!runner.id.trim())))return false;
    if("unearnedRunners" in half&&(!Array.isArray(half.unearnedRunners)||half.unearnedRunners.some(id=>typeof id!=="string"||!id.trim())))return false;
   }
   // Older saves may not contain lineup snapshots; validate them strictly when present.
