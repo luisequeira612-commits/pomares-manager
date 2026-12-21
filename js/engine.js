@@ -2298,7 +2298,6 @@ function finishSession(state,s){
  if(s.track)recordRivalryGame(state,h.id,a.id,hr,ar,"regular",`regular:${state.season}:${s.round}:${s.game?.series??0}:${s.game?.game??0}`);
  applyHomeGameFinance(state,h,a,s.result);
  state.played[state.round]=[...(state.played[state.round]||[]),s.result];
- if(state.roundSessions?.length&&state.roundSessions.every(session=>session.result))evaluateManagerChanges(state,"midseason");
  if(h.id===state.userTeamId||a.id===state.userTeamId)addNews(state,s.result.away+" "+ar+" – "+hr+" "+s.result.home+". Ganó "+winner.name+".",{category:"results",teamIds:[h.id,a.id],round:s.round+1});
  restoreSessionLineups(s,[h,a]);return s.result;
 }
