@@ -238,6 +238,14 @@ test("saveStatus y load rechazan sesiones Gamecast malformadas y aceptan sesione
  assert.ok(e.load(),"una sesión especial válida debe poder cargarse");
  s=e.newState();s.gameSession=null;s.roundSessions=[];storage.value=JSON.stringify(s);
  assert.equal(e.saveStatus().status,"valid","los guardados sin partido activo deben seguir siendo válidos");
+ s=e.newState();
+ const scheduled=s.schedule[0][0],other=s.schedule[0][1];
+ e.startGameSession(s,scheduled);
+ s.gameSession={...s.gameSession,homeId:other.home,awayId:other.away};
+ assert.equal(e.validateGameSessions(s),false,"el partido principal debe pertenecer a roundSessions");
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","una sesión principal huérfana debe invalidar el guardado");
+ assert.equal(e.load(),null,"el cargador no debe restaurar una sesión principal que no puede avanzar");
 });
 test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
