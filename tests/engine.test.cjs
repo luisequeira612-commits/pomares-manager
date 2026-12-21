@@ -4900,7 +4900,10 @@ test("UI: rechaza funcionalmente importaciones con Bóer y Dantos como locales e
  const round=conflict.schedule.find(games=>games.some(game=>game.home==="club-boer")&&games.some(game=>game.away==="club-dantos"&&game.home!=="club-boer"));
  assert.ok(round,"Debe existir una jornada con Bóer local y Dantos visitante");
  const dantosGame=round.find(game=>game.away==="club-dantos"),previousHome=dantosGame.home;
+ const returnGame=conflict.schedule.flat().find(game=>game.home==="club-dantos"&&game.away===previousHome);
+ assert.ok(returnGame,"Debe existir el partido de vuelta entre ambos equipos");
  dantosGame.home=dantosGame.away;dantosGame.away=previousHome;
+ returnGame.home=returnGame.away;returnGame.away="club-dantos";
  assert.throws(()=>validate(conflict),/Bóer y Dantos no pueden jugar como locales el mismo día/);
 });
 
