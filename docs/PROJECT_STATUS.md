@@ -51,7 +51,7 @@ Este resumen prevalece sobre las descripciones históricas que aparecen más aba
 - PR #318: recuperación del estado tras fallar la escritura de una importación, integrada.
 - PR #319: validación del equilibrio de calendarios importados de 76 y 152 jornadas, integrada.
 - PR #320: detección de guardados con equipos, jugadores o calendarios malformados, integrada.
-- PR #321: validación de la franquicia seleccionada en guardados; CI pendiente al redactar esta actualización.
+- PR #321: validación de la franquicia seleccionada en guardados, integrada en `main` tras completar CI.
 - Siguiente corrección identificada: validar sesiones Gamecast en guardados locales e importaciones, admitiendo sesiones de liga, Juego de Estrellas y playoffs.
 
 ---
