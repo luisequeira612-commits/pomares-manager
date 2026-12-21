@@ -3868,9 +3868,10 @@ test("Gamecast: los relevos y sustituciones manuales sobreviven guardar y recarg
   let saved=null;
   const storage={getItem(){return saved;},setItem(key,value){saved=value;}};
   const e=engine(storage),s=e.newState();
-  const game=s.schedule[0].find(item=>kind==="batter"?item.away===s.userTeamId:item.home===s.userTeamId);
-  assert.ok(game,kind+" debe tener un partido del equipo usuario");
+  const game=s.schedule[0][0];
+  assert.ok(game,kind+" debe tener un partido disponible");
   s.userTeamId=kind==="batter"?game.away:game.home;
+  let outgoingPlayerId=null;
   const session=e.startGameSession(s,game);
   const club=s.teams.find(team=>team.id===s.userTeamId);
   if(kind==="pitcher"){
@@ -3882,12 +3883,14 @@ test("Gamecast: los relevos y sustituciones manuales sobreviven guardar y recarg
    assert.equal(session.pendingAtBat.pitcherId,incoming);
   }else if(kind==="batter"){
    const outgoing=club.lineup[0],incoming=club.bench[0],defense=s.teams.find(team=>team.id===session.homeId);
+   outgoingPlayerId=outgoing;
    const pitcherId=session.pitchingState[defense.id].pitcherId;
    session.pendingAtBat={batterId:outgoing,pitcherId,outcome:null,pitches:["BALL"],pitchIndex:1,balls:1,strikes:0,pitchCount:1};
    e.changeGameBatter(s,club.id,incoming);
    assert.equal(session.pendingAtBat.batterId,incoming);
   }else{
    const position="LF",outgoing=club.fielding[position],incoming=club.bench[0],slot=club.lineup.indexOf(outgoing);
+   outgoingPlayerId=outgoing;
    assert.ok(incoming);assert.ok(slot>=0);
    e.changeGameDefender(s,club.id,position,incoming);
    assert.equal(club.fielding[position],incoming);
@@ -3904,12 +3907,12 @@ test("Gamecast: los relevos y sustituciones manuales sobreviven guardar y recarg
    const batterId=resumed.pendingAtBat.batterId;
    assert.equal(loadedClub.lineup[0],batterId);
    assert.ok(!loadedClub.bench.includes(batterId));
-   assert.ok(loadedClub.removedPlayers.includes(club.lineup[0])||loadedClub.removedPlayers.length>0);
+   assert.ok(loadedClub.removedPlayers.includes(outgoingPlayerId));
   }else{
    assert.equal(loadedClub.fielding.LF,club.fielding.LF);
    assert.equal(loadedClub.lineup[club.lineup.indexOf(club.fielding.LF)],club.fielding.LF);
    assert.ok(!loadedClub.bench.includes(club.fielding.LF));
-   assert.ok(loadedClub.removedPlayers.length>0);
+   assert.ok(loadedClub.removedPlayers.includes(outgoingPlayerId));
   }
  }
 });
