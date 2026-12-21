@@ -212,6 +212,33 @@ test("saveStatus detecta equipos, jugadores y calendarios malformados antes de p
  storage.value=JSON.stringify(s);
  assert.equal(e.saveStatus().status,"invalid-structure","cada equipo debe aparecer una sola vez por jornada");
 });
+test("saveStatus y load rechazan sesiones Gamecast malformadas y aceptan sesiones especiales",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage);let s=e.newState();
+ s.roundSessions=[null];storage.value=JSON.stringify(s);
+ assert.equal(e.validateGameSessions(s),false);
+ assert.equal(e.saveStatus().status,"invalid-structure","una sesión nula no debe pasar la validación del guardado");
+ assert.equal(e.load(),null,"el cargador debe rechazar la misma sesión malformada");
+ s=e.newState();s.roundSessions={};storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","roundSessions debe ser una lista");
+ s=e.newState();s.gameSession={homeId:"same-team",awayId:"same-team"};storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","una sesión no puede enfrentar un equipo consigo mismo");
+ s=e.newState();s.gameSession={homeId:"home",awayId:"away",pitchingState:[]};storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"invalid-structure","pitchingState no puede ser una lista");
+ s=e.newState();const game=s.schedule[0][0];e.startGameSession(s,game);
+ assert.equal(e.validateGameSessions(s),true,"las diez sesiones de una jornada normal deben ser válidas");
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"valid");
+ assert.ok(e.load(),"una jornada Gamecast válida debe poder cargarse");
+ s=e.newState();
+ s.gameSession={homeId:"allstar-group-a",awayId:"allstar-group-b",pitchingState:{"allstar-group-a":{},"allstar-group-b":{}},result:null};
+ assert.equal(e.validateGameSessions(s),true,"las sesiones especiales pueden usar IDs temporales ajenos a los 20 clubes");
+ storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"valid");
+ assert.ok(e.load(),"una sesión especial válida debe poder cargarse");
+ s=e.newState();s.gameSession=null;s.roundSessions=[];storage.value=JSON.stringify(s);
+ assert.equal(e.saveStatus().status,"valid","los guardados sin partido activo deben seguir siendo válidos");
+});
 test("las partidas guardadas antiguas reciben fechas sin perder su progreso",()=>{
  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
  const e=engine(storage),s=e.newState();
