@@ -257,6 +257,36 @@ test("saveStatus y load rechazan sesiones Gamecast malformadas y aceptan sesione
  s.midseasonBreak.allStar.session={...s.gameSession,homeId:"allstar-A",awayId:"allstar-B"};
  assert.equal(e.validateGameSessions(s),false,"la sesión anidada no puede discrepar de la sesión activa del All-Star");
 });
+test("saveStatus y load rechazan halfState malformado sin exigirlo en guardados antiguos",()=>{
+  const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+  const e=engine(storage),makeState=()=>{
+   const s=e.newState();
+   e.startGameSession(s,s.schedule[0][0]);
+   return s;
+  };
+  const corruptions=[
+   session=>{session.halfState={outs:0,bases:"no-es-un-array",unearnedRunners:[]};},
+   session=>{session.halfState={outs:0,bases:[null,null,null],unearnedRunners:{}};},
+   session=>{session.halfState={outs:0,bases:[null,{id:""},null],unearnedRunners:[]};},
+   session=>{session.halfState=[];}
+  ];
+  for(const corrupt of corruptions){
+   const s=makeState();
+   corrupt(s.gameSession);
+   storage.value=JSON.stringify(s);
+   assert.equal(e.validateGameSessions(s),false,"halfState malformado debe rechazarse");
+   assert.equal(e.saveStatus().status,"invalid-structure","saveStatus debe detectar halfState malformado");
+   assert.equal(e.load(),null,"load no debe intentar restaurar halfState malformado");
+  }
+  const legacy=makeState();
+  legacy.roundSessions.forEach(session=>{delete session.halfState;});
+  delete legacy.gameSession.halfState;
+  storage.value=JSON.stringify(legacy);
+  assert.equal(e.validateGameSessions(legacy),true,"los guardados sin halfState deben seguir siendo válidos");
+  assert.equal(e.saveStatus().status,"valid");
+  assert.ok(e.load(),"los guardados legacy sin halfState deben cargar");
+});
+
 test("saveStatus y load validan snapshots de alineación sin romper guardados legacy",()=>{
   const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
   const e=engine(storage),makeSession=()=>{
