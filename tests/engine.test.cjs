@@ -6131,6 +6131,19 @@ test("engine lifecycle: ejecuta hooks antes y después de simular una jornada y 
  assert.equal(calls[2],"before:gamecast:0");
 });
 
+test("engine lifecycle: Gamecast evalúa cambios de manager una sola vez al cerrar la jornada",()=>{
+ const e=engine(),s=e.newState(),calls=[];
+ e.registerLifecycleHook("beforeManagerChanges",()=>calls.push("before"));
+ e.registerLifecycleHook("afterManagerChanges",()=>calls.push("after"));
+ const game=s.schedule[0][0],session=e.startGameSession(s,game);
+ session.inning=9;session.half="B";session.homeRuns=1;session.awayRuns=0;
+ session.halfState={outs:2,bases:[null,null,null],unearnedRunners:[]};
+ session.pendingAtBat={batterId:s.teams.find(team=>team.id===game.home).lineup[0],pitcherId:session.pitchingState[game.away].pitcherId,balls:0,strikes:0,pitchCount:0};
+ s.roundSessions.forEach(item=>{if(item!==session)item.result={homeRuns:0,awayRuns:0,winner:"test"};});
+ const result=e.advanceGameSession(s,{pitchByPitch:false});
+ assert.equal(result.roundCompleted,true);
+ assert.deepEqual(calls,["before","after"],"los hooks de manager deben ejecutarse una sola vez por jornada");
+});
 test("engine lifecycle: un hook secundario defectuoso no interrumpe la simulación",()=>{
  const e=engine(),s=e.newState();
  e.registerLifecycleHook("beforeRound",()=>{throw new Error("fallo de integración");});
