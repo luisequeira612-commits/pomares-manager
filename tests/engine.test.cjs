@@ -241,7 +241,7 @@ test("saveStatus y load rechazan sesiones Gamecast malformadas y aceptan sesione
  s=e.newState();
  const scheduled=s.schedule[0][0],other=s.schedule[0][1];
  e.startGameSession(s,scheduled);
- s.gameSession={...s.gameSession,homeId:other.home,awayId:other.away};
+ s.gameSession={...s.gameSession,homeId:"orphan-home",awayId:"orphan-away"};
  assert.equal(e.validateGameSessions(s),false,"el partido principal debe pertenecer a roundSessions");
  storage.value=JSON.stringify(s);
  assert.equal(e.saveStatus().status,"invalid-structure","una sesión principal huérfana debe invalidar el guardado");
