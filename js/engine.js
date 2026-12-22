@@ -3024,8 +3024,9 @@ function sanitizeGameSessions(saved){
  const discard=(label)=>discarded.push(label);
  if("roundSessions" in saved&&!Array.isArray(saved.roundSessions)){discard("liga · lista de sesiones");saved.roundSessions=[];}
  if(Array.isArray(saved.roundSessions)){
+  const roundTeams=saved.gamecastEvent==="all-star"?saved.midseasonBreak?.allStar?.teams:saved.gamecastEvent==="postseason"?saved.gamecastWrapper?.teams:saved.teams;
   const kept=saved.roundSessions.filter((session,index)=>{
-   const valid=structurallyValid(session)&&validInContext(session,saved.teams);
+   const valid=structurallyValid(session)&&validInContext(session,roundTeams);
    if(!valid)discard("liga · sesión "+(index+1));
    return valid;
   });
