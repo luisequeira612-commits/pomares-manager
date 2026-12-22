@@ -6422,20 +6422,23 @@ test("benchmark: tamaño JSON de una partida nueva",()=>{
 });
 
 test("guardado: recupera espacio si localStorage alcanza su cuota sin perder la temporada",()=>{
- const storage={value:null,failed:false,getItem(){return this.value;},setItem(key,value){
-  if(!this.failed){this.failed=true;const error=new Error("cuota excedida");error.name="QuotaExceededError";throw error;}
+ const storage={value:null,maxBytes:Infinity,getItem(){return this.value;},setItem(key,value){
+  if(Buffer.byteLength(value,"utf8")>this.maxBytes){const error=new Error("cuota excedida");error.name="QuotaExceededError";throw error;}
   this.value=value;
  }};
  const e=engine(storage),s=e.newState();
- s.season=2029;s.round=0;s.newsArchive=Array.from({length:240},(_,i)=>({id:"archive-"+i,season:2028,round:i,message:"Noticia histórica "+i}));
+ s.season=2029;s.round=0;s.newsArchive=Array.from({length:240},(_,i)=>({id:"archive-"+i,season:2028,round:i,message:"Noticia histórica "+i+" con contenido repetido para ocupar almacenamiento ".repeat(4)}));
+ const originalSize=Buffer.byteLength(JSON.stringify(s),"utf8");
+ storage.maxBytes=originalSize-500;
  const result=e.save(s);
- assert.equal(result,true,"el segundo intento debe guardar después de compactar el archivo antiguo");
+ assert.equal(result,true,"debe compactar noticias antiguas hasta que el guardado quepa en la cuota");
  const saved=JSON.parse(storage.value);
+ assert.ok(Buffer.byteLength(storage.value,"utf8")<=storage.maxBytes,"el guardado final debe respetar el límite simulado");
  assert.equal(saved.season,2029);
  assert.equal(saved.round,0);
  assert.equal(saved.userTeamId,s.userTeamId);
  assert.equal(saved.teams.length,20);
- assert.ok(saved.schedule.length===152);
+ assert.equal(saved.schedule.length,152);
  assert.ok(saved.newsArchive.length<240,"solo se reduce el archivo de noticias antiguas");
  assert.equal(saved.teams[0].players.length,s.teams[0].players.length);
 });
