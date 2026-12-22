@@ -53,7 +53,7 @@ Este resumen prevalece sobre las descripciones históricas que aparecen más aba
 - PR #320: detección de guardados con equipos, jugadores o calendarios malformados, integrada.
 - PR #321: validación de la franquicia seleccionada en guardados, integrada en `main` tras completar CI.
 - PR #329 (`fix/validate-gamecast-sessions`): saneamiento selectivo de sesiones Gamecast en carga local e importación JSON. Se descartan sesiones malformadas de liga, All-Star o playoffs (incluidos equipos temporales), sin invalidar equipos, plantillas, calendario ni progreso de la franquicia. La clave `pomares-manager-v1` y `version: 2` se mantienen.
-- CI de PR #329: GitHub Actions #50998463806 completó correctamente `node --check js/engine.js`, `node --check js/ui.js` y las regresiones enfocadas de guardados Gamecast. La PR sigue abierta; no fusionar hasta revisar el diff y completar la prueba manual de navegador/Android.
+- CI de PR #329: GitHub Actions #50998463806 completó correctamente `node --check js/engine.js`, `node --check js/ui.js` y las regresiones enfocadas de guardados Gamecast. PR #329 integrada en `main` mediante squash (`5d4dc753018643e1d3bc51de729449f304bc9139`). La prueba manual de carga/importación en navegador y Android sigue pendiente; no se afirma validación en el dispositivo.
 - Aviso de carga/importación: la interfaz informa qué sesión se descartó y confirma que el resto de la partida se conservó.
 
 ---
