@@ -3022,6 +3022,7 @@ function sanitizeGameSessions(saved){
  };
  const structurallyValid=session=>validateGameSessions({...saved,roundSessions:[],gameSession:session,midseasonBreak:null,gamecastEvent:null,gamecastWrapper:null});
  const discard=(label)=>discarded.push(label);
+ if("roundSessions" in saved&&!Array.isArray(saved.roundSessions)){discard("liga · lista de sesiones");saved.roundSessions=[];}
  if(Array.isArray(saved.roundSessions)){
   const kept=saved.roundSessions.filter((session,index)=>{
    const valid=structurallyValid(session)&&validInContext(session,saved.teams);
