@@ -58,14 +58,14 @@ Este resumen prevalece sobre las descripciones históricas que aparecen más aba
 
 ---
 
-# Estado del proyecto — Pomares Manager
+# Registro histórico del estado del proyecto — Pomares Manager (snapshot 2026-12-11; sustituido)
 
 Última actualización: 2026-12-11
 
 ## Objetivo
 Juego de simulación y gestión del Campeonato Germán Pomares de Nicaragua, pensado para navegador móvil y Android.
 
-## Formato de liga acordado
+## Formato de liga inicial (histórico; sustituido por 152 partidos por equipo el 2026-12-20)
 - 20 franquicias en dos grupos de diez.
 - Grupo A: Boaco, Bóer, Caribe Sur, Chontales, Estelí, Granada, Jinotega, Las Minas, Masaya y Rivas.
 - Grupo B: Carazo, Caribe Norte, Chinandega, Dantos, León, Madriz, Matagalpa, Nueva Segovia, Río San Juan y Zelaya Central.
