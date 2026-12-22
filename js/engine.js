@@ -1371,11 +1371,12 @@ function halfInning(offense,defense,inning,half,walkOffAllowed,target){
    if(target.track&&pitcherId)stat(defense,pitcherId,"BB_allowed");
    if(bases[0]){
     if(bases[1]){
-     if(bases[2]){score(bases[2],batter);bases[2]=bases[1];}
-     bases[1]=bases[0];
+     if(bases[2])score(bases[2],batter);
+     bases[2]=bases[1];
     }
-    bases[0]=batter;
-   }else bases[0]=batter;
+    bases[1]=bases[0];
+   }
+   bases[0]=batter;
    }else if(outcome==="SO"||outcome==="OUT"){
    let flyFielder=null,flyPosition=null,groundFielder=null,groundPosition=null,groundFieldingEvent=null;
    if(outcome==="OUT"&&battedBall==="fly"){
