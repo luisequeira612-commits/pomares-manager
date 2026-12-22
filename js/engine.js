@@ -3114,7 +3114,7 @@ function saveStatus(){
   try{saved=JSON.parse(raw);}catch(error){return {status:"corrupt-json",message:"El archivo guardado no contiene JSON válido."};}
   const invalid=()=>({status:"invalid-structure",message:"La partida guardada tiene una estructura incompleta o no compatible."});
   if(!saved||typeof saved!=="object"||saved.version!==2||!Array.isArray(saved.teams)||saved.teams.length!==APP_CONFIG.TOTAL_TEAMS||!Array.isArray(saved.schedule)||![76,APP_CONFIG.GAMES_PER_SEASON].includes(saved.schedule.length))return invalid();
-  if(!validateGameSessions(saved))return invalid();
+  const sessionSanitization=sanitizeGameSessions(saved);if(!validateGameSessions(saved))return invalid();
   const teamIds=new Set();
   const playerIds=new Set();
   for(const team of saved.teams){
@@ -3138,7 +3138,7 @@ function saveStatus(){
    }
    if(scheduledTeams.size!==APP_CONFIG.TOTAL_TEAMS)return invalid();
   }
-  return {status:"valid"};
+  return {status:"valid",gamecastDiscarded:sessionSanitization.discarded};
  }catch(error){return {status:"unavailable",message:"No se pudo leer el almacenamiento local: "+(error?.message||String(error))};}
 }
 function load(){
