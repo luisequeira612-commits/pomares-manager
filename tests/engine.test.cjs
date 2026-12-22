@@ -6420,3 +6420,22 @@ test("benchmark: tamaño JSON de una partida nueva",()=>{
  assert.ok(bytes>0,"la partida debe producir un guardado serializable");
  console.log("[save-size] partida nueva: "+bytes+" bytes ("+(bytes/1024).toFixed(1)+" KiB), "+state.teams.length+" equipos, "+state.teams.reduce((sum,club)=>sum+club.players.length,0)+" jugadores, "+state.schedule.length+" jornadas");
 });
+
+test("guardado: recupera espacio si localStorage alcanza su cuota sin perder la temporada",()=>{
+ const storage={value:null,failed:false,getItem(){return this.value;},setItem(key,value){
+  if(!this.failed){this.failed=true;const error=new Error("cuota excedida");error.name="QuotaExceededError";throw error;}
+  this.value=value;
+ }};
+ const e=engine(storage),s=e.newState();
+ s.season=2029;s.round=0;s.newsArchive=Array.from({length:240},(_,i)=>({id:"archive-"+i,season:2028,round:i,message:"Noticia histórica "+i}));
+ const result=e.save(s);
+ assert.equal(result,true,"el segundo intento debe guardar después de compactar el archivo antiguo");
+ const saved=JSON.parse(storage.value);
+ assert.equal(saved.season,2029);
+ assert.equal(saved.round,0);
+ assert.equal(saved.userTeamId,s.userTeamId);
+ assert.equal(saved.teams.length,20);
+ assert.ok(saved.schedule.length===152);
+ assert.ok(saved.newsArchive.length<240,"solo se reduce el archivo de noticias antiguas");
+ assert.equal(saved.teams[0].players.length,s.teams[0].players.length);
+});
