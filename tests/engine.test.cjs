@@ -2514,6 +2514,42 @@ test("partido administrado: sencillo conserva al corredor de segunda en tercera 
  assert.equal(session.halfState.bases[1].id,first.id);
  assert.equal(session.halfState.bases[2].id,second.id);
 });
+test("partido administrado: sencillo con corredor en primera conserva a ambos corredores",()=>{
+ const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+ state.userTeamId=g.home;e.startGameSession(state,g);
+ const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+ const batter=offense.players.find(p=>p.id===offense.lineup[0]),runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
+ session.pendingAtBat={batterId:batter.id,pitcherId:session.pitchingState[g.home].pitcherId,outcome:"1B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+ const result=e.advanceGameSession(state,{pitchByPitch:true});
+ assert.equal(result.battersProcessed,1);
+ assert.equal(session.halfState.bases[0].id,batter.id);
+ assert.equal(session.halfState.bases[1].id,runner.id);
+ assert.equal(session.halfState.bases[2],null);
+});
+
+test("partido administrado: base por bolas fuerza el avance de los corredores sin reemplazarlos",()=>{
+ const runWalk=initial=>{
+  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
+  state.userTeamId=g.home;e.startGameSession(state,g);
+  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
+  const batter=offense.players.find(p=>p.id===offense.lineup[0]);
+  const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
+  session.halfState={outs:0,bases:initial.map(index=>index===null?null:runners[index]),unearnedRunners:[]};
+  session.pendingAtBat={batterId:batter.id,pitcherId:session.pitchingState[g.home].pitcherId,outcome:"BB",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+  const result=e.advanceGameSession(state,{pitchByPitch:true});
+  assert.equal(result.battersProcessed,1);
+  return {bases:session.halfState.bases.map(player=>player?.id||null),batter:batter.id,runners:runners.map(player=>player.id),runs:result.runs};
+ };
+ const fromFirst=runWalk([0,null,null]);
+ assert.deepEqual(Array.from(fromFirst.bases),[fromFirst.batter,fromFirst.runners[0],null],"el corredor de primera debe avanzar a segunda y el bateador ocupar primera");
+ const fromFirstAndSecond=runWalk([0,1,null]);
+ assert.deepEqual(Array.from(fromFirstAndSecond.bases),[fromFirstAndSecond.batter,fromFirstAndSecond.runners[0],fromFirstAndSecond.runners[1]],"los corredores deben avanzar una base cuando están forzados");
+ const loaded=runWalk([0,1,2]);
+ assert.deepEqual(Array.from(loaded.bases),[loaded.batter,loaded.runners[0],loaded.runners[1]],"con bases llenas, el corredor de tercera anota y los demás avanzan");
+ assert.equal(loaded.runs,1);
+});
+
 test("partido administrado: doble play elimina al bateador y al corredor de primera",()=>{
  const e=engine(),state=e.newState(),g=state.schedule[0].find(x=>x.home===state.userTeamId||x.away===state.userTeamId);
  state.userTeamId=g.home;e.startGameSession(state,g);
