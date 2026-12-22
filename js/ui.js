@@ -683,7 +683,7 @@ function validateImportedSave(save){
   });
  });
  if(!teamIds.has(save.userTeamId))throw new Error("El equipo seleccionado no existe en el archivo.");
- if(!PM_ENGINE.validateGameSessions(save))throw new Error("Hay una sesión Gamecast incompleta o dañada en el archivo.");
+ const sessionSanitization=PM_ENGINE.sanitizeGameSessions(save);if(!PM_ENGINE.validateGameSessions(save))throw new Error("La estructura de Gamecast no pudo sanearse de forma segura.");
  if(!Array.isArray(save.schedule)||![76,window.PM_CONFIG.GAMES_PER_SEASON].includes(save.schedule.length))throw new Error("El calendario debe contener 76 jornadas (partida antigua) o "+window.PM_CONFIG.GAMES_PER_SEASON+" jornadas.");
  save.schedule.forEach((games,index)=>{
   if(!Array.isArray(games)||games.length!==10)throw new Error("La jornada "+(index+1)+" no contiene sus 10 partidos.");
@@ -712,20 +712,20 @@ function validateImportedSave(save){
  }));
  const expectedPairs=window.PM_CONFIG.TOTAL_TEAMS*(window.PM_CONFIG.TOTAL_TEAMS-1)/2;
  if(matchupCounts.size!==expectedPairs||[...matchupCounts.values()].some(counts=>counts.total!==expectedGamesPerPair||[...counts.home.values()].some(count=>count!==expectedHomeGamesPerPair)))throw new Error("El calendario no mantiene el equilibrio de enfrentamientos y localías de la temporada.");
- return true;
+ return sessionSanitization.discarded;
 }
 $("import-save-file")?.addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;
  try{
   const imported=JSON.parse(await file.text());
-  validateImportedSave(imported);
+  const discardedSessions=validateImportedSave(imported);
   PM_ENGINE.migrateSchedule(imported);
   if(!confirm("¿Importar esta partida? Reemplazará el progreso actual de este navegador. Se guardará una copia de seguridad del progreso actual antes de continuar."))return;
   const previousState=state,previousSaveBlocked=saveBlocked,backupKey="pomares-manager-import-backup-v1";
   localStorage.setItem(backupKey,JSON.stringify({savedAt:new Date().toISOString(),state:previousState}));
   try{stopAutoplay();state=imported;saveBlocked=false;if(!persistState())throw new Error("El navegador rechazó el guardado.");}
   catch(saveError){state=previousState;saveBlocked=previousSaveBlocked;throw new Error("No se pudo guardar la importación. El progreso anterior se conservó: "+saveError.message);}
-  careerStarted=true;commentary.length=0;render();$("game-result").textContent="Partida importada correctamente. Se conservó una copia de seguridad del progreso anterior.";
+  careerStarted=true;commentary.length=0;render();$("game-result").textContent="Partida importada correctamente. Se conservó una copia de seguridad del progreso anterior."+(discardedSessions.length?" Se descartaron sesiones Gamecast dañadas ("+discardedSessions.join(", ")+"); el resto de la partida se conservó.":"");
  }catch(err){$("game-result").textContent="No se pudo importar: "+err.message;}finally{e.target.value="";}
 });
 $("team-select").addEventListener("change",()=>{if(selectingNewTeam){const selected=state.teams.find(team=>team.id===$("team-select").value);$("new-game").textContent=selected?"Iniciar con "+selected.name:"Iniciar nueva carrera";}});
@@ -761,7 +761,7 @@ $("gc-next-round")?.addEventListener("click",()=>{
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistState();});
 window.addEventListener("pagehide",()=>persistState());
 render();
-if(saveBlocked){const warning=$("save-warning");if(warning){warning.textContent="Se detectó una partida guardada dañada o ilegible. No se ha sobrescrito. Importa una copia válida o inicia una nueva partida solo si aceptas reemplazar el guardado anterior.";warning.hidden=false;} $("game-result").textContent="Partida guardada protegida: el progreso anterior no se modificará automáticamente.";} 
+if(initialSaveStatus.gamecastDiscarded?.length){const warning=$("save-warning");if(warning){warning.textContent="Se descartaron sesiones Gamecast dañadas ("+initialSaveStatus.gamecastDiscarded.join(", ")+"). El resto de la partida se conservó.";warning.hidden=false;} $("game-result").textContent="La partida se cargó; se descartaron únicamente las sesiones Gamecast dañadas.";}if(saveBlocked){const warning=$("save-warning");if(warning){warning.textContent="Se detectó una partida guardada dañada o ilegible. No se ha sobrescrito. Importa una copia válida o inicia una nueva partida solo si aceptas reemplazar el guardado anterior.";warning.hidden=false;} $("game-result").textContent="Partida guardada protegida: el progreso anterior no se modificará automáticamente.";} 
 if(state.roundSessions?.some(item=>!item.result)&&roundHasStarted()){setGamecastMode(true);startAutoplay();}
 async function autoAdvance(){
  if(!autoplayRunning)return;
