@@ -3065,6 +3065,12 @@ function validateGameSessions(saved){
  if(!saved||typeof saved!=="object"||Array.isArray(saved))return false;
  const validSession=session=>{
   if(!session||typeof session!=="object"||Array.isArray(session)||typeof session.homeId!=="string"||!session.homeId.trim()||typeof session.awayId!=="string"||!session.awayId.trim()||session.homeId===session.awayId)return false;
+  if("inning" in session&&(!Number.isInteger(session.inning)||session.inning<1||session.inning>30))return false;
+  if("half" in session&&!["T","B"].includes(session.half))return false;
+  for(const key of ["homeRuns","awayRuns"])if(key in session&&(!Number.isFinite(session[key])||session[key]<0))return false;
+  if("linescore" in session&&(!Array.isArray(session.linescore)||session.linescore.some(row=>!row||typeof row!=="object"||Array.isArray(row))))return false;
+  if("pendingAtBat" in session&&session.pendingAtBat!==null&&(!session.pendingAtBat||typeof session.pendingAtBat!=="object"||Array.isArray(session.pendingAtBat)))return false;
+  if("result" in session&&session.result!==null&&(!session.result||typeof session.result!=="object"||Array.isArray(session.result)))return false;
   if("pitchingState" in session){
    const pitching=session.pitchingState;
    if(!pitching||typeof pitching!=="object"||Array.isArray(pitching))return false;
