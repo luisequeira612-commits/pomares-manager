@@ -4989,7 +4989,7 @@ test("UI: rechaza funcionalmente importaciones con Bóer y Dantos como locales e
  const start=source.indexOf("function validateImportedSave("),end=source.indexOf('\n$("import-save-file")',start);
  assert.notEqual(start,-1);assert.notEqual(end,-1);
  const validate=vm.runInNewContext("("+source.slice(start,end)+"\n)",{window:{PM_CONFIG:{TOTAL_TEAMS:20,GAMES_PER_SEASON:152}},PM_ENGINE:e,Date,Set,Map,JSON});
- assert.equal(validate(save),true);
+ assert.deepEqual(Array.from(validate(save)),[]);
  const conflict=JSON.parse(JSON.stringify(save));
  const round=conflict.schedule.find(games=>games.some(game=>game.home==="club-boer")&&games.some(game=>game.away==="club-dantos"&&game.home!=="club-boer"));
  assert.ok(round,"Debe existir una jornada con Bóer local y Dantos visitante");
