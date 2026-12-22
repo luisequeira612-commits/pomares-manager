@@ -1,13 +1,13 @@
 ## Validación selectiva de sesiones Gamecast en guardados — 2026-12-22
 
-- PR #329: `fix/validate-gamecast-sessions`. La carga local y la importación JSON sanea sesiones malformadas sin invalidar el resto del guardado.
+- PR #329 (`fix/validate-gamecast-sessions`) integrada en `main` mediante squash (`5d4dc753018643e1d3bc51de729449f304bc9139`). La carga local y la importación JSON sanean sesiones malformadas sin invalidar el resto del guardado.
 - Se descartan por separado sesiones de liga, Juego de Estrellas y playoffs; los equipos temporales de exhibición/postemporada se validan contra sus plantillas correspondientes.
 - Se comprueban identificadores de equipos y jugadores usados por la sesión, snapshots de alineación, estado de pitcheo, corredores y estado básico del partido (entrada, mitad, marcador, líneas y turno pendiente).
 - La interfaz muestra un aviso cuando descarta sesiones; equipos, plantillas, calendario, resultados, economía y demás progreso permanecen disponibles.
 - Se conserva `version: 2`, la clave `pomares-manager-v1` y el formato general del guardado. No se cambian reglas de simulación.
 - Se añadieron regresiones para save sano, sesión de liga inválida, All-Star inválido, playoffs inválidos, estado imposible e importación saneada.
 - GitHub Actions #50998463806: sintaxis de `js/engine.js` y `js/ui.js`, más pruebas enfocadas de sesiones Gamecast, completadas correctamente.
-- Pendiente: revisar la PR y realizar prueba manual de carga/importación en navegador y Android. No se afirma validación visual en el dispositivo.
+- Pendiente: realizar prueba manual de carga/importación en navegador y Android. No se afirma validación visual en el dispositivo.
 
 > Nota de vigencia: las especificaciones antiguas de 76 partidos por equipo que aparecen en el historial de diciembre son registros de diseño/migración ya sustituidos. El formato actual es 152 partidos por equipo y 152 jornadas de calendario; 76 es el punto de pausa de mitad de temporada y el tamaño de los guardados antiguos que se migran.
 
