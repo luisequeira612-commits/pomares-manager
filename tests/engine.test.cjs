@@ -2544,11 +2544,11 @@ test("partido administrado: base por bolas fuerza el avance de los corredores si
   return {bases:session.halfState.bases.map(player=>player?.id||null),batter:batter.id,runners:runners.map(player=>player.id),runs:result.runs};
  };
  const fromFirst=runWalk([0,null,null]);
- assert.deepEqual(fromFirst.bases,[fromFirst.batter,fromFirst.runners[0],null],"el corredor de primera debe avanzar a segunda y el bateador ocupar primera");
+ assert.deepEqual(Array.from(fromFirst.bases),[fromFirst.batter,fromFirst.runners[0],null],"el corredor de primera debe avanzar a segunda y el bateador ocupar primera");
  const fromFirstAndSecond=runWalk([0,1,null]);
- assert.deepEqual(fromFirstAndSecond.bases,[fromFirstAndSecond.batter,fromFirstAndSecond.runners[0],fromFirstAndSecond.runners[1]],"los corredores deben avanzar una base cuando están forzados");
+ assert.deepEqual(Array.from(fromFirstAndSecond.bases),[fromFirstAndSecond.batter,fromFirstAndSecond.runners[0],fromFirstAndSecond.runners[1]],"los corredores deben avanzar una base cuando están forzados");
  const loaded=runWalk([0,1,2]);
- assert.deepEqual(loaded.bases,[loaded.batter,loaded.runners[0],loaded.runners[1]],"con bases llenas, el corredor de tercera anota y los demás avanzan");
+ assert.deepEqual(Array.from(loaded.bases),[loaded.batter,loaded.runners[0],loaded.runners[1]],"con bases llenas, el corredor de tercera anota y los demás avanzan");
  assert.equal(loaded.runs,1);
 });
 
