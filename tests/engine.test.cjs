@@ -217,14 +217,17 @@ test("saveStatus y load rechazan sesiones Gamecast malformadas y aceptan sesione
  const e=engine(storage);let s=e.newState();
  s.roundSessions=[null];storage.value=JSON.stringify(s);
  assert.equal(e.validateGameSessions(s),false);
- assert.equal(e.saveStatus().status,"invalid-structure","una sesión nula no debe pasar la validación del guardado");
- assert.equal(e.load(),null,"el cargador debe rechazar la misma sesión malformada");
+ assert.equal(e.saveStatus().status,"valid","una sesión nula debe descartarse sin invalidar la partida");
+ assert.ok(e.load(),"el resto de la partida debe cargarse tras descartar la sesión nula");
  s=e.newState();s.roundSessions={};storage.value=JSON.stringify(s);
- assert.equal(e.saveStatus().status,"invalid-structure","roundSessions debe ser una lista");
+ assert.equal(e.saveStatus().status,"valid","un contenedor de sesiones inválido debe sanearse");
+ assert.ok(e.load(),"un contenedor inválido no debe impedir cargar la partida");
  s=e.newState();s.gameSession={homeId:"same-team",awayId:"same-team"};storage.value=JSON.stringify(s);
- assert.equal(e.saveStatus().status,"invalid-structure","una sesión no puede enfrentar un equipo consigo mismo");
+ assert.equal(e.saveStatus().status,"valid","un enfrentamiento Gamecast inválido debe descartarse");
+ assert.ok(e.load(),"la partida debe sobrevivir a un enfrentamiento Gamecast inválido");
  s=e.newState();s.gameSession={homeId:"home",awayId:"away",pitchingState:[]};storage.value=JSON.stringify(s);
- assert.equal(e.saveStatus().status,"invalid-structure","pitchingState no puede ser una lista");
+ assert.equal(e.saveStatus().status,"valid","un estado de pitcheo inválido debe descartar solo Gamecast");
+ assert.ok(e.load(),"el guardado debe cargar sin el partido dañado");
  s=e.newState();const game=s.schedule[0][0];e.startGameSession(s,game);
  assert.equal(e.validateGameSessions(s),true,"las diez sesiones de una jornada normal deben ser válidas");
  storage.value=JSON.stringify(s);
@@ -244,16 +247,16 @@ test("saveStatus y load rechazan sesiones Gamecast malformadas y aceptan sesione
  s.gameSession={...s.gameSession,homeId:"orphan-home",awayId:"orphan-away"};
  assert.equal(e.validateGameSessions(s),false,"el partido principal debe pertenecer a roundSessions");
  storage.value=JSON.stringify(s);
- assert.equal(e.saveStatus().status,"invalid-structure","una sesión principal huérfana debe invalidar el guardado");
- assert.equal(e.load(),null,"el cargador no debe restaurar una sesión principal que no puede avanzar");
+ assert.equal(e.saveStatus().status,"valid","una sesión principal huérfana debe descartarse");
+ assert.ok(e.load(),"una sesión huérfana no debe invalidar la partida");
  s=e.newState();
  e.startGameSession(s,s.schedule[0][0]);
  s.gamecastEvent="all-star";
  s.midseasonBreak={allStar:{session:{...s.gameSession,pitchingState:null},teams:[]}};
  assert.equal(e.validateGameSessions(s),false,"la sesión anidada del Juego de Estrellas también debe validarse");
  storage.value=JSON.stringify(s);
- assert.equal(e.saveStatus().status,"invalid-structure");
- assert.equal(e.load(),null,"load no debe reemplazar la sesión principal por una sesión anidada malformada");
+ assert.equal(e.saveStatus().status,"valid","la sesión All-Star dañada debe descartarse");
+ assert.ok(e.load(),"la sesión All-Star dañada no debe impedir cargar la liga");
  s.midseasonBreak.allStar.session={...s.gameSession,homeId:"allstar-A",awayId:"allstar-B"};
  assert.equal(e.validateGameSessions(s),false,"la sesión anidada no puede discrepar de la sesión activa del All-Star");
 });
@@ -276,8 +279,8 @@ test("saveStatus y load rechazan halfState malformado sin exigirlo en guardados 
    corrupt(s.gameSession);
    storage.value=JSON.stringify(s);
    assert.equal(e.validateGameSessions(s),false,"halfState malformado debe rechazarse");
-   assert.equal(e.saveStatus().status,"invalid-structure","saveStatus debe detectar halfState malformado");
-   assert.equal(e.load(),null,"load no debe intentar restaurar halfState malformado");
+   assert.equal(e.saveStatus().status,"valid","halfState dañado debe descartarse sin perder la partida");
+   assert.ok(e.load(),"load debe recuperar el save sin la sesión dañada");
   }
   const legacy=makeState();
   legacy.roundSessions.forEach(session=>{delete session.halfState;});
@@ -307,8 +310,8 @@ test("saveStatus y load validan snapshots de alineación sin romper guardados le
    corrupt(s.gameSession);
    storage.value=JSON.stringify(s);
    assert.equal(e.validateGameSessions(s),false,"un snapshot de alineación malformado debe rechazarse");
-   assert.equal(e.saveStatus().status,"invalid-structure","saveStatus debe detectar snapshots malformados");
-   assert.equal(e.load(),null,"load no debe restaurar snapshots malformados");
+   assert.equal(e.saveStatus().status,"valid","snapshots dañados deben descartar solo la sesión");
+   assert.ok(e.load(),"load debe conservar el progreso sin el Gamecast dañado");
   }
   const legacy=makeSession();
   legacy.roundSessions.forEach(session=>{delete session.lineupSnapshots;});
