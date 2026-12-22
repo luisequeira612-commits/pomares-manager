@@ -2991,7 +2991,36 @@ function simulatePostseasonSeries(s,id){
  return result;
 }
 function migrateSchedule(state){if(!state||!Array.isArray(state.schedule))return state;if(state.schedule.length===76){state.legacySeasonLength=76;const legacy=state.schedule,seasonStart=seasonStartDate(Number(state.season)||PM_DATA.season);legacy.forEach((games,index)=>{const seriesIndex=Math.floor(index/APP_CONFIG.GAMES_PER_SERIES),gameNo=index%APP_CONFIG.GAMES_PER_SERIES,weekOffset=seriesIndex+(seriesIndex>=10?1:0),date=new Date(seasonStart.getTime()+(weekOffset*7+gameNo)*86400000).toISOString().slice(0,10);(games||[]).forEach(game=>{game.date=game.date||date;game.startTime=game.startTime||"18:00";});});state.schedule=schedule(state.teams,Number(state.season)||PM_DATA.season);legacy.forEach((games,index)=>(games||[]).forEach((game,gameIndex)=>{const target=state.schedule[index]?.[gameIndex];if(target){target.date=game.date;target.startTime=game.startTime;}}));}state.midseasonBreakHistory=Array.isArray(state.midseasonBreakHistory)?state.midseasonBreakHistory:[];return state;}
-function save(s){try{normalizeNews(s);localStorage.setItem(KEY,JSON.stringify(s));const warning=typeof document!=="undefined"&&document.getElementById("save-warning");if(warning)warning.hidden=true;return true;}catch(e){console.warn("No se pudo guardar la partida",e);const warning=typeof document!=="undefined"&&document.getElementById("save-warning");if(warning){warning.textContent="No se pudo guardar la partida en este dispositivo. Exporta una copia JSON para no perder tu progreso.";warning.hidden=false;}return false;}}
+function save(s){
+ const warning=typeof document!=="undefined"&&document.getElementById("save-warning");
+ const write=()=>localStorage.setItem(KEY,JSON.stringify(s));
+ const isQuotaError=error=>!!error&&(error.name==="QuotaExceededError"||error.name==="NS_ERROR_DOM_QUOTA_REACHED"||error.code===22||error.code===1014);
+ try{
+  normalizeNews(s);
+  try{write();}
+  catch(error){
+   if(!isQuotaError(error)||!Array.isArray(s.newsArchive)||!s.newsArchive.length)throw error;
+   let recovered=false;
+   // Las noticias antiguas son el único historial prescindible para recuperar espacio.
+   // Se conservan íntegros calendario, resultados, plantillas, estadísticas y temporada.
+   while(s.newsArchive.length){
+    const removeCount=Math.max(1,Math.ceil(s.newsArchive.length/2));
+    s.newsArchive.splice(0,removeCount);
+    try{write();recovered=true;break;}
+    catch(retryError){if(!isQuotaError(retryError))throw retryError;}
+   }
+   if(!recovered)throw error;
+   if(warning){warning.textContent="Se recuperó espacio de almacenamiento compactando noticias antiguas. Tu temporada, resultados y plantillas se guardaron.";warning.hidden=false;}
+   return true;
+  }
+  if(warning)warning.hidden=true;
+  return true;
+ }catch(e){
+  console.warn("No se pudo guardar la partida",e);
+  if(warning){warning.textContent="No se pudo guardar la partida en este dispositivo. El almacenamiento puede estar lleno. Exporta una copia JSON y libera espacio antes de continuar.";warning.hidden=false;}
+  return false;
+ }
+}
 function sanitizeGameSessions(saved){
  const discarded=[];
  if(!saved||typeof saved!=="object"||Array.isArray(saved))return {discarded};

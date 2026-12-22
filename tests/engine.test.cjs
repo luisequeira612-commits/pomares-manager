@@ -4951,7 +4951,7 @@ test("UI: rechaza funcionalmente importaciones con Bóer y Dantos como locales e
  const start=source.indexOf("function validateImportedSave("),end=source.indexOf('\n$("import-save-file")',start);
  assert.notEqual(start,-1);assert.notEqual(end,-1);
  const validate=vm.runInNewContext("("+source.slice(start,end)+"\n)",{window:{PM_CONFIG:{TOTAL_TEAMS:20,GAMES_PER_SEASON:152}},PM_ENGINE:e,Date,Set,Map,JSON});
- assert.equal(validate(save),true);
+ assert.equal(validate(save).length,0);
  const conflict=JSON.parse(JSON.stringify(save));
  const round=conflict.schedule.find(games=>games.some(game=>game.home==="club-boer")&&games.some(game=>game.away==="club-dantos"&&game.home!=="club-boer"));
  assert.ok(round,"Debe existir una jornada con Bóer local y Dantos visitante");
@@ -5479,7 +5479,7 @@ test("UI: la postemporada, guardado y actualizaciones en vivo no requieren rende
  assert.ok(ui.includes('data-postseason-action="start"'));assert.ok(ui.includes('data-postseason-action="series"'));
  assert.ok(ui.includes('setSelectOptions('));assert.ok(ui.includes('if(primary?.result||result.roundCompleted)persistState();'));
  assert.ok(!ui.includes('PM_ENGINE.save(state);render();}catch(err){stopAutoplay();'));
- assert.ok(engineSource.includes('function save(s){try{normalizeNews(s);localStorage.setItem(KEY,JSON.stringify(s));'));
+ assert.match(engineSource,/function save\(s\)\{[\s\S]*?const isQuotaError=error=>[\s\S]*?newsArchive\.splice\(0,removeCount\)[\s\S]*?return true;/);
  assert.ok(nav.includes('document.body.style.visibility="";'));
 });
 
@@ -6419,4 +6419,26 @@ test("benchmark: tamaño JSON de una partida nueva",()=>{
  const e=engine(),state=e.newState(),serialized=JSON.stringify(state),bytes=Buffer.byteLength(serialized,"utf8");
  assert.ok(bytes>0,"la partida debe producir un guardado serializable");
  console.log("[save-size] partida nueva: "+bytes+" bytes ("+(bytes/1024).toFixed(1)+" KiB), "+state.teams.length+" equipos, "+state.teams.reduce((sum,club)=>sum+club.players.length,0)+" jugadores, "+state.schedule.length+" jornadas");
+});
+
+test("guardado: recupera espacio si localStorage alcanza su cuota sin perder la temporada",()=>{
+ const storage={value:null,maxBytes:Infinity,getItem(){return this.value;},setItem(key,value){
+  if(Buffer.byteLength(value,"utf8")>this.maxBytes){const error=new Error("cuota excedida");error.name="QuotaExceededError";throw error;}
+  this.value=value;
+ }};
+ const e=engine(storage),s=e.newState();
+ s.season=2029;s.round=0;s.newsArchive=Array.from({length:240},(_,i)=>({id:"archive-"+i,season:2028,round:i,message:"Noticia histórica "+i+" con contenido repetido para ocupar almacenamiento ".repeat(4)}));
+ const originalSize=Buffer.byteLength(JSON.stringify(s),"utf8");
+ storage.maxBytes=originalSize-500;
+ const result=e.save(s);
+ assert.equal(result,true,"debe compactar noticias antiguas hasta que el guardado quepa en la cuota");
+ const saved=JSON.parse(storage.value);
+ assert.ok(Buffer.byteLength(storage.value,"utf8")<=storage.maxBytes,"el guardado final debe respetar el límite simulado");
+ assert.equal(saved.season,2029);
+ assert.equal(saved.round,0);
+ assert.equal(saved.userTeamId,s.userTeamId);
+ assert.equal(saved.teams.length,20);
+ assert.equal(saved.schedule.length,152);
+ assert.ok(saved.newsArchive.length<240,"solo se reduce el archivo de noticias antiguas");
+ assert.equal(saved.teams[0].players.length,s.teams[0].players.length);
 });
