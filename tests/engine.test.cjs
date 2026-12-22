@@ -289,6 +289,18 @@ test("el saneamiento conserva el guardado y descarta sesiones de All-Star y play
  assert.equal(e.saveStatus().status,"valid");
  assert.ok(e.load(),"la partida debe cargar sin el Gamecast de playoffs roto");
 });
+test("el estado de partido imposible descarta solo el Gamecast activo",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),save=e.newState();
+ e.startGameSession(save,save.schedule[0][0]);
+ save.gameSession.inning=0;
+ storage.value=JSON.stringify(save);
+ assert.equal(e.saveStatus().status,"valid");
+ const loaded=e.load();
+ assert.ok(loaded,"el guardado debe recuperarse");
+ assert.equal(loaded.gameSession,null,"el partido con entrada cero debe descartarse");
+ assert.equal(loaded.teams.length,20);
+});
 test("el saneamiento de importación elimina solo la sesión inválida",()=>{
  const e=engine(),save=e.newState();
  save.gameSession={homeId:"missing-home",awayId:"missing-away",pitchingState:{}};
