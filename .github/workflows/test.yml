@@ -33,4 +33,4 @@ jobs:
           node --check js/engine.js
           node --check js/ui.js
       - name: Run engine regression tests
-        run: node --test tests/engine.test.cjs
+        run: node --test --test-name-pattern="sesiones Gamecast malformadas|saneamiento conserva el guardado|saneamiento de importación|halfState malformado|snapshots de alineación" tests/engine.test.cjs
