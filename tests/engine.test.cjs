@@ -260,6 +260,47 @@ test("saveStatus y load rechazan sesiones Gamecast malformadas y aceptan sesione
  s.midseasonBreak.allStar.session={...s.gameSession,homeId:"allstar-A",awayId:"allstar-B"};
  assert.equal(e.validateGameSessions(s),false,"la sesión anidada no puede discrepar de la sesión activa del All-Star");
 });
+test("el saneamiento conserva el guardado y descarta sesiones de All-Star y playoffs inválidas",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),makeActive=()=>{const state=e.newState();e.startGameSession(state,state.schedule[0][0]);return state;};
+ const allStar=makeActive(),badAllStar={...allStar.gameSession,pitchingState:null};
+ allStar.gamecastEvent="all-star";
+ allStar.midseasonBreak={allStar:{session:badAllStar,teams:allStar.teams}};
+ allStar.gameSession=badAllStar;allStar.roundSessions=[badAllStar];
+ const allStarResult=e.sanitizeGameSessions(allStar);
+ assert.ok(allStarResult.discarded.some(label=>label.includes("Estrellas")));
+ assert.equal(allStar.gameSession,null);
+ assert.equal(allStar.midseasonBreak.allStar.session,undefined);
+ assert.equal(allStar.teams.length,20,"el saneamiento no debe tocar los clubes");
+ storage.value=JSON.stringify(allStar);
+ assert.equal(e.saveStatus().status,"valid");
+ assert.ok(e.load(),"la partida debe cargar sin la sesión All-Star rota");
+ const playoffs=makeActive(),badPlayoff={...playoffs.gameSession,homeId:"missing-playoff-team"};
+ playoffs.gamecastEvent="postseason";playoffs.gamecastSeriesId="series-a";
+ playoffs.gamecastWrapper={teams:playoffs.teams};playoffs.gamecastTeams=playoffs.teams;
+ playoffs.gameSession=badPlayoff;playoffs.roundSessions=[badPlayoff];
+ const playoffResult=e.sanitizeGameSessions(playoffs);
+ assert.ok(playoffResult.discarded.includes("playoffs"));
+ assert.equal(playoffs.gameSession,null);
+ assert.equal(playoffs.gamecastWrapper,null);
+ assert.equal(playoffs.gamecastEvent,null);
+ assert.equal(playoffs.teams.length,20);
+ storage.value=JSON.stringify(playoffs);
+ assert.equal(e.saveStatus().status,"valid");
+ assert.ok(e.load(),"la partida debe cargar sin el Gamecast de playoffs roto");
+});
+test("el saneamiento de importación elimina solo la sesión inválida",()=>{
+ const e=engine(),save=e.newState();
+ save.gameSession={homeId:"missing-home",awayId:"missing-away",pitchingState:{}};
+ save.roundSessions=[];
+ const originalTeams=save.teams.length,originalGames=save.schedule.length;
+ const result=e.sanitizeGameSessions(save);
+ assert.equal(result.discarded.length,1);
+ assert.equal(save.gameSession,null);
+ assert.equal(save.teams.length,originalTeams);
+ assert.equal(save.schedule.length,originalGames);
+ assert.equal(e.validateGameSessions(save),true);
+});
 test("saveStatus y load rechazan halfState malformado sin exigirlo en guardados antiguos",()=>{
   const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
   const e=engine(storage),makeState=()=>{
