@@ -4951,7 +4951,7 @@ test("UI: rechaza funcionalmente importaciones con Bóer y Dantos como locales e
  const start=source.indexOf("function validateImportedSave("),end=source.indexOf('\n$("import-save-file")',start);
  assert.notEqual(start,-1);assert.notEqual(end,-1);
  const validate=vm.runInNewContext("("+source.slice(start,end)+"\n)",{window:{PM_CONFIG:{TOTAL_TEAMS:20,GAMES_PER_SEASON:152}},PM_ENGINE:e,Date,Set,Map,JSON});
- assert.equal(validate(save),true);
+ assert.deepEqual(validate(save),[]);
  const conflict=JSON.parse(JSON.stringify(save));
  const round=conflict.schedule.find(games=>games.some(game=>game.home==="club-boer")&&games.some(game=>game.away==="club-dantos"&&game.home!=="club-boer"));
  assert.ok(round,"Debe existir una jornada con Bóer local y Dantos visitante");
@@ -5479,7 +5479,7 @@ test("UI: la postemporada, guardado y actualizaciones en vivo no requieren rende
  assert.ok(ui.includes('data-postseason-action="start"'));assert.ok(ui.includes('data-postseason-action="series"'));
  assert.ok(ui.includes('setSelectOptions('));assert.ok(ui.includes('if(primary?.result||result.roundCompleted)persistState();'));
  assert.ok(!ui.includes('PM_ENGINE.save(state);render();}catch(err){stopAutoplay();'));
- assert.ok(engineSource.includes('function save(s){try{normalizeNews(s);localStorage.setItem(KEY,JSON.stringify(s));'));
+ assert.match(engineSource,/function save\(s\)\{[\s\S]*?const isQuotaError=error=>[\s\S]*?newsArchive\.splice\(0,removeCount\)[\s\S]*?return true;/);
  assert.ok(nav.includes('document.body.style.visibility="";'));
 });
 
