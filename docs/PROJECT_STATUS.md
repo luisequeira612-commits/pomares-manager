@@ -52,18 +52,20 @@ Este resumen prevalece sobre las descripciones históricas que aparecen más aba
 - PR #319: validación del equilibrio de calendarios importados de 76 y 152 jornadas, integrada.
 - PR #320: detección de guardados con equipos, jugadores o calendarios malformados, integrada.
 - PR #321: validación de la franquicia seleccionada en guardados, integrada en `main` tras completar CI.
-- Siguiente corrección identificada: validar sesiones Gamecast en guardados locales e importaciones, admitiendo sesiones de liga, Juego de Estrellas y playoffs.
+- PR #329 (`fix/validate-gamecast-sessions`): saneamiento selectivo de sesiones Gamecast en carga local e importación JSON. Se descartan sesiones malformadas de liga, All-Star o playoffs (incluidos equipos temporales), sin invalidar equipos, plantillas, calendario ni progreso de la franquicia. La clave `pomares-manager-v1` y `version: 2` se mantienen.
+- CI de PR #329: GitHub Actions #50998463806 completó correctamente `node --check js/engine.js`, `node --check js/ui.js` y las regresiones enfocadas de guardados Gamecast. La PR sigue abierta; no fusionar hasta revisar el diff y completar la prueba manual de navegador/Android.
+- Aviso de carga/importación: la interfaz informa qué sesión se descartó y confirma que el resto de la partida se conservó.
 
 ---
 
-# Estado del proyecto — Pomares Manager
+# Registro histórico del estado del proyecto — Pomares Manager (snapshot 2026-12-11; sustituido)
 
 Última actualización: 2026-12-11
 
 ## Objetivo
 Juego de simulación y gestión del Campeonato Germán Pomares de Nicaragua, pensado para navegador móvil y Android.
 
-## Formato de liga acordado
+## Formato de liga inicial (histórico; sustituido por 152 partidos por equipo el 2026-12-20)
 - 20 franquicias en dos grupos de diez.
 - Grupo A: Boaco, Bóer, Caribe Sur, Chontales, Estelí, Granada, Jinotega, Las Minas, Masaya y Rivas.
 - Grupo B: Carazo, Caribe Norte, Chinandega, Dantos, León, Madriz, Matagalpa, Nueva Segovia, Río San Juan y Zelaya Central.

@@ -1,3 +1,16 @@
+## Validación selectiva de sesiones Gamecast en guardados — 2026-12-22
+
+- PR #329: `fix/validate-gamecast-sessions`. La carga local y la importación JSON sanea sesiones malformadas sin invalidar el resto del guardado.
+- Se descartan por separado sesiones de liga, Juego de Estrellas y playoffs; los equipos temporales de exhibición/postemporada se validan contra sus plantillas correspondientes.
+- Se comprueban identificadores de equipos y jugadores usados por la sesión, snapshots de alineación, estado de pitcheo, corredores y estado básico del partido (entrada, mitad, marcador, líneas y turno pendiente).
+- La interfaz muestra un aviso cuando descarta sesiones; equipos, plantillas, calendario, resultados, economía y demás progreso permanecen disponibles.
+- Se conserva `version: 2`, la clave `pomares-manager-v1` y el formato general del guardado. No se cambian reglas de simulación.
+- Se añadieron regresiones para save sano, sesión de liga inválida, All-Star inválido, playoffs inválidos, estado imposible e importación saneada.
+- GitHub Actions #50998463806: sintaxis de `js/engine.js` y `js/ui.js`, más pruebas enfocadas de sesiones Gamecast, completadas correctamente.
+- Pendiente: revisar la PR y realizar prueba manual de carga/importación en navegador y Android. No se afirma validación visual en el dispositivo.
+
+> Nota de vigencia: las especificaciones antiguas de 76 partidos por equipo que aparecen en el historial de diciembre son registros de diseño/migración ya sustituidos. El formato actual es 152 partidos por equipo y 152 jornadas de calendario; 76 es el punto de pausa de mitad de temporada y el tamaño de los guardados antiguos que se migran.
+
 ## IA CPU: táctica por serie, postemporada y mercado — 2026-12-17
 
 - El bullpen conserva por lanzador una ventana móvil de tres partidos con lanzamientos y apariciones; la selección penaliza el uso reciente y permite levantar parte de esa penalización en leverage extremo. La comparación de relevistas también incorpora ventaja de mano frente al bateador próximo.
@@ -93,7 +106,7 @@ Decisión funcional confirmada por el usuario:
 - No se deben volver a insertar paneles de estos eventos en la vista Liga compacta; su acceso corresponde al flujo de temporada/centro de eventos.
 Estado técnico observado en main: el Festival ya tiene acciones manuales de swing/take, pero carece de una ruta de simulación automática y el Juego de Estrellas se resuelve íntegramente con `simulateAllStarGame()`. La implementación debe reutilizar la lógica de sesión/Gamecast existente cuando sea posible, sin contabilizar las exhibiciones como partidos de liga.
 
-## Calendario anual y estadísticas acumuladas — decisión de diseño 2026-12-12
+## Registro histórico: calendario inicial de 76 partidos — decisión de diseño 2026-12-12 (sustituido por el formato de 152 partidos)
 
 ### Calendario propuesto
 - La temporada 2027 inicia el **2 de febrero**.
@@ -164,7 +177,7 @@ Estado técnico observado en main: el Festival ya tiene acciones manuales de swi
 - Estado: implementación inicial pendiente de validación automatizada de CI y prueba visual/funcional en Android. No declarar el rediseño terminado hasta comprobar navegación, compra de mercado, noticias, simulación y guardado/carga.
 - La URL publicada continúa apuntando a la versión anterior hasta que estos cambios se integren y desplieguen.
 
-# Estado de trabajo — Pomares Manager
+# Registro histórico de estado de trabajo — Pomares Manager (snapshot 2026-12-11; sustituido)
 
 Última actualización: 2026-12-11
 
@@ -1301,7 +1314,7 @@ Esta es una primera capa táctica: no altera atributos, ratings ni resultados po
 - Pendiente: habilitar/verificar Pages en la configuración del repositorio, ejecutar el despliegue, abrir la URL en Android y completar la prueba funcional. El PR #1 no se fusiona automáticamente.
 
 
-## Implementación inicial del calendario 2027 — 2026-12-12
+## Registro histórico: implementación inicial del calendario de 76 jornadas — 2026-12-12 (sustituido por 152 jornadas)
 - Cada una de las 76 jornadas de temporada regular ahora incluye una fecha ISO persistente y hora local programada (18:00). La fecha se guarda dentro de cada juego del calendario y se copia a la sesión de partido para mantenerla disponible durante el Gamecast y al guardar/cargar.
 - Las 19 series se programan de martes a viernes, cuatro juegos por semana. La serie 1 inicia el 2 de febrero de 2027; las primeras diez series concluyen el 9 de abril.
 - La pausa de mitad de temporada queda situada después de 40 partidos por equipo: del 13 al 19 de abril. La serie 11 vuelve el 20 de abril y la serie 19 finaliza el 18 de junio.
