@@ -6,5 +6,7 @@
   const safeExponent=Number.isFinite(Number(exponent))?Math.min(.5,Math.max(0,Number(exponent))):.3;
   return Math.min(1.45,Math.max(1,Math.pow(ratio,safeExponent)));
  }
- root.PM_ATTENDANCE=Object.freeze({capacityDemandFactor});
+ const api=Object.freeze({capacityDemandFactor});
+ root.PM_ATTENDANCE=api;
+ if(typeof globalThis!=="undefined")globalThis.PM_ATTENDANCE=api;
 })(typeof window!=="undefined"?window:globalThis);
