@@ -16,9 +16,26 @@ function engine(storage={getItem(){return null},setItem(){}}){
   context.PM_ROSTERS=context.window.PM_ROSTERS;
   vm.runInNewContext(fs.readFileSync("js/stats.js","utf8"),context);
   context.PM_STATS=context.window.PM_STATS;
+  vm.runInNewContext(fs.readFileSync("js/engine/attendance.js","utf8"),context);
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
+test("factor de demanda por capacidad conserva límites y valores de la fórmula anterior",()=>{
+ const source=fs.readFileSync("js/engine/attendance.js","utf8");
+ const context={window:{}};
+ vm.runInNewContext(source,context);
+ assert.equal(context.PM_ATTENDANCE,context.window.PM_ATTENDANCE,"el helper debe estar disponible como global en VM y navegador");
+ const factor=context.window.PM_ATTENDANCE.capacityDemandFactor;
+ const legacy=(capacity,base,exponent)=>Math.min(1.45,Math.max(1,Math.pow(Math.max(1,capacity/base),exponent)));
+ for(const capacity of [0,5000,8000,12000,15000,30000,50000]){
+  for(const exponent of [0,.2,.25,.3,.5]){
+   assert.equal(factor(capacity,5000,exponent),legacy(capacity,5000,exponent));
+  }
+ }
+ assert.equal(factor(15000,5000,-1),1);
+ assert.equal(factor(15000,5000,1),1.45);
+ assert.equal(factor(15000,5000,undefined),legacy(15000,5000,.3));
+});
 test("el enfrentamiento de manos modifica de forma moderada las probabilidades del turno al bate",()=>{
  const e=engine(),offense={strength:70},defense={strength:70,players:[],fielding:{}};
  const batter={bats:"Z",attributes:{contact:70,power:70,speed:70}},pitcher={throws:"D",attributes:{control:65,velocity:65,movement:65}};

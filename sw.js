@@ -1,10 +1,10 @@
-const CACHE_NAME="pomares-manager-static-v5";
+const CACHE_NAME="pomares-manager-static-v6";
 const CORE_ASSETS=[
  "./","./index.html","./manifest.json","./sw.js","./assets/pwa-icon.svg","./assets/team-crests.webp",
  "./css/styles.css","./css/manager-ui.css","./css/academy-u23.css","./css/staff-ui.css",
  "./css/staff-delegation.css","./css/inbox.css","./css/gamecast-field.css","./css/modern-refresh.css",
  "./js/config.js","./js/data.js","./js/facilities-config.js","./js/roster-surname-banks.js","./js/rosters.js",
- "./js/stats.js","./js/engine.js","./js/staff-academy.js","./js/u23-simulation.js",
+ "./js/stats.js","./js/engine/attendance.js","./js/engine.js","./js/staff-academy.js","./js/u23-simulation.js",
  "./js/player-offers.js","./js/staff-market.js","./js/staff-market-outgoing.js","./js/inbox.js",
  "./js/manager-jobs.js","./js/ui.js","./js/manager-navigation.js","./js/staff-ui.js",
  "./js/staff-delegation.js","./js/academy-u23-ui.js","./js/inbox-ui.js","./js/dashboard-insights.js"

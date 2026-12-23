@@ -2111,7 +2111,7 @@ function rivalryDemandFactor(state,home,away){
 }
 function projectedAttendance(home,away,ticketPrice,season,round,state=null,capacityDemandExponent){
  const capacity=Math.max(0,Number(home?.stadium?.capacity)||APP_CONFIG.BASE_STADIUM_CAPACITY),wins=Math.max(0,Number(home?.wins)||0),strength=Number.isFinite(Number(home?.strength))?Number(home.strength):60,opponentStrength=Number.isFinite(Number(away?.strength))?Number(away.strength):60;
- const base=900+wins*35+Math.max(0,strength-opponentStrength)*18,variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3,capacityExponent=Number.isFinite(Number(capacityDemandExponent))?clamp(Number(capacityDemandExponent),0,.5):Number.isFinite(Number(state?.stadiumDemandExponent))?clamp(Number(state.stadiumDemandExponent),0,.5):.3,capacityDemandFactor=clamp(Math.pow(Math.max(1,capacity/APP_CONFIG.BASE_STADIUM_CAPACITY),capacityExponent),1,1.45);
+ const base=900+wins*35+Math.max(0,strength-opponentStrength)*18,variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3,capacityExponent=Number.isFinite(Number(capacityDemandExponent))?clamp(Number(capacityDemandExponent),0,.5):Number.isFinite(Number(state?.stadiumDemandExponent))?clamp(Number(state.stadiumDemandExponent),0,.5):.3,capacityDemandFactor=PM_ATTENDANCE.capacityDemandFactor(capacity,APP_CONFIG.BASE_STADIUM_CAPACITY,capacityExponent);
  const opponentAppeal=.82+clubPopularityScore(away)*.0036;
  const matchupAppeal=1+Math.max(0,12-Math.abs(strength-opponentStrength))*.004;
  const lateSeasonAppeal=Number(round)>=65?1.04:Number(round)>=50?1.02:1;
