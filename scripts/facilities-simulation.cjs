@@ -5,7 +5,8 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const context={window:{},console,Math,localStorage:{getItem(){return null;},setItem(){}}};
 for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/engine.js"]){
- vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
+ if(file==="js/engine.js")vm.runInNewContext(fs.readFileSync("js/engine/attendance.js","utf8"),context,{filename:"js/engine/attendance.js"});
+  vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
  if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
  if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
 }
