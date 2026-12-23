@@ -51,6 +51,22 @@ test("los factores de precio y popularidad conservan exactamente las fórmulas a
   assert.equal(attendance.clubPopularityFactor(popularity),legacyPopularity(popularity),String(popularity));
  }
 });
+test("la asistencia proyectada extraída conserva fórmula, límites y efectos de popularidad",()=>{
+ const source=fs.readFileSync("js/engine/attendance.js","utf8"),context={window:{}};
+ vm.runInNewContext(source,context);
+ const attendance=context.window.PM_ATTENDANCE,clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const stableRoll=text=>{let h=2166136261;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;};
+ const popularity=club=>{const raw=club?.popularity;if(raw!==undefined&&raw!==null&&raw!==""&&Number.isFinite(Number(raw)))return clamp(Math.round(Number(raw)),0,100);const strength=Number.isFinite(Number(club?.strength))?Number(club.strength):60;const score=clamp(Math.round(50+(strength-60)*.4),25,75);if(club&&typeof club==="object")club.popularity=score;return score;};
+ const rivalry=(state,home,away)=>{if(!state||!Array.isArray(state.rivalries))return 1;const ids=[home?.id,away?.id].sort(),record=state.rivalries.find(item=>item.teamAId===ids[0]&&item.teamBId===ids[1]||item.teamAId===ids[1]&&item.teamBId===ids[0]);return record?1+clamp(Number(record.intensity)||0,0,100)*.0015+clamp(Number(record.historicImportance)||0,0,9)*.015:1;};
+ const deps={baseStadiumCapacity:5000,stableRoll,clamp,clubPopularityScore:popularity,rivalryDemandFactor:rivalry};
+ const legacy=(home,away,price,season,round,state=null,exponent)=>{const capacity=Math.max(0,Number(home?.stadium?.capacity)||5000),wins=Math.max(0,Number(home?.wins)||0),strength=Number.isFinite(Number(home?.strength))?Number(home.strength):60,opponentStrength=Number.isFinite(Number(away?.strength))?Number(away.strength):60;const base=900+wins*35+Math.max(0,strength-opponentStrength)*18,variance=.85+stableRoll(String(season)+":"+round+":"+home.id)*.3,capacityExponent=Number.isFinite(Number(exponent))?clamp(Number(exponent),0,.5):Number.isFinite(Number(state?.stadiumDemandExponent))?clamp(Number(state.stadiumDemandExponent),0,.5):.3,capacityFactor=attendance.capacityDemandFactor(capacity,5000,capacityExponent),opponentAppeal=.82+popularity(away)*.0036,matchupAppeal=1+Math.max(0,12-Math.abs(strength-opponentStrength))*.004,lateSeasonAppeal=Number(round)>=65?1.04:Number(round)>=50?1.02:1,rivalryAppeal=rivalry(state,home,away);return Math.min(capacity,Math.max(0,Math.round(base*variance*attendance.ticketDemandFactor(price)*attendance.clubPopularityFactor(popularity(home))*opponentAppeal*matchupAppeal*lateSeasonAppeal*rivalryAppeal*capacityFactor*1.5)));};
+ const fixtures=[
+  [{id:"home-a",wins:48,strength:76,popularity:72,stadium:{capacity:15000}},{id:"away-a",strength:74,popularity:83},{season:2029,round:68,state:{stadiumDemandExponent:.3,rivalries:[{teamAId:"away-a",teamBId:"home-a",intensity:80,historicImportance:7}]},price:120}],
+  [{id:"home-b",wins:3,strength:52,stadium:{capacity:5000}},{id:"away-b",strength:68},{season:2030,round:19,state:null,price:250}],
+  [{id:"home-c",wins:90,strength:90,popularity:100,stadium:{capacity:50000}},{id:"away-c",strength:90,popularity:0},{season:2031,round:50,state:{stadiumDemandExponent:.5,rivalries:[]},price:0,exponent:.5}]
+ ];
+ for(const [home,away,opts] of fixtures){const legacyHome=structuredClone(home),legacyAway=structuredClone(away),actualHome=structuredClone(home),actualAway=structuredClone(away);const expected=legacy(legacyHome,legacyAway,opts.price,opts.season,opts.round,opts.state,opts.exponent);const actual=attendance.projectedAttendance(actualHome,actualAway,opts.price,opts.season,opts.round,opts.state,opts.exponent,deps);assert.equal(actual,expected);assert.equal(actualHome.popularity,legacyHome.popularity);assert.equal(actualAway.popularity,legacyAway.popularity);}
+});
 test("el enfrentamiento de manos modifica de forma moderada las probabilidades del turno al bate",()=>{
  const e=engine(),offense={strength:70},defense={strength:70,players:[],fielding:{}};
  const batter={bats:"Z",attributes:{contact:70,power:70,speed:70}},pitcher={throws:"D",attributes:{control:65,velocity:65,movement:65}};
