@@ -36,6 +36,21 @@ test("factor de demanda por capacidad conserva límites y valores de la fórmula
  assert.equal(factor(15000,5000,1),1.45);
  assert.equal(factor(15000,5000,undefined),legacy(15000,5000,.3));
 });
+test("los factores de precio y popularidad conservan exactamente las fórmulas anteriores",()=>{
+ const source=fs.readFileSync("js/engine/attendance.js","utf8");
+ const context={window:{}};
+ vm.runInNewContext(source,context);
+ const attendance=context.window.PM_ATTENDANCE;
+ const legacyClamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+ const legacyTicket=price=>{const safe=Number(price)||100;return legacyClamp(1.15-((safe-100)/500)-Math.max(0,safe-100)/200,.18,1.35);};
+ const legacyPopularity=value=>{const score=Number.isFinite(Number(value))?legacyClamp(Number(value),0,100):50;return .65+score*.007;};
+ for(const price of [undefined,null,"",0,1,50,100,150,250,500,1000,-100,Infinity,-Infinity,"250","no-num"]){
+  assert.equal(attendance.ticketDemandFactor(price),legacyTicket(price),String(price));
+ }
+ for(const popularity of [undefined,null,"",0,25,50,75,100,150,-10,NaN,Infinity,-Infinity,"80","no-num"]){
+  assert.equal(attendance.clubPopularityFactor(popularity),legacyPopularity(popularity),String(popularity));
+ }
+});
 test("el enfrentamiento de manos modifica de forma moderada las probabilidades del turno al bate",()=>{
  const e=engine(),offense={strength:70},defense={strength:70,players:[],fielding:{}};
  const batter={bats:"Z",attributes:{contact:70,power:70,speed:70}},pitcher={throws:"D",attributes:{control:65,velocity:65,movement:65}};
