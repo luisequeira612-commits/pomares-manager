@@ -47,6 +47,7 @@ function runScenario(scenario){
  for(const file of ["js/data.js","js/facilities-config.js","js/rosters.js","js/stats.js","js/engine.js"]){
   let source=fs.readFileSync(file,"utf8");
   if(file==="js/engine.js")source=patchStadiumInvestment(source,scenario.annualCapacity);
+  if(file==="js/engine.js")vm.runInNewContext(fs.readFileSync("js/engine/attendance.js","utf8"),context,{filename:"js/engine/attendance.js"});
   vm.runInNewContext(source,context,{filename:file});
   if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
   if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;
