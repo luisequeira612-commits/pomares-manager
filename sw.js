@@ -1,4 +1,4 @@
-const CACHE_NAME="pomares-manager-static-v6";
+const CACHE_NAME="pomares-manager-static-v7";
 const CORE_ASSETS=[
  "./","./index.html","./manifest.json","./sw.js","./assets/pwa-icon.svg","./assets/team-crests.webp",
  "./css/styles.css","./css/manager-ui.css","./css/academy-u23.css","./css/staff-ui.css",
