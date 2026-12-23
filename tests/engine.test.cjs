@@ -24,6 +24,7 @@ test("factor de demanda por capacidad conserva límites y valores de la fórmula
  const source=fs.readFileSync("js/engine/attendance.js","utf8");
  const context={window:{}};
  vm.runInNewContext(source,context);
+ assert.equal(context.PM_ATTENDANCE,context.window.PM_ATTENDANCE,"el helper debe estar disponible como global en VM y navegador");
  const factor=context.window.PM_ATTENDANCE.capacityDemandFactor;
  const legacy=(capacity,base,exponent)=>Math.min(1.45,Math.max(1,Math.pow(Math.max(1,capacity/base),exponent)));
  for(const capacity of [0,5000,8000,12000,15000,30000,50000]){
