@@ -2539,7 +2539,7 @@ test("partido administrado: base por bolas fuerza el avance de los corredores si
   const runners=offense.lineup.slice(1,4).map(id=>offense.players.find(p=>p.id===id));
   session.halfState={outs:0,bases:initial.map(index=>index===null?null:runners[index]),unearnedRunners:[]};
   session.pendingAtBat={batterId:batter.id,pitcherId:session.pitchingState[g.home].pitcherId,outcome:"BB",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
-  const result=e.advanceGameSession(state,{pitchByPitch:true});
+  const original=Math.random;let result;try{Math.random=()=>.99;result=e.advanceGameSession(state,{pitchByPitch:true});}finally{Math.random=original;}
   assert.equal(result.battersProcessed,1);
   return {bases:session.halfState.bases.map(player=>player?.id||null),batter:batter.id,runners:runners.map(player=>player.id),runs:result.runs};
  };
