@@ -14,6 +14,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install TypeScript compiler
+        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Compile TypeScript and verify generated JavaScript is committed
+        run: npm run check:generated
       - name: Check PWA and engine JavaScript syntax
         run: |
           node --check sw.js

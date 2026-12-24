@@ -107,3 +107,34 @@ Cada fase se implementará en un PR independiente. No avanzar a la siguiente fas
 - Revisados workflows, suite de pruebas y resultados de CI del commit base.
 - No se modificó lógica, configuración, diseño ni datos del juego.
 - Siguiente paso, tras revisión de este PR: **Fase 1 — infraestructura TypeScript**.
+
+
+## Fase 1 — plan de ejecución (registrado al inicio)
+
+**Rama:** `migration/phase-1-typescript-infrastructure`  
+**Base:** `696319660d6ed158e1f211ae0f8e546685fdedbc` (merge de la fase 0).  
+**Alcance:** infraestructura y verificación; no migrar código de juego en esta fase.
+
+### Cambios previstos
+
+1. Añadir `package.json` con scripts explícitos para compilar/verificar TypeScript y una versión exacta de TypeScript como dependencia de desarrollo.
+2. Añadir `tsconfig.json` con `allowJs: true`, `checkJs: false`, `strict: true`, `rootDir: src` y `outDir: js`. Incluir solo fuentes TypeScript bajo `src/`; el JavaScript legado seguirá fuera del chequeo estricto hasta fases posteriores.
+3. Crear el esqueleto mínimo de `src/` con declaraciones de tipos sin salida JavaScript ni cambios en los scripts publicados.
+4. Integrar la compilación TypeScript en el workflow de pruebas existente, manteniendo Node.js 22 y la suite actual. La compilación debe generar los JS futuros en `js/` y CI debe fallar si la generación deja diferencias sin confirmar.
+5. No introducir bundler, imports/exports de módulos ES, ni alterar `index.html`, `sw.js`, reglas, probabilidades, balance, UI o persistencia.
+
+### Validación prevista
+
+- Comprobar el estado de CI del commit base antes de modificar workflows.
+- Ejecutar la verificación TypeScript y la suite de pruebas existente antes y después cuando el entorno lo permita; distinguir resultados locales de resultados de GitHub Actions.
+- En el PR, comprobar todos los workflows y verificar que el código generado está sincronizado.
+- Si el CI de referencia revela una falla preexistente, documentarla sin corregirla dentro de esta fase.
+
+### Criterio de cierre
+
+Un PR independiente contra `main`, con solo configuración, infraestructura de tipos y CI. No fusionar ni iniciar la fase 2 automáticamente; detenerse para revisión.
+
+### Registro de ejecución
+
+- Plan registrado antes de modificar la configuración de TypeScript.
+- Estado de ejecución y resultados de pruebas: pendiente.

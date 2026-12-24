@@ -1,0 +1,13 @@
+{
+  "name": "pomares-manager",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "build:ts": "tsc --project tsconfig.json",
+    "check:generated": "npm run build:ts && git diff --exit-code -- js/ && test -z \"$(git ls-files --others --exclude-standard -- js/)\""
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}
