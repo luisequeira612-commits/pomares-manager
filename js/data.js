@@ -1,3 +1,4 @@
+// @ts-check
 /* Equipos participantes del Pomares 2026 usados como base de franquicias.
    La distribución en grupos es una propuesta del modo carrera, no la oficial. */
 (() => {
