@@ -93,7 +93,7 @@ interface Window { PM_STATS: StatsApi; }
   }
   for(const [metric,label] of teamRecordMetrics){
    const rows=teamLeaderboard(teams,metric);if(!rows.length)continue;
-   const row=rows[0],old=next.teams[metric];if(metric==="AVG"&&row.stats.AB===0)continue;if(metric==="ERA"&&row.stats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&row.value<=0)continue;const better=!old||(metric==="ERA"?row.value<old.value:row.value>old.value);
+   const row=rows[0],old=next.teams[metric];if(metric==="AVG"&&row.stats.AB===0)continue;if(metric==="ERA"&&row.stats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&Number(row.value)<=0)continue;const better=!old||(metric==="ERA"?Number(row.value)<old.value:Number(row.value)>old.value);
    if(better)next.teams[metric]={metric,label,value:row.value,teamId:row.teamId,teamName:row.teamName,season};
   }
   return next;
