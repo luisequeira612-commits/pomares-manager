@@ -175,4 +175,10 @@ Un PR independiente contra `main` que contenga solo tipos, configuración de che
 ### Registro de ejecución
 
 - Plan de fase 2 registrado antes de modificar código.
-- Estado de ejecución y resultados de pruebas: pendiente.
+- Añadido `src/types/domain.d.ts` con contratos observados para Player, Team, SaveState, GameSession, Manager, Schedule, Staff, Academy, Facilities y Finance.
+- Los campos de subsistemas y datos normalizados se marcan opcionales cuando pueden faltar en saves antiguos; se evita forzar un estado moderno completo sobre el formato version 2.
+- Añadido `tsconfig.checkjs.json` como proyecto sin emisión para comprobar JavaScript legado de forma gradual.
+- Activado `// @ts-check` únicamente en `js/data.js` y `js/config.js`; no se han alterado sus expresiones ni su comportamiento.
+- Añadidos los scripts `typecheck:legacy` y `typecheck:all`, y un paso de CI para ejecutar el chequeo gradual.
+- No se modificaron `engine.js`, Gamecast, guardados/importación, `index.html`, `sw.js`, CSS ni probabilidades. No se generó JS nuevo desde las declaraciones.
+- No se ejecutaron pruebas localmente en esta sesión; la validación se delega a los workflows del PR. Resultado pendiente.
