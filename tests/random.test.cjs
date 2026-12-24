@@ -12,12 +12,11 @@ function randomApi() {
 test("PM_RANDOM conserva Math.random dinámico en el modo normal", () => {
   const { api: random, context } = randomApi();
   let calls = 0;
-  vm.runInContext("Math.random = () => 0.1", context);
+  context.onRandom = () => (++calls === 1 ? 0.1 : 0.75);
+  vm.runInContext("Math.random = () => onRandom()", context);
   assert.equal(random.next(), 0.1);
-  calls += 1;
-  vm.runInContext("Math.random = () => 0.75", context);
+  vm.runInContext("Math.random = () => onRandom()", context);
   assert.equal(random.next(), 0.75);
-  calls += 1;
   assert.equal(calls, 2);
 });
 
