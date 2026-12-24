@@ -17,7 +17,7 @@ test("Gamecast: detiene la simulación y restaura el último guardado si falla l
   PM_ENGINE: { load: () => JSON.parse(JSON.stringify(saved)) },
   stopAutoplay: () => { sandbox.stopped = true; }
  };
- vm.runInNewContext(helper[0] + "; persistGamecastState();", sandbox);
+ assert.throws(\n  () => vm.runInNewContext(helper[0] + "; persistGamecastState();", sandbox),\n  /se recuperó la última partida guardada/\n );\n assert.deepEqual(JSON.parse(JSON.stringify(sandbox.state)), saved);\n assert.equal(sandbox.stopped, true);
 });
 
 test("Gamecast: informa del fallo y no permite sobrescribir si tampoco puede recuperar el guardado", () => {
