@@ -1,3 +1,4 @@
+// @ts-check
 /* Configuración central de Pomares Manager. Sin dependencias ni compilación. */
 (() => {
  const MAX_FACILITY_LEVEL=10;
