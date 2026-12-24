@@ -4,8 +4,8 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 function randomApi(math = Math) {
-  const context = { window: {}, Math };
-  vm.runInNewContext(fs.readFileSync("js/random.js", "utf8"), context);
+  const context = vm.createContext({ window: {}, Math, Number, RangeError, TypeError, Object });
+  vm.runInContext(fs.readFileSync("js/random.js", "utf8"), context);
   return context.window.PM_RANDOM;
 }
 
