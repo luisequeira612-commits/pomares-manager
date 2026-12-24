@@ -2,6 +2,7 @@
 /* Equipos participantes del Pomares 2026 usados como base de franquicias.
    La distribución en grupos es una propuesta del modo carrera, no la oficial. */
 (() => {
+/** @type {Array<[string, string, string, number, number]>} */
 const teams=[
 ["boaco","Boaco","A",69,0],
 ["boer","Bóer","A",82,1],
