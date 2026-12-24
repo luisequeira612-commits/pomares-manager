@@ -357,3 +357,34 @@ Un PR independiente contra `main` con fuentes TypeScript, JS generado, tipos mí
 ### Criterio de cierre
 
 Un PR independiente contra `main` con la API RNG, fuente TS, JS generado, integración PWA, pruebas y este registro. No fusionar sin autorización explícita del usuario ni iniciar fase 6 automáticamente.
+
+
+## Fase 5 — implementación en curso
+
+**Rama:** `migration/phase-5-seeded-rng`  
+**Base:** `a96775f9427cb42c55e01dabcc03fb0289dc6195`  
+**Plan registrado antes del código:** commit `91d8ce1f96fbac7d43b2d51d78ad04316b62771b`.
+
+### Implementación realizada
+
+- Añadido `src/random.ts` y su salida clásica `js/random.js`, exponiendo `window.PM_RANDOM`.
+- El modo normal delega en `Math.random()` en cada llamada; no captura la función al cargar el script.
+- Añadido `withSeed(seed, callback)` para secuencias reproducibles y ámbitos anidados/restaurables. La semilla debe ser un entero uint32; la semilla cero usa un estado interno no nulo. Los callbacks son síncronos.
+- Las 41 llamadas de `js/engine.js` se redirigieron a `window.PM_RANDOM.next()`; se mantuvieron el orden y los puntos de consumo.
+- Añadida la carga de `js/random.js` antes de `js/engine.js` y su inclusión en `CORE_ASSETS`; caché PWA incrementada de v6 a v7.
+- Añadida declaración global de tipos y pruebas específicas para modo normal, determinismo, semillas diferentes/cero, rango, anidamiento, restauración ante excepción y validación.
+- El harness de la suite del motor carga el generador antes del motor.
+
+### Referencia de CI de la base
+
+- Run `51628632737`, intento 2, del commit base: en la última consulta seguía `in_progress`, detenido en la ejecución de la suite completa. Las comprobaciones previas de TypeScript, JS generado, sintaxis y manifest habían terminado correctamente.
+- El primer intento había informado 548/549 pruebas correctas y un fallo aislado en la prueba preexistente de corredor en primera (`tests/engine.test.cjs:2559`). No se modificará esa prueba como parte de esta fase.
+- La suite de referencia debe terminar y la nueva rama debe ejecutar sus propias comprobaciones antes de cerrar la fase.
+
+### Pendiente antes de abrir PR
+
+1. Confirmar el resultado final de la suite base y registrar si persiste el fallo preexistente.
+2. Verificar que `js/random.js` coincide byte a byte con la salida de TypeScript.
+3. Ejecutar `npm run typecheck:all`, `npm run check:generated`, sintaxis, pruebas de RNG y suite enfocada/completa disponible.
+4. Confirmar regresiones de Gamecast y PWA en el HEAD final.
+5. Revisar que el diff contiene exclusivamente centralización de aleatoriedad, pruebas, carga/caché y documentación; abrir PR y esperar aprobación. No fusionar sin autorización explícita.
