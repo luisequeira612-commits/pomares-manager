@@ -239,3 +239,11 @@ Un PR independiente contra `main`, con documentación, contratos y pruebas/cambi
 ### Registro de ejecución
 
 - Plan registrado antes de modificar código. Estado de implementación y resultados: pendiente.
+
+- Registrado el plan de fase 3 en `MIGRATION.md` antes de modificar contratos o pruebas.
+- Añadida la unión discriminada `SaveStatus`, el contrato `SaveBackupEnvelope` y el alias `UntrustedSaveData = unknown`; no se usan `any` ni casts para representar JSON externo.
+- Ampliada la suite de `tests/engine.test.cjs` con cinco casos: partida histórica de 76 jornadas y campos opcionales ausentes, descarte de Gamecast dañado sin perder la liga, almacenamiento ilegible sin escrituras, importación de calendario antiguo/rechazo de plantilla parcial y orden de backup/rollback.
+- Los nuevos tests usan almacenamiento simulado; no acceden a datos reales del usuario.
+- No se modificó lógica de simulación, formato de guardado, clave localStorage, backup, UI, `index.html` ni `sw.js`.
+- La suite completa de CI del commit base `a794d3306d6b50d6555dbb15dbdd01cb9864d57c` seguía en ejecución durante esta implementación; se volverá a comprobar antes de cerrar el PR.
+- No se ejecutaron pruebas localmente; los resultados se informarán desde GitHub Actions.
