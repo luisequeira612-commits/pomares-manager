@@ -51,9 +51,9 @@
         return eligible.sort((a, b) => lower ? a.value - b.value : b.value - a.value || a.name.localeCompare(b.name));
     }
     function teamLeaderboard(teams, metric) {
-        return teams.map(team => ({ teamId: team.id, teamName: team.name, value: Number(teamTotals(team)[metric] || 0), stats: teamTotals(team) }))
+        return teams.map(team => ({ teamId: team.id, teamName: team.name, value: teamTotals(team)[metric] || 0, stats: teamTotals(team) }))
             .filter(row => metric === "ERA" ? Number(row.stats.IPouts) > 0 : metric === "AVG" ? Number(row.stats.AB) > 0 : true)
-            .sort((a, b) => metric === "ERA" ? a.value - b.value : b.value - a.value || a.teamName.localeCompare(b.teamName));
+            .sort((a, b) => metric === "ERA" ? Number(a.value) - Number(b.value) : Number(b.value) - Number(a.value) || a.teamName.localeCompare(b.teamName));
     }
     const recordMetrics = [
         ["AVG", "Mejor average de bateo", "batting"], ["H", "Más hits", "batting"], ["HR", "Más cuadrangulares", "batting"], ["E", "Más errores defensivos de un jugador", "fielding"],
@@ -75,9 +75,9 @@
                 continue;
             if (metric === "ERA" && row.rawStats.IPouts === 0)
                 continue;
-            if (metric !== "AVG" && metric !== "ERA" && row.value <= 0)
+            if (metric !== "AVG" && metric !== "ERA" && Number(row.value) <= 0)
                 continue;
-            const old = next.players[metric], better = !old || (metric === "ERA" ? row.value < old.value : row.value > old.value);
+            const old = next.players[metric], better = !old || (metric === "ERA" ? Number(row.value) < old.value : Number(row.value) > old.value);
             if (better)
                 next.players[metric] = { metric, label, value: row.value, playerId: row.id, playerName: row.name, teamId: row.teamId || null, teamName: row.teamName, teamSplits: Array.isArray(row.teamSplits) ? row.teamSplits : [], season };
         }
@@ -94,7 +94,7 @@
                 continue;
             const better = !old || (metric === "ERA" ? row.value < old.value : row.value > old.value);
             if (better)
-                next.teams[metric] = { metric, label, value: row.value, teamId: row.teamId, teamName: row.teamName, season };
+                next.teams[metric] = { metric, label, value: Number(row.value), teamId: row.teamId, teamName: row.teamName, season };
         }
         return next;
     }
