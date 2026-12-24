@@ -5,7 +5,10 @@
     "moduleResolution": "classic",
     "ignoreDeprecations": "6.0",
     "moduleDetection": "legacy",
-    "lib": ["ES2020", "DOM"],
+    "lib": [
+      "ES2020",
+      "DOM"
+    ],
     "strict": true,
     "allowJs": true,
     "checkJs": false,
@@ -13,8 +16,15 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "rootDir": "./src",
-    "outDir": "./js"
+    "outDir": "./js",
+    "alwaysStrict": false
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "js", "tests"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "js",
+    "tests"
+  ]
 }
