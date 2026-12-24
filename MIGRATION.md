@@ -2,10 +2,10 @@
 
 ## Estado general
 
-- Fase actual: **3 — Protección del guardado**.
-- Estado: fases 1 y 2 fusionadas; fase 3 en ejecución en una rama independiente.
+- Fase actual: **4 — Primeros archivos TypeScript**.
+- Estado: fases 0, 1, 2 y 3 fusionadas; fase 4 en ejecución en una rama independiente.
 - Rama base inspeccionada: `main`.
-- Commit base inspeccionado: `a794d3306d6b50d6555dbb15dbdd01cb9864d57c`.
+- Commit base inspeccionado: `dfb4cce79245c60e024a13c33389fddda167df3e`.
 - Arquitectura objetivo: TypeScript compilado a JavaScript clásico, sin módulos ES ni bundler.
 - Regla de trabajo: una fase por PR; nunca commits directos a `main`; detenerse al abrir cada PR hasta revisión/merge.
 
@@ -256,3 +256,50 @@ Un PR independiente contra `main`, con documentación, contratos y pruebas/cambi
 - Base `main` commit `a794d3306d6b50d6555dbb15dbdd01cb9864d57c`: suite completa run #3569 y workflows Gamecast/despliegue aprobados.
 - Una ejecución inicial del PR falló por el test preexistente de partido administrado (subtest 176, acceso a `id` de un corredor nulo); una reejecución posterior y la ejecución final del head actual aprobaron. No se cambió esa lógica ajena a la fase.
 - No se ejecutaron pruebas localmente; todos los resultados anteriores corresponden a GitHub Actions.
+
+
+## Fase 4 — plan de ejecución (registrado antes de los cambios de código)
+
+**Rama:** `migration/phase-4-attendance-stats-typescript`  
+**Base:** `dfb4cce79245c60e024a13c33389fddda167df3e` (`main` después de fusionar la fase 3).  
+**Alcance:** migrar únicamente los dos scripts pequeños ya aislados, preservando sus APIs globales y el orden clásico de carga.
+
+### Diagnóstico y referencia
+
+- `js/engine/attendance.js` publica `PM_ATTENDANCE` mediante una IIFE y contiene tres factores puros: capacidad, precio y popularidad.
+- `js/stats.js` publica `PM_STATS` y contiene agregación de estadísticas, elegibilidad/clasificación y actualización de récords.
+- `index.html` carga `js/stats.js` antes de `js/engine/attendance.js`; `sw.js` incluye ambos recursos. Las rutas y el orden deberán permanecer idénticos.
+- La base exacta de esta fase es `dfb4cce79245c60e024a13c33389fddda167df3e`. GitHub Actions completó correctamente los workflows de motor (run #3575), validación de guardados Gamecast (#71) y regresión de navegador (#1078).
+
+### Cambios previstos
+
+1. Mover el código fuente de ambos scripts a `src/` como `src/stats.ts` y `src/engine/attendance.ts`; compilar los equivalentes a las rutas actuales `js/stats.js` y `js/engine/attendance.js`.
+2. Mantener envolturas IIFE, `window.PM_STATS`, `window.PM_ATTENDANCE`, el alias `globalThis.PM_ATTENDANCE` existente, y el mismo conjunto de métodos/constantes expuestos.
+3. Tipar parámetros, filas, métricas, agregaciones y contratos globales a partir del uso real y de los fixtures de pruebas. Mantener estricta la compilación sin `any`, `@ts-ignore` ni conversiones opacas como atajos.
+4. Añadir las declaraciones globales mínimas necesarias en `src/types`; evitar endurecer los modelos de dominio más allá de lo que estos dos módulos necesitan.
+5. Mantener sin cambios los cálculos, criterios de elegibilidad, ordenamientos, textos de récords, manejo de valores ausentes y resultados numéricos. Si el tipado descubre una ambigüedad, modelarla sin modificar el comportamiento.
+6. Ampliar o reutilizar pruebas Node para factores de asistencia y estadísticas; comparar los resultados públicos antes/después con los casos existentes.
+7. Como la salida JS conserva exactamente los nombres y rutas ya publicadas, no se prevé modificar `index.html` ni `sw.js`; confirmar esta condición en el diff. Añadir chequeo de sintaxis y compilación generada en CI si hace falta.
+
+### Límites
+
+- No modificar `engine.js`, reglas del juego, probabilidades, balance, persistencia, UI ni el formato de guardado.
+- No alterar el orden de carga, nombres de API globales, rutas publicadas ni caché PWA.
+- No aprovechar la migración para corregir posibles defectos funcionales preexistentes; registrarlos por separado.
+- No afirmar pruebas locales ejecutadas si la validación ocurre exclusivamente en GitHub Actions.
+
+### Validación prevista
+
+- Confirmar los tres workflows de referencia del commit base antes de implementar.
+- Ejecutar `npm run typecheck`, `npm run check:generated`, `npm run typecheck:legacy`, sintaxis de ambos JS emitidos y la suite de tests en GitHub Actions.
+- Verificar equivalencia de exports globales, ausencia de cambios en `index.html`/`sw.js` y ausencia de diferencias funcionales en tests de asistencia/estadísticas.
+- Revisar el SHA exacto del head del PR y todos los workflows asociados antes de solicitar revisión.
+
+### Criterio de cierre
+
+Un PR independiente contra `main` con fuentes TypeScript, JS generado, tipos mínimos, pruebas y este registro documental. No fusionar ni iniciar fase 5 automáticamente; detenerse para revisión.
+
+### Registro de ejecución
+
+- El plan de fase 4 quedó registrado en `MIGRATION.md` en la rama de trabajo antes de modificar fuentes o pruebas.
+- Implementación y validación: pendientes.
