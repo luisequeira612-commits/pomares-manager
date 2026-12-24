@@ -7,7 +7,7 @@ interface TeamSplit { teamId: string; teamName: string; stats: StatsLine; }
 interface PlayerRow { player: StatsPlayer; team: StatsTeam; stats: StatsLine; teamGames: number; teamSplits: TeamSplit[]; }
 interface LeaderRow extends StatsPlayer { teamId: string; teamName: string; teamSplits: TeamSplit[]; value: number; rawStats: StatsLine; }
 interface TeamTotals { [key: string]: number | string | undefined; AVG?: number; ERA?: number; IP?: string; games?: number; G?: number; W?: number; L?: number; PCT?: number; RS?: number; RA?: number; DIF?: number; IPouts?: number; AB?: number; }
-interface TeamLeaderRow { teamId: string; teamName: string; value: number; stats: TeamTotals; }
+interface TeamLeaderRow { teamId: string; teamName: string; value: number | string; stats: TeamTotals; }
 interface PlayerRecord { metric: string; label: string; value: number; playerId: string; playerName: string; teamId: string | null; teamName: string; teamSplits: TeamSplit[]; season: number; }
 interface TeamRecord { metric: string; label: string; value: number; teamId: string; teamName: string; season: number; }
 interface RecordBook { players: Record<string, PlayerRecord>; teams: Record<string, TeamRecord>; }
@@ -71,9 +71,9 @@ interface Window { PM_STATS: StatsApi; }
   return eligible.sort((a,b)=>lower?a.value-b.value:b.value-a.value||a.name.localeCompare(b.name));
  }
  function teamLeaderboard(teams: StatsTeam[],metric: string): TeamLeaderRow[] {
-  return teams.map(team=>({teamId:team.id,teamName:team.name,value:Number(teamTotals(team)[metric]||0),stats:teamTotals(team)}))
+  return teams.map(team=>({teamId:team.id,teamName:team.name,value:teamTotals(team)[metric]||0,stats:teamTotals(team)}))
    .filter(row=>metric==="ERA"?Number(row.stats.IPouts)>0:metric==="AVG"?Number(row.stats.AB)>0:true)
-   .sort((a,b)=>metric==="ERA"?a.value-b.value:b.value-a.value||a.teamName.localeCompare(b.teamName));
+   .sort((a,b)=>metric==="ERA"?Number(a.value)-Number(b.value):Number(b.value)-Number(a.value)||a.teamName.localeCompare(b.teamName));
  }
  const recordMetrics=[
   ["AVG","Mejor average de bateo","batting"],["H","Más hits","batting"],["HR","Más cuadrangulares","batting"],["E","Más errores defensivos de un jugador","fielding"],
@@ -87,8 +87,8 @@ interface Window { PM_STATS: StatsApi; }
   next.players=next.players||{};next.teams=next.teams||{};
   for(const [metric,label] of recordMetrics){
    const rows=leaderboard(teams,metric);if(!rows.length)continue;
-   const row=rows[0];if(metric==="AVG"&&row.rawStats.AB===0)continue;if(metric==="ERA"&&row.rawStats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&row.value<=0)continue;
-   const old=next.players[metric],better=!old||(metric==="ERA"?row.value<old.value:row.value>old.value);
+   const row=rows[0];if(metric==="AVG"&&row.rawStats.AB===0)continue;if(metric==="ERA"&&row.rawStats.IPouts===0)continue;if(metric!=="AVG"&&metric!=="ERA"&&Number(row.value)<=0)continue;
+   const old=next.players[metric],better=!old||(metric==="ERA"?Number(row.value)<old.value:Number(row.value)>old.value);
    if(better)next.players[metric]={metric,label,value:row.value,playerId:row.id,playerName:row.name,teamId:row.teamId||null,teamName:row.teamName,teamSplits:Array.isArray(row.teamSplits)?row.teamSplits:[],season};
   }
   for(const [metric,label] of teamRecordMetrics){
