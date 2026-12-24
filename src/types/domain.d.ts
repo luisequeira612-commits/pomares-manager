@@ -379,6 +379,13 @@ interface SaveState {
 interface Window {
   PM_DATA: { season: number; teams: TeamSeed[] };
   PM_CONFIG: AppConfig;
+  PM_ENGINE: {
+    save(state: SaveState): boolean;
+    load(): SaveState | null;
+    saveStatus(): SaveStatus;
+    sanitizeGameSessions(state: SaveState): { discarded: string[] };
+    validateGameSessions(state: SaveState): boolean;
+  };
 }
 
 
