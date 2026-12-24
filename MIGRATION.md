@@ -238,7 +238,7 @@ Un PR independiente contra `main`, con documentación, contratos y pruebas/cambi
 
 ### Registro de ejecución
 
-- Plan registrado antes de modificar código. Estado de implementación y resultados: pendiente.
+- Plan registrado antes de modificar contratos o pruebas. Implementación y validación completadas; PR #344 abierto para revisión.
 
 - Registrado el plan de fase 3 en `MIGRATION.md` antes de modificar contratos o pruebas.
 - Añadida la unión discriminada `SaveStatus`, el contrato `SaveBackupEnvelope` y el alias `UntrustedSaveData = unknown`; no se usan `any` ni casts para representar JSON externo.
@@ -247,3 +247,12 @@ Un PR independiente contra `main`, con documentación, contratos y pruebas/cambi
 - No se modificó lógica de simulación, formato de guardado, clave localStorage, backup, UI, `index.html` ni `sw.js`.
 - La suite completa del commit base `a794d3306d6b50d6555dbb15dbdd01cb9864d57c` terminó correctamente en GitHub Actions (run #3569); también aprobaron los workflows de Gamecast y despliegue.
 - No se ejecutaron pruebas localmente; los resultados se informarán desde GitHub Actions.
+
+- PR #344: `https://github.com/luisequeira612-commits/pomares-manager/pull/344`, head final validado: `a8a3144862028efca4596a7f23c7abc9d45acc88`.
+- `Engine tests and ratings report` run #3573: éxito; compilación/verificación TypeScript, chequeo estricto legado, sintaxis y **547/547 pruebas enfocadas aprobadas**.
+- `Gamecast browser regression` run #1076: éxito.
+- `Validate Gamecast save handling` run #69: éxito.
+- Cloudflare Pages preview: éxito.
+- Base `main` commit `a794d3306d6b50d6555dbb15dbdd01cb9864d57c`: suite completa run #3569 y workflows Gamecast/despliegue aprobados.
+- Una ejecución inicial del PR falló por el test preexistente de partido administrado (subtest 176, acceso a `id` de un corredor nulo); una reejecución posterior y la ejecución final del head actual aprobaron. No se cambió esa lógica ajena a la fase.
+- No se ejecutaron pruebas localmente; todos los resultados anteriores corresponden a GitHub Actions.
