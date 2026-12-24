@@ -6576,3 +6576,28 @@ test("importación: el respaldo se escribe antes de reemplazar el estado y el fa
  assert.ok(backup>=0&&replacement>backup,"el respaldo debe escribirse antes de reemplazar la partida");
  assert.ok(rollback>replacement,"si falla el guardado importado, debe restaurarse el estado anterior");
 });
+
+
+test("guardado: escribe la clave estable y conserva el formato version 2 en un ciclo completo",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){assert.equal(key,"pomares-manager-v1");this.value=value;}};
+ const e=engine(storage),state=e.newState("club-boer");
+ assert.equal(e.save(state),true);
+ const persisted=JSON.parse(storage.value);
+ assert.equal(persisted.version,2);
+ assert.equal(e.saveStatus().status,"valid");
+ const loaded=e.load();
+ assert.ok(loaded);
+ assert.equal(loaded.season,state.season);
+ assert.equal(loaded.userTeamId,"club-boer");
+});
+
+test("guardado: un fallo de escritura no informa éxito ni sobrescribe el dato existente",()=>{
+ const original="{dato anterior intacto}";
+ const storage={getItem(){return original;},setItem(){const error=new Error("cuota agotada");error.name="QuotaExceededError";throw error;}};
+ const e=engine(storage),state=e.newState("club-boer"),warn=console.warn;
+ try{
+  console.warn=()=>{};
+  assert.equal(e.save(state),false);
+  assert.equal(storage.getItem("pomares-manager-v1"),original);
+ }finally{console.warn=warn;}
+});
