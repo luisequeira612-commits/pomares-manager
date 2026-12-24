@@ -302,4 +302,12 @@ Un PR independiente contra `main` con fuentes TypeScript, JS generado, tipos mí
 ### Registro de ejecución
 
 - El plan de fase 4 quedó registrado en `MIGRATION.md` en la rama de trabajo antes de modificar fuentes o pruebas.
-- Implementación y validación: pendientes.
+- Implementación y validación: fuentes migradas y pruebas locales focalizadas aprobadas; pendiente la validación del CI con TypeScript 6.0.3.
+
+- Migrados `js/engine/attendance.js` y `js/stats.js` a `src/engine/attendance.ts` y `src/stats.ts`; las salidas se mantienen en las rutas publicadas existentes.
+- Añadidos contratos estrictos para los tres factores de `PM_ATTENDANCE` y la API `PM_STATS`, con tipos locales para equipos, jugadores, estadísticas, splits y récords. No se introdujeron `any` ni `@ts-ignore`.
+- Se fijó `alwaysStrict: false` en el compilador para no añadir accidentalmente modo estricto al script clásico de estadísticas, que no lo tenía; el IIFE de asistencia conserva su propio `"use strict"` original.
+- Añadidas dos pruebas de asistencia para límites, valores de referencia y entradas no numéricas. Las nueve pruebas estadísticas existentes se mantuvieron sin cambios.
+- CI ahora comprueba la sintaxis de los dos JS emitidos. No fue necesario modificar `index.html` ni `sw.js`: rutas, caché y orden de carga permanecen intactos.
+- Validación local: compilación con TypeScript 5.8.3 disponible en el entorno, `node --check` para ambos JS y 11/11 casos focalizados de asistencia/estadísticas aprobados. El entorno no permite ejecutar la versión fijada 6.0.3 ni la suite completa del repositorio; eso queda a cargo de GitHub Actions.
+- No se modificaron `engine.js`, simulación, economía, persistencia, interfaz, reglas ni probabilidades.
