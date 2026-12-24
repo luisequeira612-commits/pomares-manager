@@ -2,8 +2,8 @@
 
 ## Estado general
 
-- Fase actual: **0 — Diagnóstico**.
-- Estado: diagnóstico completado; sin cambios de código ni de comportamiento.
+- Fase actual: **2 — Tipos del dominio**.
+- Estado: fase 1 fusionada; fase 2 en ejecución en una rama independiente.
 - Rama base inspeccionada: `main`.
 - Commit base inspeccionado: `7c624ff261c083b434fa796cef6d1f88be7700af`.
 - Arquitectura objetivo: TypeScript compilado a JavaScript clásico, sin módulos ES ni bundler.
@@ -21,7 +21,7 @@
 - `js/ui.js`: 815 líneas (aprox. 125 KB); contiene interfaz, interacción y flujo de importación/exportación.
 - `js/engine/attendance.js` ya está separado y expone `PM_ATTENDANCE`.
 - `js/stats.js` ya está separado y expone `PM_STATS`.
-- No existe actualmente `package.json`, `tsconfig.json` ni `MIGRATION.md`.
+- La fase 1 añadió `package.json`, `tsconfig.json`, TypeScript 6.0.3 y verificación de JS generado en CI.
 - La carpeta `tests/` contiene 12 archivos de pruebas Node, incluyendo una suite extensa de motor y pruebas de navegador.
 
 ### Orden de carga comprobado
@@ -138,3 +138,48 @@ Un PR independiente contra `main`, con solo configuración, infraestructura de t
 
 - Plan registrado antes de modificar la configuración de TypeScript.
 - Estado de ejecución y resultados de pruebas: pendiente.
+
+
+## Fase 1 — cierre
+
+- PR #342 fusionado mediante squash en `main`.
+- Commit de fusión: `d0d52393e8c5e66caf6e964a4d7f33eb5fcee49f`.
+- Los workflows del PR finalizaron correctamente, incluida la compilación TypeScript y la comprobación del JS generado.
+- Se mantiene la arquitectura de scripts clásicos, sin bundler ni módulos ES.
+
+## Fase 2 — plan de ejecución (registrado antes de los cambios de código)
+
+**Rama:** `migration/phase-2-domain-types`  
+**Base:** rama `main` después de fusionar la fase 1.  
+**Alcance:** contratos de tipos del dominio basados en las estructuras observadas en los generadores y normalizadores existentes, más comprobación gradual de dos archivos pequeños. No migrar lógica del motor ni modificar comportamiento.
+
+### Cambios previstos
+
+1. Ampliar las declaraciones de tipos con los contratos observados para `Player`, `Team`, `SaveState`, `GameSession`, `Manager`, `Schedule`, `Staff`, `Academy`, `Facilities` y `Finance`.
+2. Representar como opcionales los campos que se incorporan mediante normalización, migraciones de guardado o subsistemas cargados después; no asumir que todos los saves históricos contienen todos los campos.
+3. Añadir un proyecto de chequeo JavaScript sin emisión (`tsconfig.checkjs.json`) y activar `// @ts-check` únicamente en `js/data.js` y `js/config.js`, que son fuentes pequeñas y con contratos estables.
+4. Integrar el chequeo gradual en los scripts npm y CI, sin cambiar los archivos publicados ni el orden de carga.
+5. No introducir `any`, `@ts-ignore`, cambios de reglas, balance, probabilidades, guardados, importación ni UI. Si el chequeo descubre una incompatibilidad de código, documentarla y no corregir lógica fuera del alcance de esta fase.
+
+### Validación prevista
+
+- Confirmar que los workflows del commit base terminan correctamente antes de cerrar la fase.
+- Ejecutar `npm run typecheck`, el nuevo chequeo de JavaScript, `npm run check:generated` y la suite de pruebas por CI.
+- Distinguir las pruebas enfocadas del PR de la suite completa en `main`; no declarar pruebas locales ejecutadas si no hubo checkout local.
+- Verificar que no hay cambios en `js/`, `index.html` ni `sw.js` salvo las directivas de chequeo solicitadas en los dos archivos pequeños (que no alteran su salida funcional).
+
+### Criterio de cierre
+
+Un PR independiente contra `main` que contenga solo tipos, configuración de chequeo y documentación. No fusionar ni comenzar fase 3 automáticamente; detenerse para revisión.
+
+### Registro de ejecución
+
+- Plan de fase 2 registrado antes de modificar código.
+- Añadido `src/types/domain.d.ts` con contratos observados para Player, Team, SaveState, GameSession, Manager, Schedule, Staff, Academy, Facilities y Finance.
+- Los campos de subsistemas y datos normalizados se marcan opcionales cuando pueden faltar en saves antiguos; se evita forzar un estado moderno completo sobre el formato version 2.
+- Añadido `tsconfig.checkjs.json` como proyecto sin emisión para comprobar JavaScript legado de forma gradual.
+- Activado `// @ts-check` únicamente en `js/data.js` y `js/config.js`; no se han alterado sus expresiones ni su comportamiento.
+- Añadidos los scripts `typecheck:legacy` y `typecheck:all`, y un paso de CI para ejecutar el chequeo gradual.
+- No se modificaron `engine.js`, Gamecast, guardados/importación, `index.html`, `sw.js`, CSS ni probabilidades. No se generó JS nuevo desde las declaraciones.
+- Primera ejecución del chequeo gradual detectó parámetros implícitamente `any` en callbacks de configuración y una inferencia demasiado amplia de la tupla de equipos; se añadieron anotaciones JSDoc/tupla explícitas, sin cambiar expresiones ni resultados. Una segunda ejecución señaló que la anotación de la tupla debía envolver el arreglo de entrada y no el resultado del `.map()`; se ajustó su ubicación.
+- No se ejecutaron pruebas localmente en esta sesión; la validación se delega a los workflows del PR. Resultado pendiente.
