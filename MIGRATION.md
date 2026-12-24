@@ -2,10 +2,10 @@
 
 ## Estado general
 
-- Fase actual: **2 — Tipos del dominio**.
-- Estado: fase 1 fusionada; fase 2 en ejecución en una rama independiente.
+- Fase actual: **3 — Protección del guardado**.
+- Estado: fases 1 y 2 fusionadas; fase 3 en ejecución en una rama independiente.
 - Rama base inspeccionada: `main`.
-- Commit base inspeccionado: `7c624ff261c083b434fa796cef6d1f88be7700af`.
+- Commit base inspeccionado: `a794d3306d6b50d6555dbb15dbdd01cb9864d57c`.
 - Arquitectura objetivo: TypeScript compilado a JavaScript clásico, sin módulos ES ni bundler.
 - Regla de trabajo: una fase por PR; nunca commits directos a `main`; detenerse al abrir cada PR hasta revisión/merge.
 
@@ -183,3 +183,59 @@ Un PR independiente contra `main` que contenga solo tipos, configuración de che
 - No se modificaron `engine.js`, Gamecast, guardados/importación, `index.html`, `sw.js`, CSS ni probabilidades. No se generó JS nuevo desde las declaraciones.
 - Primera ejecución del chequeo gradual detectó parámetros implícitamente `any` en callbacks de configuración y una inferencia demasiado amplia de la tupla de equipos; se añadieron anotaciones JSDoc/tupla explícitas, sin cambiar expresiones ni resultados. Una segunda ejecución señaló que la anotación de la tupla debía envolver el arreglo de entrada y no el resultado del `.map()`; se ajustó su ubicación.
 - No se ejecutaron pruebas localmente en esta sesión; la validación se delega a los workflows del PR. Resultado pendiente.
+
+
+## Fase 2 — cierre
+
+- PR #343 fusionado mediante squash en `main`.
+- Commit de fusión: `a794d3306d6b50d6555dbb15dbdd01cb9864d57c`.
+- CI del PR: compilación y verificación de JS generado, chequeo estricto gradual, pruebas enfocadas, validación de guardados Gamecast y regresión de navegador aprobados.
+- La fase 2 no modificó reglas del juego, persistencia ni archivos publicados.
+
+## Fase 3 — plan de ejecución (registrado antes de los cambios de código)
+
+**Rama:** `migration/phase-3-save-protection`  
+**Base:** `a794d3306d6b50d6555dbb15dbdd01cb9864d57c` (`main` después de fusionar la fase 2).  
+**Alcance:** endurecer contratos y pruebas de persistencia/importación sin cambiar el formato version 2 ni el comportamiento de partidas válidas.
+
+### Diagnóstico específico
+
+- `PM_ENGINE.saveStatus()` clasifica ausencia, JSON corrupto, estructura inválida y almacenamiento ilegible.
+- `PM_ENGINE.load()` valida parcialmente el contenedor y normaliza/migra datos; captura excepciones y devuelve `null`.
+- `PM_ENGINE.sanitizeGameSessions()` descarta sesiones Gamecast inválidas; `validateGameSessions()` verifica su estructura.
+- La UI contiene un validador de importación independiente y realiza backup bajo `pomares-manager-import-backup-v1` antes de reemplazar el estado.
+- Ya existen pruebas para JSON corrupto, estructura inválida, bloqueo de guardado automático, importación y respaldo, además de regresiones de sesiones Gamecast. La fase ampliará los casos de datos parciales/históricos y fallos de almacenamiento, evitando duplicar pruebas de forma superficial.
+
+### Cambios previstos
+
+1. Añadir tipos de frontera para el JSON externo y el estado de guardado version 2: datos desconocidos al entrar, estado validado después de comprobar estructura; no confiar en casts ni usar `any`.
+2. Alinear el contrato de `saveStatus`, `load`, saneamiento de sesiones y validación de importación con los resultados reales, manteniendo la API global clásica.
+3. Añadir fixtures de guardados válidos antiguos (incluido calendario legado de 76 jornadas y campos opcionales ausentes), estados parciales, sesiones Gamecast inválidas y estructuras corruptas.
+4. Cubrir fallos de lectura/escritura, JSON corrupto y rollback/backup ante importación fallida; comprobar que los datos originales no se sobrescriben ni se pierde el progreso.
+5. Verificar explícitamente que la clave `pomares-manager-v1`, `version: 2`, el backup `pomares-manager-import-backup-v1` y la semántica de migración se mantienen.
+6. Si el validador de importación requiere ajustes para hacer cumplir estas garantías, limitar los cambios a la frontera de persistencia; no modificar reglas de juego, simulación ni UI visual.
+7. Actualizar CI para ejecutar los tests nuevos en el conjunto enfocado y mantener la suite completa en main.
+
+### Límites
+
+- No cambiar la forma del save ni introducir una versión nueva.
+- No reescribir ni reestructurar `load()` completo salvo necesidad demostrada por una prueba reproducible.
+- No alterar normalizadores de juego, reglas, probabilidades, estadísticas, orden de scripts, `index.html` ni `sw.js`.
+- No modificar ni borrar guardados reales del usuario; las pruebas usarán almacenamiento simulado y fixtures aislados.
+- Cualquier defecto preexistente que no sea necesario para proteger la frontera se documentará en lugar de ampliarse el alcance.
+
+### Validación prevista
+
+- Confirmar CI completo del commit base antes de tocar código.
+- Ejecutar pruebas focalizadas y suite completa en GitHub Actions; distinguir resultados de PR y main.
+- Comprobar `npm run typecheck:all`, `npm run check:generated`, sintaxis de PWA y regresiones de Gamecast.
+- Revisar el diff para asegurar que no se cambió la clave, el formato ni el comportamiento de partidas válidas.
+- No afirmar pruebas locales ejecutadas si no hubo checkout local.
+
+### Criterio de cierre
+
+Un PR independiente contra `main`, con documentación, contratos y pruebas/cambios mínimos de persistencia. No fusionar ni iniciar fase 4 automáticamente; detenerse para revisión.
+
+### Registro de ejecución
+
+- Plan registrado antes de modificar código. Estado de implementación y resultados: pendiente.
