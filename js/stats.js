@@ -90,9 +90,9 @@
                 continue;
             if (metric === "ERA" && row.stats.IPouts === 0)
                 continue;
-            if (metric !== "AVG" && metric !== "ERA" && row.value <= 0)
+            if (metric !== "AVG" && metric !== "ERA" && Number(row.value) <= 0)
                 continue;
-            const better = !old || (metric === "ERA" ? row.value < old.value : row.value > old.value);
+            const better = !old || (metric === "ERA" ? Number(row.value) < old.value : Number(row.value) > old.value);
             if (better)
                 next.teams[metric] = { metric, label, value: Number(row.value), teamId: row.teamId, teamName: row.teamName, season };
         }
