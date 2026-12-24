@@ -70,7 +70,7 @@ test("PM_RANDOM rechaza semillas inválidas y callbacks asíncronos", () => {
     assert.throws(() => random.withSeed(seed, () => random.next()), error => error?.name === "RangeError");
   }
   assert.throws(() => random.withSeed(1, async () => 1), /callbacks síncronos/);
-  assert.throws(() => random.withSeed(1, null), TypeError);
+  assert.throws(() => random.withSeed(1, null), error => error?.name === "TypeError");
 });
 
 test("el motor centraliza las 41 decisiones aleatorias sin llamadas directas", () => {
