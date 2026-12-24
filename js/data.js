@@ -2,8 +2,7 @@
 /* Equipos participantes del Pomares 2026 usados como base de franquicias.
    La distribución en grupos es una propuesta del modo carrera, no la oficial. */
 (() => {
-/** @type {Array<[string, string, string, number, number]>} */
-const teams=[
+const teams=(/** @type {Array<[string, string, string, number, number]>} */ ([
 ["boaco","Boaco","A",69,0],
 ["boer","Bóer","A",82,1],
 ["carazo","Carazo","B",70,2],
@@ -24,6 +23,6 @@ const teams=[
 ["rio-san-juan","Río San Juan","B",66,17],
 ["rivas","Rivas","A",79,18],
 ["zelaya-central","Zelaya Central","B",71,19]
-].map(([id,name,group,strength,crestIndex])=>({id:"club-"+id,name,group,strength,crestIndex}));
+])).map(([id,name,group,strength,crestIndex])=>({id:"club-"+id,name,group,strength,crestIndex}));
 window.PM_DATA={season:2027,teams};
 })();
