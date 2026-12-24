@@ -377,6 +377,10 @@ interface SaveState {
 }
 
 interface Window {
+  PM_RANDOM: {
+    next(): number;
+    withSeed<T>(seed: number, callback: () => T): T;
+  };
   PM_DATA: { season: number; teams: TeamSeed[] };
   PM_CONFIG: AppConfig;
   PM_ENGINE: {
