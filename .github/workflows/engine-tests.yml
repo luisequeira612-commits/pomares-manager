@@ -18,6 +18,8 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
       - name: Compile TypeScript and verify generated JavaScript is committed
         run: npm run check:generated
+      - name: Check selected legacy JavaScript with strict TypeScript
+        run: npm run typecheck:legacy
       - name: Check PWA and engine JavaScript syntax
         run: |
           node --check sw.js
