@@ -6510,3 +6510,69 @@ test("guardado: recupera espacio si localStorage alcanza su cuota sin perder la 
  assert.ok(saved.newsArchive.length<240,"solo se reduce el archivo de noticias antiguas");
  assert.equal(saved.teams[0].players.length,s.teams[0].players.length);
 });
+
+
+test("guardado: conserva la compatibilidad con partidas antiguas de 76 jornadas y campos opcionales",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){assert.equal(key,"pomares-manager-v1");this.value=value;}};
+ const e=engine(storage),legacy=e.newState("club-boer");
+ legacy.schedule=legacy.schedule.slice(0,76);
+ delete legacy.roundSessions;
+ delete legacy.gameSession;
+ delete legacy.records;
+ delete legacy.economy;
+ delete legacy.teams[0].players;
+ storage.value=JSON.stringify(legacy);
+ assert.equal(e.saveStatus().status,"valid");
+ const loaded=e.load();
+ assert.ok(loaded,"la partida antigua debe poder cargarse");
+ assert.equal(loaded.legacySeasonLength,76);
+ assert.equal(loaded.schedule.length,152,"la migración debe completar el calendario actual");
+ assert.ok(Array.isArray(loaded.teams[0].players),"la plantilla ausente debe reconstruirse");
+ assert.equal(loaded.userTeamId,"club-boer");
+});
+
+test("guardado: descarta una sesión Gamecast dañada sin invalidar el resto de la partida",()=>{
+ const storage={value:null,getItem(){return this.value;},setItem(key,value){this.value=value;}};
+ const e=engine(storage),state=e.newState("club-boer");
+ state.gameSession={homeId:state.teams[0].id,awayId:state.teams[1].id,halfState:{bases:[]}};
+ storage.value=JSON.stringify(state);
+ const status=e.saveStatus();
+ assert.equal(status.status,"valid");
+ assert.ok(status.gamecastDiscarded.includes("liga"),"debe informar que descartó la sesión dañada");
+ const loaded=e.load();
+ assert.ok(loaded,"la liga debe seguir siendo recuperable");
+ assert.equal(loaded.gameSession,null);
+});
+
+test("guardado: clasifica un almacenamiento ilegible sin borrar ni sobrescribir datos",()=>{
+ let writes=0;
+ const e=engine({getItem(){throw new Error("permiso denegado");},setItem(){writes++;}});
+ assert.equal(e.saveStatus().status,"unavailable");
+ assert.equal(e.load(),null);
+ assert.equal(writes,0);
+});
+
+test("importación: acepta calendario legado válido y rechaza plantillas parciales",()=>{
+ const e=engine(),save=e.newState("club-boer"),source=fs.readFileSync("js/ui.js","utf8");
+ const start=source.indexOf("function validateImportedSave("),end=source.indexOf('\n$("import-save-file")',start);
+ assert.notEqual(start,-1);assert.notEqual(end,-1);
+ const validate=vm.runInNewContext("("+source.slice(start,end)+"\n)",{
+  window:{PM_CONFIG:{TOTAL_TEAMS:20,GAMES_PER_SEASON:152}},
+  PM_ENGINE:e,Date,Set,Map,JSON
+ });
+ const legacy=JSON.parse(JSON.stringify(save));
+ legacy.schedule=legacy.schedule.slice(0,76);
+ assert.equal(validate(legacy).length,0,"el importador debe admitir partidas con 76 jornadas");
+ const partial=JSON.parse(JSON.stringify(save));
+ delete partial.teams[0].players;
+ assert.throws(()=>validate(partial),/plantilla/);
+});
+
+test("importación: el respaldo se escribe antes de reemplazar el estado y el fallo restaura el estado previo",()=>{
+ const source=fs.readFileSync("js/ui.js","utf8");
+ const backup=source.indexOf('localStorage.setItem(backupKey,JSON.stringify({savedAt:new Date().toISOString(),state:previousState}))');
+ const replacement=source.indexOf("state=imported;saveBlocked=false");
+ const rollback=source.indexOf("state=previousState;saveBlocked=previousSaveBlocked;throw new Error");
+ assert.ok(backup>=0&&replacement>backup,"el respaldo debe escribirse antes de reemplazar la partida");
+ assert.ok(rollback>replacement,"si falla el guardado importado, debe restaurarse el estado anterior");
+});
