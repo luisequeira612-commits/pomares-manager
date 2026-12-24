@@ -2552,6 +2552,9 @@ test("partido administrado: sencillo con corredor en primera conserva a ambos co
  state.userTeamId=g.home;e.startGameSession(state,g);
  const session=state.gameSession,offense=state.teams.find(t=>t.id===g.away);
  const batter=offense.players.find(p=>p.id===offense.lineup[0]),runner=offense.players.find(p=>p.id===offense.lineup[1]);
+ const pitcher=state.teams.find(t=>t.id===g.home).players.find(p=>p.id===session.pitchingState[g.home].pitcherId);
+ assert.ok(pitcher,"el partido debe tener un lanzador inicial válido");
+ batter.injury=null;runner.injury=null;pitcher.injury=null;
  session.halfState={outs:0,bases:[runner,null,null],unearnedRunners:[]};
  session.pendingAtBat={batterId:batter.id,pitcherId:session.pitchingState[g.home].pitcherId,outcome:"1B",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
  const result=e.advanceGameSession(state,{pitchByPitch:true});
