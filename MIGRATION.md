@@ -374,6 +374,7 @@ Un PR independiente contra `main` con la API RNG, fuente TS, JS generado, integr
 - Añadida la carga de `js/random.js` antes de `js/engine.js` y su inclusión en `CORE_ASSETS`; caché PWA incrementada de v6 a v7.
 - Añadida declaración global de tipos y pruebas específicas para modo normal, determinismo, semillas diferentes/cero, rango, anidamiento, restauración ante excepción y validación.
 - El harness de la suite del motor carga el generador antes del motor.
+- La primera ejecución de CI detectó una diferencia de formato en el JS generado; se ajustó `js/random.js` al formato emitido por TypeScript 6.0.3 y se volverá a comprobar en el HEAD actualizado.
 
 ### Referencia de CI de la base
 
