@@ -3,25 +3,24 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-function randomApi(math = Math) {
-  const context = vm.createContext({ window: {}, Math, Number, RangeError, TypeError, Object });
+function randomApi() {
+  const context = vm.createContext({ window: {} });
   vm.runInContext(fs.readFileSync("js/random.js", "utf8"), context);
-  return context.window.PM_RANDOM;
+  return { api: context.window.PM_RANDOM, context };
 }
 
 test("PM_RANDOM conserva Math.random dinámico en el modo normal", () => {
-  const math = Object.create(Math);
+  const { api: random, context } = randomApi();
   let calls = 0;
-  math.random = () => (++calls / 10);
-  const random = randomApi(math);
+  vm.runInContext("Math.random = () => 0.1", context);
   assert.equal(random.next(), 0.1);
-  math.random = () => 0.75;
+  vm.runInContext("Math.random = () => 0.75", context);
   assert.equal(random.next(), 0.75);
   assert.equal(calls, 1);
 });
 
 test("PM_RANDOM produce la misma secuencia para una misma semilla", () => {
-  const random = randomApi();
+  const { api: random } = randomApi();
   const sequence = () => random.withSeed(123456789, () =>
     Array.from({ length: 12 }, () => random.next()));
   assert.deepEqual(sequence(), sequence());
@@ -46,19 +45,18 @@ test("PM_RANDOM mantiene todos los resultados dentro del intervalo [0, 1)", () =
 test("PM_RANDOM restaura el generador anterior después de un ámbito anidado", () => {
   const random = randomApi();
   const actual = random.withSeed(42, () => {
-    const expected = random.withSeed(42, () => random.next());
+    const first = random.next();
     const nested = random.withSeed(99, () => random.next());
-    return [expected, nested, random.next()];
+    return [first, nested, random.next()];
   });
-  const expected = random.withSeed(42, () =>
-    [random.next(), random.withSeed(99, () => random.next()), random.next()]);
-  assert.deepEqual(actual, expected);
+  const outer = random.withSeed(42, () => [random.next(), random.next()]);
+  const nested = random.withSeed(99, () => random.next());
+  assert.deepEqual(actual, [outer[0], nested, outer[1]]);
 });
 
 test("PM_RANDOM restaura el modo anterior si el callback lanza una excepción", () => {
-  const math = Object.create(Math);
-  math.random = () => 0.625;
-  const random = randomApi(math);
+  const { api: random, context } = randomApi();
+  vm.runInContext("Math.random = () => 0.625", context);
   assert.throws(() => random.withSeed(5, () => {
     throw new Error("fallo esperado");
   }), /fallo esperado/);
