@@ -76,6 +76,6 @@ test("PM_RANDOM rechaza semillas inválidas y callbacks asíncronos", () => {
 
 test("el motor centraliza las 41 decisiones aleatorias sin llamadas directas", () => {
   const engine = fs.readFileSync("js/engine.js", "utf8");
-  assert.equal((engine.match(/Math\\.random\\(\\)/g) || []).length, 0);
-  assert.equal((engine.match(/window\\.PM_RANDOM\\.next\\(\\)/g) || []).length, 41);
+  assert.equal((engine.match(/Math\.random\(\)/g) || []).length, 0);
+  assert.equal((engine.match(/window\.PM_RANDOM\.next\(\)/g) || []).length, 41);
 });
