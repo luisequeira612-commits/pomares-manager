@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "none",
+    "moduleResolution": "classic",
+    "ignoreDeprecations": "6.0",
+    "moduleDetection": "legacy",
+    "lib": ["ES2020", "DOM"],
+    "strict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "files": [
+    "src/types/primitives.d.ts",
+    "src/types/domain.d.ts",
+    "js/data.js",
+    "js/config.js"
+  ]
+}
