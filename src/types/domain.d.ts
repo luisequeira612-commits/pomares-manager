@@ -379,4 +379,29 @@ interface SaveState {
 interface Window {
   PM_DATA: { season: number; teams: TeamSeed[] };
   PM_CONFIG: AppConfig;
+  PM_ENGINE: {
+    save(state: SaveState): boolean;
+    load(): SaveState | null;
+    saveStatus(): SaveStatus;
+    sanitizeGameSessions(state: SaveState): { discarded: string[] };
+    validateGameSessions(state: SaveState): boolean;
+  };
 }
+
+
+/** Result of inspecting the version-2 save stored in localStorage. */
+type SaveStatus =
+  | { status: "empty" }
+  | { status: "corrupt-json"; message: string }
+  | { status: "invalid-structure"; message: string }
+  | { status: "unavailable"; message: string }
+  | { status: "valid"; gamecastDiscarded: string[] };
+
+/** Import/export backup envelope; the state remains the version-2 domain shape. */
+interface SaveBackupEnvelope {
+  savedAt: string;
+  state: SaveState;
+}
+
+/** Untrusted JSON at the persistence boundary must be validated before use. */
+type UntrustedSaveData = unknown;
