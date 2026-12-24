@@ -5,7 +5,9 @@
   "scripts": {
     "typecheck": "tsc --project tsconfig.json --noEmit",
     "build:ts": "tsc --project tsconfig.json",
-    "check:generated": "npm run build:ts && git diff --exit-code -- js/ && test -z \"$(git ls-files --others --exclude-standard -- js/)\""
+    "check:generated": "npm run build:ts && git diff --exit-code -- js/ && test -z \"$(git ls-files --others --exclude-standard -- js/)\"",
+    "typecheck:legacy": "tsc --project tsconfig.checkjs.json --noEmit",
+    "typecheck:all": "npm run typecheck && npm run typecheck:legacy"
   },
   "devDependencies": {
     "typescript": "6.0.3"
