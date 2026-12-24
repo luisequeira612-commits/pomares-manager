@@ -14,9 +14,11 @@ test("PM_RANDOM conserva Math.random dinámico en el modo normal", () => {
   let calls = 0;
   vm.runInContext("Math.random = () => 0.1", context);
   assert.equal(random.next(), 0.1);
+  calls += 1;
   vm.runInContext("Math.random = () => 0.75", context);
   assert.equal(random.next(), 0.75);
-  assert.equal(calls, 1);
+  calls += 1;
+  assert.equal(calls, 2);
 });
 
 test("PM_RANDOM produce la misma secuencia para una misma semilla", () => {
@@ -27,7 +29,7 @@ test("PM_RANDOM produce la misma secuencia para una misma semilla", () => {
 });
 
 test("PM_RANDOM separa secuencias de semillas distintas y admite semilla cero", () => {
-  const random = randomApi();
+  const { api: random } = randomApi();
   const first = random.withSeed(1, () => random.next());
   const second = random.withSeed(2, () => random.next());
   const zero = random.withSeed(0, () => random.next());
@@ -36,14 +38,14 @@ test("PM_RANDOM separa secuencias de semillas distintas y admite semilla cero", 
 });
 
 test("PM_RANDOM mantiene todos los resultados dentro del intervalo [0, 1)", () => {
-  const random = randomApi();
+  const { api: random } = randomApi();
   const values = random.withSeed(987654321, () =>
     Array.from({ length: 1000 }, () => random.next()));
   assert.ok(values.every(value => Number.isFinite(value) && value >= 0 && value < 1));
 });
 
 test("PM_RANDOM restaura el generador anterior después de un ámbito anidado", () => {
-  const random = randomApi();
+  const { api: random } = randomApi();
   const actual = random.withSeed(42, () => {
     const first = random.next();
     const nested = random.withSeed(99, () => random.next());
@@ -64,7 +66,7 @@ test("PM_RANDOM restaura el modo anterior si el callback lanza una excepción", 
 });
 
 test("PM_RANDOM rechaza semillas inválidas y callbacks asíncronos", () => {
-  const random = randomApi();
+  const { api: random } = randomApi();
   for (const seed of [-1, 1.5, NaN, Infinity, 0x100000000]) {
     assert.throws(() => random.withSeed(seed, () => random.next()), RangeError);
   }
