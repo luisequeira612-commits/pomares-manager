@@ -181,4 +181,5 @@ Un PR independiente contra `main` que contenga solo tipos, configuración de che
 - Activado `// @ts-check` únicamente en `js/data.js` y `js/config.js`; no se han alterado sus expresiones ni su comportamiento.
 - Añadidos los scripts `typecheck:legacy` y `typecheck:all`, y un paso de CI para ejecutar el chequeo gradual.
 - No se modificaron `engine.js`, Gamecast, guardados/importación, `index.html`, `sw.js`, CSS ni probabilidades. No se generó JS nuevo desde las declaraciones.
+- Primera ejecución del chequeo gradual detectó parámetros implícitamente `any` en callbacks de configuración y una inferencia demasiado amplia de la tupla de equipos; se añadieron anotaciones JSDoc/tupla explícitas, sin cambiar expresiones ni resultados.
 - No se ejecutaron pruebas localmente en esta sesión; la validación se delega a los workflows del PR. Resultado pendiente.
