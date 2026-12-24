@@ -67,7 +67,7 @@ test("PM_RANDOM restaura el modo anterior si el callback lanza una excepción", 
 test("PM_RANDOM rechaza semillas inválidas y callbacks asíncronos", () => {
   const { api: random } = randomApi();
   for (const seed of [-1, 1.5, NaN, Infinity, 0x100000000]) {
-    assert.throws(() => random.withSeed(seed, () => random.next()), RangeError);
+    assert.throws(() => random.withSeed(seed, () => random.next()), error => error?.name === "RangeError");
   }
   assert.throws(() => random.withSeed(1, async () => 1), /callbacks síncronos/);
   assert.throws(() => random.withSeed(1, null), TypeError);
