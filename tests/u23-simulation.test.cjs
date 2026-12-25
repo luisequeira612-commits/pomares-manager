@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 function setup(){
  const context={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};
- for(const file of ["js/data.js","js/facilities-config.js","js/roster-surname-banks.js","js/rosters.js","js/stats.js","js/random.js","js/engine.js","js/staff-academy.js","js/u23-simulation.js"]){
+ for(const file of ["js/data.js","js/facilities-config.js","js/roster-surname-banks.js","js/rosters.js","js/stats.js","js/random.js","js/engine/finance-core.js","js/engine.js","js/staff-academy.js","js/u23-simulation.js"]){
   vm.runInNewContext(fs.readFileSync(file,"utf8"),context,{filename:file});
   if(file==="js/data.js")context.PM_DATA=context.window.PM_DATA;
   if(file==="js/rosters.js")context.PM_ROSTERS=context.window.PM_ROSTERS;

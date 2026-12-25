@@ -436,4 +436,9 @@ Un PR independiente contra `main`, con el módulo clásico, fuente TS, salida JS
 
 ### Registro de ejecución
 
-- Plan registrado en esta rama antes de modificar código. La implementación queda bloqueada hasta que finalice correctamente la suite completa de referencia de `main`.
+- Plan registrado antes de modificar código. La suite completa de referencia de `main` terminó correctamente en el run `51718059149` (commit `f8f2a81ddf7b7289d5e777107916761be74aa6db`). Se inicia la implementación de la extracción acotada.
+
+
+- La suite de referencia de `main` terminó correctamente: run [51718059149](https://github.com/luisequeira612-commits/pomares-manager/actions/runs/51718059149), resultado `success`.
+- La implementación extrae el catálogo y helpers de estadios/finanzas base a `src/engine/finance-core.ts` y su JS clásico generado; se mantiene el orden de carga y se actualiza la caché PWA a v8.
+- Se agregan pruebas aisladas del catálogo, estadios compartidos, límite de aforo, defaults, normalización y sincronización. La validación final queda pendiente del CI del PR.
