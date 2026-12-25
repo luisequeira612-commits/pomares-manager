@@ -6006,7 +6006,7 @@ test("iniciar la siguiente temporada suma el premio y la interfaz persiste el ba
  assert.ok(finance.cash>before,"el premio deportivo debe sumarse al efectivo");
  assert.equal(storage.value,null,"newSeason no debe escribir fuera de la protección de la interfaz");
  const ui=fs.readFileSync("js/ui.js","utf8"),start=ui.indexOf('$("postseason-panel")?.addEventListener("click"'),end=ui.indexOf('\n$("autoplay-toggle")',start);
- const handler=ui.slice(start,end);assert.ok(handler.includes("PM_ENGINE.newSeason(state)"));assert.ok(handler.includes("persistState();render();"));
+ const handler=ui.slice(start,end),transition=ui.slice(ui.indexOf("function startNextSeason(){"),ui.indexOf("\nconst addNews=",ui.indexOf("function startNextSeason(){")));assert.ok(handler.includes("startNextSeason();"));assert.ok(transition.includes("PM_ENGINE.newSeason(state)"));assert.ok(transition.includes("persistState()"));assert.ok(handler.includes("render();"));
 });
 
  
