@@ -311,3 +311,81 @@ Un PR independiente contra `main` con fuentes TypeScript, JS generado, tipos mí
 - CI ahora comprueba la sintaxis de los dos JS emitidos. No fue necesario modificar `index.html` ni `sw.js`: rutas, caché y orden de carga permanecen intactos.
 - Validación local: compilación con TypeScript 5.8.3 disponible en el entorno, `node --check` para ambos JS y 11/11 casos focalizados de asistencia/estadísticas aprobados. El entorno no permite ejecutar la versión fijada 6.0.3 ni la suite completa del repositorio; eso queda a cargo de GitHub Actions.
 - No se modificaron `engine.js`, simulación, economía, persistencia, interfaz, reglas ni probabilidades.
+
+
+## Fase 5 — plan de ejecución: generador aleatorio centralizado
+
+**Rama:** `migration/phase-5-seeded-rng`  
+**Base:** `a96775f9427cb42c55e01dabcc03fb0289dc6195` (`main` después de fusionar la fase 4).  
+**Alcance:** centralizar las 41 llamadas a `Math.random()` de `js/engine.js` sin cambiar la semántica de simulación ni la distribución aleatoria normal.
+
+### Diagnóstico
+
+- `js/engine.js` contiene 41 invocaciones a `Math.random()` en generación de jugadores, academia, decisiones de partido, lesiones, lanzamientos, desempates y Derby.
+- Las pruebas existentes sustituyen directamente `Math.random`; la ruta predeterminada debe continuar consultando `Math.random()` dinámicamente para preservar esa compatibilidad.
+- El motor se carga como script clásico con `defer`, publica `window.PM_ENGINE` y no usa módulos ES.
+- La app usa una caché PWA versionada; cualquier nuevo script requiere orden de carga y caché explícitos.
+- La suite completa de referencia del commit base registró 548/549 pruebas aprobadas. La única falla fue el test preexistente de partido administrado con corredor en primera (subtest 178, lectura de `id` nulo). Se solicitó repetir el job fallido antes de validar la base como estable. Este defecto queda fuera del alcance.
+
+### Cambios previstos
+
+1. Añadir un script clásico pequeño `js/random.js` y su fuente TypeScript `src/random.ts`, que publique `window.PM_RANDOM` (y el alias global necesario), sin introducir módulos ni dependencias.
+2. Proporcionar una función `next()` cuya ruta predeterminada invoque `Math.random()` en cada llamada; no capturar una referencia al cargar el script, para que los tests actuales sigan pudiendo sustituirla.
+3. Añadir una API de semilla explícita y reversible para pruebas: PRNG determinista, validación de semillas y restauración del modo predeterminado. Definir claramente el comportamiento para semilla cero, valores no enteros y entradas inválidas.
+4. Sustituir exactamente las 41 invocaciones del motor por `PM_RANDOM.next()`, conservando el orden y el número de consumos, incluidos los valores por defecto de parámetros y ramas condicionales.
+5. Añadir tipos estrictos, compilar JS a `js/random.js` y mantener `check:generated`; sin `any`, `@ts-ignore` ni casts opacos.
+6. Cargar `js/random.js` antes de `js/engine.js` en `index.html`, incorporarlo a `CORE_ASSETS` y cambiar `CACHE_NAME` en `sw.js`.
+7. Añadir pruebas de secuencia reproducible para la misma semilla, secuencias distintas para semillas distintas, rango `[0,1)`, restauración tras excepciones, compatibilidad con sustituciones de `Math.random` y cobertura de todas las invocaciones del motor.
+8. No guardar la semilla ni el estado del PRNG en partidas, no cambiar la clave `pomares-manager-v1` ni el formato `version: 2`, y no introducir controles de usuario ni modificar probabilidades.
+
+### Límites
+
+- No cambiar reglas, fórmulas, umbrales, pesos, balance, probabilidades, calendario, guardados, interfaz ni economía.
+- No persistir semillas ni cambiar la secuencia normal del navegador respecto a la fuente actual `Math.random()`.
+- No convertir el motor a módulos ES ni alterar otros scripts clásicos.
+- No corregir la falla preexistente del test 178 dentro de esta fase; documentarla y separar su seguimiento.
+- No afirmar pruebas locales ejecutadas si la validación se hace únicamente en GitHub Actions.
+
+### Validación prevista
+
+- Confirmar el resultado de la repetición de la suite completa del commit base; si la falla 178 persiste, conservar evidencia y separar la validación focalizada de la suite completa.
+- Ejecutar `npm run typecheck:all`, `npm run check:generated`, sintaxis de scripts, suite enfocada y regresiones Gamecast.
+- Comprobar que el número de invocaciones originales (41) queda en cero dentro de `engine.js` y que todas las llamadas migradas conservan el contexto y orden.
+- Verificar diff de `index.html` y `sw.js`, formato de guardado y ausencia de cambios funcionales.
+- Validar todos los workflows en el SHA exacto del PR.
+
+### Criterio de cierre
+
+Un PR independiente contra `main` con la API RNG, fuente TS, JS generado, integración PWA, pruebas y este registro. No fusionar sin autorización explícita del usuario ni iniciar fase 6 automáticamente.
+
+
+## Fase 5 — implementación en curso
+
+**Rama:** `migration/phase-5-seeded-rng`  
+**Base:** `a96775f9427cb42c55e01dabcc03fb0289dc6195`  
+**Plan registrado antes del código:** commit `91d8ce1f96fbac7d43b2d51d78ad04316b62771b`.
+
+### Implementación realizada
+
+- Añadido `src/random.ts` y su salida clásica `js/random.js`, exponiendo `window.PM_RANDOM`.
+- El modo normal delega en `Math.random()` en cada llamada; no captura la función al cargar el script.
+- Añadido `withSeed(seed, callback)` para secuencias reproducibles y ámbitos anidados/restaurables. La semilla debe ser un entero uint32; la semilla cero usa un estado interno no nulo. Los callbacks son síncronos.
+- Las 41 llamadas de `js/engine.js` se redirigieron a `window.PM_RANDOM.next()`; se mantuvieron el orden y los puntos de consumo.
+- Añadida la carga de `js/random.js` antes de `js/engine.js` y su inclusión en `CORE_ASSETS`; caché PWA incrementada de v6 a v7.
+- Añadida declaración global de tipos y pruebas específicas para modo normal, determinismo, semillas diferentes/cero, rango, anidamiento, restauración ante excepción y validación.
+- El harness de la suite del motor carga el generador antes del motor.
+- La primera ejecución de CI detectó una diferencia de formato en el JS generado; se ajustó `js/random.js` al formato emitido por TypeScript 6.0.3 y se volverá a comprobar en el HEAD actualizado.
+
+### Referencia de CI de la base
+
+- Run `51628632737`, intento 2, del commit base: en la última consulta seguía `in_progress`, detenido en la ejecución de la suite completa. Las comprobaciones previas de TypeScript, JS generado, sintaxis y manifest habían terminado correctamente.
+- El primer intento había informado 548/549 pruebas correctas y un fallo aislado en la prueba preexistente de corredor en primera (`tests/engine.test.cjs:2559`). No se modificará esa prueba como parte de esta fase.
+- La suite de referencia debe terminar y la nueva rama debe ejecutar sus propias comprobaciones antes de cerrar la fase.
+
+### Pendiente antes de abrir PR
+
+1. Confirmar el resultado final de la suite base y registrar si persiste el fallo preexistente.
+2. Verificar que `js/random.js` coincide byte a byte con la salida de TypeScript.
+3. Ejecutar `npm run typecheck:all`, `npm run check:generated`, sintaxis, pruebas de RNG y suite enfocada/completa disponible.
+4. Confirmar regresiones de Gamecast y PWA en el HEAD final.
+5. Revisar que el diff contiene exclusivamente centralización de aleatoriedad, pruebas, carga/caché y documentación; abrir PR y esperar aprobación. No fusionar sin autorización explícita.
