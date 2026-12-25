@@ -107,7 +107,7 @@ test("un retiro se cubre con un prospecto U23 de la misma posición",()=>{
 });
 
 test("los 20 clubes usan sus bancos aprobados en profesionales y academias U23",()=>{
- const context=(()=>{const c={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};for(const file of ["js/data.js","js/facilities-config.js","js/roster-surname-banks.js","js/rosters.js","js/stats.js","js/engine.js","js/staff-academy.js"]){vm.runInNewContext(fs.readFileSync(file,"utf8"),c,{filename:file});if(file==="js/data.js")c.PM_DATA=c.window.PM_DATA;if(file==="js/rosters.js")c.PM_ROSTERS=c.window.PM_ROSTERS;if(file==="js/stats.js")c.PM_STATS=c.window.PM_STATS;}return c;})();
+ const context=(()=>{const c={window:{},PM_DATA:null,localStorage:{getItem(){return null;},setItem(){}},console,Math};for(const file of ["js/data.js","js/facilities-config.js","js/roster-surname-banks.js","js/rosters.js","js/stats.js","js/engine/finance-core.js","js/engine.js","js/staff-academy.js"]){vm.runInNewContext(fs.readFileSync(file,"utf8"),c,{filename:file});if(file==="js/data.js")c.PM_DATA=c.window.PM_DATA;if(file==="js/rosters.js")c.PM_ROSTERS=c.window.PM_ROSTERS;if(file==="js/stats.js")c.PM_STATS=c.window.PM_STATS;}return c;})();
  const state=context.window.PM_ENGINE.newState();
  const banks=context.window.PM_ROSTER_NAMES.banks;
  const expected={"club-boer":75,"club-dantos":75,"club-leon":75,"club-chinandega":75,"club-rivas":75,"club-granada":75,"club-masaya":75,"club-carazo":75,"club-boaco":75,"club-chontales":75,"club-rio-san-juan":75,"club-matagalpa":75,"club-jinotega":75,"club-esteli":75,"club-nueva-segovia":75,"club-madriz":75,"club-caribe-norte":88,"club-caribe-sur":105,"club-las-minas":65,"club-zelaya-central":55};
