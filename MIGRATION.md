@@ -2,10 +2,10 @@
 
 ## Estado general
 
-- Fase actual: **4 — Primeros archivos TypeScript**.
-- Estado: fases 0, 1, 2 y 3 fusionadas; fase 4 en ejecución en una rama independiente.
+- Fase actual: **6 — Descomposición gradual de engine.js**.
+- Estado: fases 0–5 fusionadas; fase 6 en ejecución en una rama independiente.
 - Rama base inspeccionada: `main`.
-- Commit base inspeccionado: `dfb4cce79245c60e024a13c33389fddda167df3e`.
+- Commit base inspeccionado para fase 6: `f8f2a81ddf7b7289d5e777107916761be74aa6db`.
 - Arquitectura objetivo: TypeScript compilado a JavaScript clásico, sin módulos ES ni bundler.
 - Regla de trabajo: una fase por PR; nunca commits directos a `main`; detenerse al abrir cada PR hasta revisión/merge.
 
@@ -389,3 +389,51 @@ Un PR independiente contra `main` con la API RNG, fuente TS, JS generado, integr
 3. Ejecutar `npm run typecheck:all`, `npm run check:generated`, sintaxis, pruebas de RNG y suite enfocada/completa disponible.
 4. Confirmar regresiones de Gamecast y PWA en el HEAD final.
 5. Revisar que el diff contiene exclusivamente centralización de aleatoriedad, pruebas, carga/caché y documentación; abrir PR y esperar aprobación. No fusionar sin autorización explícita.
+
+
+## Fase 6 — plan de ejecución: extracción del núcleo de estadios y finanzas base
+
+**Rama:** `migration/phase-6-finance-core`  
+**Base:** `f8f2a81ddf7b7289d5e777107916761be74aa6db` (`main` después de fusionar la fase 5).  
+**Alcance de esta entrega:** extraer únicamente el catálogo compartido de estadios y sus helpers de inicialización/normalización financiera a un módulo clásico independiente. Esta es la primera extracción pequeña de la descomposición de `engine.js`; no pretende separar toda la economía en un solo PR.
+
+### Diagnóstico
+
+- `js/engine.js` contiene el catálogo `STADIUM_CATALOG`, el mapa `TEAM_STADIUM_IDS` y los helpers `stadiumForTeam`, `freshClubFinance`, `clubFinanceReady`, `stadiumUpgradeCost` y `syncStadiumFinance`.
+- Esos helpers forman un bloque cohesivo usado por creación de clubes, normalización de finanzas, cotización de mejoras y liquidación económica.
+- El motor se ejecuta como script clásico/IIFE y consume estos nombres léxicos en múltiples funciones; la extracción debe inyectar solo las dependencias necesarias (`APP_CONFIG` y `clamp`) y devolver las mismas funciones, sin alterar sus contratos ni orden de ejecución.
+- La fase 5 ya introdujo `js/random.js` antes de `js/engine.js`; el nuevo módulo se cargará después de attendance y antes del motor.
+- CI de referencia de `main`: run `51718059149` (`Engine tests and ratings report`) estaba en ejecución al registrar este plan. Guardado Gamecast, regresión de navegador y despliegue de preview ya habían terminado correctamente. No se modificará código hasta confirmar el resultado del run base.
+
+### Cambios previstos
+
+1. Añadir `src/engine/finance-core.ts` y generar `js/engine/finance-core.js` como IIFE clásico, sin imports/exports ES ni dependencias nuevas.
+2. Mover sin cambios funcionales el catálogo de estadios, el mapa de asignaciones y los seis helpers enumerados arriba; exponer una fábrica pequeña en `window.PM_ENGINE_FINANCE_CORE` que reciba `APP_CONFIG` y `clamp` y devuelva las mismas referencias.
+3. En `js/engine.js`, inicializar el módulo y conservar los nombres léxicos que usan las funciones existentes. No cambiar fórmulas, límites de aforo, costos, normalización, defaults ni mutaciones.
+4. Cargar el JS generado antes de `js/engine.js`, añadirlo a `CORE_ASSETS` y aumentar la versión de caché PWA.
+5. Actualizar el harness de pruebas para cargar el nuevo script en el orden real; añadir pruebas focalizadas para catálogo/estadio compartido, aforo máximo, defaults financieros, normalización de valores y sincronización de estadio.
+6. Mantener `MIGRATION.md` como registro de la fase; documentar pruebas exclusivamente a partir de resultados reales de CI.
+
+### Límites
+
+- No extraer ni modificar cotizaciones, compras, scouting, contratos, mercado de jugadores, ingresos por partidos, nóminas, mantenimiento ni cierres de temporada en esta entrega.
+- No cambiar economía, precios, probabilidades, reglas deportivas, persistencia, formato de guardado, clave `pomares-manager-v1`, interfaz ni experiencia de juego.
+- No cambiar las APIs públicas de `window.PM_ENGINE` ni el orden de carga existente salvo insertar el módulo nuevo inmediatamente antes del motor.
+- No convertir scripts clásicos a módulos ES, no añadir bundler y no introducir dependencias.
+- No corregir defectos funcionales ajenos descubiertos durante la extracción; registrarlos para una fase separada.
+
+### Validación prevista
+
+- Confirmar que CI completo de la base exacta `f8f2a81ddf7b7289d5e777107916761be74aa6db` termina correctamente antes de modificar código.
+- Ejecutar `npm run typecheck:all`, `npm run check:generated`, sintaxis de JS, pruebas focalizadas y suite del motor mediante GitHub Actions.
+- Verificar que el diff solo mueve definiciones y agrega cableado de carga/cache/tests; comparar las funciones extraídas y comprobar que las APIs y resultados públicos permanecen idénticos.
+- Verificar guardado Gamecast, regresión de navegador y despliegue preview en el SHA exacto del PR.
+- No afirmar pruebas locales ejecutadas si la validación se realiza en GitHub Actions.
+
+### Criterio de cierre
+
+Un PR independiente contra `main`, con el módulo clásico, fuente TS, salida JS generada, carga/caché, harness y pruebas. Detenerse al abrir el PR y esperar revisión/merge; no iniciar otra extracción hasta que esta fase esté fusionada.
+
+### Registro de ejecución
+
+- Plan registrado en esta rama antes de modificar código. La implementación queda bloqueada hasta que finalice correctamente la suite completa de referencia de `main`.
