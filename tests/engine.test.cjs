@@ -5549,7 +5549,7 @@ test("UI: la postemporada, guardado y actualizaciones en vivo no requieren rende
  assert.ok(html.includes('id="postseason-panel"'));
  assert.ok(html.includes('id="export-save"'));assert.ok(html.includes('id="import-save"'));
  assert.ok(ui.includes('data-postseason-action="start"'));assert.ok(ui.includes('data-postseason-action="series"'));
- assert.ok(ui.includes('setSelectOptions('));assert.ok(ui.includes('if(primary?.result||result.roundCompleted)persistState();'));
+ assert.ok(ui.includes('setSelectOptions('));assert.ok(ui.includes('if(primary?.result||result.roundCompleted)persistGamecastState();'));
  assert.ok(!ui.includes('PM_ENGINE.save(state);render();}catch(err){stopAutoplay();'));
  assert.match(engineSource,/function save\(s\)\{[\s\S]*?const isQuotaError=error=>[\s\S]*?newsArchive\.splice\(0,removeCount\)[\s\S]*?return true;/);
  assert.ok(nav.includes('document.body.style.visibility="";'));
@@ -5666,6 +5666,7 @@ function liveSubstitutionHarness(){
   $(id){return elements[id]||null;},
   stopAutoplay(){events.push("stop");},
   persistState(){events.push("save");return true;},
+  persistGamecastState(){events.push("save");return true;},
   render(){events.push("render");},
   setGamecastMode(value){events.push("mode:"+value);},
   startAutoplay(){events.push("resume");},
