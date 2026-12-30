@@ -1,5 +1,13 @@
 (() => {
 const $=id=>document.getElementById(id);const initialSaveStatus=PM_ENGINE.saveStatus();const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();Object.defineProperty(window,"PM_CURRENT_STATE",{get:()=>state});let careerStarted=!!loadedState;let selectingNewTeam=false;let saveBlocked=!loadedState&&initialSaveStatus.status!=="empty";const persistState=()=>saveBlocked?false:PM_ENGINE.save(state);
+function startNextSeason(){
+ const previousState=JSON.parse(JSON.stringify(state));
+ PM_ENGINE.newSeason(state);
+ if(!persistState()){
+  state=previousState;
+  throw new Error("No se pudo guardar la nueva temporada. Se restauró el progreso anterior.");
+ }
+}
 const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal",changesWasRunning=false,manualAdvanceRunning=false,keyPauseEnabled=false;const keyPauseSeen=new Set();const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
 const team=id=>state.teams.find(t=>t.id===id)||state.gamecastTeams?.find(t=>t.id===id),gamecastTeam=id=>state.gamecastTeams?.find(t=>t.id===id)||state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const crestMarkup=(club,size=32)=>{
@@ -650,7 +658,9 @@ $("postseason-panel")?.addEventListener("click",e=>{
   else if(action==="advance")PM_ENGINE.advancePostseason(state);
   else if(action==="new-season"){
    if(!confirm("¿Iniciar la temporada siguiente? Se archivarán las estadísticas y comenzará una nueva temporada."))return;
-   PM_ENGINE.newSeason(state);
+   startNextSeason();
+   render();
+   return;
   }
   persistState();render();
  }catch(err){$("game-result").textContent=err.message;render();}
