@@ -442,3 +442,53 @@ Un PR independiente contra `main`, con el módulo clásico, fuente TS, salida JS
 - La suite de referencia de `main` terminó correctamente: run [51718059149](https://github.com/luisequeira612-commits/pomares-manager/actions/runs/51718059149), resultado `success`.
 - La implementación extrae el catálogo y helpers de estadios/finanzas base a `src/engine/finance-core.ts` y su JS clásico generado; se mantiene el orden de carga y se actualiza la caché PWA a v8.
 - Se agregan pruebas aisladas del catálogo, estadios compartidos, límite de aforo, defaults, normalización y sincronización. La validación final queda pendiente del CI del PR.
+
+
+## Fase 7 — plan de ejecución: extracción del núcleo de calendario
+
+**Rama:** `migration/phase-7-schedule-core`  
+**Base:** `60bfa94c6c0d1e88d4f35420a88222ccf47b960a` (`main` después de fusionar la fase 6).  
+**Alcance:** mover únicamente la construcción de fechas de temporada y el generador de calendario round-robin a un módulo TypeScript clásico independiente.
+
+### Diagnóstico
+
+- `js/engine.js` contiene `seasonStartDate` y `schedule`, dos funciones cohesivas que calculan el calendario regular de 152 jornadas.
+- El calendario actual crea 20 clubes por jornada, 10 partidos por fecha, 8 enfrentamientos por pareja, 76 localías y 76 visitas por club, con fechas martes-viernes y la pausa de mitad de temporada.
+- Las pruebas de motor ya verifican fechas de 2027–2029, distribución local/visitante, enfrentamientos y la estructura completa de las jornadas.
+- El motor es un script clásico/IIFE. La extracción debe conservar los nombres léxicos locales y el contrato de `window.PM_ENGINE`, sin cambiar la estructura de guardado ni la API pública.
+- La fase 6 ya está fusionada en `main`; esta fase se basa en su commit de integración exacto.
+
+### Cambios previstos
+
+1. Añadir `src/engine/schedule-core.ts` y su salida `js/engine/schedule-core.js`, como script clásico sin imports/exports ES.
+2. Mover literalmente la lógica de `seasonStartDate` y `schedule` a una fábrica pequeña que reciba solo `APP_CONFIG` y el proveedor de temporada predeterminada.
+3. En `js/engine.js`, inicializar la fábrica y conservar los nombres locales `seasonStartDate` y `schedule` para no alterar a sus consumidores.
+4. Cargar el JS generado inmediatamente antes de `js/engine.js`, incorporarlo a `CORE_ASSETS` y subir la versión de caché PWA.
+5. Actualizar los harnesses que cargan el motor para respetar el orden real de scripts.
+6. Añadir pruebas focalizadas de la API extraída para fechas, número de jornadas, partidos por jornada, clubes participantes, localías/visitas y calendario de años bisiestos.
+7. Mantener intactas las pruebas de integración existentes que comprueban calendario, Gamecast y transición de temporada.
+
+### Límites
+
+- No cambiar fechas, horas, rotación de rivales, localías, orden de partidos, pausa de mitad de temporada ni total de 152 jornadas.
+- No alterar el calendario U23, la progresión diaria, simulaciones, resultados, persistencia, formato de guardado ni economía.
+- No cambiar las APIs públicas de `window.PM_ENGINE`; no convertir el motor a módulos ES ni introducir dependencias.
+- No modificar reglas deportivas, probabilidades, estadísticas, UI ni comportamiento de Gamecast.
+- No ejecutar simulaciones económicas: esta extracción no toca economía.
+- No corregir defectos ajenos que puedan aparecer en CI; documentarlos y mantener el alcance acotado.
+
+### Validación prevista
+
+- Ejecutar `npm run typecheck:all` y `npm run check:generated`.
+- Ejecutar pruebas focalizadas del calendario, suite del motor, validación de guardados Gamecast y regresión de navegador.
+- Comparar el calendario generado antes/después para 2027, 2028 y 2029; verificar los 152 días, 10 partidos por jornada, 76 localías y 76 visitas por club.
+- Verificar que solo se movió la lógica de las dos funciones y se añadió el cableado necesario.
+- Validar todos los workflows en el SHA exacto del PR; no declarar pruebas aprobadas antes de ver sus resultados.
+
+### Criterio de cierre
+
+Un PR independiente contra `main`, con fuente TypeScript, salida JS generada, carga/caché, harnesses, pruebas y este registro. Detenerse al abrir el PR y esperar revisión/merge; no iniciar la fase 8 hasta que esta fase esté fusionada.
+
+### Registro de ejecución
+
+- Plan registrado en un commit independiente antes de modificar código.
