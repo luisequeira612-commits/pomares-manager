@@ -1,5 +1,15 @@
 (() => {
 const $=id=>document.getElementById(id);const initialSaveStatus=PM_ENGINE.saveStatus();const loadedState=PM_ENGINE.load();let state=loadedState||PM_ENGINE.newState();Object.defineProperty(window,"PM_CURRENT_STATE",{get:()=>state});let careerStarted=!!loadedState;let selectingNewTeam=false;let saveBlocked=!loadedState&&initialSaveStatus.status!=="empty";const persistState=()=>saveBlocked?false:PM_ENGINE.save(state);
+function persistGamecastState(){
+ if(persistState())return true;
+ const recovered=PM_ENGINE.load();
+ if(recovered)state=recovered;
+ else saveBlocked=true;
+ stopAutoplay();
+ throw new Error(recovered
+  ?"No se pudo guardar el avance. La simulación se detuvo y se recuperó la última partida guardada."
+  :"No se pudo guardar ni recuperar la partida. La simulación se detuvo y el guardado quedó protegido.");
+}
 const addNews=(message,options={})=>PM_ENGINE.addNews(state,message,options);let autoplayTimer=null,autoplayRunning=false,simulationSpeed="normal",changesWasRunning=false,manualAdvanceRunning=false,keyPauseEnabled=false;const keyPauseSeen=new Set();const commentary=[];let gamecastMode=false;let activeLeagueTab="classification",activeLeaderGroup="batting",activeLeaderMetric="AVG";
 const team=id=>state.teams.find(t=>t.id===id)||state.gamecastTeams?.find(t=>t.id===id),gamecastTeam=id=>state.gamecastTeams?.find(t=>t.id===id)||state.teams.find(t=>t.id===id),me=()=>team(state.userTeamId);
 const crestMarkup=(club,size=32)=>{
@@ -494,12 +504,12 @@ async function completeRemainingRoundAsync(shouldContinue=()=>true){
    const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:false});
    completed=!!step.roundCompleted;
   }
-  persistState();
+  persistGamecastState();
   renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
   if(!completed&&shouldContinue())await yieldGamecastUi();
  }
  if(!completed&&shouldContinue())throw new Error("La jornada superó el límite de seguridad al completar los otros encuentros");
- persistState();
+ persistGamecastState();
  return completed;
 }
 async function simulateUserGameToEnd(){
@@ -511,7 +521,7 @@ async function simulateUserGameToEnd(){
   while(state.gameSession&&!state.gameSession.result&&guard++<5000){
    for(let batch=0;batch<12&&state.gameSession&&!state.gameSession.result;batch++){
     const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:false});
-    if(step.halfCompleted)persistState();
+    if(step.halfCompleted)persistGamecastState();
    }
    renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
    await yieldGamecastUi();
@@ -533,15 +543,15 @@ async function advanceToNextUserAtBat(){
     batting=session.half==="T"?session.awayId:session.homeId;
     if(batting===user&&(gamecastTeam(user)?.battingCursor||0)!==initialCursor){advanced=true;break;}
     const step=PM_ENGINE.advanceGameSession(state,{pitchByPitch:true});
-    if(step.halfCompleted)persistState();
+    if(step.halfCompleted)persistGamecastState();
    }
    renderGamecast();renderLiveScoreboard();renderFinalGamePanel();
    if(advanced)break;
    await yieldGamecastUi();
   }
-  if(session.result){if(state.gamecastEvent!=="all-star-finished"&&state.gamecastEvent!=="postseason")await completeRemainingRoundAsync();persistState();render();setGamecastMode(true);return;}
+  if(session.result){if(state.gamecastEvent!=="all-star-finished"&&state.gamecastEvent!=="postseason")await completeRemainingRoundAsync();persistGamecastState();render();setGamecastMode(true);return;}
   if(!advanced)throw new Error("No se pudo avanzar hasta el próximo turno al bate");
-  persistState();render();setGamecastMode(true);
+   persistGamecastState();render();setGamecastMode(true);
  }finally{manualAdvanceRunning=false;document.body.dataset.manualAdvanceRunning="false";}
 }
 function playGame(){
@@ -549,14 +559,14 @@ function playGame(){
  if(!g||active&&roundHasStarted())return;
  if(!active){keyPauseSeen.clear();state.played[state.round]=[];state.gameSession=null;state.roundSessions=[];PM_ENGINE.startGameSession(state,g);}
  setGamecastMode(true);commentary.length=0;$("game-result").textContent="¡Play ball! Comienza la jornada.";
- try{persistState();startAutoplay();render();}
+ try{persistGamecastState();startAutoplay();render();}
  catch(err){console.error("Error al iniciar Gamecast:",err?.stack||err);stopAutoplay();$("game-result").textContent="No se pudo iniciar la simulación: "+(err?.message||String(err));$("autoplay-status").textContent="La simulación está detenida por un error."; }
 }
 function applyLiveGameChange(change){
  stopAutoplay();
  try{
   const message=change();
-  persistState();
+   persistGamecastState();
   changesWasRunning=false;
   $("game-result").textContent=message;
   $("changes-sheet")?.close();
@@ -627,10 +637,9 @@ $("midseason-event")?.addEventListener("click",e=>{
  try{
   if(id==="derby-watch-gamecast"){
    if(!state.midseasonBreak||state.midseasonBreak.phase!=="derby")throw new Error("El Festival de Cuadrangulares no está disponible");
-   PM_ENGINE.startDerbyGamecast(state);
-   persistState();render();renderGamecast();setGamecastMode(true);startAutoplay();return;
+   PM_ENGINE.startDerbyGamecast(state);persistGamecastState();render();renderGamecast();setGamecastMode(true);startAutoplay();return;
   }
-  if(id==="allstar-start"){PM_ENGINE.startAllStarGame(state);persistState();$("game-result").textContent="Juego de Estrellas iniciado. Controlas al Grupo "+(me()?.group||"A")+". Avanza lanzamiento a lanzamiento.";render();setGamecastMode(true);startAutoplay();return;}
+  if(id==="allstar-start"){PM_ENGINE.startAllStarGame(state);persistGamecastState();$("game-result").textContent="Juego de Estrellas iniciado. Controlas al Grupo "+(me()?.group||"A")+". Avanza lanzamiento a lanzamiento.";render();setGamecastMode(true);startAutoplay();return;}
   if(id==="allstar-simulate"||id==="allstar-simulate-rest"){const r=PM_ENGINE.simulateAllStarGame(state);$("game-result").textContent="Juego de Estrellas finalizado"+(r.winner==="T"?" en empate: ":" : Grupo "+r.winner+" ")+r.score.A+"–"+r.score.B+". MVP: "+r.mvp.playerName;render();return;}
   if(id==="allstar-next-pitch"){const r=PM_ENGINE.advanceAllStarGame(state,{pitchByPitch:true});const pitch=r.session?.lastPitchEvent;$("game-result").textContent=r.eventResult?"Juego de Estrellas finalizado"+(r.eventResult.winner==="T"?" en empate: ":" : Grupo "+r.eventResult.winner+" ")+r.eventResult.score.A+"–"+r.eventResult.score.B+". MVP: "+r.eventResult.mvp.playerName:pitch?"Lanzamiento: "+pitch.type+" · Cuenta "+pitch.balls+"-"+pitch.strikes+".":"El juego continúa.";render();return;}
   if(id==="derby-simulate"){const r=PM_ENGINE.simulateDerby(state);const winner=state.teams.flatMap(t=>t.players).find(p=>p.id===r.champion);$("game-result").textContent="Festival completado. Campeón: "+(winner?.name||"—")+". "+r.actions+" swings simulados.";render();return;}
@@ -645,7 +654,7 @@ $("postseason-panel")?.addEventListener("click",e=>{
  try{
   if(action==="start")PM_ENGINE.startPlayoffs(state);
   else if(action==="game")PM_ENGINE.simulatePostseasonGame(state,seriesId);
-  else if(action==="play"){PM_ENGINE.startPostseasonGameSession(state,seriesId);persistState();render();setGamecastMode(true);startAutoplay();return;}
+  else if(action==="play"){PM_ENGINE.startPostseasonGameSession(state,seriesId);persistGamecastState();render();setGamecastMode(true);startAutoplay();return;}
   else if(action==="series")PM_ENGINE.simulatePostseasonSeries(state,seriesId);
   else if(action==="advance")PM_ENGINE.advancePostseason(state);
   else if(action==="new-season"){
@@ -769,7 +778,7 @@ async function autoAdvance(){
  let keyPauses=[],timing={delay:0};
  try{
   if(state.gamecastEvent==="derby"){
-   const eventStep=PM_ENGINE.advanceDerbyGamecast(state);renderGamecast();persistState();
+   const eventStep=PM_ENGINE.advanceDerbyGamecast(state);renderGamecast();persistGamecastState();
    if(eventStep.completed){stopAutoplay();$("game-result").textContent="Festival finalizado. El campeón se muestra en Gamecast.";render();setGamecastMode(true);return;}
    const delay=({slow:700,normal:350,fast:120,ultra:40})[simulationSpeed]??350;autoplayTimer=setTimeout(autoAdvance,delay);return;
   }
@@ -798,12 +807,12 @@ async function autoAdvance(){
    if(primary._lastNarrated!==stamp){primary._lastNarrated=stamp;commentary.push("Entrada "+primary.lastPlay.inning+" · "+(primary.lastPlay.half==="T"?"Alta":"Baja"));commentary.push(describePlay(primary));}
   }
   if(before&&primary&&(primary.inning!==before.inning||primary.half!==before.half))commentary.push(primary.result?"Final: "+primary.result.away+" "+primary.result.awayRuns+" – "+primary.result.homeRuns+" "+primary.result.home+".":"Cambio de entrada: "+primary.inning+" · "+(primary.half==="T"?"Alta":"Baja")+".");
-  if(result.halfCompleted)persistState();
+  if(result.halfCompleted)persistGamecastState();
   if(primary?.result&&!result.roundCompleted){const completed=await completeRemainingRoundAsync(()=>autoplayRunning);if(completed)result={...result,roundCompleted:true};}
   if(result.roundCompleted){stopAutoplay();if(state.gamecastEvent==="all-star-finished"){$("game-result").textContent="¡Juego de Estrellas finalizado!";commentary.push("El Juego de Estrellas llegó a su final.");}else if(state.gamecastEvent==="postseason"){$("game-result").textContent="¡Partido de playoffs finalizado!";commentary.push("El encuentro de postemporada llegó a su final.");}else{commentary.push("La jornada terminó: los diez partidos son finales.");$("game-result").textContent="¡Jornada completa!";}}
   else if(primary?.result){$("game-result").textContent="Tu partido terminó. Los otros encuentros continúan automáticamente.";}
   else $("game-result").textContent="Partido en desarrollo. "+(primary?primary.awayRuns+" – "+primary.homeRuns:"");
-  if(primary?.result||result.roundCompleted)persistState();
+  if(primary?.result||result.roundCompleted)persistGamecastState();
   if(result.roundCompleted)render();
   else{renderGamecast();renderLiveScoreboard();renderFinalGamePanel();}
   $("game-commentary").innerHTML=commentary.length?"<h3>Relato del partido</h3><ol>"+commentary.slice(-18).reverse().map(line=>"<li>"+esc(line)+"</li>").join("")+"</ol>":"<p class=\"muted\">La narración aparecerá cuando comience el encuentro.</p>";
