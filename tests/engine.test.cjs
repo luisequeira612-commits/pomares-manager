@@ -5722,22 +5722,27 @@ test("carreras limpias: earnedOuts y UER sobreviven guardar y reanudar Gamecast"
  const runner=offense.players.find(player=>player.id===offense.lineup[0]);
  session.halfState={outs:1,bases:[null,null,runner],unearnedRunners:[]};
  session.pendingAtBat={batterId:offense.lineup[1],pitcherId:session.pitchingState[defense.id].pitcherId,outcome:"ERR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
- let step=e.advanceGameSession(state,{pitchByPitch:true});
- assert.equal(step.runs,1);
- assert.equal(session.halfState.earnedOuts,2);
- assert.equal(session.halfState.unearnedAllRuns,false);
- e.save(state);
- const loaded=e.load(),resumed=loaded.gameSession,loadedDefense=loaded.teams.find(team=>team.id===defense.id),loadedOffense=loaded.teams.find(team=>team.id===offense.id);
- assert.equal(resumed.halfState.earnedOuts,2);
- assert.equal(resumed.halfState.unearnedAllRuns,false);
- const onBaseIds=new Set(resumed.halfState.bases.filter(Boolean).map(player=>player.id));
- const homer=loadedOffense.players.find(player=>player.role==="position"&&!onBaseIds.has(player.id));
- resumed.pendingAtBat={batterId:homer.id,pitcherId:resumed.pitchingState[loadedDefense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
- step=e.advanceGameSession(loaded,{pitchByPitch:true});
- assert.equal(step.runs,2);
- assert.equal(resumed.lastPlay.earnedRuns,1);
- assert.equal(resumed.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.UER,0),1);
- assert.equal(resumed.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.ER,0),1);
+ const originalRandom=Math.random;
+ try{
+  // El escenario valida earned runs; se desactiva el robo aleatorio de bases.
+  Math.random=()=>.999;
+  let step=e.advanceGameSession(state,{pitchByPitch:true});
+  assert.equal(step.runs,1);
+  assert.equal(session.halfState.earnedOuts,2);
+  assert.equal(session.halfState.unearnedAllRuns,false);
+  e.save(state);
+  const loaded=e.load(),resumed=loaded.gameSession,loadedDefense=loaded.teams.find(team=>team.id===defense.id),loadedOffense=loaded.teams.find(team=>team.id===offense.id);
+  assert.equal(resumed.halfState.earnedOuts,2);
+  assert.equal(resumed.halfState.unearnedAllRuns,false);
+  const onBaseIds=new Set(resumed.halfState.bases.filter(Boolean).map(player=>player.id));
+  const homer=loadedOffense.players.find(player=>player.role==="position"&&!onBaseIds.has(player.id));
+  resumed.pendingAtBat={batterId:homer.id,pitcherId:resumed.pitchingState[loadedDefense.id].pitcherId,outcome:"HR",pitches:["IN_PLAY"],pitchIndex:0,balls:0,strikes:0,pitchCount:0};
+  step=e.advanceGameSession(loaded,{pitchByPitch:true});
+  assert.equal(step.runs,2);
+  assert.equal(resumed.lastPlay.earnedRuns,1);
+  assert.equal(resumed.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.UER,0),1);
+  assert.equal(resumed.lastPlay.pitcherRunCredits.reduce((total,item)=>total+item.ER,0),1);
+ }finally{Math.random=originalRandom;}
 });
 
 
