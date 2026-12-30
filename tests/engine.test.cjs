@@ -19,6 +19,7 @@ function engine(storage={getItem(){return null},setItem(){}}){
   vm.runInNewContext(fs.readFileSync("js/engine/attendance.js","utf8"),context);
   vm.runInNewContext(fs.readFileSync("js/random.js","utf8"),context);
   vm.runInNewContext(fs.readFileSync("js/engine/finance-core.js","utf8"),context);
+  vm.runInNewContext(fs.readFileSync("js/engine/schedule-core.js","utf8"),context);
   vm.runInNewContext(fs.readFileSync("js/engine.js","utf8"),context);
   return context.window.PM_ENGINE;
 }
