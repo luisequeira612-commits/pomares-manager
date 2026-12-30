@@ -492,3 +492,8 @@ Un PR independiente contra `main`, con fuente TypeScript, salida JS generada, ca
 ### Registro de ejecución
 
 - Plan registrado en un commit independiente antes de modificar código.
+
+- Implementación en la rama de fase 7: se extrajeron `seasonStartDate` y `schedule` a `src/engine/schedule-core.ts` y `js/engine/schedule-core.js`; el motor conserva los nombres locales y la llamada pública existente.
+- Se añadió el módulo al orden de carga de la aplicación y al precache PWA; la caché pasó de v8 a v9.
+- Se actualizó el harness del motor y se añadieron pruebas focalizadas de fechas, 152 jornadas, 10 partidos por jornada, 190 parejas, ocho juegos por pareja, 76 localías/visitas, años bisiestos y entradas inválidas.
+- Se añadió comprobación de sintaxis del nuevo script al workflow del motor. La validación de TypeScript, JS generado y pruebas queda pendiente de CI del PR.

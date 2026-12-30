@@ -26,6 +26,7 @@ jobs:
           node --check js/config.js
           node --check js/stats.js
           node --check js/engine/attendance.js
+          node --check js/engine/schedule-core.js
           node --check js/engine.js
           node --check js/staff-academy.js
           node --check js/staff-delegation.js
