@@ -377,6 +377,9 @@ interface SaveState {
 }
 
 interface Window {
+  PM_ENGINE_FINANCE_CORE: {
+    create(deps: { APP_CONFIG: AppConfig; clamp: (value: number, min: number, max: number) => number }): FinanceCoreApi;
+  };
   PM_RANDOM: {
     next(): number;
     withSeed<T>(seed: number, callback: () => T): T;
