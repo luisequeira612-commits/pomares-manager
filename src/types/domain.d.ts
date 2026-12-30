@@ -377,6 +377,9 @@ interface SaveState {
 }
 
 interface Window {
+  PM_ENGINE_SCHEDULE: {
+    create(deps: { APP_CONFIG: Pick<AppConfig, "TOTAL_TEAMS" | "SERIES_BEFORE_BREAK">; defaultSeason: () => number }): ScheduleCoreApi;
+  };
   PM_ENGINE_FINANCE_CORE: {
     create(deps: { APP_CONFIG: AppConfig; clamp: (value: number, min: number, max: number) => number }): FinanceCoreApi;
   };
